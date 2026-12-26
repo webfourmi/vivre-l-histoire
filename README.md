@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1939. V0.5.1, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1939. V0.5.2, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -20,3 +20,5 @@ V0.4.2 : 24 portraits générés, quatre séries de visages à six âges. Portra
 V0.5.0 : épisodes personnels facultatifs, adaptés à l’âge, à la période et à la situation du personnage. Journal distinct et sauvegardes compatibles. Voir SOURCES-EVENEMENTS.md.
 
 V0.5.1 : carnet de relations, proches et connaissances individualisées, affinités réciproques dans la famille et interactions facultatives. Historique distinct, sans changement des indices de simulation existants.
+
+V0.5.2 : échos différés de décisions, épisodes personnels, relations et souvenirs transmis ; suivi des origines, échéances et effets dans le journal. Aucun bonus rétroactif.

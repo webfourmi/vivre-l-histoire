@@ -1,3 +1,4 @@
+import {registerRelationship} from './long-story.mjs';
 import {generateIdentity,seededRandom} from './names.mjs';
 import {sideSeed} from './personal-events.mjs';
 
@@ -72,7 +73,7 @@ export function resolveRelation(s,year,actorId,targetId,actionId){
  const action=actions.get(actionId),target=relationTargets(s).find(t=>t.id===targetId);
  if(s.year!==year||s.actorId!==actorId||!relationAvailable(s,target,action))throw Error('Interaction relationnelle indisponible ou déjà jouée');
  const n=structuredClone(s);n.relations??={seed:relationSeed(s),entries:[]};
- n.relations.entries.push({year,actorId,targetId,actionId,before:target.score,after:clamp(target.score+action.delta)});
+ const entry={year,actorId,targetId,actionId,before:target.score,after:clamp(target.score+action.delta)};n.relations.entries.push(entry);registerRelationship(n,entry);
  return n;
 }
 export function relationRecordText(s,entry){

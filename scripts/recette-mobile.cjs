@@ -27,6 +27,13 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);const babySrc=await page.locator('.hero-portrait').getAttribute('src');assert.match(babySrc,/-bebe\.webp$/);
   for(let y=1884;y<1908;y++){const c=page.locator('button.choice:enabled');await c.first().click();}
   assert.match(await page.locator('.hero-portrait').getAttribute('src'),/-adulte\.webp$/);
+  await page.getByRole('button',{name:'Voir les échos du passé'}).click();
+  await page.getByText(/^Mémoire et conséquences \(/).waitFor();
+  assert.ok(await page.locator('.memory-entry').count()>0);
+  assert.ok(await page.locator('.memory-entry').filter({hasText:'Réalisé'}).count()>0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'memory mobile overflow');
+  await page.getByRole('button',{name:'Ma vie',exact:true}).click();
+
   await page.getByRole('button',{name:'Relations',exact:true}).click();
   assert.ok(await page.locator('.relation-card').count()>=5);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'relations mobile overflow');
@@ -55,6 +62,6 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByRole('button',{name:'Famille',exact:true}).click();await page.getByText('Anne-Marie Le Gall',{exact:true}).waitFor();
   await page.waitForFunction(()=>document.querySelector('.family-portrait')?.naturalWidth>0);
   const download=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter l’arbre en SVG'}).click();const svg=await fs.readFile(await (await download).path(),'utf8');assert.match(svg,/data:image\/png;base64,/);
-  assert.deepEqual(errors,[]);console.log('PASS mobile Chromium: création, naissance, portraits évolutifs, galerie, relations, famille, SVG illustré, persistance, hors ligne, aucune erreur JS.');
+  assert.deepEqual(errors,[]);console.log('PASS mobile Chromium: création, naissance, portraits évolutifs, galerie, relations, mémoire, famille, SVG illustré, persistance, hors ligne, aucune erreur JS.');
  }finally{await browser?.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

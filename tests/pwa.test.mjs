@@ -22,8 +22,8 @@ test('service worker precaches all application modules, serves offline and leave
  let pending;handlers.get('install')({waitUntil(p){pending=p}});await pending;
  handlers.get('activate')({waitUntil(p){pending=p}});await pending;assert.ok(claimed);assert.ok(storage.has('unrelated-cache'));assert.ok(!storage.has('vivre-histoire-github-shell-old'));
  const response=async(path,mode)=>{let response;handlers.get('fetch')({request:{method:'GET',url:scope+path,mode},respondWith(p){response=p}});return response?await response:undefined};
- const html=await response('','navigate');assert.match(html.toString(),/V0.5.1/);
- for(const file of ['ui.mjs','engine.mjs','personal-events.mjs','relations.mjs','names.mjs','postcards.mjs','portraits.mjs','legacy-v2.mjs','content.mjs','pwa.mjs','family-svg.mjs','style.css','manifest.webmanifest','icon-192.png','icon-512.png','illustration.svg'])assert.ok(await response(file,'cors'),file);
+ const html=await response('','navigate');assert.match(html.toString(),/V0.5.2/);
+ for(const file of ['ui.mjs','engine.mjs','personal-events.mjs','relations.mjs','long-story.mjs','names.mjs','postcards.mjs','portraits.mjs','legacy-v2.mjs','content.mjs','pwa.mjs','family-svg.mjs','style.css','manifest.webmanifest','icon-192.png','icon-512.png','illustration.svg'])assert.ok(await response(file,'cors'),file);
  for(const card of postcards)assert.ok(await response(card.src,'cors'),card.src);
  for(const src of portraitPaths)assert.ok(await response(src,'cors'),src);
  assert.equal(networkCalls,0);assert.equal(await response('not-game-data.json','cors'),undefined);

@@ -58,6 +58,7 @@ test('documented simple succession divides cash and assets equally, one owner hi
  assert.equal(E.estateSummary(n,p.id).net,0);for(const h of heirs){const next=E.estateSummary(n,h.id);assert.equal(next.net-h.balance.net,before.net/2)}
  assert.ok(n.assets.every(a=>Object.values(a.shares).reduce((x,y)=>x+y,0)===10000));assert.equal(n.objects.length,s.objects.length);
  assert.ok(held.every(id=>n.objects.find(o=>o.id===id).transfers.at(-1).kind==='heritage'));
+ const memory=n.longStory.records.find(x=>x.kind==='transmission'&&x.sourceYear===1938);assert.ok(memory);assert.equal(memory.dueYear,1940);assert.ok(heirs.some(h=>h.id===memory.targetId));assert.ok(held.includes(memory.sourceId));assert.equal(memory.outcome,null);
  assert.throws(()=>E.switchPerson(n,p.id));assert.throws(()=>E.choose(n,1938,3));assert.ok(E.validate(n));assert.ok(E.validate(E.migrate(JSON.parse(JSON.stringify(n)))));
 });
 test('surviving spouse: estate remains pending and other persons retain their assets',()=>{

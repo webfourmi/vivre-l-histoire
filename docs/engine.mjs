@@ -1,3 +1,4 @@
+import {registerAnnual,registerPersonal,registerTransmission,resolveLongStory,validateLongStory} from './long-story.mjs';
 import {validateRelations} from './relations.mjs';
 import {sideSeed,personalEventFor,personalChoiceAvailable,personalEventById,fitsYear} from './personal-events.mjs';
 import {makeIdentity,generateGiven,generateSurname,seededRandom} from './names.mjs';
@@ -41,7 +42,7 @@ export function create(name,sex,region,wealth,identity=null){
  const stats={...newborn(),liens:40,reserve:wealth==='modeste'?25:65};
  if(identity){identity=makeIdentity(identity.givenName,identity.surname);if(!identity.surname||identity.name!==name.trim())throw Error('Identité invalide');}
  const runId=id();
- return {schema:3,id:runId,name:name.trim(),sex,region,wealth,year:START,age:0,ended:false,stats,journal:[],pending:[],objects:[],track:'enfance',actorId:'p0',family:initialFamily(name.trim(),sex,stats,identity,region,runId),assets:[],successions:[],sideStory:{seed:runId,entries:[]},relations:{seed:runId,entries:[]}};
+ return {schema:3,id:runId,name:name.trim(),sex,region,wealth,year:START,age:0,ended:false,stats,journal:[],pending:[],objects:[],track:'enfance',actorId:'p0',family:initialFamily(name.trim(),sex,stats,identity,region,runId),assets:[],successions:[],sideStory:{seed:runId,entries:[]},relations:{seed:runId,entries:[]},longStory:{records:[]}};
 }
 export function migrate(s){
  if(s?.schema===3){if(!validate(s))throw Error("Sauvegarde incompatible ou incomplète");return s}
@@ -170,7 +171,7 @@ function settleDeath(s,p,echoes){
    for(const h of heirs)a.shares[h.id]=(a.shares[h.id]||0)+share;
   }
   // Les souvenirs sans valeur comptable sont attribués dans un accord familial fictif.
-  inheritedObjects.forEach((o,i)=>{const h=heirs[i%heirs.length];o.transfers.push({year:s.year,from:p.id,to:h.id,kind:'heritage'});o.ownerId=h.id});
+  inheritedObjects.forEach((o,i)=>{const h=heirs[i%heirs.length];const transfer={year:s.year,from:p.id,to:h.id,kind:'heritage'};o.transfers.push(transfer);o.ownerId=h.id;registerTransmission(s,o,transfer)});
  }
  s.successions.push(record);
  s.pending=s.pending.filter(x=>x.actorId!==p.id);
@@ -200,7 +201,15 @@ export function choose(state,year,index,childGivenName){
   }
  }
  applyEstate(n,p,choice.estate,echoes);
- saveStats(n);progressChildren(n);
+ saveStats(n);
+ registerAnnual(n,event,choice);
+ echoes.push(...resolveLongStory(n,year,(target,delta)=>{
+  const prior={...target.stats,reserve:n.stats.reserve};
+  applyToPerson(n,target,delta);
+  const after={...target.stats,reserve:n.stats.reserve};
+  return Object.fromEntries(Object.keys(delta).map(k=>[k,after[k]-prior[k]]));
+ }));
+ progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
  if(choice.familyAction==='death'){nextActor=successors(n,p)[0];settleDeath(n,p,echoes);echoes.push('Le récit se poursuit avec '+nextActor.name+'.');}
@@ -221,7 +230,7 @@ export function resolvePersonalEvent(state,year,actorId,eventId,choiceIndex){
  const n=structuredClone(state),before={...n.stats};
  n.sideStory??={seed:sideSeed(state),entries:[]};
  if(choice){apply(n,choice.delta);saveStats(n)}
- n.sideStory.entries.push({year,actorId,eventId,choice:choiceIndex,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
+ const entry={year,actorId,eventId,choice:choiceIndex,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))};n.sideStory.entries.push(entry);registerPersonal(n,entry);
  return n;
 }
 export function switchPerson(s,personId){
@@ -233,7 +242,7 @@ export function canTransfer(s,o,p){return !!o&&living(activePerson(s))&&o.ownerI
 export function transferObject(s,objectId,toId){
  const n=structuredClone(s),o=n.objects.find(o=>o.id===objectId),p=person(n,toId);
  if(!canTransfer(n,o,p))throw Error("Transmission indisponible");
- o.transfers.push({year:n.year,from:o.ownerId,to:toId,kind:'don'});o.ownerId=toId;return n;
+ const transfer={year:n.year,from:o.ownerId,to:toId,kind:'don'};o.transfers.push(transfer);o.ownerId=toId;if(!n.ended)registerTransmission(n,o,transfer);return n;
 }
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
@@ -326,7 +335,7 @@ function validateV3(s){
    if(!r.objects.every(k=>s.objects.find(o=>o.id===k).transfers.some(t=>t.kind==='heritage'&&t.from===p.id&&t.year===r.year)))return false;
   }
  }
- return true;
+ return validateLongStory(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}
