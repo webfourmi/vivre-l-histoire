@@ -1,5 +1,8 @@
+import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from './portraits.mjs';
+import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
+import {generateIdentity,generateGiven,makeIdentity,nameSources} from './names.mjs';
 import {news} from './content.mjs';
-import {create,choose,available,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,personAge,canPlay,switchPerson,canTransfer,transferObject,LAST,careers,living,generationOf,partnerOf,estateSummary,formatMoney,requirementText,successionSource} from './engine.mjs';
+import {create,choose,available,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,personAge,canPlay,switchPerson,canTransfer,transferObject,LAST,careers,living,generationOf,partnerOf,estateSummary,formatMoney,requirementText,successionSource,childIdentity} from './engine.mjs';
 import {initPWA,pwaStatus,installPWA,activateUpdate} from './pwa.mjs';
 import {familyTreeSVG} from './family-svg.mjs';
 const main=document.querySelector('#app'),KEY='vivre-histoire-v01';
@@ -21,45 +24,113 @@ function link(p,url,text){let a=el('a','',text);a.href=url;a.target='_blank';a.r
 function downloadFile(name,body,type){const a=el('a');let blob=new Blob([body],{type});a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function safeName(s){return String(s).replace(/[^\p{L}\p{N}-]/gu,'-')}
 function download(s){downloadFile('vie-'+safeName(s.family.find(f=>f.id==='p0').name)+'-'+s.year+'.json',JSON.stringify(s,null,2),'application/json')}
-function nav(){let n=el('nav');n.setAttribute('aria-label','Navigation du jeu');for(const [v,t]of [['home','Accueil'],['game','Ma vie'],['journal','Journal'],['family','Famille'],['estate','Patrimoine'],['sources','Repères'],['settings','Installation']]){if(v==='home'||v==='sources'||v==='settings'||current())n.append(btn(t,()=>go(v),view===v?'active':''))}main.append(n)}
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='journal')journal();else if(view==='family')family();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings()}
+function portraitImage(person,year,variant='',family){
+ const picture=portraitFor(person,year,family);
+ if(!picture)return el('span','portrait',person.name[0]||'?');
+ const img=el('img','vintage-portrait'+(variant?' '+variant:''));img.src=picture.src;img.alt='Portrait illustratif de '+person.name+' · '+picture.label;
+ img.width=512;img.height=512;img.decoding='async';img.title=portraitNotice;if(variant!=='hero-portrait')img.loading='lazy';
+ img.addEventListener('error',()=>{if(img.isConnected){const fallback=el('span','portrait',person.name[0]||'?');fallback.setAttribute('aria-label','Portrait illustratif indisponible');img.replaceWith(fallback)}});
+ return img;
+}
+function portraitHistory(person,year,family){
+ const items=portraitTimeline(person,year,family);const d=el('details','portrait-history');
+ d.append(el('summary','','Portraits au fil du temps'));
+ const g=el('div','portrait-timeline');
+ for(const card of items){const figure=el('figure','portrait-milestone');const img=portraitImage(person,card.year,'',family);const cap=el('figcaption','',card.age===null?card.label:card.year+' · '+card.label);put(figure,img,cap);g.append(figure)}
+ d.append(g);para(d,portraitNotice,'muted');return d;
+}
+async function exportPortraitTree(r){
+ const root=r.family.find(f=>f.id==='p0');
+ const map=await collectPortraitData(r.family,r.year,async src=>{
+  const response=await fetch(src);if(!response.ok)throw Error('Image non disponible');
+  // PNG data URIs in SVG are more portable than WebP to desktop SVG readers.
+  const bitmap=await createImageBitmap(await response.blob());
+  try{const canvas=el('canvas');canvas.width=192;canvas.height=192;
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Conversion image indisponible');
+   ctx.drawImage(bitmap,0,0,192,192);return canvas.toDataURL('image/png');
+  }finally{bitmap.close?.()}
+ });
+ downloadFile('arbre-'+safeName(root.name)+'-'+r.year+'.svg',familyTreeSVG(r,map),'image/svg+xml');
+ if(map.size<r.family.length){notice='Certains portraits n’ont pas pu être incorporés. L’arbre reste disponible et les noms sont conservés.';render()}
+}
+function postcard(card,variant=''){
+ const f=el('figure','postcard'+(variant?' '+variant:'')),img=el('img');
+ img.src=card.src;img.alt=card.alt;img.width=768;img.height=512;img.decoding='async';if(variant!=='scene-card')img.loading='lazy';
+ const caption=el('figcaption');put(caption,el('strong','',card.title),el('span','postcard-origin',postcardNotice));
+ put(f,img,caption);return f;
+}
+function gallery(){
+ const p=section('Cartes postales');para(p,'Une France imaginaire, inspirée des photographies et cartes postales de 1884 à 1939. Ces scènes sont des reconstitutions, pas des archives.','muted');
+ const options=[['all','Toutes les cartes'],['paris','Paris'],['village','Campagne'],['famille','Souvenirs de famille']];
+ const filter=field(p,'Collection',select(options)),g=el('div','postcard-grid');p.append(g);
+ function fill(){g.replaceChildren();let cards=postcards.filter(c=>filter.value==='all'||c.region===filter.value).sort((a,b)=>a.year-b.year);for(const card of cards)g.append(postcard(card));}
+ filter.addEventListener('change',fill);fill();
+}
+function nav(){let n=el('nav');n.setAttribute('aria-label','Navigation du jeu');for(const [v,t]of [['home','Accueil'],['game','Ma vie'],['journal','Journal'],['family','Famille'],['estate','Patrimoine'],['sources','Repères'],['gallery','Cartes postales'],['settings','Installation']]){if(v==='home'||v==='sources'||v==='gallery'||v==='settings'||current())n.append(btn(t,()=>go(v),view===v?'active':''))}main.append(n)}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='journal')journal();else if(view==='family')family();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
 }
-function home(){let h=el('section','hero'),copy=el('div','copy'),img=el('img');img.src='illustration.svg';img.alt="Illustration originale, évocation de Paris et de la tour Eiffel.";put(copy,el('p','kicker','France · 1884'),el('h2','','Une vie à écrire'),el('p','','Tout commence avec ta naissance. Puis l’époque façonne les chemins qui s’offrent à toi.'));if(current())copy.append(btn('Reprendre ma vie',()=>go('game')));copy.append(btn('Installation et sauvegardes',()=>go('settings'),'hero-secondary'));put(h,copy,img);main.append(h);
-let s=section('Commencer une nouvelle vie'),form=el('form');let name=el('input');name.required=true;name.maxLength=40;name.value='Louise';field(form,'Prénom et nom (fictifs)',name);let g=el('div','grid');let sex=field(g,'Personnage',select([['f','Femme'],['m','Homme']])),region=field(g,'Lieu de naissance',select([['paris','Paris, quartier populaire'],['village','Village rural français']])),wealth=field(g,'Milieu familial',select([['modeste','Modeste'],['aise','Relativement à l’aise']]));form.append(g);para(form,'Naissance en 1884. Dans l’enfance, tu fais certains choix à travers les décisions de ta famille.','muted');let start=el('button','','Commencer');start.type='submit';form.append(start);form.addEventListener('submit',e=>{e.preventDefault();try{let r=create(name.value,sex.value,region.value,wealth.value);notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){notice=err.message;render()}});s.append(form);
+function home(){let h=el('section','hero'),copy=el('div','copy'),img=el('img');img.src=postcardFor(1884,'paris').src;img.alt=postcardFor(1884,'paris').alt;put(copy,el('p','kicker','France · 1884'),el('h2','','Une vie à écrire'),el('p','','Tout commence avec ta naissance. Puis l’époque façonne les chemins qui s’offrent à toi.'));if(current())copy.append(btn('Reprendre ma vie',()=>go('game')));copy.append(btn('Cartes postales',()=>go('gallery'),'hero-secondary'));copy.append(btn('Installation et sauvegardes',()=>go('settings'),'hero-secondary'));put(h,copy,img);main.append(h);
+let s=section('Commencer une nouvelle vie'),form=el('form'),g=el('div','grid');
+let sex=field(g,'Personnage',select([['f','Femme'],['m','Homme']])),region=field(g,'Lieu de naissance',select([['paris','Paris, quartier populaire'],['village','Village rural français']])),wealth=field(g,'Milieu familial',select([['modeste','Modeste'],['aise','Relativement à l’aise']]));
+form.append(g);
+let names=el('div','grid'),first=el('input'),last=el('input');
+first.required=last.required=true;first.maxLength=40;last.maxLength=24;
+field(names,'Prénom',first);field(names,'Nom de famille',last);form.append(names);
+function reroll(){const x=generateIdentity(sex.value,1884,region.value);first.value=x.givenName;last.value=x.surname}
+reroll();
+form.append(btn('Générer une autre identité d’époque',reroll,'secondary'));
+sex.addEventListener('change',reroll);region.addEventListener('change',()=>{reroll();const c=postcardFor(1884,region.value);img.src=c.src;img.alt=c.alt;});
+para(form,'Naissance en 1884. Les noms proposés sont des évocations, modifiables librement (40 caractères au total, nom de famille de 24 maximum). Dans l’enfance, certains choix passent par ta famille.','muted');
+let start=el('button','','Commencer');start.type='submit';form.append(start);
+let error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
+form.addEventListener('submit',e=>{e.preventDefault();try{let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=create(identity.name,sex.value,region.value,wealth.value,identity);notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
 let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · 1939':r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
 addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
 a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Trois chapitres, de 1884 à 1939. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
 }
 function game(){let r=current();if(!r){go('home');return}
-let p=section(),line=el('div','yearline'),who=el('div');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))));put(line,el('span','year',r.ended?String(LAST):String(r.year)),who);p.append(line);
+let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));put(line,el('span','year',r.ended?String(LAST):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line);
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
 if(r.age>=14){const row=el('div','row compact');put(row,el('span','tag','Activité : '+careers[activePerson(r).career]),btn('Voir mon patrimoine',()=>go('estate'),'secondary'));p.append(row)}
 if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=el('div','last');put(d,el('strong','','Conséquence · '+j.year+' · '+j.actorName),el('p','',j.reply));for(let e of j.echoes)para(d,e);const dif=Object.entries(j.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');p.append(d);}
 let g=el('div','stats');for(let [k,label]of Object.entries(labels)){let cell=el('div','stat');put(cell,el('strong','',String(r.stats[k])),el('span','',label));let b=el('div','bar'),i=el('i');i.style.width=r.stats[k]+'%';b.append(i);cell.append(b);g.append(cell)}p.append(g);para(p,'Indices de simulation de 0 à 100. Les réserves sont communes au foyer ; les autres indices sont personnels. Ils ne représentent pas des francs.','muted');
 if(r.ended){title(p,'Ton récit de 1884 à 1939 est écrit');para(p,'Les 56 décisions et les souvenirs de la lignée sont conservés. Le prochain chapitre poursuivra le calendrier en 1940. Tu peux encore consulter la famille et transmettre un souvenir.');put(p,el('div','row'));p.lastChild.append(btn('Lire mon album',()=>go('journal')),btn('Voir ma famille',()=>go('family'),'secondary'),btn('Exporter ma vie',()=>download(r),'secondary'));return}
 let e=currentEvent(r),n=news[r.year];if(n){let a=el('aside','historical');put(a,el('div','kicker','Repère historique vérifié'),el('h3','',n.title),el('p','',n.text));link(a,n.url,'Source historique');for(const ref of n.extra||[]){a.append(el('div','source-link'));link(a.lastChild,ref.url,ref.label)}p.append(a)}else{para(p,'Entre les grands événements, le quotidien de ton personnage se poursuit.','muted')}
-let sc=el('div','scene');put(sc,el('div','kicker','Ton histoire · fiction'),el('h2','',e.title),el('p','',e[r.region]));p.append(sc);
-function playChoice(i){const live=current();try{const next=choose(live,e.year,i);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
-e.choices.forEach((c,i)=>{const branch=['death','widow'].includes(c.familyAction);let b=btn('',()=>{if(branch){pendingDecision={year:r.year,index:i};render()}else playChoice(i)},'choice'+(branch?' branch':''));
+let sc=el('div','scene');put(sc,el('div','kicker','Ton histoire · fiction'),el('h2','',e.title),el('p','',e[r.region]));p.append(sc);const card=postcardFor(r.year,r.region);if(card)p.append(postcard(card,'scene-card'));
+function playChoice(i,givenName){const live=current();try{const next=choose(live,e.year,i,givenName);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
+e.choices.forEach((c,i)=>{const branch=['death','widow'].includes(c.familyAction);let b=btn('',()=>{if(branch||c.familyAction==='child'){pendingDecision={year:r.year,index:i,type:branch?'branch':'child'};render()}else playChoice(i)},'choice'+(branch?' branch':''));
  put(b,el('b','',String.fromCharCode(65+i)+'.'),document.createTextNode(c.label));let costs=Object.entries(c.min||{}).map(([k,v])=>labels[k]+' : '+v+' minimum');if(c.requires&&requirementText[c.requires])costs.push(requirementText[c.requires]);if(c.minAge)costs.push(c.minAge+' ans minimum');if(c.estate?.amount)costs.push((c.estate.kind==='earn'?'Épargne +':c.estate.kind==='buy'?'Achat ':c.estate.kind==='credit'?'Crédit ':'Remboursement jusqu’à ')+formatMoney(c.estate.amount));if(costs.length)b.append(el('small','',costs.join(' · ')));b.disabled=!available(r,c);p.append(b)});
-if(pendingDecision?.year===r.year){let a=el('div','branch-confirm');put(a,el('strong','','Confirmer cette branche de récit ?'),el('p','','Il s’agit d’un décès fictif, pas d’un choix de mourir du personnage. Cette branche sera enregistrée dans le carnet.'));let row=el('div','row');put(row,btn('Confirmer la branche',()=>playChoice(pendingDecision.index)),btn('Annuler',()=>{pendingDecision=null;render()},'secondary'));a.append(row);p.append(a)}
+if(pendingDecision?.year===r.year&&pendingDecision.type==='branch'){let a=el('div','branch-confirm');put(a,el('strong','','Confirmer cette branche de récit ?'),el('p','','Il s’agit d’un décès fictif, pas d’un choix de mourir du personnage. Cette branche sera enregistrée dans le carnet.'));let row=el('div','row');put(row,btn('Confirmer la branche',()=>playChoice(pendingDecision.index)),btn('Annuler',()=>{pendingDecision=null;render()},'secondary'));a.append(row);p.append(a)}
+if(pendingDecision?.year===r.year&&pendingDecision.type==='child'){
+ const candidate=childIdentity(r),panel=el('div','branch-confirm'),form=el('form'),given=el('input');
+ title(panel,'Choisir le prénom de l’enfant','h3');
+ para(panel,(candidate.sex==='f'?'Fille':'Garçon')+' · '+candidate.year+(candidate.surname?' · '+candidate.surname:' · patronyme non renseigné'));
+ given.required=true;given.maxLength=40;given.value=candidate.givenName;field(form,'Prénom',given);
+ form.append(btn('Autre prénom d’époque',()=>{given.value=generateGiven(candidate.sex,candidate.year,r.region)},'secondary'));
+ const error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
+ const row=el('div','row'),confirm=el('button','','Confirmer la naissance');confirm.type='submit';
+ put(row,confirm,btn('Annuler',()=>{pendingDecision=null;render()},'secondary'));form.append(row);
+ form.addEventListener('submit',event=>{event.preventDefault();const index=pendingDecision.index;try{childIdentity(r,given.value);playChoice(index,given.value)}catch(e){error.textContent=e.message;error.hidden=false}});
+ panel.append(form);p.append(panel);given.focus();
+}
 para(p,'Chaque décision est enregistrée automatiquement.','muted');if(r.family.some(f=>f.id!==r.actorId&&canPlay(r,f))){p.append(btn('Changer de personnage dans la famille',()=>go('family'),'secondary'));}}
-function journal(){let r=current();if(!r){go('home');return}let p=section('Album de la famille de '+r.family.find(f=>f.id==='p0').name);para(p,r.journal.length+(r.journal.length===1?' décision conservée. ':' décisions conservées. ')+'Les souvenirs de chaque génération restent accessibles.');if(!r.journal.length)para(p,'Ton histoire vient de commencer.');for(let j of r.journal.slice().reverse()){let d=el('article','entry');put(d,el('h3','',j.year+' · '+j.title),el('span','tag',j.actorName),el('p','',j.choice),el('p','muted',j.reply));for(let e of j.echoes)para(d,'Écho du passé : '+e,'muted');p.append(d)}let a=section('Objets et souvenirs');if(!r.objects.length)para(a,'Ton carnet ne contient encore aucun objet.');for(let o of r.objects){let d=el('article','entry');put(d,el('h3','',o.year+' · '+o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+''+r.family.find(f=>f.id===t.from).name+' à '+r.family.find(f=>f.id===t.to).name,'muted');a.append(d)}a.append(btn('Exporter cette famille en JSON',()=>download(r),'secondary'))}
+function journal(){let r=current();if(!r){go('home');return}let p=section('Album de la famille de '+r.family.find(f=>f.id==='p0').name);para(p,r.journal.length+(r.journal.length===1?' décision conservée. ':' décisions conservées. ')+'Les souvenirs de chaque génération restent accessibles.');if(!r.journal.length)para(p,'Ton histoire vient de commencer.');let cards=postcardAlbum(r.journal,r.region);if(cards.length){let cp=el('details','album-cards');put(cp,el('summary','','Cartes postales de ta vie ('+cards.length+')'));para(cp,'Une image d’ambiance par période traversée.','muted');let cg=el('div','postcard-grid');for(const card of cards)cg.append(postcard(card));cp.append(cg);p.append(cp);}for(let j of r.journal.slice().reverse()){let d=el('article','entry');const header=el('div','journal-portrait-row'),words=el('div');const actor=r.family.find(f=>f.id===j.actorId);if(actor)header.append(portraitImage(actor,j.year,'journal-portrait',r.family));put(words,el('h3','',j.year+' · '+j.title),el('span','tag',j.actorName));header.append(words);put(d,header,el('p','',j.choice),el('p','muted',j.reply));for(let e of j.echoes)para(d,'Écho du passé : '+e,'muted');p.append(d)}let a=section('Objets et souvenirs');if(!r.objects.length)para(a,'Ton carnet ne contient encore aucun objet.');for(let o of r.objects){let d=el('article','entry');put(d,el('h3','',o.year+' · '+o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+''+r.family.find(f=>f.id===t.from).name+' à '+r.family.find(f=>f.id===t.to).name,'muted');a.append(d)}a.append(btn('Exporter cette famille en JSON',()=>download(r),'secondary'))}
 const roleLabel=f=>f.role==='Fondateur'?(f.sex==='f'?'Fondatrice':'Fondateur'):f.role==='Conjoint'?(f.sex==='f'?'Conjointe':'Conjoint'):f.role;
 function updateFamily(next){notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))render();else render()}
 function family(){
  let r=current();if(!r){go('home');return}
  let p=section('Carnet de famille'),root=r.family.find(f=>f.id==='p0');
  para(p,(r.ended?'Prochaine année du foyer : ':'Année du foyer : ')+r.year+' · Les âges affichés suivent le calendrier de la partie.','muted');
- p.append(btn('Exporter l’arbre en SVG',()=>downloadFile('arbre-'+safeName(root.name)+'-'+r.year+'.svg',familyTreeSVG(r),'image/svg+xml'),'secondary'));
+ para(p,portraitNotice+' Les dates de naissance inconnues ne sont pas inventées.','muted');
+ p.append(btn('Exporter l’arbre en SVG',()=>exportPortraitTree(r),'secondary'));
  const generation=(heading,people)=>{
   title(p,heading,'h3');let g=el('div','family generation');
   for(const f of people){
    let a=el('article','person'+(f.id===r.actorId?' you':'')+(!living(f)?' deceased':''));
-   const age=personAge(r,f);put(a,el('span','portrait',f.name[0]||'?'),el('strong','',f.name),el('div','muted',roleLabel(f)+(age!==null?' · '+age+' ans':'')));
+   const age=personAge(r,f);put(a,portraitImage(f,r.year,'family-portrait',r.family),el('strong','',f.name),el('div','muted',roleLabel(f)+(age!==null?' · '+age+' ans':'')));
    if(f.id===r.actorId)a.append(el('span','tag playing','Personnage joué'));
    if(f.birthYear!==null)para(a,'Né'+(f.sex==='f'?'e':'')+' en '+f.birthYear,'muted');
    if(!living(f))para(a,'Décès en '+f.deathYear+' (fiction)','muted');
@@ -69,6 +140,7 @@ function family(){
    if(f.stats){const t=el('div','person-skills');put(t,el('span','','Instruction : '+f.stats.savoir),el('span','','Savoir-faire : '+f.stats.habilete));a.append(t);if(age>=14)para(a,'Activité : '+careers[f.career],'muted')}
    if(f.id!==r.actorId&&canPlay(r,f))a.append(btn('Suivre '+f.name,()=>{try{const next=switchPerson(current(),f.id);notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))go('game');else render()}catch(e){notice=e.message;render()}},'secondary'));
    else if(f.role==='Enfant'&&living(f)&&!canPlay(r,f))para(a,'Jouable à 6 ans','muted');
+   a.append(portraitHistory(f,r.year,r.family));
    g.append(a)
   }p.append(g);
  };
@@ -122,7 +194,7 @@ function settings(){
  if(invalidRaw!==null)a.append(btn('Exporter les anciennes données sans validation',()=>downloadFile('vivre-histoire-recuperation.json',invalidRaw,'application/json'),'secondary'));
  try{for(const v of [1,2]){const raw=localStorage.getItem(KEY+'-backup-v'+v);if(raw)a.append(btn('Exporter la copie locale V0.'+v,()=>{const data=JSON.parse(raw);downloadFile('vivre-histoire-copie-v0'+v+'.json',JSON.stringify({format:'vivre-histoire-backup',version:1,runs:data.runs},null,2),'application/json')},'secondary'))}}catch{}
 }
-function sources(){let p=section('Repères historiques');para(p,'Les faits datés sont documentés. Les personnages, leurs dialogues et les indices de simulation sont des inventions. La V0.3 ajoute un patrimoine en unités de jeu et un cas de succession simplifié, sans économie historique chiffrée ni simulation exhaustive du droit. Les situations militaires et les décès individuels sont des fictions.');for(const [year,n]of Object.entries(news)){let d=el('article','entry');put(d,el('h3','',year+' · '+n.title),el('p','',n.text));link(d,n.url,'Consulter la référence');for(const ref of n.extra||[]){d.append(el('div','source-link'));link(d.lastChild,ref.url,ref.label)}p.append(d)}para(p,'Illustration originale de l’interface : évocation graphique, pas une archive.');}
+function sources(){let p=section('Repères historiques');para(p,'Les faits datés sont documentés. Les personnages, leurs dialogues et les indices de simulation sont des inventions. La V0.3 ajoute un patrimoine en unités de jeu et un cas de succession simplifié, sans économie historique chiffrée ni simulation exhaustive du droit. Les situations militaires et les décès individuels sont des fictions.');for(const [year,n]of Object.entries(news)){let d=el('article','entry');put(d,el('h3','',year+' · '+n.title),el('p','',n.text));link(d,n.url,'Consulter la référence');for(const ref of n.extra||[]){d.append(el('div','source-link'));link(d.lastChild,ref.url,ref.label)}p.append(d)}title(p,'Noms d’époque','h3');para(p,'Le générateur emploie une liste éditoriale de prénoms par génération et de patronymes. Elle ne reproduit pas les fréquences statistiques. Les patronymes des nouveaux enfants suivent celui du père dans le modèle simplifié ; les noms déjà enregistrés restent intacts.');link(p,nameSources.given,'Insee — fichier des prénoms (depuis 1900)');p.append(el('div','source-link'));link(p.lastChild,nameSources.surnames,'Insee — fichier des noms (depuis 1891)');p.append(el('div','source-link'));link(p.lastChild,nameSources.archives,'Archives de Paris — tables décennales');para(p,'Cartes postales : illustrations originales générées pour le jeu, inspirées de la photographie d’époque. Ni archives authentiques ni portraits des personnages réels. Les portraits individuels utilisent quatre visages illustratifs stables, déclinés en six âges.');}
 render();
 
 initPWA(()=>{if(view==='settings')render()});
