@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "id": "fixture-v01-complete",
+  "name": "Louise Test",
+  "sex": "f",
+  "region": "paris",
+  "wealth": "aise",
+  "year": 1906,
+  "age": 22,
+  "ended": true,
+  "stats": {
+    "sante": 72,
+    "energie": 69,
+    "bienetre": 75,
+    "reserve": 44,
+    "savoir": 100,
+    "habilete": 7,
+    "liens": 100,
+    "reputation": 8
+  },
+  "journal": [
+    {
+      "year": 1884,
+      "title": "Le premier souffle",
+      "choice": "La famille tisse un réseau d'entraide",
+      "reply": "Une voisine promet d'aider quand les journées seront difficiles.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 9,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1885,
+      "title": "Les premières nuits",
+      "choice": "Accepter son aide",
+      "reply": "Les parents retrouvent un peu de repos.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 7,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 5,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1886,
+      "title": "Les premiers mots",
+      "choice": "Lire des images avec un proche",
+      "reply": "Une habitude se crée autour des histoires.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 7,
+        "habilete": 0,
+        "liens": 4,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1887,
+      "title": "Un hiver difficile",
+      "choice": "Organiser l'entraide avec les proches",
+      "reply": "Les repas et les tâches sont mieux répartis.",
+      "echoes": [
+        "La voisine tient sa promesse : ta famille trouve un soutien."
+      ],
+      "changes": {
+        "sante": 7,
+        "energie": 4,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 9,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1888,
+      "title": "Le monde à portée de main",
+      "choice": "Classer et compter les objets",
+      "reply": "Tu découvres le plaisir des régularités.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 6,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1889,
+      "title": "Une tour dans les conversations",
+      "choice": "Demander à un adulte de t'expliquer la tour",
+      "reply": "Tu gardes un croquis de la tour dans ton carnet.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 7,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1890,
+      "title": "L'âge d'apprendre",
+      "choice": "Lire à voix haute dès que possible",
+      "reply": "Les lettres deviennent familières.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 9,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1891,
+      "title": "La craie et le cahier",
+      "choice": "Reprendre les leçons difficiles",
+      "reply": "L'effort apporte ses fruits.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": -3,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 8,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1892,
+      "title": "Les mains qui travaillent",
+      "choice": "Poser des questions sur les métiers",
+      "reply": "Le monde du travail devient moins mystérieux.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 5,
+        "habilete": 3,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1893,
+      "title": "Une amitié",
+      "choice": "L'inviter à jouer",
+      "reply": "Une amitié commence.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 9,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1894,
+      "title": "Le goût des livres",
+      "choice": "Demander de l'aide pour le lire",
+      "reply": "La patience fait progresser ta lecture.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 8,
+        "habilete": 0,
+        "liens": 3,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1895,
+      "title": "Les images qui bougent",
+      "choice": "Imaginer comment fonctionne la machine",
+      "reply": "Tu dessines un mécanisme imaginaire.",
+      "echoes": [
+        "Ta pratique de la lecture facilite l'accès aux journaux."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 13,
+        "habilete": 4,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1896,
+      "title": "Apprendre à choisir",
+      "choice": "Approfondir la lecture et le calcul",
+      "reply": "Tu développes une base solide.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 9,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1897,
+      "title": "Après les années d'instruction obligatoire",
+      "choice": "Chercher un moyen de poursuivre les études",
+      "reply": "Un adulte soutient ta démarche. La famille fait un effort.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": -8,
+        "savoir": 10,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1898,
+      "title": "Le risque du travail",
+      "choice": "Aider la famille avec ton temps",
+      "reply": "L'entraide est appréciée.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": -4,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 8,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1899,
+      "title": "Une chance discrète",
+      "choice": "Préparer tes questions et aller à la rencontre",
+      "reply": "Tu trouves un soutien possible.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 4,
+        "habilete": 0,
+        "liens": 8,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1900,
+      "title": "La grande exposition",
+      "choice": "Consacrer une part de tes réserves à cette découverte",
+      "reply": "Tu explores l'exposition ou ses comptes rendus illustrés avec un proche.",
+      "echoes": [
+        "Cette amitié d'enfance t'apporte un contact précieux."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 8,
+        "reserve": -8,
+        "savoir": 9,
+        "habilete": 0,
+        "liens": 5,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1901,
+      "title": "S'associer",
+      "choice": "Contribuer à un cercle de lecture",
+      "reply": "Des rencontres ouvrent de nouvelles perspectives.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 5,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1902,
+      "title": "Faire ses premiers pas",
+      "choice": "Approfondir une formation",
+      "reply": "Tu consacres une partie de tes ressources et du temps à apprendre.",
+      "echoes": [
+        "La personne rencontrée en 1899 recommande ton sérieux."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": -5,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 8
+      }
+    },
+    {
+      "year": 1903,
+      "title": "Une lettre à conserver",
+      "choice": "Répondre et entretenir la correspondance",
+      "reply": "Les nouvelles circuleront encore longtemps.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1904,
+      "title": "À vingt ans",
+      "choice": "Prendre le temps de cultiver une relation",
+      "reply": "Une confiance réciproque commence.",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 6,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1905,
+      "title": "Un nouveau chapitre",
+      "choice": "Écouter plusieurs points de vue sans te précipiter",
+      "reply": "Tu notes les différences entre faits, convictions et témoignages.",
+      "echoes": [
+        "La correspondance te rappelle que tu n'es pas seul."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 6,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    }
+  ],
+  "pending": [],
+  "objects": [
+    {
+      "year": 1889,
+      "label": "Croquis de la tour Eiffel"
+    },
+    {
+      "year": 1895,
+      "label": "Dessin d'une machine à images"
+    },
+    {
+      "year": 1900,
+      "label": "Souvenir illustré de l'Exposition"
+    },
+    {
+      "year": 1903,
+      "label": "Lettre de 1903"
+    }
+  ],
+  "track": "etudes",
+  "family": [
+    {
+      "id": "p1",
+      "name": "Jeanne",
+      "role": "Mère"
+    },
+    {
+      "id": "p2",
+      "name": "Émile",
+      "role": "Père"
+    },
+    {
+      "id": "p0",
+      "name": "Louise Test",
+      "role": "Toi"
+    }
+  ]
+}

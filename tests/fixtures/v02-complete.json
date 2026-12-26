@@ -1,0 +1,896 @@
+{
+  "schema": 2,
+  "id": "fixture-v02-complete",
+  "name": "Jeanne",
+  "sex": "f",
+  "region": "paris",
+  "wealth": "aise",
+  "year": 1919,
+  "age": 10,
+  "ended": true,
+  "stats": {
+    "sante": 65,
+    "energie": 65,
+    "bienetre": 55,
+    "savoir": 35,
+    "habilete": 0,
+    "liens": 52,
+    "reputation": 0,
+    "reserve": 42
+  },
+  "journal": [
+    {
+      "year": 1884,
+      "title": "Le premier souffle",
+      "choice": "La famille tisse un réseau d'entraide",
+      "reply": "Une voisine promet d'aider quand les journées seront difficiles.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 9,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1885,
+      "title": "Les premières nuits",
+      "choice": "Accepter son aide",
+      "reply": "Les parents retrouvent un peu de repos.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 7,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 5,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1886,
+      "title": "Les premiers mots",
+      "choice": "Lire des images avec un proche",
+      "reply": "Une habitude se crée autour des histoires.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 7,
+        "habilete": 0,
+        "liens": 4,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1887,
+      "title": "Un hiver difficile",
+      "choice": "Organiser l'entraide avec les proches",
+      "reply": "Les repas et les tâches sont mieux répartis.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [
+        "La voisine tient sa promesse : ta famille trouve un soutien."
+      ],
+      "changes": {
+        "sante": 7,
+        "energie": 4,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 9,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1888,
+      "title": "Le monde à portée de main",
+      "choice": "Classer et compter les objets",
+      "reply": "Tu découvres le plaisir des régularités.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 6,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1889,
+      "title": "Une tour dans les conversations",
+      "choice": "Demander à un adulte de t'expliquer la tour",
+      "reply": "Tu gardes un croquis de la tour dans ton carnet.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 7,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1890,
+      "title": "L'âge d'apprendre",
+      "choice": "Lire à voix haute dès que possible",
+      "reply": "Les lettres deviennent familières.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 9,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1891,
+      "title": "La craie et le cahier",
+      "choice": "Reprendre les leçons difficiles",
+      "reply": "L'effort apporte ses fruits.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": -3,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 8,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1892,
+      "title": "Les mains qui travaillent",
+      "choice": "Poser des questions sur les métiers",
+      "reply": "Le monde du travail devient moins mystérieux.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 5,
+        "habilete": 3,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1893,
+      "title": "Une amitié",
+      "choice": "L'inviter à jouer",
+      "reply": "Une amitié commence.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 9,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1894,
+      "title": "Le goût des livres",
+      "choice": "Demander de l'aide pour le lire",
+      "reply": "La patience fait progresser ta lecture.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 8,
+        "habilete": 0,
+        "liens": 3,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1895,
+      "title": "Les images qui bougent",
+      "choice": "Imaginer comment fonctionne la machine",
+      "reply": "Tu dessines un mécanisme imaginaire.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [
+        "Ta pratique de la lecture facilite l'accès aux journaux."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 13,
+        "habilete": 4,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1896,
+      "title": "Apprendre à choisir",
+      "choice": "Approfondir la lecture et le calcul",
+      "reply": "Tu développes une base solide.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 9,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1897,
+      "title": "Après les années d'instruction obligatoire",
+      "choice": "Chercher un moyen de poursuivre les études",
+      "reply": "Un adulte soutient ta démarche. La famille fait un effort.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": -8,
+        "savoir": 10,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1898,
+      "title": "Le risque du travail",
+      "choice": "Aider la famille avec ton temps",
+      "reply": "L'entraide est appréciée.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": -4,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 8,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1899,
+      "title": "Une chance discrète",
+      "choice": "Préparer tes questions et aller à la rencontre",
+      "reply": "Tu trouves un soutien possible.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 4,
+        "habilete": 0,
+        "liens": 8,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1900,
+      "title": "La grande exposition",
+      "choice": "Consacrer une part de tes réserves à cette découverte",
+      "reply": "Tu explores l'exposition ou ses comptes rendus illustrés avec un proche.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [
+        "Cette amitié d'enfance t'apporte un contact précieux."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 8,
+        "reserve": -8,
+        "savoir": 9,
+        "habilete": 0,
+        "liens": 5,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1901,
+      "title": "S'associer",
+      "choice": "Contribuer à un cercle de lecture",
+      "reply": "Des rencontres ouvrent de nouvelles perspectives.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 5,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1902,
+      "title": "Faire ses premiers pas",
+      "choice": "Approfondir une formation",
+      "reply": "Tu consacres une partie de tes ressources et du temps à apprendre.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [
+        "La personne rencontrée en 1899 recommande ton sérieux."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": -5,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 8
+      }
+    },
+    {
+      "year": 1903,
+      "title": "Une lettre à conserver",
+      "choice": "Répondre et entretenir la correspondance",
+      "reply": "Les nouvelles circuleront encore longtemps.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1904,
+      "title": "À vingt ans",
+      "choice": "Prendre le temps de cultiver une relation",
+      "reply": "Une confiance réciproque commence.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 6,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1905,
+      "title": "Un nouveau chapitre",
+      "choice": "Écouter plusieurs points de vue sans te précipiter",
+      "reply": "Tu notes les différences entre faits, convictions et témoignages.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [
+        "La correspondance te rappelle que tu n'es pas seul."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 6,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1906,
+      "title": "Prendre sa place",
+      "choice": "Consolider une activité et des revenus",
+      "reply": "Tu construis une situation plus stable.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": -5,
+        "bienetre": 0,
+        "reserve": 12,
+        "savoir": 0,
+        "habilete": 6,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1907,
+      "title": "Une maison à partager",
+      "choice": "Fonder un foyer avec cette personne",
+      "reply": "Vous choisissez de vous marier dans ce récit fictif, en tenant compte des contraintes de l'époque.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 6,
+        "reserve": -4,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1908,
+      "title": "Un nouveau départ",
+      "choice": "Accueillir un enfant dans votre foyer",
+      "reply": "Un enfant naîtra l'année prochaine ; sa vie sera suivie dans le carnet.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 5,
+        "reserve": -8,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1909,
+      "title": "Les traces du quotidien",
+      "choice": "Ouvrir un carnet de famille",
+      "reply": "Tu notes les noms, lieux et souvenirs pour ceux qui viendront après toi.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1910,
+      "title": "Faire face aux imprévus",
+      "choice": "Organiser l'entraide avec le voisinage",
+      "reply": "Des services et des nouvelles circulent entre les foyers.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": -4,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 4
+      }
+    },
+    {
+      "year": 1911,
+      "title": "La famille s'agrandit ?",
+      "choice": "Accueillir un enfant dans votre foyer",
+      "reply": "Une naissance est attendue l'année prochaine.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 4,
+        "reserve": -7,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1912,
+      "title": "Ce que l'on peut apprendre",
+      "choice": "Transmettre un savoir à tes enfants",
+      "reply": "Tu leur consacres du temps à leur niveau, sans leur transmettre automatiquement ton métier.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [
+        "Jeanne apprend un geste ou une notion avec toi, à son niveau.",
+        "Paul apprend un geste ou une notion avec toi, à son niveau."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": -4,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1913,
+      "title": "Les inquiétudes de l'époque",
+      "choice": "Conserver une petite marge pour le foyer",
+      "reply": "Tu évites de prendre de nouveaux engagements coûteux.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 10,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1914,
+      "title": "Les foyers séparés",
+      "choice": "Entretenir la correspondance avec les proches",
+      "reply": "Des lettres aident à maintenir un lien malgré l'incertitude.",
+      "actorId": "p0",
+      "actorName": "Louise V2",
+      "echoes": [
+        "Dans cette trajectoire fictive, la mobilisation d’un proche perturbe les ressources du foyer."
+      ],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 4,
+        "reserve": -5,
+        "savoir": 0,
+        "habilete": 0,
+        "liens": 0,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1915,
+      "title": "Une lettre attendue",
+      "choice": "Écouter les récits et travailler tes leçons",
+      "reply": "Tu construis ton instruction et conserves une trace du monde de ton enfance.",
+      "actorId": "child-1909",
+      "actorName": "Jeanne",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 8,
+        "habilete": 0,
+        "liens": 3,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1916,
+      "title": "Les leçons malgré l'attente",
+      "choice": "Écouter les récits et travailler tes leçons",
+      "reply": "Tu construis ton instruction et conserves une trace du monde de ton enfance.",
+      "actorId": "child-1909",
+      "actorName": "Jeanne",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 8,
+        "habilete": 0,
+        "liens": 3,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1917,
+      "title": "Grandir en temps de guerre",
+      "choice": "Écouter les récits et travailler tes leçons",
+      "reply": "Tu construis ton instruction et conserves une trace du monde de ton enfance.",
+      "actorId": "child-1909",
+      "actorName": "Jeanne",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 8,
+        "habilete": 0,
+        "liens": 3,
+        "reputation": 0
+      }
+    },
+    {
+      "year": 1918,
+      "title": "Les cloches de novembre",
+      "choice": "Écouter les récits et travailler tes leçons",
+      "reply": "Tu construis ton instruction et conserves une trace du monde de ton enfance.",
+      "actorId": "child-1909",
+      "actorName": "Jeanne",
+      "echoes": [],
+      "changes": {
+        "sante": 0,
+        "energie": 0,
+        "bienetre": 0,
+        "reserve": 0,
+        "savoir": 8,
+        "habilete": 0,
+        "liens": 3,
+        "reputation": 0
+      }
+    }
+  ],
+  "pending": [],
+  "objects": [
+    {
+      "id": "o-1889-0",
+      "year": 1889,
+      "label": "Croquis de la tour Eiffel",
+      "originId": "p0",
+      "ownerId": "child-1909",
+      "transfers": [
+        {
+          "year": 1915,
+          "from": "p0",
+          "to": "child-1909"
+        }
+      ]
+    },
+    {
+      "id": "o-1895-1",
+      "year": 1895,
+      "label": "Dessin d'une machine à images",
+      "originId": "p0",
+      "ownerId": "p0",
+      "transfers": []
+    },
+    {
+      "id": "o-1900-2",
+      "year": 1900,
+      "label": "Souvenir illustré de l'Exposition",
+      "originId": "p0",
+      "ownerId": "p0",
+      "transfers": []
+    },
+    {
+      "id": "o-1903-3",
+      "year": 1903,
+      "label": "Lettre de 1903",
+      "originId": "p0",
+      "ownerId": "p0",
+      "transfers": []
+    },
+    {
+      "id": "o-1909-4",
+      "year": 1909,
+      "label": "Carnet de famille de 1909",
+      "originId": "p0",
+      "ownerId": "p0",
+      "transfers": []
+    },
+    {
+      "id": "o-1914-5",
+      "year": 1914,
+      "label": "Lettre familiale de 1914",
+      "originId": "p0",
+      "ownerId": "p0",
+      "transfers": []
+    },
+    {
+      "id": "o-1915-6",
+      "year": 1915,
+      "label": "Page du carnet d'enfant de 1915",
+      "originId": "child-1909",
+      "ownerId": "child-1909",
+      "transfers": []
+    },
+    {
+      "id": "o-1916-7",
+      "year": 1916,
+      "label": "Page du carnet d'enfant de 1916",
+      "originId": "child-1909",
+      "ownerId": "child-1909",
+      "transfers": []
+    },
+    {
+      "id": "o-1917-8",
+      "year": 1917,
+      "label": "Page du carnet d'enfant de 1917",
+      "originId": "child-1909",
+      "ownerId": "child-1909",
+      "transfers": []
+    },
+    {
+      "id": "o-1918-9",
+      "year": 1918,
+      "label": "Page du carnet d'enfant de 1918",
+      "originId": "child-1909",
+      "ownerId": "child-1909",
+      "transfers": []
+    }
+  ],
+  "track": "enfance",
+  "actorId": "child-1909",
+  "family": [
+    {
+      "id": "p1",
+      "name": "Jeanne",
+      "role": "Mère",
+      "birthYear": null,
+      "sex": "f",
+      "parents": [],
+      "stats": null,
+      "track": null,
+      "war": null
+    },
+    {
+      "id": "p2",
+      "name": "Émile",
+      "role": "Père",
+      "birthYear": null,
+      "sex": "m",
+      "parents": [],
+      "stats": null,
+      "track": null,
+      "war": null
+    },
+    {
+      "id": "p0",
+      "name": "Louise V2",
+      "role": "Fondateur",
+      "birthYear": 1884,
+      "sex": "f",
+      "parents": [
+        "p1",
+        "p2"
+      ],
+      "stats": {
+        "sante": 72,
+        "energie": 56,
+        "bienetre": 94,
+        "savoir": 100,
+        "habilete": 13,
+        "liens": 100,
+        "reputation": 12
+      },
+      "track": "atelier",
+      "war": null
+    },
+    {
+      "id": "spouse",
+      "name": "Henri",
+      "role": "Conjoint",
+      "birthYear": 1885,
+      "sex": "m",
+      "parents": [],
+      "stats": null,
+      "track": null,
+      "war": "retour-attendu",
+      "joinedYear": 1907
+    },
+    {
+      "id": "child-1909",
+      "name": "Jeanne",
+      "role": "Enfant",
+      "birthYear": 1909,
+      "sex": "f",
+      "parents": [
+        "p0",
+        "spouse"
+      ],
+      "stats": {
+        "sante": 65,
+        "energie": 65,
+        "bienetre": 55,
+        "savoir": 35,
+        "habilete": 0,
+        "liens": 52,
+        "reputation": 0
+      },
+      "track": "enfance",
+      "war": null
+    },
+    {
+      "id": "child-1912",
+      "name": "Paul",
+      "role": "Enfant",
+      "birthYear": 1912,
+      "sex": "m",
+      "parents": [
+        "p0",
+        "spouse"
+      ],
+      "stats": {
+        "sante": 65,
+        "energie": 65,
+        "bienetre": 55,
+        "savoir": 6,
+        "habilete": 0,
+        "liens": 41,
+        "reputation": 0
+      },
+      "track": "enfance",
+      "war": null
+    }
+  ]
+}

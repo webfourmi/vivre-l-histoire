@@ -1,0 +1,7 @@
+# V0.3.2 — version GitHub Pages
+26/12/2026. Base V0.3.1, commit Site eacafcb1fb4a4bb4cc12c9e13cd5c525aefddafe.
+Phase 1 (complexité moyenne, Sol moyen) : adaptation à un sous-dossier GitHub Pages, cache isolé des autres PWA, interface de transfert JSON et fonctionnement public sans authentification ChatGPT. Aucun fichier de sauvegarde réel ni code d'accès. Tests de migration sur fixtures de recette fictives uniquement.
+Phase 2 (complexité moyenne, Sol moyen) : publier sur GitHub Pages depuis main:/docs, vérifier l'URL HTTPS et le manifeste.
+Point de reprise : activer Pages et valider sur téléphone, importer une sauvegarde JSON si souhaité. V0.4 (1940–1945) uniquement après accord.
+Phase 2 bloquée : dépôt public créé à https://github.com/webfourmi/vivre-l-histoire, branche main et docs/.nojekyll existent (commit b9e19c046dc27b0636d8b187ef25cb8a17f9b9a2). Le connecteur GitHub a renvoyé 403 pour l'écriture (blobs et fichier) ; le transfert via navigateur a échoué. Vérification : docs/index.html absent. Les 37 tests locaux passent. Reprise exacte : autoriser le connecteur GitHub pour ce dépôt uniquement, transférer fichiers et tests (aucun fichier joueur), créer le commit, activer Pages main:/docs, vérifier l'URL HTTPS et l'installation Android. Ne modifier aucun autre dépôt.
+Accès rétabli après ajout de ce dépôt uniquement à l'installation GitHub du connecteur. 37/37 tests relancés. Phase suivante : commit des sources, activation de Pages et vérification de la publication.

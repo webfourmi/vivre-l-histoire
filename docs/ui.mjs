@@ -1,0 +1,128 @@
+import {news} from './content.mjs';
+import {create,choose,available,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,personAge,canPlay,switchPerson,canTransfer,transferObject,LAST,careers,living,generationOf,partnerOf,estateSummary,formatMoney,requirementText,successionSource} from './engine.mjs';
+import {initPWA,pwaStatus,installPWA,activateUpdate} from './pwa.mjs';
+import {familyTreeSVG} from './family-svg.mjs';
+const main=document.querySelector('#app'),KEY='vivre-histoire-v01';
+let runs=[],active=null,view='home',notice='',lastOutcome=false,invalidRaw=null,legacyRaw=null,legacyVersions=[],pendingDecision=null;
+function load(){try{const raw=localStorage.getItem(KEY);const r=JSON.parse(raw||'null');if(r!==null){if(!Array.isArray(r.runs))throw Error();runs=r.runs.map(migrate);active=runs.some(x=>x.id===r.active)?r.active:null;legacyVersions=[...new Set(r.runs.filter(x=>x.schema<3).map(x=>x.schema))];if(legacyVersions.length)legacyRaw=raw;}}catch{try{invalidRaw=localStorage.getItem(KEY)}catch{};notice="Sauvegarde inaccessible ou illisible. Elle n’a pas été modifiée."}}
+load();
+function save(next,nextActive){try{if(invalidRaw!==null){localStorage.setItem(KEY+'-recovery',invalidRaw);invalidRaw=null;}if(legacyRaw!==null){for(const v of legacyVersions)if(localStorage.getItem(KEY+'-backup-v'+v)===null)localStorage.setItem(KEY+'-backup-v'+v,legacyRaw);legacyRaw=null;}localStorage.setItem(KEY,JSON.stringify({runs:next,active:nextActive}));runs=next;active=nextActive;return true}catch{notice="Impossible d’enregistrer sur cet appareil. Tes données précédentes restent intactes.";return false}}
+function el(tag,cl,txt){let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e}
+function put(p,...items){p.append(...items);return p}
+function btn(txt,fn,cl=''){let b=el('button',cl,txt);b.type='button';b.addEventListener('click',fn);return b}
+function title(p,t,lev='h2'){p.append(el(lev,'',t));return p}
+function section(t){let p=el('section','paper');if(t)title(p,t);main.append(p);return p}
+function para(p,t,cl=''){p.append(el('p',cl,t))}
+function current(){return runs.find(r=>r.id===active)}
+function go(v){view=v;lastOutcome=false;pendingDecision=null;render();window.scrollTo(0,0)}
+function field(form,label,control){let w=el('label','field');put(w,el('span','',label),control);form.append(w);return control}
+function select(items){let s=el('select');for(const [v,t] of items){let o=el('option','',t);o.value=v;s.append(o)}return s}
+function link(p,url,text){let a=el('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}
+function downloadFile(name,body,type){const a=el('a');let blob=new Blob([body],{type});a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function safeName(s){return String(s).replace(/[^\p{L}\p{N}-]/gu,'-')}
+function download(s){downloadFile('vie-'+safeName(s.family.find(f=>f.id==='p0').name)+'-'+s.year+'.json',JSON.stringify(s,null,2),'application/json')}
+function nav(){let n=el('nav');n.setAttribute('aria-label','Navigation du jeu');for(const [v,t]of [['home','Accueil'],['game','Ma vie'],['journal','Journal'],['family','Famille'],['estate','Patrimoine'],['sources','Repères'],['settings','Installation']]){if(v==='home'||v==='sources'||v==='settings'||current())n.append(btn(t,()=>go(v),view===v?'active':''))}main.append(n)}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='journal')journal();else if(view==='family')family();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings()}
+function addImport(container,label='Importer une sauvegarde JSON'){
+ let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
+ inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
+}
+function home(){let h=el('section','hero'),copy=el('div','copy'),img=el('img');img.src='illustration.svg';img.alt="Illustration originale, évocation de Paris et de la tour Eiffel.";put(copy,el('p','kicker','France · 1884'),el('h2','','Une vie à écrire'),el('p','','Tout commence avec ta naissance. Puis l’époque façonne les chemins qui s’offrent à toi.'));if(current())copy.append(btn('Reprendre ma vie',()=>go('game')));copy.append(btn('Installation et sauvegardes',()=>go('settings'),'hero-secondary'));put(h,copy,img);main.append(h);
+let s=section('Commencer une nouvelle vie'),form=el('form');let name=el('input');name.required=true;name.maxLength=40;name.value='Louise';field(form,'Prénom et nom (fictifs)',name);let g=el('div','grid');let sex=field(g,'Personnage',select([['f','Femme'],['m','Homme']])),region=field(g,'Lieu de naissance',select([['paris','Paris, quartier populaire'],['village','Village rural français']])),wealth=field(g,'Milieu familial',select([['modeste','Modeste'],['aise','Relativement à l’aise']]));form.append(g);para(form,'Naissance en 1884. Dans l’enfance, tu fais certains choix à travers les décisions de ta famille.','muted');let start=el('button','','Commencer');start.type='submit';form.append(start);form.addEventListener('submit',e=>{e.preventDefault();try{let r=create(name.value,sex.value,region.value,wealth.value);notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){notice=err.message;render()}});s.append(form);
+let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · 1939':r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
+addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
+a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Trois chapitres, de 1884 à 1939. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
+}
+function game(){let r=current();if(!r){go('home');return}
+let p=section(),line=el('div','yearline'),who=el('div');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))));put(line,el('span','year',r.ended?String(LAST):String(r.year)),who);p.append(line);
+if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
+if(r.age>=14){const row=el('div','row compact');put(row,el('span','tag','Activité : '+careers[activePerson(r).career]),btn('Voir mon patrimoine',()=>go('estate'),'secondary'));p.append(row)}
+if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=el('div','last');put(d,el('strong','','Conséquence · '+j.year+' · '+j.actorName),el('p','',j.reply));for(let e of j.echoes)para(d,e);const dif=Object.entries(j.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');p.append(d);}
+let g=el('div','stats');for(let [k,label]of Object.entries(labels)){let cell=el('div','stat');put(cell,el('strong','',String(r.stats[k])),el('span','',label));let b=el('div','bar'),i=el('i');i.style.width=r.stats[k]+'%';b.append(i);cell.append(b);g.append(cell)}p.append(g);para(p,'Indices de simulation de 0 à 100. Les réserves sont communes au foyer ; les autres indices sont personnels. Ils ne représentent pas des francs.','muted');
+if(r.ended){title(p,'Ton récit de 1884 à 1939 est écrit');para(p,'Les 56 décisions et les souvenirs de la lignée sont conservés. Le prochain chapitre poursuivra le calendrier en 1940. Tu peux encore consulter la famille et transmettre un souvenir.');put(p,el('div','row'));p.lastChild.append(btn('Lire mon album',()=>go('journal')),btn('Voir ma famille',()=>go('family'),'secondary'),btn('Exporter ma vie',()=>download(r),'secondary'));return}
+let e=currentEvent(r),n=news[r.year];if(n){let a=el('aside','historical');put(a,el('div','kicker','Repère historique vérifié'),el('h3','',n.title),el('p','',n.text));link(a,n.url,'Source historique');for(const ref of n.extra||[]){a.append(el('div','source-link'));link(a.lastChild,ref.url,ref.label)}p.append(a)}else{para(p,'Entre les grands événements, le quotidien de ton personnage se poursuit.','muted')}
+let sc=el('div','scene');put(sc,el('div','kicker','Ton histoire · fiction'),el('h2','',e.title),el('p','',e[r.region]));p.append(sc);
+function playChoice(i){const live=current();try{const next=choose(live,e.year,i);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
+e.choices.forEach((c,i)=>{const branch=['death','widow'].includes(c.familyAction);let b=btn('',()=>{if(branch){pendingDecision={year:r.year,index:i};render()}else playChoice(i)},'choice'+(branch?' branch':''));
+ put(b,el('b','',String.fromCharCode(65+i)+'.'),document.createTextNode(c.label));let costs=Object.entries(c.min||{}).map(([k,v])=>labels[k]+' : '+v+' minimum');if(c.requires&&requirementText[c.requires])costs.push(requirementText[c.requires]);if(c.minAge)costs.push(c.minAge+' ans minimum');if(c.estate?.amount)costs.push((c.estate.kind==='earn'?'Épargne +':c.estate.kind==='buy'?'Achat ':c.estate.kind==='credit'?'Crédit ':'Remboursement jusqu’à ')+formatMoney(c.estate.amount));if(costs.length)b.append(el('small','',costs.join(' · ')));b.disabled=!available(r,c);p.append(b)});
+if(pendingDecision?.year===r.year){let a=el('div','branch-confirm');put(a,el('strong','','Confirmer cette branche de récit ?'),el('p','','Il s’agit d’un décès fictif, pas d’un choix de mourir du personnage. Cette branche sera enregistrée dans le carnet.'));let row=el('div','row');put(row,btn('Confirmer la branche',()=>playChoice(pendingDecision.index)),btn('Annuler',()=>{pendingDecision=null;render()},'secondary'));a.append(row);p.append(a)}
+para(p,'Chaque décision est enregistrée automatiquement.','muted');if(r.family.some(f=>f.id!==r.actorId&&canPlay(r,f))){p.append(btn('Changer de personnage dans la famille',()=>go('family'),'secondary'));}}
+function journal(){let r=current();if(!r){go('home');return}let p=section('Album de la famille de '+r.family.find(f=>f.id==='p0').name);para(p,r.journal.length+(r.journal.length===1?' décision conservée. ':' décisions conservées. ')+'Les souvenirs de chaque génération restent accessibles.');if(!r.journal.length)para(p,'Ton histoire vient de commencer.');for(let j of r.journal.slice().reverse()){let d=el('article','entry');put(d,el('h3','',j.year+' · '+j.title),el('span','tag',j.actorName),el('p','',j.choice),el('p','muted',j.reply));for(let e of j.echoes)para(d,'Écho du passé : '+e,'muted');p.append(d)}let a=section('Objets et souvenirs');if(!r.objects.length)para(a,'Ton carnet ne contient encore aucun objet.');for(let o of r.objects){let d=el('article','entry');put(d,el('h3','',o.year+' · '+o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+''+r.family.find(f=>f.id===t.from).name+' à '+r.family.find(f=>f.id===t.to).name,'muted');a.append(d)}a.append(btn('Exporter cette famille en JSON',()=>download(r),'secondary'))}
+const roleLabel=f=>f.role==='Fondateur'?(f.sex==='f'?'Fondatrice':'Fondateur'):f.role==='Conjoint'?(f.sex==='f'?'Conjointe':'Conjoint'):f.role;
+function updateFamily(next){notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))render();else render()}
+function family(){
+ let r=current();if(!r){go('home');return}
+ let p=section('Carnet de famille'),root=r.family.find(f=>f.id==='p0');
+ para(p,(r.ended?'Prochaine année du foyer : ':'Année du foyer : ')+r.year+' · Les âges affichés suivent le calendrier de la partie.','muted');
+ p.append(btn('Exporter l’arbre en SVG',()=>downloadFile('arbre-'+safeName(root.name)+'-'+r.year+'.svg',familyTreeSVG(r),'image/svg+xml'),'secondary'));
+ const generation=(heading,people)=>{
+  title(p,heading,'h3');let g=el('div','family generation');
+  for(const f of people){
+   let a=el('article','person'+(f.id===r.actorId?' you':'')+(!living(f)?' deceased':''));
+   const age=personAge(r,f);put(a,el('span','portrait',f.name[0]||'?'),el('strong','',f.name),el('div','muted',roleLabel(f)+(age!==null?' · '+age+' ans':'')));
+   if(f.id===r.actorId)a.append(el('span','tag playing','Personnage joué'));
+   if(f.birthYear!==null)para(a,'Né'+(f.sex==='f'?'e':'')+' en '+f.birthYear,'muted');
+   if(!living(f))para(a,'Décès en '+f.deathYear+' (fiction)','muted');
+   else if(f.war)para(a,f.war==='mobilise'?'Mobilisé (fiction)':f.war==='retour-attendu'?'Retour attendu (fiction)':'Démobilisé (fiction)','muted');
+   const spouse=partnerOf(r,f);if(spouse)para(a,'Conjoint : '+spouse.name+(!living(spouse)?' (décès)':''),'muted');
+   if(f.role==='Enfant')para(a,'Parents : '+f.parents.map(id=>r.family.find(q=>q.id===id).name).join(' et '),'muted');
+   if(f.stats){const t=el('div','person-skills');put(t,el('span','','Instruction : '+f.stats.savoir),el('span','','Savoir-faire : '+f.stats.habilete));a.append(t);if(age>=14)para(a,'Activité : '+careers[f.career],'muted')}
+   if(f.id!==r.actorId&&canPlay(r,f))a.append(btn('Suivre '+f.name,()=>{try{const next=switchPerson(current(),f.id);notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))go('game');else render()}catch(e){notice=e.message;render()}},'secondary'));
+   else if(f.role==='Enfant'&&living(f)&&!canPlay(r,f))para(a,'Jouable à 6 ans','muted');
+   g.append(a)
+  }p.append(g);
+ };
+ const groups=new Map();for(const f of r.family){let gen=generationOf(r,f);if(!groups.has(gen))groups.set(gen,[]);groups.get(gen).push(f)}
+ for(const [gen,people] of [...groups].sort(([a],[b])=>a-b))generation(gen===0?'Les parents de '+root.name:gen===1?'Première génération':gen===2?'Deuxième génération':gen===3?'Troisième génération':'Génération '+gen,people);
+ if(!groups.has(2))para(p,'Aucun enfant dans cette lignée pour le moment. Tu peux aussi poursuivre une vie sans descendance.','muted');
+ para(p,'Changer de personnage ne fait pas avancer le temps. Chaque personne conserve ses compétences, biens et souvenirs ; l’indice des ressources du foyer est partagé. Les dates de naissance des parents de départ ne sont pas connues.','muted');
+ p.append(btn('Voir le patrimoine et les successions',()=>go('estate'),'secondary'));
+ let a=section('Souvenirs à transmettre');para(a,'Transmets un objet unique à un enfant en âge de le recevoir. Le don change son détenteur, sans copie ni compétence gagnée automatiquement.');
+ const owned=r.objects.filter(o=>o.ownerId===r.actorId);if(!owned.length)para(a,'Aucun souvenir détenu par '+r.name+'.','muted');
+ for(let o of owned){let d=el('article','entry');put(d,el('h3','',o.label),el('p','muted','Conservé depuis '+o.year));const targets=r.family.filter(f=>canTransfer(r,o,f));let row=el('div','row');for(let f of targets)row.append(btn('Transmettre à '+f.name,()=>{try{updateFamily(transferObject(current(),o.id,f.id))}catch(e){notice=e.message;render()}},'secondary'));if(targets.length)d.append(row);else para(d,'Aucun enfant vivant de six ans ou plus à qui le transmettre.','muted');a.append(d)}
+ let b=section('Mémoire transmise');const given=r.objects.filter(o=>o.transfers.length);if(!given.length)para(b,'Pas encore de transmission.','muted');
+ for(let o of given){let d=el('article','entry');put(d,el('h3','',o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+r.family.find(f=>f.id===t.from).name+' transmet à '+r.family.find(f=>f.id===t.to).name);b.append(d)}
+}
+function estate(){
+ const r=current();if(!r){go('home');return}const actor=activePerson(r),p=section('Patrimoine de '+actor.name),b=estateSummary(r,actor.id);
+ para(p,'À partir de 1919, les décisions peuvent faire évoluer l’épargne, les biens et les dettes personnelles. Les montants sont des unités de jeu (u), pas des francs historiques. Les réserves du foyer restent un indice séparé.','muted');
+ const grid=el('div','estate-grid');for(const [label,value]of [['Épargne',b.cash],['Biens détenus',b.assetValue],['Dettes',b.debt],['Actif net',b.net]]){const d=el('div','estate-stat');put(d,el('span','muted',label),el('strong','',formatMoney(value)));grid.append(d)}p.append(grid);
+ if(r.year<1919)para(p,'Le système patrimonial s’ouvre en 1919. Aucun montant nouveau n’est déduit des anciennes sauvegardes.','muted');
+ const a=section('Biens de la lignée');if(!r.assets.length)para(a,'Aucun bien économique enregistré. Les souvenirs du carnet restent disponibles dans Famille.');
+ for(const asset of r.assets){let d=el('article','entry');put(d,el('h3','',asset.label),el('p','muted',asset.year+' · Valeur de jeu '+formatMoney(asset.value)));for(const [id,share] of Object.entries(asset.shares)){const f=r.family.find(p=>p.id===id);para(d,f.name+(!living(f)?' (succession en attente)':'')+' · '+(share/100).toLocaleString('fr-FR')+' % · '+formatMoney(asset.value*share/10000));}a.append(d)}
+ let m=section('Comptes des membres');for(const f of r.family.filter(f=>f.birthYear!==null)){const b=estateSummary(r,f.id),d=el('article','entry');put(d,el('h3','',f.name+(!living(f)?' · décès '+f.deathYear:'')),el('p','muted','Épargne '+formatMoney(b.cash)+' · Biens '+formatMoney(b.assetValue)+' · Dettes '+formatMoney(b.debt)+' · Net '+formatMoney(b.net)));m.append(d)}
+ let z=section('Successions');if(!r.successions.length)para(z,'Aucune succession enregistrée.');
+ for(const record of r.successions){const f=r.family.find(q=>q.id===record.personId),d=el('article','entry');put(d,el('h3','',record.year+' · '+f.name),el('span','tag '+(record.status==='settled'?'settled':'pending'),record.status==='settled'?'Partage effectué':'En attente de règlement'),el('p','',record.reason),el('p','muted','Liquidités '+formatMoney(record.cash)+' · Dettes '+formatMoney(record.debt)+' · '+record.holdings.length+' bien(s) · '+record.objects.length+' souvenir(s)'));
+ if(record.status==='settled'){para(d,'Dettes réglées : '+formatMoney(record.paidDebt),'muted');for(const h of record.heirs)para(d,r.family.find(q=>q.id===h.personId).name+' : '+formatMoney(h.cash)+' en liquidités et part égale des biens.');link(d,successionSource,'Code civil, article 745 (version 1938)')}z.append(d)}
+ para(z,'Le partage automatique ne concerne que le cas simplifié des enfants directs vivants, sans conjoint survivant, sans testament, et avec des dettes réglables. Les cas complexes restent non répartis. Les règles matrimoniales et les autres droits ne sont pas simulés comme exacts.','muted');
+}
+function settings(){
+ const p=section('Installer Vivre l’Histoire'),status=pwaStatus();
+ put(p,el('p','',status.installed?'L’application est ouverte en mode installé.':'Tu peux ajouter le jeu à l’écran d’accueil et l’ouvrir comme une application.'),el('span','tag '+(status.offlineReady?'settled':'pending'),status.offlineReady?'Mode hors ligne prêt':status.failed?'Hors ligne indisponible':'Préparation du hors ligne…'));
+ if(status.offline)para(p,'Tu es actuellement hors connexion. Les parties locales restent jouables si le jeu a été préparé.','muted');
+ if(status.installable)p.append(btn('Installer l’application',async()=>{try{const accepted=await installPWA();notice=accepted?'Demande d’installation acceptée par le navigateur.':'Installation non terminée. Tu peux réessayer depuis le menu du navigateur.';render()}catch(e){notice="Le navigateur n’a pas pu lancer l’installation. Essaye son menu ou Samsung Internet.";render()}}));
+ else if(!status.installed){
+  if(status.embedded)para(p,'Le jeu est ouvert dans une fenêtre intégrée. Ouvre son adresse directement dans Chrome ou Samsung Internet.');
+  else if(!status.secure)para(p,'L’installation nécessite une page HTTPS sécurisée.');
+  else if(status.manifestState==='failed')para(p,'Chrome ne reçoit pas correctement les informations d’installation. Vérifie que le jeu est ouvert et connecté dans le navigateur, puis recharge la page.');
+  else if(status.manifestState==='checking')para(p,'Vérification des informations d’installation…','muted');
+  else para(p,'Le navigateur n’a pas encore proposé l’installation directe. En mode normal (pas en navigation privée), attends quelques secondes après avoir utilisé le jeu.','muted');
+  para(p,'Android / Chrome : menu ⋮ → Ajouter à l’écran d’accueil → Installer l’application ou Créer un raccourci. Si Chrome refuse, ouvre la même adresse dans Samsung Internet, puis Menu → Ajouter la page à → Écran d’accueil.');
+  para(p,'iPhone / iPad : dans Safari, utilise Partager puis « Sur l’écran d’accueil ». Sur ordinateur, utilise l’icône d’installation du navigateur si elle est proposée.','muted');
+  const direct=el('a','action','Ouvrir le jeu dans un nouvel onglet');direct.href=new URL('./',location.href).href;direct.target='_blank';direct.rel='noopener noreferrer';p.append(direct);
+  para(p,'Si tu changes de navigateur, les familles locales ne sont pas transférées : exporte d’abord le JSON et importe-le dans le nouveau navigateur.','muted');
+ }
+ if(status.manifestState==='ready')para(p,'Informations d’installation : accessibles. L’autorisation finale dépend de ton navigateur et de ton appareil.','muted');
+ if(status.update)p.append(btn('Installer la mise à jour et recharger',()=>activateUpdate(),'secondary'));
+ para(p,'Les documents et sources externes nécessitent une connexion. La sauvegarde du jeu se fait sur cet appareil, pas dans un compte distant. Pour retrouver une famille de l’édition ChatGPT, exporte son JSON dans cette ancienne édition, puis importe-le ci-dessous.','muted');
+ const a=section('Sauvegardes');para(a,runs.length+' famille(s) actuellement enregistrée(s). Exporte une copie globale pour conserver tes parties ou les transférer vers un autre appareil.');
+ let row=el('div','row');const all=btn('Exporter toutes mes familles (JSON)',()=>downloadFile('vivre-histoire-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(exportBackup(runs),null,2),'application/json'));all.disabled=!runs.length;row.append(all);if(current())row.append(btn('Exporter la famille active',()=>download(current()),'secondary'));a.append(row);
+ addImport(a,'Importer une famille ou une sauvegarde globale');
+ para(a,'L’import vérifie toutes les données avant de les ajouter. Il ne remplace ni ne supprime les familles existantes. Les formats V0.1 et V0.2 sont migrés automatiquement.','muted');
+ if(invalidRaw!==null)a.append(btn('Exporter les anciennes données sans validation',()=>downloadFile('vivre-histoire-recuperation.json',invalidRaw,'application/json'),'secondary'));
+ try{for(const v of [1,2]){const raw=localStorage.getItem(KEY+'-backup-v'+v);if(raw)a.append(btn('Exporter la copie locale V0.'+v,()=>{const data=JSON.parse(raw);downloadFile('vivre-histoire-copie-v0'+v+'.json',JSON.stringify({format:'vivre-histoire-backup',version:1,runs:data.runs},null,2),'application/json')},'secondary'))}}catch{}
+}
+function sources(){let p=section('Repères historiques');para(p,'Les faits datés sont documentés. Les personnages, leurs dialogues et les indices de simulation sont des inventions. La V0.3 ajoute un patrimoine en unités de jeu et un cas de succession simplifié, sans économie historique chiffrée ni simulation exhaustive du droit. Les situations militaires et les décès individuels sont des fictions.');for(const [year,n]of Object.entries(news)){let d=el('article','entry');put(d,el('h3','',year+' · '+n.title),el('p','',n.text));link(d,n.url,'Consulter la référence');for(const ref of n.extra||[]){d.append(el('div','source-link'));link(d.lastChild,ref.url,ref.label)}p.append(d)}para(p,'Illustration originale de l’interface : évocation graphique, pas une archive.');}
+render();
+
+initPWA(()=>{if(view==='settings')render()});

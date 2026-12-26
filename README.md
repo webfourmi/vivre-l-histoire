@@ -1,2 +1,12 @@
-# vivre-l-histoire
-Jeu de vie historique original, France 1884–1939. PWA installable et hors ligne.
+# Vivre l’Histoire
+
+Jeu de vie historique original, France 1884–1939. V0.3.2, édition GitHub Pages indépendante.
+
+- Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
+- Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
+- Après une première ouverture complète, le service worker prépare le mode hors connexion.
+- Les familles restent dans le stockage local du navigateur ; aucun compte ni serveur de sauvegarde. Le jeu ne transmet pas les sauvegardes.
+- Pour récupérer une partie jouée dans l’édition ChatGPT, exporter **toutes mes familles (JSON)** dans l’ancienne édition, puis importer ce fichier dans cette édition.
+- Tests : `node --test` ; les fixtures sont des parties fictives de recette, pas des sauvegardes des joueurs.
+
+Le jeu mêle fiction et repères historiques documentés. Les successions restent une simulation simplifiée.

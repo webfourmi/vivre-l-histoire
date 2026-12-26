@@ -1,0 +1,45 @@
+✔ valid birth and household differences (3.056519ms)
+✔ all years and source references exist (2.468526ms)
+✔ choice increments exactly once and never allows old event (1.728415ms)
+✔ two paths differ (1.432861ms)
+✔ long term effects apply only once (0.942365ms)
+✔ choice costs and requirements enforced (0.321353ms)
+✔ all runs reach end with bounded stats and consistent age (358.810816ms)
+✔ save validation rejects broken age, invalid stats and false history (1.17223ms)
+✔ import leaves prior saves untouched and allocates new id (1.114714ms)
+✔ real V0.1 completed save reopens at 1906 without mutating it (3.661888ms)
+✔ migration accepts early legacy save and preserves delayed effects (0.917387ms)
+✔ single person can play all 56 years, no forced childbirth (13.469083ms)
+✔ spouse and two children have stable dates and parents (7.933371ms)
+✔ child can be played from six, no duplicated turns, return to founder (9.275186ms)
+✔ teaching is age appropriate and not automatic inheritance (7.060551ms)
+✔ transmission moves one object only and survives import, cannot replay (8.855565ms)
+✔ war scenario appears for male founder in 1914, resolves at 1919 without automatic return (7.622986ms)
+✔ invalid family graph, unknown actor, duplicate object and invalid transmission rejected (10.000195ms)
+✔ child paths in all regions and backgrounds survive reload to 1919 (80.62323ms)
+✔ real V0.2 save resumes in 1919, actor, gift and data intact (2.600164ms)
+✔ second generation can grow, train, work, marry, and create a third generation (8.453213ms)
+✔ purchase conserves value, credit creates matching debt, repayment reduces both (9.11106ms)
+✔ documented simple succession divides cash and assets equally, one owner history per souvenir (27.824987ms)
+✔ surviving spouse: estate remains pending and other persons retain their assets (13.910626ms)
+✔ insufficient liquid funds leave a pending debt, not automatic liability for descendants (11.647349ms)
+✔ no descendant or successor: no forced death and no duplicated heritage (8.787653ms)
+✔ tampered ownership, deceased actor, invalid generation and debt records are rejected (26.832968ms)
+✔ backup of all families imports atomically, legacy mixed imports and no ID collisions (6.843034ms)
+✔ a gift earlier in the same year as a narrative death is still valid (21.991158ms)
+✔ 56 consecutive authored years and 21 new interwar scenes (4.993899ms)
+✔ new historical notices have sources and no blank content (0.926061ms)
+✔ child and youth scenes differ from adult scenes, career and marriage gates (1.575685ms)
+✔ manifest installability metadata, assets exist, PNG dimensions, SVG preserved (26.11526ms)
+✔ service worker precaches all application modules, serves offline and leaves other caches intact (22.379962ms)
+✔ SVG tree is exported as vector markup with escaped family names and generations (11.083697ms)
+✔ private-site manifest requests credentials and remains installable (10.252584ms)
+✔ GitHub Pages app starts and caches within a repository subdirectory, not the shared origin root (3.206485ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 962.32107
