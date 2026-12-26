@@ -1,7 +1,7 @@
-/* V0.4.0 — only the static game shell is cached. Player data remains in localStorage. */
-const CACHE='vivre-histoire-github-shell-v040-20261226-1';
+/* V0.4.1 — only the static game shell is cached. Player data remains in localStorage. */
+const CACHE='vivre-histoire-github-shell-v041-20261226-1';
 const PREFIX='vivre-histoire-github-shell-';
-const FILES=['./','./index.html','./style.css','./ui.mjs','./engine.mjs','./names.mjs','./legacy-v2.mjs','./content.mjs','./pwa.mjs','./family-svg.mjs','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./illustration.svg'];
+const FILES=['./','./index.html','./style.css','./ui.mjs','./engine.mjs','./names.mjs','./postcards.mjs','./legacy-v2.mjs','./content.mjs','./pwa.mjs','./family-svg.mjs','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./illustration.svg','./cartes/paris-1884.webp','./cartes/village-1884.webp','./cartes/paris-1900.webp','./cartes/village-1900.webp','./cartes/paris-1916.webp','./cartes/village-1916.webp','./cartes/paris-1925.webp','./cartes/village-1925.webp','./cartes/paris-1935.webp','./cartes/village-1935.webp','./cartes/famille-1908.webp','./cartes/famille-1933.webp'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload',credentials:'same-origin'})))));
 });

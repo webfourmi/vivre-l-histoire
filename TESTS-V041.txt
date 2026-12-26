@@ -1,0 +1,55 @@
+✔ valid birth and household differences (5.048103ms)
+✔ all years and source references exist (0.457592ms)
+✔ choice increments exactly once and never allows old event (9.54343ms)
+✔ two paths differ (1.198342ms)
+✔ long term effects apply only once (1.859361ms)
+✔ choice costs and requirements enforced (0.404322ms)
+✔ all runs reach end with bounded stats and consistent age (235.172039ms)
+✔ save validation rejects broken age, invalid stats and false history (0.662812ms)
+✔ import leaves prior saves untouched and allocates new id (0.980593ms)
+✔ real V0.1 completed save reopens at 1906 without mutating it (2.130932ms)
+✔ migration accepts early legacy save and preserves delayed effects (0.902715ms)
+✔ single person can play all 56 years, no forced childbirth (8.567024ms)
+✔ spouse and two children have stable dates and parents (3.523888ms)
+✔ child can be played from six, no duplicated turns, return to founder (3.926788ms)
+✔ teaching is age appropriate and not automatic inheritance (2.689737ms)
+✔ transmission moves one object only and survives import, cannot replay (4.116655ms)
+✔ war scenario appears for male founder in 1914, resolves at 1919 without automatic return (4.579905ms)
+✔ invalid family graph, unknown actor, duplicate object and invalid transmission rejected (3.561415ms)
+✔ child paths in all regions and backgrounds survive reload to 1919 (39.369529ms)
+✔ real V0.2 save resumes in 1919, actor, gift and data intact (2.000164ms)
+✔ second generation can grow, train, work, marry, and create a third generation (5.338793ms)
+✔ purchase conserves value, credit creates matching debt, repayment reduces both (6.579469ms)
+✔ documented simple succession divides cash and assets equally, one owner history per souvenir (10.389068ms)
+✔ surviving spouse: estate remains pending and other persons retain their assets (8.258668ms)
+✔ insufficient liquid funds leave a pending debt, not automatic liability for descendants (7.56613ms)
+✔ no descendant or successor: no forced death and no duplicated heritage (10.711992ms)
+✔ tampered ownership, deceased actor, invalid generation and debt records are rejected (11.241252ms)
+✔ backup of all families imports atomically, legacy mixed imports and no ID collisions (3.844212ms)
+✔ a gift earlier in the same year as a narrative death is still valid (13.712594ms)
+✔ 56 consecutive authored years and 21 new interwar scenes (1.591356ms)
+✔ new historical notices have sources and no blank content (0.544994ms)
+✔ child and youth scenes differ from adult scenes, career and marriage gates (0.943146ms)
+✔ names vary by period, sex, and setting; deterministic seeded draw (38.337304ms)
+✔ new full identities, parents, spouse and child follow the father’s surname (69.409801ms)
+✔ legacy saves remain exactly intact on load and import, new births are editable (7.66489ms)
+✔ manual identity validation and maximum name lengths (7.628866ms)
+✔ real UI handlers: gallery filters, region preview, period scene, historical album (85.041443ms)
+✔ each of the 56 playable years has a period card for both settings (2.308401ms)
+✔ album only shows periods actually traversed, no duplicates or save mutation (1.242339ms)
+✔ 12 unique local WebP cards are labelled and kept within a small offline budget (42.737317ms)
+✔ manifest installability metadata, assets exist, PNG dimensions, SVG preserved (9.06077ms)
+✔ service worker precaches all application modules, serves offline and leaves other caches intact (17.857972ms)
+✔ SVG tree is exported as vector markup with escaped family names and generations (8.474444ms)
+✔ private-site manifest requests credentials and remains installable (7.206006ms)
+✔ GitHub Pages app starts and caches within a repository subdirectory, not the shared origin root (1.789676ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 591.730167
+
+Vérification des 3 planches générées, 12 vignettes cadrées et lisibles, chacune 768 × 512 pixels, WebP. Vérification du cache simulé hors ligne : les 12 fichiers sont récupérés sans réseau. Test des événements d'interface via DOM simulé : filtres galerie, changement du décor sur l'accueil, sélection de la période, album et sauvegarde inchangée. Aucun test visuel en navigateur réel : le binaire Chromium reste absent de l'environnement.

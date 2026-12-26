@@ -6,3 +6,18 @@
 .hero-secondary{margin-top:8px;margin-left:6px;border-color:#dcc18c;background:transparent;color:#f7f1df}.hero-secondary:hover{background:#ffffff16}.compact{margin:8px 0}.compact>button{flex:0 1 auto;padding:7px 10px}.compact>.tag{padding:7px 9px}.source-link{margin-top:4px}.generation .deceased{background:#e5ddcb;color:#645c4f}.estate-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.estate-stat{background:#fffaf0;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}.estate-stat strong{display:block;color:var(--green);font:700 1.6rem Georgia,serif;overflow-wrap:anywhere}.settled{background:#dce7d7;color:#263a34}.pending{background:#efe1bf;color:#65442e}.branch{border-color:#ad795d}.branch-confirm{border:1px solid #ad795d;background:#f6e5d7;border-radius:8px;margin:16px 0;padding:14px}.branch-confirm p{margin:5px 0 12px}.paper .tag{font-size:.875rem}.paper>.tag{display:inline-block;margin-bottom:8px}.paper>button{margin:7px 6px 0 0}.paper h3{margin-top:10px}.estate-stat .muted{display:block}.generation .person.you{min-width:0}
 @media(max-width:600px){.hero-secondary{margin-left:0}.estate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.estate-stat strong{font-size:1.35rem}.paper>button{max-width:100%}.compact{align-items:flex-start}nav button{min-width:84px;flex:1 1 24%}.generation .person .muted{overflow-wrap:anywhere}}
 .paper>a.action{display:inline-block;margin:7px 6px 0 0;text-decoration:none}
+
+/* V0.4.1 — cartes postales */
+.postcard{margin:0;background:#fff9e9;border:1px solid #c8bda2;border-radius:4px;padding:8px;box-shadow:0 3px 8px #392a1714;min-width:0}
+.postcard img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#e6d9bd;border:1px solid #c1b292}
+.postcard figcaption{padding:9px 5px 3px;display:grid;gap:3px}
+.postcard figcaption strong{font:600 1.08rem Georgia,serif;color:#4f3826}
+.postcard-origin{font:400 .78rem/1.35 system-ui,sans-serif;color:#655c4f}
+.postcard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.scene-card{max-width:660px;margin:12px auto 16px}
+.scene-card img{max-height:380px;object-fit:contain}
+.hero img{object-fit:cover;min-height:220px}
+.hero .hero-secondary{margin-top:7px;margin-right:6px}
+@media(max-width:600px){.postcard-grid{grid-template-columns:1fr;gap:12px}.hero img{min-height:0;max-height:none;aspect-ratio:3/2;height:auto}.scene-card img{max-height:220px}.hero .hero-secondary{margin-right:0;width:100%}}
+
+.album-cards{border:1px solid var(--line);border-radius:7px;padding:12px;margin:12px 0;background:#f2e7d0}.album-cards summary{cursor:pointer;font-weight:650;color:var(--green)}.album-cards summary:focus-visible{outline:3px solid #bc6e35;outline-offset:3px}
