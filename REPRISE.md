@@ -70,3 +70,10 @@ PR n°5 fusionnée sur main, 876e5e89ba20ac06ac30836cca41092788c7d1eb. GitHub Pa
 ## V0.5.4 — 27 décembre 2026
 Complexité moyenne, Sol moyen et ImageGen recommandés. Entourage illustré dans Relations et Journal. 24 images, six séries à quatre âges. Attribution calculée sans écriture dans les sauvegardes. Les proches gardent les portraits familiaux. Le journal utilise la date et le personnage de chaque échange. Cache V0.5.4. Tests 79/79 dans TESTS-V054.txt, contrôle des découpes effectué, téléphone réel non testé.
 Reprise après validation de cette version : fusionner et contrôler Pages, puis vérifier la fiche Relations et le Journal sur Android hors connexion. Pour une phase suivante soumettre le périmètre du chapitre 1940–1945 à validation avant rédaction (complexité haute, Astra moyen).
+
+## V0.5.4 publiée
+PR n°6 fusionnée sur main, 7a7238065f0bc180457939196fd8422adc9f7527. Publication Pages 52026809597 réussie.
+
+## V0.5.5 — 27 décembre 2026
+Complexité haute, Astra moyen recommandé. Accueil avec partie active, onglet Études et métier et accès Ma vie. 50 métiers, dix secteurs, recherche et filtres, conditions et inscription confirmée, reconversion, métier visible par personnage. L’orientation de 1897 et les activités du récit restent distinctes du métier principal. Le parcours reprend les décisions scolaires repérées par leurs libellés, sans attribuer automatiquement un métier aux anciennes vies. Durées et conditions simplifiées dans SOURCES-METIERS.md. Schéma 3 avec vocations optionnel, cache V0.5.5. 85 tests réussis, dont parcours des 50 métiers. TESTS-V055.txt. Contrôle smartphone restant.
+Reprise après validation de la PR : fusion et vérification Pages. Contrôler sur téléphone le choix, la confirmation et la persistance du parcours. V0.5.6 après accord, complexité haute Astra moyen, concevoir la progression et les revenus métier sans double comptage avec les revenus annuels du récit.

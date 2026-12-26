@@ -27,6 +27,15 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);const babySrc=await page.locator('.hero-portrait').getAttribute('src');assert.match(babySrc,/-bebe\.webp$/);
   for(let y=1884;y<1908;y++){const c=page.locator('button.choice:enabled');await c.first().click();}
   assert.match(await page.locator('.hero-portrait').getAttribute('src'),/-adulte\.webp$/);
+  await page.getByRole('button',{name:'Études et métier',exact:true}).click();
+  assert.equal(await page.locator('.job-card').count(),50);
+  await page.getByLabel('Rechercher un métier').fill('vendeur');
+  await page.locator('.job-card summary').click();
+  await page.getByRole('button',{name:'Choisir cette formation'}).click();
+  await page.getByRole('button',{name:'Confirmer mon choix'}).click();
+  await page.getByRole('heading',{name:/En formation · Vendeur/}).waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'jobs mobile overflow');
+  await page.getByRole('button',{name:'Ma vie',exact:true}).click();
   await page.getByRole('button',{name:'Voir les échos du passé'}).click();
   await page.getByText(/^Mémoire et conséquences \(/).waitFor();
   assert.ok(await page.locator('.memory-entry').count()>0);
