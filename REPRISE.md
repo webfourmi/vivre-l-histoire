@@ -63,3 +63,10 @@ PR n°4 fusionnée dans main avec validation, commit bc152c27d88301bbc7045bcbe49
 ## V0.5.3 — 27 décembre 2026
 Complexité moyenne, Sol moyen + ImageGen recommandés. 18 cartes WebP ajoutées, galerie de 30 cartes dont 11 Paris, 11 campagne et 8 scènes familiales. Le journal reconstitue sans écriture 19 cartes au maximum pour un parcours complet. Les scènes familiales sont liées aux années jouées. Aucune modification du moteur de sauvegarde. Cache renouvelé. TESTS-V053.txt contient les 77 tests réussis, avec DOM et service worker simulés. Contrôle du rendu sur téléphone restant.
 Reprise précise après validation de la V0.5.3 : fusionner et vérifier GitHub Pages, puis contrôler la galerie, l’album et l’ouverture hors connexion sur Android. V0.5.4 proposée, portraits de l’entourage stables à l’import et par âge, complexité moyenne, Sol moyen + ImageGen. Attendre la validation de cette phase.
+
+## V0.5.3 publiée
+PR n°5 fusionnée sur main, 876e5e89ba20ac06ac30836cca41092788c7d1eb. GitHub Pages 52024087179 réussi.
+
+## V0.5.4 — 27 décembre 2026
+Complexité moyenne, Sol moyen et ImageGen recommandés. Entourage illustré dans Relations et Journal. 24 images, six séries à quatre âges. Attribution calculée sans écriture dans les sauvegardes. Les proches gardent les portraits familiaux. Le journal utilise la date et le personnage de chaque échange. Cache V0.5.4. Tests 79/79 dans TESTS-V054.txt, contrôle des découpes effectué, téléphone réel non testé.
+Reprise après validation de cette version : fusionner et contrôler Pages, puis vérifier la fiche Relations et le Journal sur Android hors connexion. Pour une phase suivante soumettre le périmètre du chapitre 1940–1945 à validation avant rédaction (complexité haute, Astra moyen).

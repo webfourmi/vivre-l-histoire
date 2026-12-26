@@ -46,7 +46,10 @@ function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
  const rng=seededRandom(seed+'|relations|'+actorId+'|'+slot.id);
  const sex=rng()<.5?'f':'m',birth=Math.max(1800,Math.min(1939,p.birthYear+Math.floor(rng()*5)-2));
  const identity=generateIdentity(sex,birth,s.region,rng);
- return {id:slot.id,key:actorId+'|'+slot.id,name:identity.name,role:slot.id==='npc:friend'?(year-p.birthYear<14?'Camarade':'Connaissance d’enfance'):slot.role,base:slot.base,family:false,dead:false};
+ // Separate stream keeps all existing identities and names unchanged.
+ const offset=Math.floor(seededRandom(seed+'|faces|'+actorId)()*3);
+ const face=(offset+slots.indexOf(slot))%3;
+ return {id:slot.id,sex,birthYear:birth,face,key:actorId+'|'+slot.id,name:identity.name,role:slot.id==='npc:friend'?(year-p.birthYear<14?'Camarade':'Connaissance d’enfance'):slot.role,base:slot.base,family:false,dead:false};
 }
 function pairMatches(target,entry){
  return target.family?[entry.actorId,entry.targetId].sort().join('|')===target.key:entry.actorId+'|'+entry.targetId===target.key;
@@ -94,4 +97,10 @@ export function validateRelations(s){
   checked.push(e);previous=e.year;
  }
  return true;
+}
+
+export function contactAt(s,actorId,targetId,year){
+ const target=targetAt(s,actorId,targetId,year);
+ if(!target)return null;
+ return target.family?get(s,targetId):target;
 }

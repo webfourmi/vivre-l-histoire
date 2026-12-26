@@ -22,6 +22,12 @@ export function seriesFor(person,family){
  return person.sex+'-'+(((hash>>>0)+Math.max(index,0))%2?'b':'a');
 }
 export function portraitFor(person,year,family){
+ if(person?.family===false&&Number.isInteger(person.face)&&person.face>=0&&person.face<3&&['f','m'].includes(person.sex)){
+  const age=year-person.birthYear;
+  if(!Number.isInteger(year)||!Number.isInteger(age)||age<4)return null;
+  const stage=ages.slice(1,5).findLast(a=>age>=a.min),series=person.sex+'-'+person.face;
+  return {src:'entourage/'+series+'-'+stage.id+'.webp',series,stage:stage.id,label:stage.label,age,year};
+ }
  const series=seriesFor(person,family);
  if(!series||!Number.isInteger(year))return null;
  const unknown=person.birthYear===null;
