@@ -27,6 +27,17 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);const babySrc=await page.locator('.hero-portrait').getAttribute('src');assert.match(babySrc,/-bebe\.webp$/);
   for(let y=1884;y<1908;y++){const c=page.locator('button.choice:enabled');await c.first().click();}
   assert.match(await page.locator('.hero-portrait').getAttribute('src'),/-adulte\.webp$/);
+  await page.getByRole('button',{name:'Relations',exact:true}).click();
+  assert.ok(await page.locator('.relation-card').count()>=5);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'relations mobile overflow');
+  const beforeRelation=await page.evaluate(()=>JSON.parse(localStorage.getItem('vivre-histoire-v01')).runs[0].year);
+  const contact=page.locator('.relation-card').first();await contact.locator('summary').click();
+  await contact.getByRole('button',{name:'Échanger des nouvelles',exact:true}).click();
+  await page.getByText('Interaction enregistrée pour cette année',{exact:true}).waitFor();
+  const afterRelation=await page.evaluate(()=>JSON.parse(localStorage.getItem('vivre-histoire-v01')).runs[0]);assert.equal(afterRelation.year,beforeRelation);assert.equal(afterRelation.relations.entries.length,1);
+  await page.getByRole('button',{name:'Journal',exact:true}).click();await page.getByText('Relations et rencontres (1)',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Ma vie',exact:true}).click();
+
   await page.locator('button.choice:enabled').first().click();await page.getByRole('heading',{name:'Choisir le prénom de l’enfant'}).waitFor();
   const rawBefore=await page.evaluate(()=>localStorage.getItem('vivre-histoire-v01'));
   await page.getByRole('button',{name:'Annuler',exact:true}).click();
@@ -39,9 +50,11 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByLabel('Collection').selectOption('famille');assert.equal(await page.locator('.postcard').count(),2);
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await context.setOffline(true);await page.reload();await page.getByRole('button',{name:'Reprendre ma vie'}).click();
+  await page.getByRole('button',{name:'Relations',exact:true}).click();assert.ok(await page.locator('.relation-card').count()>=5);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivre-histoire-v01')).runs[0].relations.entries.length),1);
   await page.getByRole('button',{name:'Famille',exact:true}).click();await page.getByText('Anne-Marie Le Gall',{exact:true}).waitFor();
   await page.waitForFunction(()=>document.querySelector('.family-portrait')?.naturalWidth>0);
   const download=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter l’arbre en SVG'}).click();const svg=await fs.readFile(await (await download).path(),'utf8');assert.match(svg,/data:image\/png;base64,/);
-  assert.deepEqual(errors,[]);console.log('PASS mobile Chromium: création, naissance, portraits évolutifs, galerie, famille, SVG illustré, persistance, hors ligne, aucune erreur JS.');
+  assert.deepEqual(errors,[]);console.log('PASS mobile Chromium: création, naissance, portraits évolutifs, galerie, relations, famille, SVG illustré, persistance, hors ligne, aucune erreur JS.');
  }finally{await browser?.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

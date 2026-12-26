@@ -1,3 +1,4 @@
+import {validateRelations} from './relations.mjs';
 import {sideSeed,personalEventFor,personalChoiceAvailable,personalEventById,fitsYear} from './personal-events.mjs';
 import {makeIdentity,generateGiven,generateSurname,seededRandom} from './names.mjs';
 import {events,childEvent,interwarEvent} from './content.mjs';
@@ -40,7 +41,7 @@ export function create(name,sex,region,wealth,identity=null){
  const stats={...newborn(),liens:40,reserve:wealth==='modeste'?25:65};
  if(identity){identity=makeIdentity(identity.givenName,identity.surname);if(!identity.surname||identity.name!==name.trim())throw Error('Identité invalide');}
  const runId=id();
- return {schema:3,id:runId,name:name.trim(),sex,region,wealth,year:START,age:0,ended:false,stats,journal:[],pending:[],objects:[],track:'enfance',actorId:'p0',family:initialFamily(name.trim(),sex,stats,identity,region,runId),assets:[],successions:[],sideStory:{seed:runId,entries:[]}};
+ return {schema:3,id:runId,name:name.trim(),sex,region,wealth,year:START,age:0,ended:false,stats,journal:[],pending:[],objects:[],track:'enfance',actorId:'p0',family:initialFamily(name.trim(),sex,stats,identity,region,runId),assets:[],successions:[],sideStory:{seed:runId,entries:[]},relations:{seed:runId,entries:[]}};
 }
 export function migrate(s){
  if(s?.schema===3){if(!validate(s))throw Error("Sauvegarde incompatible ou incomplète");return s}
@@ -289,6 +290,7 @@ function validateV3(s){
    previous=entry.year;seen.add(event.id);
   }
  }
+ if(!validateRelations(s))return false;
  if(!Array.isArray(s.pending)||s.pending.length>56||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=LAST&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
  if(!Array.isArray(s.objects)||s.objects.length>56||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){

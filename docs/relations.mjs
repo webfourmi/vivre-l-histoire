@@ -1,0 +1,96 @@
+import {generateIdentity,seededRandom} from './names.mjs';
+import {sideSeed} from './personal-events.mjs';
+
+// Fictional, bounded social simulation. Individual affinity is distinct from the existing global Liens index.
+const slots=Object.freeze([
+ {id:'npc:friend',age:6,role:'Camarade',base:45},
+ {id:'npc:neighbor',age:14,role:'Voisinage',base:40},
+ {id:'npc:acquaintance',age:21,role:'Connaissance',base:35}
+]);
+export const relationActions=Object.freeze([
+ Object.freeze({id:'news',label:'Échanger des nouvelles',reply:'Un échange de nouvelles entretient le lien.',delta:8,min:0}),
+ Object.freeze({id:'trust',label:'Confier une préoccupation',reply:'La confiance grandit grâce à cette conversation.',delta:12,min:45}),
+ Object.freeze({id:'distance',label:'Prendre ses distances',reply:'Le lien se refroidit ; chacun reprend ses occupations.',delta:-16,min:0})
+]);
+const actions=new Map(relationActions.map(a=>[a.id,a]));
+const get=(s,id)=>s.family.find(p=>p.id===id);
+const clamp=n=>Math.max(0,Math.min(100,n));
+export const relationSeed=s=>s.relations?.seed??sideSeed(s);
+export function affinityLabel(score,family=false){
+ if(score>=80)return family?'Lien très fort':'Amitié solide';
+ if(score>=60)return family?'Lien chaleureux':'Amitié naissante';
+ if(score>=40)return 'Entente';
+ if(score>=20)return 'Distance';
+ return family?'Lien tendu':'Rivalité';
+}
+function roleOf(p,q){
+ if(p.parents.includes(q.id))return q.sex==='f'?'Mère':'Père';
+ if(q.parents.includes(p.id))return q.sex==='f'?'Fille':'Fils';
+ if(p.partnerId===q.id)return q.sex==='f'?'Conjointe':'Conjoint';
+ if(p.parents.some(id=>q.parents.includes(id)))return q.sex==='f'?'Sœur':'Frère';
+ return null;
+}
+function existsOn(p,year){
+ return (p.birthYear===null||p.birthYear<year||p.id==='p0'&&p.birthYear===year)&&(p.joinedYear===undefined||p.joinedYear<year);
+}
+function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
+ const p=get(s,actorId);if(!p?.stats||p.birthYear===null||p.birthYear>year||p.deathYear!==null&&p.deathYear<year)return null;
+ const q=get(s,targetId);
+ if(q&&q.id!==p.id&&existsOn(q,year)){
+  const role=roleOf(p,q);if(!role)return null;
+  const base=p.partnerId===q.id?70:60;
+  return {id:q.id,key:[p.id,q.id].sort().join('|'),name:q.name,role,base,family:true,dead:q.deathYear!==null&&q.deathYear<year};
+ }
+ const slot=slots.find(x=>x.id===targetId);if(!slot||year-p.birthYear<slot.age)return null;
+ const rng=seededRandom(seed+'|relations|'+actorId+'|'+slot.id);
+ const sex=rng()<.5?'f':'m',birth=Math.max(1800,Math.min(1939,p.birthYear+Math.floor(rng()*5)-2));
+ const identity=generateIdentity(sex,birth,s.region,rng);
+ return {id:slot.id,key:actorId+'|'+slot.id,name:identity.name,role:slot.id==='npc:friend'?(year-p.birthYear<14?'Camarade':'Connaissance d’enfance'):slot.role,base:slot.base,family:false,dead:false};
+}
+function pairMatches(target,entry){
+ return target.family?[entry.actorId,entry.targetId].sort().join('|')===target.key:entry.actorId+'|'+entry.targetId===target.key;
+}
+function scoreAt(target,year,entries){
+ const last=entries.findLast(e=>e.year<=year&&pairMatches(target,e));
+ if(!last)return target.base;
+ if(target.family)return last.after;
+ // Contact outside the family slowly returns toward its initial familiarity if left unattended.
+ const drift=Math.floor((year-last.year)/4)*3;
+ return last.after>target.base?Math.max(target.base,last.after-drift):Math.min(target.base,last.after+drift);
+}
+export function relationTargets(s,actorId=s.actorId){
+ const year=Math.min(s.year,1939),p=get(s,actorId);if(!p?.stats)return [];
+ const entries=s.relations?.entries??[];
+ return [...s.family.map(q=>q.id),...slots.map(x=>x.id)]
+ .map(id=>targetAt(s,actorId,id,year)).filter(Boolean)
+ .map(t=>({...t,score:scoreAt(t,year,entries),last:entries.findLast(e=>pairMatches(t,e))??null}));
+}
+export function relationAvailable(s,target,action){
+ return !s.ended&&s.age>=6&&!!target&&!target.dead&&!!action&&target.score>=action.min&&!s.relations?.entries.some(e=>e.year===s.year);
+}
+export function resolveRelation(s,year,actorId,targetId,actionId){
+ const action=actions.get(actionId),target=relationTargets(s).find(t=>t.id===targetId);
+ if(s.year!==year||s.actorId!==actorId||!relationAvailable(s,target,action))throw Error('Interaction relationnelle indisponible ou déjà jouée');
+ const n=structuredClone(s);n.relations??={seed:relationSeed(s),entries:[]};
+ n.relations.entries.push({year,actorId,targetId,actionId,before:target.score,after:clamp(target.score+action.delta)});
+ return n;
+}
+export function relationRecordText(s,entry){
+ const target=targetAt(s,entry.actorId,entry.targetId,entry.year),action=actions.get(entry.actionId);
+ return {actor:get(s,entry.actorId).name,target:target.name,label:action.label,reply:action.reply};
+}
+export function validateRelations(s){
+ if(!Object.hasOwn(s,'relations'))return true;
+ const r=s.relations;
+ if(!r||typeof r.seed!=='string'||!r.seed||r.seed.length>300||!Array.isArray(r.entries)||r.entries.length>56)return false;
+ let previous=1883;const checked=[];
+ for(const e of r.entries){
+  if(!e||!Number.isInteger(e.year)||e.year<=previous||e.year>Math.min(s.year,1939))return false;
+  const p=get(s,e.actorId),target=targetAt(s,e.actorId,e.targetId,e.year,r.seed),action=actions.get(e.actionId);
+  if(!p?.stats||e.year-p.birthYear<6||!target||target.dead||!action)return false;
+  const before=scoreAt(target,e.year,checked);
+  if(e.before!==before||before<action.min||e.after!==clamp(before+action.delta))return false;
+  checked.push(e);previous=e.year;
+ }
+ return true;
+}
