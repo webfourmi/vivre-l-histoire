@@ -29,11 +29,13 @@ test('relation UI: contacts, action, saved outcome, journal and annual choice',a
  button('Reprendre ma vie').click();button('Relations').click();
  assert.ok(root.walk().some(n=>n.textContent===friend.name));
  const cards=root.walk().filter(n=>n.className==='relation-card');assert.equal(cards.length,5);
+ const faces=root.walk().filter(n=>n.className?.includes('contact-face'));assert.equal(faces.length,5);assert.equal(faces.filter(n=>n.src.startsWith('entourage/')).length,3);
  const friendCard=cards.find(c=>c.walk().some(n=>n.textContent===friend.name));const action=friendCard.walk().find(n=>n.textContent==='Échanger des nouvelles');assert.ok(action);
  action.click();assert.equal(saved().year,year);assert.equal(saved().relations.entries.length,1);assert.equal(saved().relations.entries[0].targetId,'npc:friend');
  action.click();assert.equal(saved().relations.entries.length,1);
  assert.ok(root.walk().some(n=>n.textContent==='Interaction enregistrée pour cette année'));assert.equal(root.walk().filter(n=>n.className==='relation-actions').length,0);
  button('Journal').click();assert.ok(root.walk().some(n=>n.textContent==='Relations et rencontres (1)'));assert.ok(root.walk().some(n=>n.textContent.includes(year+' · Louise et '+friend.name)));
+ assert.equal(root.walk().find(n=>n.className?.includes('contact-memory')).src,friendCard.walk().find(n=>n.className?.includes('contact-face')).src);
  button('Ma vie').click();const annual=root.walk().find(n=>n.className==='choice'&&!n.disabled);assert.ok(annual);annual.click();assert.equal(saved().year,year+1);
  button('Relations').click();assert.ok(root.walk().some(n=>n.className==='relation-actions'));
 });

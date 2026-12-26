@@ -1,5 +1,5 @@
 import {annualLongRule,longStoryText,longStoryStatus} from './long-story.mjs';
-import {relationTargets,relationActions,relationAvailable,resolveRelation,relationRecordText,affinityLabel} from './relations.mjs';
+import {contactAt,relationTargets,relationActions,relationAvailable,resolveRelation,relationRecordText,affinityLabel} from './relations.mjs';
 import {personalEventFor,personalChoiceAvailable,personalRecordText} from './personal-events.mjs';
 import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from './portraits.mjs';
 import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
@@ -137,6 +137,9 @@ if(pendingDecision?.year===r.year&&pendingDecision.type==='child'){
 para(p,'Chaque décision est enregistrée automatiquement.','muted');if(r.family.some(f=>f.id!==r.actorId&&canPlay(r,f))){p.append(btn('Changer de personnage dans la famille',()=>go('family'),'secondary'));}}
 function relationEntry(r,record){
  const info=relationRecordText(r,record),entry=el('article','entry');
+ const contact=contactAt(r,record.actorId,record.targetId,record.year);
+ if(contact)entry.append(portraitImage(contact,record.year,'contact-memory',r.family));
+ entry.className+=' contact-entry';
  put(entry,el('h3','',record.year+' · '+info.actor+' et '+info.target),el('p','',info.label),el('p','muted',info.reply+' · Affinité '+record.before+' → '+record.after));
  return entry;
 }
@@ -154,7 +157,9 @@ function relations(){
   if(!group.length)para(p,family?'Aucun proche disponible.':'Les connaissances apparaîtront progressivement à mesure que tu grandiras.','muted');
   for(const t of group){
    const card=el('article','relation-card'),row=el('div','relation-heading'),name=el('div'),level=el('strong','relation-score',String(t.score));
-   put(name,el('h3','',t.name),el('span','muted',t.role+(t.dead?' · Décédé(e)':'')));put(row,name,level);card.append(row);
+   put(name,el('h3','',t.name),el('span','muted',t.role+(t.dead?' · Décédé(e)':'')));const contact=contactAt(r,r.actorId,t.id,year);
+   if(contact)row.append(portraitImage(contact,year,'contact-face',r.family));
+   put(row,name,level);card.append(row);
    const bar=el('div','bar'),fill=el('i');fill.style.width=t.score+'%';bar.append(fill);card.append(bar);
    para(card,affinityLabel(t.score,t.family)+(t.last?' · Dernier échange : '+t.last.year:''),'relation-label');
    if(t.dead)para(card,'Le lien reste dans les souvenirs.','muted');
@@ -169,7 +174,7 @@ function relations(){
    list.append(card)
   }p.append(list);
  }
- para(p,'Sans échanges, les connaissances extérieures reviennent graduellement vers leur affinité initiale. Les proches conservent leurs liens. Personnages et valeurs sont fictifs.','muted');
+ para(p,'Sans échanges, les connaissances extérieures reviennent graduellement vers leur affinité initiale. Les proches conservent leurs liens. Les portraits fictifs de l’entourage utilisent six modèles à quatre âges.','muted');
  p.append(btn('Revenir à ma vie',()=>go('game'),'secondary'),btn('Lire le journal',()=>go('journal'),'secondary'));
 }
 function memoryPanel(r){
