@@ -1,3 +1,4 @@
+import {validateVocations,occupation,jobName} from './metiers.mjs';
 import {registerAnnual,registerPersonal,registerTransmission,resolveLongStory,validateLongStory} from './long-story.mjs';
 import {validateRelations} from './relations.mjs';
 import {sideSeed,personalEventFor,personalChoiceAvailable,personalEventById,fitsYear} from './personal-events.mjs';
@@ -215,6 +216,11 @@ export function choose(state,year,index,childGivenName){
  if(choice.familyAction==='death'){nextActor=successors(n,p)[0];settleDeath(n,p,echoes);echoes.push('Le récit se poursuit avec '+nextActor.name+'.');}
  n.journal.push({year,title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
  n.year++;
+ if(n.year<=LAST)for(const member of n.family){
+  if(!member.stats||!living(member))continue;
+  const job=occupation(n,member.id).work;
+  if(job?.finish===n.year)echoes.push(n.year+' · '+member.name+' termine sa formation et exerce le métier suivant — '+jobName(job.job,member.sex)+'.');
+ }
  for(const q of n.family)if(q.stats&&living(q)&&q.career==='enfance'&&personAge(n,q)>=14)q.career='inconnu';
  if(n.year===1914)beginWar(n);
  if(n.year===1919)for(const p of n.family)if(p.war==='mobilise')p.war='retour-attendu';
@@ -335,7 +341,7 @@ function validateV3(s){
    if(!r.objects.every(k=>s.objects.find(o=>o.id===k).transfers.some(t=>t.kind==='heritage'&&t.from===p.id&&t.year===r.year)))return false;
   }
  }
- return validateLongStory(s);
+ return validateLongStory(s)&&validateVocations(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}
