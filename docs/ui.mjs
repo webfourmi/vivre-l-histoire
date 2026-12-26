@@ -1,3 +1,4 @@
+import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from './portraits.mjs';
 import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
 import {generateIdentity,generateGiven,makeIdentity,nameSources} from './names.mjs';
 import {news} from './content.mjs';
@@ -23,6 +24,35 @@ function link(p,url,text){let a=el('a','',text);a.href=url;a.target='_blank';a.r
 function downloadFile(name,body,type){const a=el('a');let blob=new Blob([body],{type});a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function safeName(s){return String(s).replace(/[^\p{L}\p{N}-]/gu,'-')}
 function download(s){downloadFile('vie-'+safeName(s.family.find(f=>f.id==='p0').name)+'-'+s.year+'.json',JSON.stringify(s,null,2),'application/json')}
+function portraitImage(person,year,variant='',family){
+ const picture=portraitFor(person,year,family);
+ if(!picture)return el('span','portrait',person.name[0]||'?');
+ const img=el('img','vintage-portrait'+(variant?' '+variant:''));img.src=picture.src;img.alt='Portrait illustratif de '+person.name+' · '+picture.label;
+ img.width=512;img.height=512;img.decoding='async';img.title=portraitNotice;if(variant!=='hero-portrait')img.loading='lazy';
+ img.addEventListener('error',()=>{if(img.isConnected){const fallback=el('span','portrait',person.name[0]||'?');fallback.setAttribute('aria-label','Portrait illustratif indisponible');img.replaceWith(fallback)}});
+ return img;
+}
+function portraitHistory(person,year,family){
+ const items=portraitTimeline(person,year,family);const d=el('details','portrait-history');
+ d.append(el('summary','','Portraits au fil du temps'));
+ const g=el('div','portrait-timeline');
+ for(const card of items){const figure=el('figure','portrait-milestone');const img=portraitImage(person,card.year,'',family);const cap=el('figcaption','',card.age===null?card.label:card.year+' · '+card.label);put(figure,img,cap);g.append(figure)}
+ d.append(g);para(d,portraitNotice,'muted');return d;
+}
+async function exportPortraitTree(r){
+ const root=r.family.find(f=>f.id==='p0');
+ const map=await collectPortraitData(r.family,r.year,async src=>{
+  const response=await fetch(src);if(!response.ok)throw Error('Image non disponible');
+  // PNG data URIs in SVG are more portable than WebP to desktop SVG readers.
+  const bitmap=await createImageBitmap(await response.blob());
+  try{const canvas=el('canvas');canvas.width=192;canvas.height=192;
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Conversion image indisponible');
+   ctx.drawImage(bitmap,0,0,192,192);return canvas.toDataURL('image/png');
+  }finally{bitmap.close?.()}
+ });
+ downloadFile('arbre-'+safeName(root.name)+'-'+r.year+'.svg',familyTreeSVG(r,map),'image/svg+xml');
+ if(map.size<r.family.length){notice='Certains portraits n’ont pas pu être incorporés. L’arbre reste disponible et les noms sont conservés.';render()}
+}
 function postcard(card,variant=''){
  const f=el('figure','postcard'+(variant?' '+variant:'')),img=el('img');
  img.src=card.src;img.alt=card.alt;img.width=768;img.height=512;img.decoding='async';if(variant!=='scene-card')img.loading='lazy';
@@ -62,7 +92,7 @@ addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
 a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Trois chapitres, de 1884 à 1939. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
 }
 function game(){let r=current();if(!r){go('home');return}
-let p=section(),line=el('div','yearline'),who=el('div');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))));put(line,el('span','year',r.ended?String(LAST):String(r.year)),who);p.append(line);
+let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));put(line,el('span','year',r.ended?String(LAST):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line);
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
 if(r.age>=14){const row=el('div','row compact');put(row,el('span','tag','Activité : '+careers[activePerson(r).career]),btn('Voir mon patrimoine',()=>go('estate'),'secondary'));p.append(row)}
 if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=el('div','last');put(d,el('strong','','Conséquence · '+j.year+' · '+j.actorName),el('p','',j.reply));for(let e of j.echoes)para(d,e);const dif=Object.entries(j.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');p.append(d);}
@@ -87,19 +117,20 @@ if(pendingDecision?.year===r.year&&pendingDecision.type==='child'){
  panel.append(form);p.append(panel);given.focus();
 }
 para(p,'Chaque décision est enregistrée automatiquement.','muted');if(r.family.some(f=>f.id!==r.actorId&&canPlay(r,f))){p.append(btn('Changer de personnage dans la famille',()=>go('family'),'secondary'));}}
-function journal(){let r=current();if(!r){go('home');return}let p=section('Album de la famille de '+r.family.find(f=>f.id==='p0').name);para(p,r.journal.length+(r.journal.length===1?' décision conservée. ':' décisions conservées. ')+'Les souvenirs de chaque génération restent accessibles.');if(!r.journal.length)para(p,'Ton histoire vient de commencer.');let cards=postcardAlbum(r.journal,r.region);if(cards.length){let cp=el('details','album-cards');put(cp,el('summary','','Cartes postales de ta vie ('+cards.length+')'));para(cp,'Une image d’ambiance par période traversée.','muted');let cg=el('div','postcard-grid');for(const card of cards)cg.append(postcard(card));cp.append(cg);p.append(cp);}for(let j of r.journal.slice().reverse()){let d=el('article','entry');put(d,el('h3','',j.year+' · '+j.title),el('span','tag',j.actorName),el('p','',j.choice),el('p','muted',j.reply));for(let e of j.echoes)para(d,'Écho du passé : '+e,'muted');p.append(d)}let a=section('Objets et souvenirs');if(!r.objects.length)para(a,'Ton carnet ne contient encore aucun objet.');for(let o of r.objects){let d=el('article','entry');put(d,el('h3','',o.year+' · '+o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+''+r.family.find(f=>f.id===t.from).name+' à '+r.family.find(f=>f.id===t.to).name,'muted');a.append(d)}a.append(btn('Exporter cette famille en JSON',()=>download(r),'secondary'))}
+function journal(){let r=current();if(!r){go('home');return}let p=section('Album de la famille de '+r.family.find(f=>f.id==='p0').name);para(p,r.journal.length+(r.journal.length===1?' décision conservée. ':' décisions conservées. ')+'Les souvenirs de chaque génération restent accessibles.');if(!r.journal.length)para(p,'Ton histoire vient de commencer.');let cards=postcardAlbum(r.journal,r.region);if(cards.length){let cp=el('details','album-cards');put(cp,el('summary','','Cartes postales de ta vie ('+cards.length+')'));para(cp,'Une image d’ambiance par période traversée.','muted');let cg=el('div','postcard-grid');for(const card of cards)cg.append(postcard(card));cp.append(cg);p.append(cp);}for(let j of r.journal.slice().reverse()){let d=el('article','entry');const header=el('div','journal-portrait-row'),words=el('div');const actor=r.family.find(f=>f.id===j.actorId);if(actor)header.append(portraitImage(actor,j.year,'journal-portrait',r.family));put(words,el('h3','',j.year+' · '+j.title),el('span','tag',j.actorName));header.append(words);put(d,header,el('p','',j.choice),el('p','muted',j.reply));for(let e of j.echoes)para(d,'Écho du passé : '+e,'muted');p.append(d)}let a=section('Objets et souvenirs');if(!r.objects.length)para(a,'Ton carnet ne contient encore aucun objet.');for(let o of r.objects){let d=el('article','entry');put(d,el('h3','',o.year+' · '+o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+''+r.family.find(f=>f.id===t.from).name+' à '+r.family.find(f=>f.id===t.to).name,'muted');a.append(d)}a.append(btn('Exporter cette famille en JSON',()=>download(r),'secondary'))}
 const roleLabel=f=>f.role==='Fondateur'?(f.sex==='f'?'Fondatrice':'Fondateur'):f.role==='Conjoint'?(f.sex==='f'?'Conjointe':'Conjoint'):f.role;
 function updateFamily(next){notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))render();else render()}
 function family(){
  let r=current();if(!r){go('home');return}
  let p=section('Carnet de famille'),root=r.family.find(f=>f.id==='p0');
  para(p,(r.ended?'Prochaine année du foyer : ':'Année du foyer : ')+r.year+' · Les âges affichés suivent le calendrier de la partie.','muted');
- p.append(btn('Exporter l’arbre en SVG',()=>downloadFile('arbre-'+safeName(root.name)+'-'+r.year+'.svg',familyTreeSVG(r),'image/svg+xml'),'secondary'));
+ para(p,portraitNotice+' Les dates de naissance inconnues ne sont pas inventées.','muted');
+ p.append(btn('Exporter l’arbre en SVG',()=>exportPortraitTree(r),'secondary'));
  const generation=(heading,people)=>{
   title(p,heading,'h3');let g=el('div','family generation');
   for(const f of people){
    let a=el('article','person'+(f.id===r.actorId?' you':'')+(!living(f)?' deceased':''));
-   const age=personAge(r,f);put(a,el('span','portrait',f.name[0]||'?'),el('strong','',f.name),el('div','muted',roleLabel(f)+(age!==null?' · '+age+' ans':'')));
+   const age=personAge(r,f);put(a,portraitImage(f,r.year,'family-portrait',r.family),el('strong','',f.name),el('div','muted',roleLabel(f)+(age!==null?' · '+age+' ans':'')));
    if(f.id===r.actorId)a.append(el('span','tag playing','Personnage joué'));
    if(f.birthYear!==null)para(a,'Né'+(f.sex==='f'?'e':'')+' en '+f.birthYear,'muted');
    if(!living(f))para(a,'Décès en '+f.deathYear+' (fiction)','muted');
@@ -109,6 +140,7 @@ function family(){
    if(f.stats){const t=el('div','person-skills');put(t,el('span','','Instruction : '+f.stats.savoir),el('span','','Savoir-faire : '+f.stats.habilete));a.append(t);if(age>=14)para(a,'Activité : '+careers[f.career],'muted')}
    if(f.id!==r.actorId&&canPlay(r,f))a.append(btn('Suivre '+f.name,()=>{try{const next=switchPerson(current(),f.id);notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))go('game');else render()}catch(e){notice=e.message;render()}},'secondary'));
    else if(f.role==='Enfant'&&living(f)&&!canPlay(r,f))para(a,'Jouable à 6 ans','muted');
+   a.append(portraitHistory(f,r.year,r.family));
    g.append(a)
   }p.append(g);
  };
@@ -162,7 +194,7 @@ function settings(){
  if(invalidRaw!==null)a.append(btn('Exporter les anciennes données sans validation',()=>downloadFile('vivre-histoire-recuperation.json',invalidRaw,'application/json'),'secondary'));
  try{for(const v of [1,2]){const raw=localStorage.getItem(KEY+'-backup-v'+v);if(raw)a.append(btn('Exporter la copie locale V0.'+v,()=>{const data=JSON.parse(raw);downloadFile('vivre-histoire-copie-v0'+v+'.json',JSON.stringify({format:'vivre-histoire-backup',version:1,runs:data.runs},null,2),'application/json')},'secondary'))}}catch{}
 }
-function sources(){let p=section('Repères historiques');para(p,'Les faits datés sont documentés. Les personnages, leurs dialogues et les indices de simulation sont des inventions. La V0.3 ajoute un patrimoine en unités de jeu et un cas de succession simplifié, sans économie historique chiffrée ni simulation exhaustive du droit. Les situations militaires et les décès individuels sont des fictions.');for(const [year,n]of Object.entries(news)){let d=el('article','entry');put(d,el('h3','',year+' · '+n.title),el('p','',n.text));link(d,n.url,'Consulter la référence');for(const ref of n.extra||[]){d.append(el('div','source-link'));link(d.lastChild,ref.url,ref.label)}p.append(d)}title(p,'Noms d’époque','h3');para(p,'Le générateur emploie une liste éditoriale de prénoms par génération et de patronymes. Elle ne reproduit pas les fréquences statistiques. Les patronymes des nouveaux enfants suivent celui du père dans le modèle simplifié ; les noms déjà enregistrés restent intacts.');link(p,nameSources.given,'Insee — fichier des prénoms (depuis 1900)');p.append(el('div','source-link'));link(p.lastChild,nameSources.surnames,'Insee — fichier des noms (depuis 1891)');p.append(el('div','source-link'));link(p.lastChild,nameSources.archives,'Archives de Paris — tables décennales');para(p,'Cartes postales : illustrations originales générées pour le jeu, inspirées de la photographie d’époque. Ni archives authentiques ni portraits des personnages réels.');}
+function sources(){let p=section('Repères historiques');para(p,'Les faits datés sont documentés. Les personnages, leurs dialogues et les indices de simulation sont des inventions. La V0.3 ajoute un patrimoine en unités de jeu et un cas de succession simplifié, sans économie historique chiffrée ni simulation exhaustive du droit. Les situations militaires et les décès individuels sont des fictions.');for(const [year,n]of Object.entries(news)){let d=el('article','entry');put(d,el('h3','',year+' · '+n.title),el('p','',n.text));link(d,n.url,'Consulter la référence');for(const ref of n.extra||[]){d.append(el('div','source-link'));link(d.lastChild,ref.url,ref.label)}p.append(d)}title(p,'Noms d’époque','h3');para(p,'Le générateur emploie une liste éditoriale de prénoms par génération et de patronymes. Elle ne reproduit pas les fréquences statistiques. Les patronymes des nouveaux enfants suivent celui du père dans le modèle simplifié ; les noms déjà enregistrés restent intacts.');link(p,nameSources.given,'Insee — fichier des prénoms (depuis 1900)');p.append(el('div','source-link'));link(p.lastChild,nameSources.surnames,'Insee — fichier des noms (depuis 1891)');p.append(el('div','source-link'));link(p.lastChild,nameSources.archives,'Archives de Paris — tables décennales');para(p,'Cartes postales : illustrations originales générées pour le jeu, inspirées de la photographie d’époque. Ni archives authentiques ni portraits des personnages réels. Les portraits individuels utilisent quatre visages illustratifs stables, déclinés en six âges.');}
 render();
 
 initPWA(()=>{if(view==='settings')render()});

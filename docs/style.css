@@ -21,3 +21,22 @@
 @media(max-width:600px){.postcard-grid{grid-template-columns:1fr;gap:12px}.hero img{min-height:0;max-height:none;aspect-ratio:3/2;height:auto}.scene-card img{max-height:220px}.hero .hero-secondary{margin-right:0;width:100%}}
 
 .album-cards{border:1px solid var(--line);border-radius:7px;padding:12px;margin:12px 0;background:#f2e7d0}.album-cards summary{cursor:pointer;font-weight:650;color:var(--green)}.album-cards summary:focus-visible{outline:3px solid #bc6e35;outline-offset:3px}
+
+/* V0.4.2 — portraits de famille */
+.vintage-portrait{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#e8dcc5;border:1px solid #a68f69;border-radius:4px;padding:3px}
+.hero-portrait{width:78px;height:78px;flex-shrink:0;box-shadow:0 2px 6px #3c2b1630}
+.year-person{flex:1;min-width:0;overflow-wrap:anywhere}
+.yearline{justify-content:flex-start}.yearline .year{flex-shrink:0}
+.family-portrait{max-width:128px;width:90%;margin:2px auto 6px}
+.portrait-history{width:100%;text-align:left;border-top:1px solid var(--line);margin-top:5px;padding-top:7px}
+.portrait-history summary{font-weight:600;cursor:pointer;color:var(--green);font-size:.84rem;text-align:center;padding:6px 0}
+.portrait-history summary:focus-visible{outline:2px solid #bc6e35}
+.portrait-timeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+.portrait-milestone{margin:0;text-align:center;min-width:0}
+.portrait-milestone figcaption{font-size:.69rem;color:#655c4f;line-height:1.25;padding-top:3px}
+.journal-portrait-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.journal-portrait{width:58px;height:58px;flex-shrink:0}.journal-portrait-row>div{min-width:0}
+.deceased .vintage-portrait{opacity:.82}
+@media(max-width:420px){.hero-portrait{width:60px;height:60px}.yearline{gap:7px}.yearline .year{font-size:1.9rem}.year-person h2{font-size:1.18rem}.portrait-timeline{gap:4px}.portrait-milestone figcaption{font-size:.64rem}}
+
+.portrait-caption{display:block;color:#655c4f;font-size:.7rem;line-height:1.2;margin-top:3px}

@@ -1,0 +1,65 @@
+✔ valid birth and household differences (5.101964ms)
+✔ all years and source references exist (0.738605ms)
+✔ choice increments exactly once and never allows old event (1.710132ms)
+✔ two paths differ (1.368106ms)
+✔ long term effects apply only once (1.027251ms)
+✔ choice costs and requirements enforced (0.381296ms)
+✔ all runs reach end with bounded stats and consistent age (277.42988ms)
+✔ save validation rejects broken age, invalid stats and false history (0.693618ms)
+✔ import leaves prior saves untouched and allocates new id (0.704123ms)
+✔ real V0.1 completed save reopens at 1906 without mutating it (2.808892ms)
+✔ migration accepts early legacy save and preserves delayed effects (1.076535ms)
+✔ single person can play all 56 years, no forced childbirth (8.673348ms)
+✔ spouse and two children have stable dates and parents (3.645705ms)
+✔ child can be played from six, no duplicated turns, return to founder (3.590872ms)
+✔ teaching is age appropriate and not automatic inheritance (2.72189ms)
+✔ transmission moves one object only and survives import, cannot replay (4.042154ms)
+✔ war scenario appears for male founder in 1914, resolves at 1919 without automatic return (4.160132ms)
+✔ invalid family graph, unknown actor, duplicate object and invalid transmission rejected (3.79479ms)
+✔ child paths in all regions and backgrounds survive reload to 1919 (38.599879ms)
+✔ real V0.2 save resumes in 1919, actor, gift and data intact (1.477931ms)
+✔ second generation can grow, train, work, marry, and create a third generation (6.113653ms)
+✔ purchase conserves value, credit creates matching debt, repayment reduces both (7.399624ms)
+✔ documented simple succession divides cash and assets equally, one owner history per souvenir (11.443581ms)
+✔ surviving spouse: estate remains pending and other persons retain their assets (9.651124ms)
+✔ insufficient liquid funds leave a pending debt, not automatic liability for descendants (8.984948ms)
+✔ no descendant or successor: no forced death and no duplicated heritage (7.858246ms)
+✔ tampered ownership, deceased actor, invalid generation and debt records are rejected (9.181845ms)
+✔ backup of all families imports atomically, legacy mixed imports and no ID collisions (2.76134ms)
+✔ a gift earlier in the same year as a narrative death is still valid (9.384882ms)
+✔ 56 consecutive authored years and 21 new interwar scenes (1.696421ms)
+✔ new historical notices have sources and no blank content (0.758365ms)
+✔ child and youth scenes differ from adult scenes, career and marriage gates (1.305511ms)
+✔ names vary by period, sex, and setting; deterministic seeded draw (23.547078ms)
+✔ new full identities, parents, spouse and child follow the father’s surname (47.424364ms)
+✔ legacy saves remain exactly intact on load and import, new births are editable (5.533666ms)
+✔ manual identity validation and maximum name lengths (4.90053ms)
+✔ age transitions select the same face series with six valid stages (2.544382ms)
+✔ timeline shows only stages reached, freezes death status, and does not invent an age (0.978798ms)
+✔ portrait identity unchanged after backup export/import and no mutation (4.274655ms)
+✔ four series used, all 24 files are valid and precached (41.032492ms)
+✔ SVG embeds local portraits, falls back on missing assets, escapes data (11.111079ms)
+✔ family alternation distinguishes initial same-sex relatives without reassigning existing portraits (16.3371ms)
+✔ real UI handlers: gallery filters, region preview, period scene, historical album (61.608989ms)
+✔ each of the 56 playable years has a period card for both settings (2.937626ms)
+✔ album only shows periods actually traversed, no duplicates or save mutation (2.058698ms)
+✔ 12 unique local WebP cards are labelled and kept within a small offline budget (40.380748ms)
+✔ manifest installability metadata, assets exist, PNG dimensions, SVG preserved (15.37672ms)
+✔ service worker precaches all application modules, serves offline and leaves other caches intact (37.555952ms)
+✔ SVG tree is exported as vector markup with escaped family names and generations (3.624985ms)
+✔ private-site manifest requests credentials and remains installable (2.617473ms)
+✔ GitHub Pages app starts and caches within a repository subdirectory, not the shared origin root (1.821501ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 661.478767
+
+Vérifications complémentaires :
+- Contrôle visuel des quatre planches et des 24 portraits découpés ; chaque vignette mesure 512 × 512 pixels (543 384 octets WebP au total).
+- Export SVG d'une famille fictive de six membres : premier rendu Inkscape avec WebP embarqué incompatible ; correction en PNG incorporé et attribut xlink:href. Nouveau rendu Inkscape 600 × 840 : les six portraits sont visibles, textes lisibles, liens conservés. PNG de recette générés localement à 192 × 192, comme le navigateur doit le faire via canvas.
+- Contrôles de syntaxe et git diff --check : OK.
+- Recette mobile réelle : script scripts/recette-mobile.cjs mis à jour avec tests de portraits, galerie et export SVG ; navigateur Chromium non installé dans l'environnement, exécution réelle non vérifiée. Le DOM simulé et le service worker simulé passent.
