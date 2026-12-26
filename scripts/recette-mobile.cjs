@@ -53,8 +53,8 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByRole('button',{name:'Famille',exact:true}).click();await page.getByText('Anne-Marie Le Gall',{exact:true}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'mobile overflow');
   await page.waitForFunction(()=>document.querySelector('.family-portrait')?.naturalWidth>0);
-  await page.getByRole('button',{name:'Cartes postales',exact:true}).click();assert.equal(await page.locator('.postcard').count(),12);
-  await page.getByLabel('Collection').selectOption('famille');assert.equal(await page.locator('.postcard').count(),2);
+  await page.getByRole('button',{name:'Cartes postales',exact:true}).click();assert.equal(await page.locator('.postcard').count(),30);
+  await page.getByLabel('Collection').selectOption('famille');assert.equal(await page.locator('.postcard').count(),8);
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await context.setOffline(true);await page.reload();await page.getByRole('button',{name:'Reprendre ma vie'}).click();
   await page.getByRole('button',{name:'Relations',exact:true}).click();assert.ok(await page.locator('.relation-card').count()>=5);

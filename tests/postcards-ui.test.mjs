@@ -28,12 +28,12 @@ test('real UI handlers: gallery filters, region preview, period scene, historica
  assert.equal(images()[0].src,'cartes/paris-1884.webp');
  const region=root.walk().find(n=>n.tagName==='select'&&n.children.some(q=>q.value==='village'));region.value='village';region.handlers.change();
  assert.equal(images()[0].src,'cartes/village-1884.webp');
- button('Cartes postales').click();assert.equal(images().length,12);
- const filter=root.walk().find(n=>n.tagName==='select');filter.value='famille';filter.handlers.change();assert.equal(images().length,2);
- filter.value='village';filter.handlers.change();assert.equal(images().length,5);
- button('Ma vie').click();assert.deepEqual(images().map(n=>n.src),['cartes/paris-1925.webp']);
+ button('Cartes postales').click();assert.equal(images().length,30);
+ const filter=root.walk().find(n=>n.tagName==='select');filter.value='famille';filter.handlers.change();assert.equal(images().length,8);
+ filter.value='village';filter.handlers.change();assert.equal(images().length,11);
+ button('Ma vie').click();assert.deepEqual(images().map(n=>n.src),['cartes/paris-1920.webp']);
  assert.equal(root.walk().find(n=>n.className?.includes('hero-portrait')).src,portraitFor(E.activePerson(state),state.year,state.family).src);
- button('Journal').click();assert.deepEqual(images().map(n=>n.src),['cartes/paris-1884.webp','cartes/paris-1900.webp','cartes/paris-1916.webp']);
+ button('Journal').click();assert.deepEqual(images().map(n=>n.src),['paris-1884','paris-1889','famille-1890','paris-1895','famille-1897','paris-1900','famille-1903','paris-1906','famille-1908','paris-1913','paris-1916','famille-1916'].map(id=>'cartes/'+id+'.webp'));
  const journalPortraits=root.walk().filter(n=>n.className?.includes('journal-portrait')&&n.tagName==='img');assert.equal(journalPortraits.length,state.journal.length);assert.equal(journalPortraits.at(-1).src,portraitFor(state.family.find(p=>p.id===state.journal[0].actorId),state.journal[0].year,state.family).src);
  button('Famille').click();assert.equal(root.walk().filter(n=>n.className?.includes('family-portrait')).length,state.family.length);assert.equal(root.walk().filter(n=>n.className==='portrait-history').length,state.family.length);
  assert.equal(data.get('vivre-histoire-v01'),JSON.stringify({runs:[state],active:state.id}));

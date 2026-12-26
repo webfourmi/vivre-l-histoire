@@ -8,3 +8,6 @@
 - Ville de Paris, *Paris en guerre* : https://quotidien-parisiens-grande-guerre.paris.fr/fr/chapitre_paris-en-guerre.html
 
 Ces sources documentent le contexte, non chaque détail des images générées. Les scènes rurales, familiales et des années vingt/trente sont des évocations générales. Les éventuels écarts iconographiques ne doivent pas être interprétés comme des faits historiques.
+
+## V0.5.3 — 27 décembre 2026
+18 illustrations supplémentaires générées pour le jeu avec ImageGen. Trois planches originales de six scènes, découpées et compressées en WebP 612 × 408. Vérification visuelle des 18 vignettes. Les dates, vêtements et décors sont des approximations artistiques. Les familles visibles n’illustrent pas une parenté ou un événement attesté dans la sauvegarde. Les cartes de famille sont associées aux années jouées, indépendamment des décisions du personnage.
