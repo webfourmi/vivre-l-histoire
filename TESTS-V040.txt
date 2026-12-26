@@ -1,0 +1,51 @@
+✔ valid birth and household differences (4.891326ms)
+✔ all years and source references exist (0.762952ms)
+✔ choice increments exactly once and never allows old event (1.805155ms)
+✔ two paths differ (1.428877ms)
+✔ long term effects apply only once (1.110226ms)
+✔ choice costs and requirements enforced (0.425122ms)
+✔ all runs reach end with bounded stats and consistent age (309.262982ms)
+✔ save validation rejects broken age, invalid stats and false history (1.664413ms)
+✔ import leaves prior saves untouched and allocates new id (1.27108ms)
+✔ real V0.1 completed save reopens at 1906 without mutating it (4.179742ms)
+✔ migration accepts early legacy save and preserves delayed effects (2.455828ms)
+✔ single person can play all 56 years, no forced childbirth (13.403227ms)
+✔ spouse and two children have stable dates and parents (6.092479ms)
+✔ child can be played from six, no duplicated turns, return to founder (8.733487ms)
+✔ teaching is age appropriate and not automatic inheritance (5.240322ms)
+✔ transmission moves one object only and survives import, cannot replay (6.22517ms)
+✔ war scenario appears for male founder in 1914, resolves at 1919 without automatic return (6.469028ms)
+✔ invalid family graph, unknown actor, duplicate object and invalid transmission rejected (4.769962ms)
+✔ child paths in all regions and backgrounds survive reload to 1919 (52.062018ms)
+✔ real V0.2 save resumes in 1919, actor, gift and data intact (1.771004ms)
+✔ second generation can grow, train, work, marry, and create a third generation (9.363307ms)
+✔ purchase conserves value, credit creates matching debt, repayment reduces both (10.438031ms)
+✔ documented simple succession divides cash and assets equally, one owner history per souvenir (14.289255ms)
+✔ surviving spouse: estate remains pending and other persons retain their assets (9.983534ms)
+✔ insufficient liquid funds leave a pending debt, not automatic liability for descendants (10.355671ms)
+✔ no descendant or successor: no forced death and no duplicated heritage (8.021051ms)
+✔ tampered ownership, deceased actor, invalid generation and debt records are rejected (12.035211ms)
+✔ backup of all families imports atomically, legacy mixed imports and no ID collisions (3.990685ms)
+✔ a gift earlier in the same year as a narrative death is still valid (13.766255ms)
+✔ 56 consecutive authored years and 21 new interwar scenes (1.343558ms)
+✔ new historical notices have sources and no blank content (0.522429ms)
+✔ child and youth scenes differ from adult scenes, career and marriage gates (0.923574ms)
+✔ names vary by period, sex, and setting; deterministic seeded draw (19.196595ms)
+✔ new full identities, parents, spouse and child follow the father’s surname (67.923557ms)
+✔ legacy saves remain exactly intact on load and import, new births are editable (13.644522ms)
+✔ manual identity validation and maximum name lengths (12.746596ms)
+✔ manifest installability metadata, assets exist, PNG dimensions, SVG preserved (8.088668ms)
+✔ service worker precaches all application modules, serves offline and leaves other caches intact (19.639923ms)
+✔ SVG tree is exported as vector markup with escaped family names and generations (7.163767ms)
+✔ private-site manifest requests credentials and remains installable (8.88469ms)
+✔ GitHub Pages app starts and caches within a repository subdirectory, not the shared origin root (2.075113ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 766.836523
+
+Recette mobile réelle avec Playwright : non exécutable dans cet environnement (lanceur Chromium présent mais binaire absent). Script de recette livré : scripts/recette-mobile.cjs ; exécution sur machine équipée de Playwright + Chromium, éventuellement CHROMIUM_PATH. Tests PWA automatisés avec cache simulé : réussis. Installation physique Android non vérifiée.

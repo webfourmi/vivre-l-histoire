@@ -1,7 +1,7 @@
-/* V0.3.2 — only the static game shell is cached. Player data remains in localStorage. */
-const CACHE='vivre-histoire-github-shell-v032-20261226-1';
+/* V0.4.0 — only the static game shell is cached. Player data remains in localStorage. */
+const CACHE='vivre-histoire-github-shell-v040-20261226-1';
 const PREFIX='vivre-histoire-github-shell-';
-const FILES=['./','./index.html','./style.css','./ui.mjs','./engine.mjs','./legacy-v2.mjs','./content.mjs','./pwa.mjs','./family-svg.mjs','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./illustration.svg'];
+const FILES=['./','./index.html','./style.css','./ui.mjs','./engine.mjs','./names.mjs','./legacy-v2.mjs','./content.mjs','./pwa.mjs','./family-svg.mjs','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./illustration.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload',credentials:'same-origin'})))));
 });

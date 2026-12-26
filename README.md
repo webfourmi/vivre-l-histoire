@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1939. V0.3.2, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1939. V0.4.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -10,3 +10,5 @@ Jeu de vie historique original, France 1884–1939. V0.3.2, édition GitHub Page
 - Tests : `node --test` ; les fixtures sont des parties fictives de recette, pas des sauvegardes des joueurs.
 
 Le jeu mêle fiction et repères historiques documentés. Les successions restent une simulation simplifiée.
+
+V0.4.0 : noms d’époque modifiables, parents et conjoints variés, prénom choisi à la naissance. Patronymes séparés pour les nouvelles familles ; aucun renommage des anciennes. Voir SOURCES-NOMS.md.
