@@ -40,3 +40,5 @@
 @media(max-width:420px){.hero-portrait{width:60px;height:60px}.yearline{gap:7px}.yearline .year{font-size:1.9rem}.year-person h2{font-size:1.18rem}.portrait-timeline{gap:4px}.portrait-milestone figcaption{font-size:.64rem}}
 
 .portrait-caption{display:block;color:#655c4f;font-size:.7rem;line-height:1.2;margin-top:3px}
+
+.personal-event{border:1px solid #bca77d;background:#f5ecd9;border-radius:12px;padding:1rem;margin:1rem 0;color:#342b21}.personal-event h3{margin:.35rem 0}.personal-event .side-choice{display:block;width:100%;text-align:left;margin:.5rem 0;white-space:normal}.personal-event .side-choice small{display:block}.personal-event .secondary{margin-top:.4rem}.personal-event .muted{color:#655644}

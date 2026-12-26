@@ -1,3 +1,4 @@
+import {sideSeed,personalEventFor,personalChoiceAvailable,personalEventById,fitsYear} from './personal-events.mjs';
 import {makeIdentity,generateGiven,generateSurname,seededRandom} from './names.mjs';
 import {events,childEvent,interwarEvent} from './content.mjs';
 import {migrate as migrateLegacy} from './legacy-v2.mjs';
@@ -39,7 +40,7 @@ export function create(name,sex,region,wealth,identity=null){
  const stats={...newborn(),liens:40,reserve:wealth==='modeste'?25:65};
  if(identity){identity=makeIdentity(identity.givenName,identity.surname);if(!identity.surname||identity.name!==name.trim())throw Error('Identité invalide');}
  const runId=id();
- return {schema:3,id:runId,name:name.trim(),sex,region,wealth,year:START,age:0,ended:false,stats,journal:[],pending:[],objects:[],track:'enfance',actorId:'p0',family:initialFamily(name.trim(),sex,stats,identity,region,runId),assets:[],successions:[]};
+ return {schema:3,id:runId,name:name.trim(),sex,region,wealth,year:START,age:0,ended:false,stats,journal:[],pending:[],objects:[],track:'enfance',actorId:'p0',family:initialFamily(name.trim(),sex,stats,identity,region,runId),assets:[],successions:[],sideStory:{seed:runId,entries:[]}};
 }
 export function migrate(s){
  if(s?.schema===3){if(!validate(s))throw Error("Sauvegarde incompatible ou incomplète");return s}
@@ -211,6 +212,17 @@ export function choose(state,year,index,childGivenName){
  if(nextActor)n.actorId=nextActor.id;
  return sync(n);
 }
+export function resolvePersonalEvent(state,year,actorId,eventId,choiceIndex){
+ const event=personalEventFor(state);
+ if(state.year!==year||state.actorId!==actorId||!event||event.id!==eventId)throw Error('Épisode personnel indisponible ou déjà joué');
+ const choice=choiceIndex===null?null:Number.isInteger(choiceIndex)?event.choices[choiceIndex]:undefined;
+ if(choiceIndex!==null&&!personalChoiceAvailable(state,choice))throw Error('Choix personnel indisponible');
+ const n=structuredClone(state),before={...n.stats};
+ n.sideStory??={seed:sideSeed(state),entries:[]};
+ if(choice){apply(n,choice.delta);saveStats(n)}
+ n.sideStory.entries.push({year,actorId,eventId,choice:choiceIndex,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
+ return n;
+}
 export function switchPerson(s,personId){
  if(s.actorId===personId)return s;
  const p=person(s,personId);if(!canPlay(s,p))throw Error("Ce personnage n'est pas jouable");
@@ -263,6 +275,20 @@ function validateV3(s){
  const a=activePerson(s);if(!canPlay(s,a)||s.age!==personAge(s,a)||s.name!==a.name||s.sex!==a.sex||s.track!==a.track||!personal.every(k=>a.stats[k]===s.stats[k]))return false;
  const aliveOn=(p,year)=>p?.birthYear!==null&&p.birthYear<=year&&(p.deathYear===null||p.deathYear>=year);
  if(!Array.isArray(s.journal)||s.journal.length!==s.year-START||!s.journal.every((j,i)=>{const p=person(s,j?.actorId);return j&&p?.stats&&j.year===START+i&&aliveOn(p,j.year)&&(p.id==='p0'||j.year-p.birthYear>=6)&&j.actorName===p.name&&str(j.title)&&str(j.choice)&&str(j.reply)&&Array.isArray(j.echoes)&&j.echoes.every(x=>str(x))&&j.changes&&keys.every(k=>Number.isInteger(j.changes[k])&&Math.abs(j.changes[k])<=100)}))return false;
+ if(Object.hasOwn(s,'sideStory')){
+  const side=s.sideStory;
+  if(!side||!str(side.seed,300)||!side.seed||!Array.isArray(side.entries)||side.entries.length>56)return false;
+  let previous=START-1;const seen=new Set();
+  for(const entry of side.entries){
+   if(!entry||!Number.isInteger(entry.year)||entry.year<=previous||entry.year>Math.min(s.year,LAST))return false;
+   const p=person(s,entry.actorId),event=personalEventById(entry.eventId);
+   if(!p?.stats||!aliveOn(p,entry.year)||!event||seen.has(event.id)||!fitsYear(event,entry.year-p.birthYear,entry.year,s.region)||(p.id!=='p0'&&entry.year-p.birthYear<6))return false;
+   if(entry.choice!==null&&(!Number.isInteger(entry.choice)||!event.choices[entry.choice]))return false;
+   const delta=entry.choice===null?{}:event.choices[entry.choice].delta;
+   if(!entry.changes||Object.keys(entry.changes).length!==keys.length||!keys.every(k=>{const v=entry.changes[k],d=delta[k]??0;return Number.isInteger(v)&&v>=Math.min(d,0)&&v<=Math.max(d,0)}))return false;
+   previous=entry.year;seen.add(event.id);
+  }
+ }
  if(!Array.isArray(s.pending)||s.pending.length>56||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=LAST&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
  if(!Array.isArray(s.objects)||s.objects.length>56||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){
