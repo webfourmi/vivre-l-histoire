@@ -56,3 +56,10 @@ PR n°3 fusionnée avec validation, main 2d23f3d75c3744a690f859a768acc1ccf599f86
 - Schéma 3 maintenu (longStory optionnel, création au besoin). Validation des sources, dates, plafonds, personnes, résultat, doublons. Journal : rubrique Mémoire et conséquences, origine, destinataire, date, statut, variations réelles ; renvoi dans Ma vie et indication de choix à écho différé. Cache V0.5.2.
 - 76/76 tests locaux : dont 24 trajectoires mixtes complètes, effets différés positifs et mixtes, descendants inactifs, dons et héritages, non-rétroactivité, contrôle d'import et état final, DOM et service worker simulés. TESTS-V052.txt. Script de recette mobile étendu ; aucun binaire Chromium utilisable.
 - Point de reprise : validation/fusion V0.5.2 et contrôle GitHub Pages. Vérifier actualisation, navigation Mémoire et export JSON sur téléphone réel. Puis décider avec l'utilisatrice de la prochaine priorité : compléter les 18 cartes postales manquantes / portraits d'entourage (complexité moyenne, Sol moyen + image), ou nouveau chapitre 1940–1945 avec documentation spécifique (complexité haute, Astra moyen). Ne pas lancer avant validation.
+
+## Publication V0.5.2 — 27 décembre 2026
+PR n°4 fusionnée dans main avec validation, commit bc152c27d88301bbc7045bcbe49a92f1d62bfb77. Workflow GitHub Pages 52023340705 réussi.
+
+## V0.5.3 — 27 décembre 2026
+Complexité moyenne, Sol moyen + ImageGen recommandés. 18 cartes WebP ajoutées, galerie de 30 cartes dont 11 Paris, 11 campagne et 8 scènes familiales. Le journal reconstitue sans écriture 19 cartes au maximum pour un parcours complet. Les scènes familiales sont liées aux années jouées. Aucune modification du moteur de sauvegarde. Cache renouvelé. TESTS-V053.txt contient les 77 tests réussis, avec DOM et service worker simulés. Contrôle du rendu sur téléphone restant.
+Reprise précise après validation de la V0.5.3 : fusionner et vérifier GitHub Pages, puis contrôler la galerie, l’album et l’ouverture hors connexion sur Android. V0.5.4 proposée, portraits de l’entourage stables à l’import et par âge, complexité moyenne, Sol moyen + ImageGen. Attendre la validation de cette phase.
