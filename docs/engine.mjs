@@ -1,3 +1,4 @@
+import {settleHome,validateHome} from './foyer.mjs';
 import {validateLove} from './sentiments.mjs';
 import {mailOptions,mailState,mailText,validateMail} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -68,6 +69,11 @@ export function continue1940(s){
  const n=structuredClone(s);n.chapter1940=true;n.ended=false;return n;
 }
 export function currentEvent(s){
+ const event=storyEvent(s);
+ if(!event||s.year>=lastYear(s)||!canHaveChild(s,activePerson(s))||event.choices.some(c=>c.familyAction==='child'))return event;
+ return {...event,choices:[...event.choices,{label:'Agrandir la famille',reply:'Le foyer se prépare à accueillir un enfant l’année prochaine.',familyAction:'expand',requires:'fertile',delta:{reserve:-6,liens:6,bienetre:4}}]};
+}
+function storyEvent(s){
  if(s.ended)return null;
  if(s.chapter1940)return wartimeEvent(s);
  if([1907,1930,1934].includes(s.year)&&s.love?.some(e=>e.actorId===s.actorId)){
@@ -91,7 +97,7 @@ export function canPlay(s,p){return living(p)&&!!p.stats&&p.birthYear!==null&&(p
 function successors(s,p){return s.family.filter(x=>x.id!==p.id&&canPlay(s,x)).sort((a,b)=>(b.parents.includes(p.id)?1:0)-(a.parents.includes(p.id)?1:0)||a.birthYear-b.birthYear||a.id.localeCompare(b.id))}
 function canHaveChild(s,p){
  const spouse=partnerOf(s,p);
- if(!living(spouse)||childrenOf(s,p).length>=2)return false;
+ if(!living(spouse)||spouse.joinedYear>=s.year||childrenOf(s,p).some(c=>c.birthYear===s.year))return false;
  const mother=p.sex==='f'?p:spouse;
  return personAge(s,p)>=21&&personAge(s,spouse)>=21&&personAge(s,mother)<=44;
 }
@@ -113,7 +119,7 @@ export function available(state,choice){
  if(choice.estate&&state.age<18)return false;
  return Object.entries(choice.min||{}).every(([k,v])=>state.stats[k]>=v);
 }
-export const requirementText={partner:"Nécessite un conjoint",child:"Nécessite un enfant vivant",single:"Majeur (21 ans), sans mariage précédent",fertile:"Couple marié de 21 ans ou plus ; maximum deux enfants par branche",cash:"Épargne personnelle suffisante",credit:"21 ans minimum, crédit limité",debt:"Dette et liquidités disponibles",livingPartner:"Nécessite un conjoint vivant",successor:"45 ans minimum, autre proche jouable"};
+export const requirementText={partner:"Nécessite un conjoint",child:"Nécessite un enfant vivant",single:"Majeur (21 ans), sans mariage précédent",fertile:"Couple marié de 21 ans ou plus ; un an après le mariage, sans naissance cette année",cash:"Épargne personnelle suffisante",credit:"21 ans minimum, crédit limité",debt:"Dette et liquidités disponibles",livingPartner:"Nécessite un conjoint vivant",successor:"45 ans minimum, autre proche jouable"};
 function apply(state,delta){for(const [k,v] of Object.entries(delta))if(keys.includes(k))state.stats[k]=clamp(state.stats[k]+v)}
 function applyToPerson(state,p,delta){
  if(!p?.stats||!living(p))return;
@@ -142,19 +148,19 @@ function createPartner(s,p){
 export function childIdentity(s,givenName){
  const p=activePerson(s),q=partnerOf(s,p);
  if(!canHaveChild(s,p))throw Error('Naissance indisponible.');
- const sex=childrenOf(s,p).length===0?'f':'m',year=s.year+1;
+ const sex=childrenOf(s,p).length%2===0?'f':'m',year=s.year+1;
  const father=p.sex==='m'?p:q;
  // No surname inferred from old display names; unknown stays unknown.
  const surname=father.surname??'';
  const rng=seededRandom(s.id+'-'+p.id+'-'+year);
- const identity=makeIdentity(givenName??generateGiven(sex,year,s.region,rng),surname);
+ const identity=makeIdentity(givenName??generateGiven(sex,Math.min(year,1939),s.region,rng),surname);
  return {...identity,sex,year};
 }
-function createChild(s,p,givenName){
- const q=partnerOf(s,p),legacy=p.id==='p0'&&s.year<=1918;
+function createChild(s,p,givenName,additional){
+ const q=partnerOf(s,p),legacy=p.id==='p0'&&s.year<1918;
  const {sex,year,...identity}=childIdentity(s,givenName);
  const key=legacy?'child-'+year:'child-'+p.id+'-'+year;
- s.family.push(enrich({id:key,...identity,role:'Enfant',birthYear:year,sex,parents:[p.id,q.id],stats:newborn(),track:'enfance',war:null}));
+ s.family.push(enrich({id:key,...identity,role:'Enfant',...(additional?{additional:true}:{}),birthYear:year,sex,parents:[p.id,q.id],stats:newborn(),track:'enfance',war:null}));
 }
 export const formatMoney=n=>(n/100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' u';
 export function estateSummary(s,key){
@@ -221,7 +227,7 @@ export function choose(state,year,index,childGivenName){
  if(choice.track)n.track=choice.track;
  if(choice.career)p.career=choice.career;
  if(choice.familyAction==='partner'&&p.partnerId===null)createPartner(n,p);
- if(choice.familyAction==='child'&&canHaveChild(n,p)){createChild(n,p,childGivenName);echoes.push('Naissance de '+n.family.at(-1).name+'.');}
+ if(['child','expand'].includes(choice.familyAction)&&canHaveChild(n,p)){createChild(n,p,childGivenName,choice.familyAction==='expand');echoes.push('Naissance de '+n.family.at(-1).name+'.');}
  if(choice.familyAction==='teach'){
   for(const q of childrenOf(n,p).filter(q=>living(q)&&q.birthYear<=year)){
    const age=year-q.birthYear,k=n.stats.savoir>=n.stats.habilete?'savoir':'habilete';
@@ -261,6 +267,7 @@ export function choose(state,year,index,childGivenName){
    if(story.waiting)echoes.push(story.a.name+' et '+story.b.name+' vivent encore séparément à la fin du chapitre.');
   }
  }
+ settleHome(n,echoes);sync(n);
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
@@ -340,7 +347,7 @@ function validateV3(s){
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
  if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;
  if(!Number.isInteger(s.year)||s.year<START||s.year>lastYear(s)+1||s.ended!==(s.year===lastYear(s)+1)||!s.stats||!keys.every(k=>bounded(s.stats[k]))||!tracks.includes(s.track))return false;
- if(!Array.isArray(s.family)||s.family.length<3||s.family.length>20+(s.love?.filter(e=>e.action==='marry').length??0))return false;
+ if(!Array.isArray(s.family)||s.family.length<3||s.family.length>20+s.family.filter(p=>p.additional===true).length+(s.love?.filter(e=>e.action==='marry').length??0))return false;
  const ids=new Set(s.family.map(f=>f?.id));if(ids.size!==s.family.length||!['p0','p1','p2'].every(k=>ids.has(k)))return false;
  for(const p of s.family){
   if(!p||!str(p.id,100)||!str(p.name,40)||!p.name.trim()||!['f','m'].includes(p.sex)||!['Mère','Père','Fondateur','Conjoint','Enfant'].includes(p.role)||!Array.isArray(p.parents)||new Set(p.parents).size!==p.parents.length||!p.parents.every(k=>ids.has(k)&&k!==p.id)||![null,'mobilise','retour-attendu','demobilise'].includes(p.war)||!Object.hasOwn(careers,p.career)||!money(p.cash)||!money(p.debt))return false;
@@ -363,13 +370,16 @@ function validateV3(s){
     if(!p.stats||p.birthYear===null||p.parents.length!==2)return false;
     const par=person(s,p.parents[0]),partner=person(s,p.parents[1]);
     if(!par?.stats||partner?.role!=='Conjoint'||partner.partnerId!==par.id||partner.joinedYear>=p.birthYear||partner.unionEnd<p.birthYear)return false;
-    if(![1909,1912,1933,1936].includes(p.birthYear))return false;
+    if(p.additional===true){
+     const j=s.journal[p.birthYear-1-START];
+     if(j?.choice!=='Agrandir la famille'||j.actorId!==par.id||p.birthYear-(par.sex==='f'?par:partner).birthYear>45)return false;
+    }else if(![1909,1912,1933,1936].includes(p.birthYear))return false;
     const expected=par.id==='p0'&&p.birthYear<=1918?'child-'+p.birthYear:'child-'+par.id+'-'+p.birthYear;
     if(p.id!==expected)return false;
    }else return false;
   }
   for(const pid of p.parents){const par=person(s,pid);if(!par)return false;if(par.birthYear!==null&&(p.birthYear===null||p.birthYear-par.birthYear<21||(par.deathYear!==null&&p.birthYear>par.deathYear+1)))return false}
-  if(childrenOf(s,p).filter(c=>c.id!=='p0').length>2)return false;
+  if(Object.hasOwn(p,'additional')&&(p.role!=='Enfant'||p.additional!==true))return false;
  }
  for(const p of s.family){
   const visit=(f,seen)=>{if(!f||seen.has(f.id))return false;return f.parents.every(k=>visit(person(s,k),new Set([...seen,f.id])))};
@@ -432,7 +442,7 @@ function validateV3(s){
  const archive=s.objects.find(o=>o.id==='courrier-1945'),story=mailState(s);
  if(Boolean(archive)!==Boolean(s.ended&&s.chapter1940&&story.sent.length))return false;
  if(archive&&(archive.year!==1945||archive.originId!==story.a.id||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
- return validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
+ return validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}

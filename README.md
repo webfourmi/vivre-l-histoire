@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.6.4, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.6.8, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -80,3 +80,19 @@ Choisis un lieu ou reste célibataire. Une décision sentimentale par personnage
 La première décision sentimentale remplace pour ce personnage les propositions de mariage automatiques du récit. Sans intervention, les anciennes possibilités de mariage sont conservées. Les unions reprennent les conventions du jeu existant, avec un partenaire de sexe opposé. Une séparation ou un veuvage permet de refaire sa vie. Les liens de filiation, l’arbre et les souvenirs sont conservés. Le carnet sentimental se trouve dans Relations.
 
 Les seuils, le rythme et la fin d’une union sont des choix de simulation. Le jeu ne simule ni procédure juridique de divorce ni partage des biens à la séparation.
+
+## V0.6.5 — Second métier et travail d’appoint
+
+Ma vie → Mon foyer. Choisis pour l’année une activité complémentaire compatible avec ton âge, ton lieu, ton métier ou ta formation. Le revenu et la fatigue sont appliqués à la validation annuelle si les conditions restent remplies.
+
+## V0.6.6 — Temps et budget familial
+
+Dans Mon foyer, la part des revenus versée à la caisse familiale est facultative et reconduite chaque année. Le bilan distingue épargne personnelle, logement, alimentation, école, imprévus et solde reporté. Le temps restant tient compte des formations et des proches.
+
+## V0.6.7 — Grandir, apprendre et contribuer au foyer
+
+Naissances supplémentaires, soins, goûts et aptitudes, études, aide en nature et activité rémunérée annuelle. Les gains sont fictifs, modulés par période, sans équivalence en francs. Le jeu simplifie la fin de l’obligation scolaire (13 ans puis 14 dès 1936). Repères historiques [Éducation nationale](https://www.education.gouv.fr/lettre-information/lettre-information-juridique/LIJ_2018_204_novembre.html) et [Assemblée nationale](https://www.assemblee-nationale.fr/14/rap-enq/r2436.asp).
+
+## V0.6.8 — Activité du conjoint et solidarité entre générations
+
+Dans Mon foyer, le conjoint peut travailler à temps plein ou partiel, changer de métier ou rester au foyer. Son activité est reconduite. Dès 18 ans, un enfant peut quitter le budget familial ou y revenir. Dès les 55 ans du parent joué, l’enfant adulte peut lui verser 1 unité ou l’héberger. L’aide et la réduction de logement sont des conventions de jeu. Le test d’interface couvre l’ouverture du foyer, les soins, le travail du conjoint et le budget.

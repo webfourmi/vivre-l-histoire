@@ -159,3 +159,28 @@ Reprise exacte — sur téléphone ouvrir une partie en cours de formation, vér
 Complexité haute, Astra avec raisonnement moyen recommandé pour l’intégration familiale et la validation des imports. Base de travail 07e6b6b03b5c32a35c03da0b33a5ac122fa1c29c, branche v0.6.3-projet-metier, PR n°15 encore distincte. Branche v0.6.4-rencontres. Schéma 3, historique facultatif love rejoué à l’import, unionEnd sur les unions archivées et loveFace sur les nouveaux conjoints. Le lien du conjoint archivé vers le personnage est conservé pour la filiation et le bilan. Accès par Ma vie ou Relations à partir de 21 ans. Cache v064-20261227-1.
 TESTS-V064.txt — 146/146 tests Node dont 24 lignées, identité stable et réimport, choix non réciproque, fiançailles, mariage, enfants, séparation, veuvage, remariage, courrier, arbre et interface simulée. Chromium indisponible.
 Reprise exacte — contrôler sur mobile une partie en 1905, le choix du lieu et le retour à Ma vie, puis les portraits dans Famille après séparation. Attendre la validation des fusions. Intégrer d’abord la V0.6.3, puis remettre la V0.6.4 sur la base de main en conservant uniquement ses changements si nécessaire après fusion squash. Vérifier les tests, Pages et le cache hors connexion.
+
+## V0.6.4 publiée — 27 décembre 2026
+
+PR n°15 puis n°16 fusionnées sur main avec accord. Déploiement intermédiaire annulé, version combinée publiée par GitHub Pages 52089857860. Rapport TESTS-FUSION-V064.txt, 146/146. Complexité du suivi faible, Sol faible recommandé.
+Reprise — partir de e9c9f095fd452d0f9ffe8165323f15036aa608cf. À la prochaine recette Android, contrôler la mise à jour en V0.6.4, la formation en cours, les rencontres à 21 ans et la reprise hors ligne. Aucune version suivante engagée.
+
+## V0.6.5 — Second métier et travail d’appoint
+
+Ma vie → Mon foyer. Choisis pour l’année une activité complémentaire compatible avec ton âge, ton lieu, ton métier ou ta formation. Le revenu et la fatigue sont appliqués à la validation annuelle si les conditions restent remplies.
+Rapport TESTS-V065.txt · ℹ pass 148. Complexité moyenne, Sol moyen. Reprise en V0.6.6 avec temps et budget familial.
+
+## V0.6.6 — Temps et budget familial
+
+Dans Mon foyer, la part des revenus versée à la caisse familiale est facultative et reconduite chaque année. Le bilan distingue épargne personnelle, logement, alimentation, école, imprévus et solde reporté. Le temps restant tient compte des formations et des proches.
+Rapport TESTS-V066.txt · ℹ pass 150. Complexité haute, Astra moyen. Reprise avec les enfants et les contributions selon la période.
+
+## V0.6.7 — Grandir, apprendre et contribuer au foyer
+
+Naissances supplémentaires, soins, goûts et aptitudes, études, aide en nature et activité rémunérée annuelle. Les gains sont fictifs, modulés par période, sans équivalence en francs. Le jeu simplifie la fin de l’obligation scolaire (13 ans puis 14 dès 1936). Repères historiques [Éducation nationale](https://www.education.gouv.fr/lettre-information/lettre-information-juridique/LIJ_2018_204_novembre.html) et [Assemblée nationale](https://www.assemblee-nationale.fr/14/rap-enq/r2436.asp).
+Rapport TESTS-V067.txt · ℹ pass 153. Complexité haute, Astra moyen. Reprendre par les métiers du conjoint et l’autonomie des adultes.
+
+## V0.6.8 — Activité du conjoint et solidarité entre générations
+
+Dans Mon foyer, le conjoint peut travailler à temps plein ou partiel, changer de métier ou rester au foyer. Son activité est reconduite. Dès 18 ans, un enfant peut quitter le budget familial ou y revenir. Dès les 55 ans du parent joué, l’enfant adulte peut lui verser 1 unité ou l’héberger. L’aide et la réduction de logement sont des conventions de jeu. Le test d’interface couvre l’ouverture du foyer, les soins, le travail du conjoint et le budget.
+Rapport TESTS-V068.txt · ℹ pass 158. Complexité haute, Astra moyen. Contrôler la publication GitHub Pages et le cache v068 puis vérifier sur Android Ma vie → Mon foyer → activité, budget et enfant. La recette mobile locale n’a pas pu démarrer, exécutable Chromium absent.
