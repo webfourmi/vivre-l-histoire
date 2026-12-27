@@ -213,3 +213,13 @@ PR nº 19 fusionnée, publication Pages réussie. Voir TESTS-FUSION-V071.txt. É
 Complexité haute, Astra moyen recommandé pour les opérations de fin d’année et les imports. Sol faible pour le contrôle visuel. Le champ facultatif order conserve la commande en cours. Les achats terminés se trouvent dans objects avec la propriété purchase. Le moteur appelle settleOrder après settleHousing, avant les successions. L’image docs/cartes/mercerie.webp présente 16 vignettes dans l’ordre du module commerces.mjs. Test complet dans TESTS-V072.txt, 175 réussites, dont commande, budget, transmission, anciennes parties et cache.
 
 Prochaine reprise sur v0.7.2-commerces. Contrôler si possible l’affichage Android des filtres, des vignettes et du carnet. Préparer une commande, fermer et reprendre, modifier le règlement, valider une année puis vérifier l’objet dans Famille. Après validation, fusionner et vérifier le déploiement Pages du cache v072. La V0.7.3 sur l’alimentation et les repas reste à valider séparément.
+
+## Fusion V0.7.2
+
+PR nº 20 fusionnée et publiée, voir TESTS-FUSION-V072.txt. V0.7.3 alimentation réservée à plus tard selon la demande de passer directement à la V0.7.4.
+
+## V0.7.4 — Loisirs, fêtes et vacances
+
+Complexité moyenne à haute : Sol moyen pour contenu et interface, Astra moyen recommandé pour intégration moteur, sauvegardes et vérification. Le module docs/loisirs.mjs conserve un projet par année et son historique, dans un champ facultatif. Débit après logement et achats, bonus, journal. Les illustrations WebP sont mises en cache. Sources et conventions dans SOURCES-LOISIRS.md. 182 tests réussis, rapport TESTS-V074.txt. Aucun rendu mobile réel faute de Chromium.
+
+Point de reprise : vérifier la PR de v0.7.4-loisirs, tester l’écran Mes loisirs et mes vacances si un téléphone ou Chromium est disponible, fusionner après validation et contrôler la publication Pages et le cache v074. Prochaine évolution possible : reprendre la V0.7.3 sur l’alimentation ou commencer la V0.7.5 selon validation.

@@ -1,0 +1,3 @@
+PR nº 20 fusionnée dans main · c94e2c15c2427c1ed2639ae4fb6b7560ccd9517b
+GitHub Pages · 52117739082 · completed / success
+Suite avant fusion · 175 réussites. Rendu Android réel non vérifié.
