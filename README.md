@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.6.0, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.6.1, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -38,3 +38,19 @@ V0.5.8 — éducation de 6 à 20 ans (lecture, pratique, échanges et transmissi
 V0.5.9 — huit objectifs facultatifs, personnels et familiaux, bilan individuel consultable y compris après décès, héritages et transmissions documentés, chronologie illustrée avec filtres et pagination.
 
 V0.6.0 — après la dernière décision de 1939, ouvrir Ma vie et choisir « Poursuivre en 1940 ». Les six années suivantes abordent la vie civile, les pénuries, les métiers, l’entraide et les premières réparations. Le chapitre se termine après la décision de 1945. Les anciennes familles restent au palier précédent jusqu’à leur reprise. Un export JSON préalable permet de garder une copie indépendante à ce stade. Voir SOURCES-1940-1945.md.
+
+## V0.6.1 — Séparation et retrouvailles
+
+Entre 1940 et 1943, ouvre « Séparation et retrouvailles » dans Ma vie ou Famille. Choisis un proche et lance le récit si tu le souhaites. Un choix par an est disponible pour le duo, en plus de la décision annuelle. À partir de l’année suivante, écris une carte ou une lettre, ou attends. La réponse arrive au tour suivant. Relis les échanges dans le Journal.
+
+Dès 1944, tu peux organiser les retrouvailles ou laisser la séparation se prolonger. Si la famille se retrouve en 1944, elle peut raconter ses souvenirs en 1945. Le courrier échangé devient un souvenir transmissible à la fin du chapitre. Les parties terminées restent inchangées.
+
+### Jouer une année
+
+Dans Ma vie, « Mon année » réunit les raccourcis vers les activités facultatives et indique les actions déjà traitées. Le bouton de décision mène à la scène annuelle. En 1897, pour le personnage de départ, il s’intitule « Choisir mon orientation ». Le raccourci métier affiche uniquement les formations accessibles.
+
+Choisir une réponse ne fait plus avancer le temps. Relis le choix et les activités encore proposées, puis confirme avec « Passer en … ». Les naissances et branches de décès gardent leur propre confirmation. En 1939 et 1945, le bouton standard indique la fin du chapitre. Seules les actions confirmées sont sauvegardées.
+
+### Retrouver sa partie
+
+L’accueil montre la vie active et une carte postale de la période. « Commencer une nouvelle vie » déplie un formulaire indépendant si une partie existe. Dans le jeu, la barre de navigation donne accès à Accueil, Ma vie, Famille et Journal. « Plus » ouvre les métiers, les relations, le patrimoine, le bilan, les repères, la galerie et l’installation. Dans Ma vie, déplie la fiche du personnage pour voir les indices ou le repère historique pour lire ses sources.

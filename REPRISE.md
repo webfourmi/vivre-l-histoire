@@ -112,3 +112,23 @@ PR n°11 fusionnée avec accord, main 41952f94f5602794ef0256a8472159ff32e967e0. 
 ## V0.6.0 — vie civile de 1940 à 1945
 Complexité haute, Astra moyen recommandé pour la continuité du moteur et la vérification documentaire. Le bouton « Poursuivre en 1940 » dans Ma vie active chapter1940 sans ajouter de tour ni dupliquer le foyer. L’ancienne fin de 1939 reste consultable. Schéma 3, deux bornes de fin selon l’avancement. La reprise conserve les 56 décisions et poursuit jusqu’à 62. Six scènes annuelles Paris et village, variantes jeunesse et métiers, pénuries sur les réserves, six épisodes personnels, souvenirs, retour d’une lettre en 1945, suivi des échos, relations, formations, rémunérations, bilan et chronologie. 12 cartes WebP ajoutées au cache. Six repères et choix de modélisation dans SOURCES-1940-1945.md. Les familles évoluent sans nouvelle naissance, mariage ou décès pendant ces six années. Rapport TESTS-V060.txt, 125/125 tests Node dont 24 trajectoires en 62 tours, import à chaque tour, 50 métiers et contrôles DOM/cache simulés. Chromium absent, rendu mobile non vérifié.
 Reprise exacte après validation de la PR V0.6.0 — fusionner, contrôler GitHub Pages et l’actualisation de la PWA. Sur Android, ouvrir une famille à la fin de 1939, exporter une copie JSON, poursuivre en 1940, vérifier les cartes en mode avion puis la chronologie finale. Ensuite décider de la priorité avec l’utilisatrice avant toute nouvelle mission.
+
+## V0.6.0 publiée — 27 décembre 2026
+
+PR n°12 fusionnée avec accord sur main, commit 5f42267ef9303eae4c1fd294e01944ddf4c7cd35. Déploiement GitHub Pages 52075877246 réussi.
+
+## V0.6.1 — Correspondance familiale
+
+Complexité haute, Astra avec raisonnement moyen recommandé pour le moteur et les imports. Sol faible pour le suivi de publication. Récit facultatif accessible dans Ma vie et Famille entre 1940 et 1943. Un duo par foyer, un choix supplémentaire par année. Réponses au tour suivant, retrouvailles facultatives en 1944 ou 1945, transmission du courrier après la dernière décision. Historique mail facultatif, sans modification rétroactive des parties terminées. Module correspondance.mjs ajouté au cache.
+Rapport TESTS-V061.txt — 133/133 tests Node, dont 24 lignées avec réimport annuel, envois répétés, actions invalides, navigation et cache simulés. Chromium indisponible.
+Reprise exacte — attendre la validation de la V0.6.1 avant fusion de v0.6.1-correspondance. Contrôler ensuite le déploiement Pages et la version affichée dans la PWA. Sur Android, exporter une famille en 1939, poursuivre en 1940, choisir un proche, écrire en 1941, rouvrir hors ligne en 1942, relire la réponse dans Journal, organiser les retrouvailles en 1944 et vérifier la transmission du courrier après le bilan de 1945.
+
+## V0.6.1 — Clarté du tour annuel, complément à la PR n°13
+
+Complexité moyenne, Sol moyen recommandé. Récapitulatif « Mon année », accès à l’orientation et aux formations accessibles, sélection réversible et validation datée. Les choix facultatifs ne consomment pas le tour. Aucun changement de schéma. Cache v061-20261227-2. TESTS-V061-ANNEE.txt remplace le bilan précédent pour cette révision, 134/134 tests réussis, dont navigation simulée, modification du choix, double validation, fin de chapitre et filtrage des métiers. Chromium absent.
+Reprise exacte — contrôler sur mobile le défilement vers une décision et sa confirmation, les choix de 1897, le prénom en 1908 et les fins de 1939 et 1945. Attendre la validation de la PR n°13 complétée avant fusion, puis vérifier Pages et le renouvellement du cache hors ligne. La suite historique reste à décider.
+
+## V0.6.1 — Interface du carnet, PR n°13
+
+Complexité moyenne, Sol moyen recommandé. Accueil adapté à la partie active, aperçu de naissance indépendant, navigation compacte avec menu Plus, fiche et sources dépliables, présentation du récit avec sa carte. Cache v061-20261227-3, sauvegardes inchangées. Rapport TESTS-V061-INTERFACE.txt, 135/135 tests Node réussis. Script de recette mobile adapté, Chromium local absent et aperçu local inaccessible au navigateur distant.
+Reprise exacte — contrôler à 360 et 390 px la barre de navigation, la fiche dépliée, le bouton d’orientation de 1897 et la confirmation de fin d’année. Vérifier la reprise hors ligne. Attendre l’accord pour fusionner la PR n°13 puis contrôler GitHub Pages et le cache de la PWA.

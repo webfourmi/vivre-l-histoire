@@ -27,6 +27,11 @@ test('Études et métier depuis accueil et Ma vie, filtres, annulation et inscri
  const button=t=>{const b=root.walk().find(n=>n.tagName==='button'&&n.textContent===t);assert.ok(b,t);return b};
  const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
 
+ button('Reprendre ma vie').click();
+ const shortcut=root.walk().find(n=>n.tagName==='button'&&n.textContent.startsWith('Choisir un métier ·'));
+ assert.ok(shortcut);shortcut.click();
+ assert.equal(root.walk().filter(n=>n.className==='job-card').length,Number(shortcut.textContent.match(/\d+/)[0]));
+ button('Accueil').click();
  button('Études et métier').click();
  const cards=()=>root.walk().filter(n=>n.className==='job-card');
  assert.equal(cards().length,50);
@@ -39,7 +44,7 @@ test('Études et métier depuis accueil et Ma vie, filtres, annulation et inscri
  assert.ok(root.walk().some(n=>n.textContent.includes('Revenu de départ')));
  // Progression par les véritables contrôles annuels.
  button('Ma vie').click();
- for(let i=0;i<3;i++){const choice=root.walk().find(n=>n.className==='choice'&&!n.disabled);assert.ok(choice);choice.click()}
+ for(let i=0;i<3;i++){const choice=root.walk().find(n=>n.className==='choice'&&!n.disabled);assert.ok(choice);choice.click();root.walk().find(n=>n.className==='advance-year').click()}
  assert.equal(saved().professional.entries.at(-1).amount,400);
  assert.ok(root.walk().some(n=>n.textContent.includes('Revenu professionnel')));
  button('Mon parcours professionnel').click();

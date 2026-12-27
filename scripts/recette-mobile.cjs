@@ -25,8 +25,14 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByLabel('Prénom',{exact:true}).fill('Pierre');await page.getByLabel('Nom de famille').fill('Le Gall');await page.getByRole('button',{name:'Commencer',exact:true}).click();
   await page.getByRole('heading',{name:'Pierre Le Gall',exact:true}).waitFor();
   await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);const babySrc=await page.locator('.hero-portrait').getAttribute('src');assert.match(babySrc,/-bebe\.webp$/);
-  for(let y=1884;y<1908;y++){const c=page.locator('button.choice:enabled');await c.first().click();}
+  assert.ok(await page.locator('.nav-more').isHidden());
+  await page.locator('.life-profile summary').click();
+  assert.ok(await page.locator('.life-profile .stats').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'profile mobile overflow');
+  await page.locator('.life-profile summary').click();
+  for(let y=1884;y<1908;y++){const c=page.locator('button.choice:enabled');await c.first().click();await page.locator("button.advance-year").click();}
   assert.match(await page.locator('.hero-portrait').getAttribute('src'),/-adulte\.webp$/);
+  await page.getByRole('button',{name:'Plus',exact:true}).click();
   await page.getByRole('button',{name:'Études et métier',exact:true}).click();
   assert.equal(await page.locator('.job-card').count(),50);
   await page.getByLabel('Rechercher un métier').fill('vendeur');
@@ -43,6 +49,7 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'memory mobile overflow');
   await page.getByRole('button',{name:'Ma vie',exact:true}).click();
 
+  await page.getByRole('button',{name:'Plus',exact:true}).click();
   await page.getByRole('button',{name:'Relations',exact:true}).click();
   assert.ok(await page.locator('.relation-card').count()>=5);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'relations mobile overflow');
@@ -62,10 +69,12 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByRole('button',{name:'Famille',exact:true}).click();await page.getByText('Anne-Marie Le Gall',{exact:true}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'mobile overflow');
   await page.waitForFunction(()=>document.querySelector('.family-portrait')?.naturalWidth>0);
+  await page.getByRole('button',{name:'Plus',exact:true}).click();
   await page.getByRole('button',{name:'Cartes postales',exact:true}).click();assert.equal(await page.locator('.postcard').count(),42);
   await page.getByLabel('Collection').selectOption('famille');assert.equal(await page.locator('.postcard').count(),8);
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await context.setOffline(true);await page.reload();await page.getByRole('button',{name:'Reprendre ma vie'}).click();
+  await page.getByRole('button',{name:'Plus',exact:true}).click();
   await page.getByRole('button',{name:'Relations',exact:true}).click();assert.ok(await page.locator('.relation-card').count()>=5);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivre-histoire-v01')).runs[0].relations.entries.length),1);
   await page.getByRole('button',{name:'Famille',exact:true}).click();await page.getByText('Anne-Marie Le Gall',{exact:true}).waitFor();
