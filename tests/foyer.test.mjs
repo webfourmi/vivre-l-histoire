@@ -36,3 +36,21 @@ test('second métier, saison et disponibilités',()=>{
  p.stats.energie=s.stats.energie=0;assert.throws(()=>plan(s,'extra','atelier'));
  t.home.plans[0].value='faux';assert.equal(E.validate(t),false);
 });
+import {forecast,timeUse} from '../docs/foyer.mjs';
+test('budget reconduit, sans double salaire et suspendu à la demande',()=>{
+ let s=until(adult(),1907);
+ const base=step(s);
+ s=plan(plan(s,'extra','courses'),'budget','half');
+ const copy=structuredClone(s),b=forecast(s).budget;
+ assert.deepEqual(s,copy);assert.equal(b.total,247);assert.equal(b.incomes[0].bonus,95);
+ const t=step(restore(s));assert.equal(actor(t).cash,actor(base).cash+95-247);
+ assert.deepEqual(t.home.years[0].budget,b);
+ assert.equal(forecast(t).budget.opening,b.balance);
+ const off=step(plan(t,'budget','off'));assert.equal(off.home.years.length,1);
+ t.home.years[0].budget.balance++;assert.ok(!E.validate(t));
+});
+test('temps et arbitrages personnels',()=>{
+ const s=step(until(adult(),1907),'partner'),t=plan(plan(s,'extra','cours'),'time','couple');
+ assert.equal(timeUse(t,actor(t)).free,20);
+ assert.ok(actor(step(t)).stats.liens>=actor(step(s)).stats.liens);
+});

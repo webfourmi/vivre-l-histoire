@@ -1,4 +1,4 @@
-import {extraJobs,selected,planHome} from './foyer.mjs';
+import {forecast,budgetMode,budgetOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
 import {loveState,loveChoice,loveLabels,prospects} from './sentiments.mjs';
 import {relatives,mailState,mailOptions,mailText} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -308,7 +308,7 @@ function household(){
   }catch(e){notice=e.message;render()}
  }
  function options(box,kind,id,items){
-  const grid=el('div','house-options'),chosen=selected(r,kind,id);
+  const grid=el('div','house-options'),chosen=kind==='budget'?budgetMode(r):selected(r,kind,id);
   for(const o of items){
    const b=btn(o.label,()=>plan(kind,id,o.id),'secondary');
    b.setAttribute('aria-pressed',String(chosen===o.id));b.disabled=!!o.blocked;
@@ -325,10 +325,40 @@ function household(){
   para(extra,offers.length?'Une activité complémentaire par personne pour cette année. Les gains sont versés dans ton épargne personnelle.':'À partir de 18 ans, en formation ou en emploi et hors mobilisation. Les offres dépendent du lieu, de l’année et des compétences.');
   options(extra,'extra',f.id,offers);p.append(extra);
  }
+ if(!r.ended&&r.age>=18){
+  const t=timeUse(r,f),time=fold('Mon temps · '+(t.free<0?'surcharge de '+(-t.free)+' %':t.free+' % libres'),true);
+  const bar=el('div','time-budget');
+  for(const [key,label] of Object.entries({main:'Métier et formation',extra:'Activité complémentaire',care:'Enfants',couple:'Couple',focus:'Temps choisi'})){
+   if(!t[key])continue;
+   const cell=el('div','house-line'),meter=el('meter');meter.max=100;meter.value=t[key];meter.setAttribute('aria-label',label);
+   put(cell,el('span','',label),meter,el('strong','',t[key]+' %'));bar.append(cell);
+  }
+  time.append(bar);
+  if(t.free<0)para(time,'Surcharge prévue · baisse d’énergie, de bien-être et de liens.','error');
+  para(time,'Priorité pour cette année · repos (+5 énergie), famille ou couple (+4 liens).','muted');
+  options(time,'time',f.id,timeOptions(r,f));p.append(time);
+  const mode=budgetMode(r),budget=fold('Budget familial · '+(mode==='off'?'facultatif':rates[mode]+' %'),true);
+  para(budget,'Choisis la part des salaires et appoints versée à la caisse commune. Le reste demeure dans les épargnes personnelles. Ce réglage est reconduit chaque année.','muted');
+  options(budget,'budget',f.id,budgetOptions);
+  const preview=forecast(r).budget;
+  if(preview){title(budget,'Prévision pour '+r.year,'h3');showBudget(budget,preview)}
+  else para(budget,'Aucune dépense automatique. Le solde antérieur reste conservé.');
+  p.append(budget);
+ }
+ function showBudget(box,b){
+  for(const x of b.incomes){
+   const label=r.family.find(a=>a.id===x.id).name;
+   para(box,label+' · revenus '+formatMoney(x.pay+x.bonus)+' dont appoint '+formatMoney(x.bonus)+' · foyer '+formatMoney(x.contribution)+' · part personnelle '+formatMoney(x.pay+x.bonus-x.contribution));
+  }
+  para(box,'Solde précédent '+formatMoney(b.opening)+' · apports '+formatMoney(b.total));
+  para(box,Object.entries(b.bills).map(([k,v])=>k+' '+formatMoney(v)).join(' · '),'muted');
+  box.append(el('strong','', 'Dépenses '+formatMoney(b.spent)+' · solde '+formatMoney(b.balance)));
+  if(b.balance<0)para(box,'Le déficit est reporté et coûte 4 points de réserves cette année.','error');
+ }
  if(r.home?.years.length){
   const log=fold('Historique du foyer');
   for(const b of [...r.home.years].reverse()){
-   title(log,String(b.year),'h3');
+   title(log,String(b.year),'h3');if(b.budget)showBudget(log,b.budget);
    for(const l of b.lines)para(log,r.family.find(x=>x.id===l.id).name+' · '+l.label+' · '+formatMoney(l.amount));
   }
   p.append(log);
@@ -345,7 +375,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);p.append(profile);
 const activity=el('div','row compact');
-p.append(btn('Mon foyer · travail et revenus',()=>go('household'),'path-link'));
+p.append(btn('Mon foyer · temps et budget',()=>go('household'),'path-link'));
 p.append(btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));

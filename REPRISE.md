@@ -169,3 +169,8 @@ Reprise — partir de e9c9f095fd452d0f9ffe8165323f15036aa608cf. À la prochaine 
 
 Ma vie → Mon foyer. Choisis pour l’année une activité complémentaire compatible avec ton âge, ton lieu, ton métier ou ta formation. Le revenu et la fatigue sont appliqués à la validation annuelle si les conditions restent remplies.
 Rapport TESTS-V065.txt · ℹ pass 148. Complexité moyenne, Sol moyen. Reprise en V0.6.6 avec temps et budget familial.
+
+## V0.6.6 — Temps et budget familial
+
+Dans Mon foyer, la part des revenus versée à la caisse familiale est facultative et reconduite chaque année. Le bilan distingue épargne personnelle, logement, alimentation, école, imprévus et solde reporté. Le temps restant tient compte des formations et des proches.
+Rapport TESTS-V066.txt · ℹ pass 150. Complexité haute, Astra moyen. Reprise avec les enfants et les contributions selon la période.
