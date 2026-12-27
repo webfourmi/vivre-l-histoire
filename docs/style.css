@@ -69,3 +69,9 @@
 .timeline-faces{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 .timeline-face{width:30px;height:30px;padding:1px}
 @media(max-width:420px){.timeline-entry{grid-template-columns:76px minmax(0,1fr);gap:8px}.timeline-entry h3{font-size:1.04rem}}
+
+.mail-panel>button{display:block;width:100%;margin:8px 0;text-align:left;overflow-wrap:anywhere}
+.mail-panel>button small{display:block;font-weight:400;margin-top:3px}
+.mail-panel .row{margin-top:12px;overflow-wrap:anywhere}
+.mail-panel .entry{overflow-wrap:anywhere}
+.mail-panel .mail-reply{background:var(--light);border-left:3px solid var(--sepia);margin:10px 0;padding:12px;font:italic 1.05rem/1.5 Georgia,serif}

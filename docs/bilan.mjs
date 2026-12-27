@@ -1,3 +1,4 @@
+import {mailText} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
 import {pathFor,jobName,occupation} from './metiers.mjs';
 import {aspirationOf,educationRecordText} from './education.mjs';
@@ -97,6 +98,11 @@ export function lineageTimeline(s,actorId='all',category='all'){
   if(!Number.isInteger(year)||year> s.year||year<1884)return;
   events.push({id,year,kind,title,people:[...new Set(people)],detail,card:year>lastYear(s)?null:postcardFor(year,s.region)?.src??null});
  };
+ for(const e of s.mail??[]){
+  const words=mailText(s,e);
+  add('courrier-'+e.year,e.year,'Famille',words.title,[e.actorId,e.targetId],words.body);
+  if(words.reply)add('reponse-'+e.year,e.year+1,'Famille','Réponse reçue',[e.actorId,e.targetId],words.reply);
+ }
  for(const p of s.family){
   const name=p.name;
   if(p.birthYear!==null)add('birth-'+p.id,p.birthYear,'Famille','Naissance de '+name,[p.id,...p.parents]);

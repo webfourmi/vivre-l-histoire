@@ -1,3 +1,4 @@
+import {mailOptions,mailState,mailText,validateMail} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
 import {wartimeEvent,shortages} from './occupation.mjs';
 import {validateLifeGoals} from './bilan.mjs';
@@ -231,6 +232,24 @@ export function choose(state,year,index,childGivenName){
   const after={...target.stats,reserve:n.stats.reserve};
   return Object.fromEntries(Object.keys(delta).map(k=>[k,after[k]-prior[k]]));
  }));
+ if(n.mail){
+  const story=mailState(n);
+  if(story.last.year===year)echoes.push(mailText(n,story.last).title+'.');
+  const letter=story.sent.find(e=>e.year===year);
+  if(letter){
+   const recipient=person(n,letter.targetId);
+   if(recipient.stats)applyToPerson(n,recipient,{liens:2});
+   echoes.push('Une réponse de '+recipient.name+' sera lisible en '+(year+1)+'.');
+  }
+  if(year===1945){
+   if(story.sent.length){
+    const owner=story.a.id;
+    n.objects.push({id:'courrier-1945',year,label:'Lettres de '+story.a.name+' et '+story.b.name,originId:owner,ownerId:owner,transfers:[]});
+    echoes.push('Le courrier familial rejoint les souvenirs de '+story.a.name+'.');
+   }
+   if(story.waiting)echoes.push(story.a.name+' et '+story.b.name+' vivent encore séparément à la fin du chapitre.');
+  }
+ }
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
@@ -248,6 +267,15 @@ export function choose(state,year,index,childGivenName){
  n.ended=n.year===lastYear(n)+1;
  if(nextActor)n.actorId=nextActor.id;
  return sync(n);
+}
+export function chooseMail(s,year,actorId,targetId,action){
+ if(year!==s.year||actorId!==s.actorId)throw Error('Cette décision familiale est périmée.');
+ const choice=mailOptions(s,targetId).find(c=>c.id===action);
+ if(!choice)throw Error('Cette décision familiale est indisponible.');
+ const n=structuredClone(s);
+ apply(n,choice.delta);saveStats(n);
+ n.mail??=[];n.mail.push({year,actorId,targetId,action,changes:Object.fromEntries(Object.keys(choice.delta).map(k=>[k,n.stats[k]-s.stats[k]]))});
+ return n;
 }
 export function supportEducation(state,year,actorId,targetId,action){
  if(state.year!==year||state.actorId!==actorId)throw Error('Décision éducative périmée.');
@@ -353,7 +381,7 @@ function validateV3(s){
  }
  if(!validateRelations(s))return false;
  if(!Array.isArray(s.pending)||s.pending.length>62||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=lastYear(s)&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
- if(!Array.isArray(s.objects)||s.objects.length>62||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
+ if(!Array.isArray(s.objects)||s.objects.length>63||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){
   if(!o||!str(o.id,80)||!Number.isInteger(o.year)||o.year<START||o.year>=s.year||!str(o.label)||!ids.has(o.originId)||!ids.has(o.ownerId)||!Array.isArray(o.transfers)||o.transfers.length>10)return false;
   let owner=o.originId,year=o.year;
@@ -387,6 +415,10 @@ function validateV3(s){
    if(!r.objects.every(k=>s.objects.find(o=>o.id===k).transfers.some(t=>t.kind==='heritage'&&t.from===p.id&&t.year===r.year)))return false;
   }
  }
+ if(!validateMail(s))return false;
+ const archive=s.objects.find(o=>o.id==='courrier-1945'),story=mailState(s);
+ if(Boolean(archive)!==Boolean(s.ended&&s.chapter1940&&story.sent.length))return false;
+ if(archive&&(archive.year!==1945||archive.originId!==story.a.id||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
  return validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
