@@ -310,3 +310,9 @@ Reprise : après accord, intégrer la garde-robe puis le porte-monnaie et contr�
 ## Fusion V0.8.1 et V0.8.2
 
 PR 29 puis 30 fusionnées, publication réussie. Voir TESTS-FUSION-V082.txt. Reprise sur les indices historiques de prix et salaires.
+
+## V0.8.3 — Coût de la vie
+
+Branche v0.8.3-cout-de-la-vie. Calculs et compatibilité des archives de complexité haute (Astra moyen recommandé), présentation et recette de complexité moyenne (Sol moyen). Voir SOURCES-ECONOMIE.md pour les approximations.
+230 tests réussis avec node --test (TESTS-V083.txt). Les 56 parcours de node scripts/audit-v080.mjs --historique couvrent 3 472 années jouées (TESTS-PARCOURS-V083.txt). DOM simulé, sans essai physique Android.
+Reprise après validation de la V0.8.3, fusionner la branche dans main, contrôler Pages et le nouveau cache v083, puis vérifier sur mobile le panneau Coût de la vie, la reprise d’une famille et le passage de 1939 à 1940. Le quartier et le village restent en pause.

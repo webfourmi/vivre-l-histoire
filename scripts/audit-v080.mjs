@@ -1,3 +1,4 @@
+import {activateEconomy} from '../docs/economie.mjs';
 import assert from 'node:assert/strict';
 import * as E from '../docs/engine.mjs';
 import {planHome} from '../docs/foyer.mjs';
@@ -12,7 +13,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  const base=E.create(sex==='f'?'Louise':'Louis',sex,region,wealth);
  base.id=base.sideStory.seed=base.relations.seed=['audit',region,wealth,sex].join('-');
  for(const mode of ['off','half','all','market','two','dual','dualMarket']){
- let s=structuredClone(base);
+ let s=structuredClone(base);if(process.argv.includes("--historique"))s=activateEconomy(s);
  let zero=0,negative=0,refused=0,requested=0,cancelled=0,single=0,delta=0,miss=0,low=0;
  for(let y=1884;y<=1945;y++){
   if(y===1940)s=E.continue1940(s);
