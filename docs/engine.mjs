@@ -1,3 +1,4 @@
+import {validateLifeGoals} from './bilan.mjs';
 import {educationOptions,goalAvailable,aspirations,validateEducation} from './education.mjs';
 import {careerEventFor,careerChoiceAvailable,validateCareerEvents} from './evenements-metiers.mjs';
 import {annualPayroll,validateProfessional,careerStatus} from './carrieres.mjs';
@@ -374,7 +375,7 @@ function validateV3(s){
    if(!r.objects.every(k=>s.objects.find(o=>o.id===k).transfers.some(t=>t.kind==='heritage'&&t.from===p.id&&t.year===r.year)))return false;
   }
  }
- return validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s);
+ return validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}

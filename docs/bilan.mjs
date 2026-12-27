@@ -1,0 +1,135 @@
+import {pathFor,jobName,occupation} from './metiers.mjs';
+import {aspirationOf,educationRecordText} from './education.mjs';
+import {careerRecordText} from './evenements-metiers.mjs';
+import {personalRecordText} from './personal-events.mjs';
+import {postcardFor} from './postcards.mjs';
+import {relationRecordText} from './relations.mjs';
+
+const who=(s,id)=>s.family.find(p=>p.id===id);
+const children=(s,id)=>s.family.filter(p=>p.parents.includes(id));
+const chapterYear=s=>Math.min(s.year,1939);
+const effectiveYear=(s,id)=>Math.min(chapterYear(s),who(s,id)?.deathYear??1939);
+const qualifies=(s,id)=>pathFor(s,id).filter(e=>!e.interrupted&&e.finish<=effectiveYear(s,id));
+const transfers=s=>s.objects.flatMap(o=>o.transfers.map(t=>({...t,objectId:o.id,label:o.label})));
+const education=s=>s.education??[];
+const paid=s=>s.professional?.entries??[];
+const positiveRelations=s=>(s.relations?.entries??[]).filter(e=>e.after>e.before);
+// Goal progress comes only from documented events, not inferred past stat values.
+export const lifeGoals=Object.freeze([
+ {id:'qualification',scope:'personal',label:'Apprendre un métier',description:'Obtenir une qualification dans un métier.',target:1,minAge:10},
+ {id:'experience',scope:'personal',label:'Développer mon expérience',description:'Cumuler trois années rémunérées dans un métier.',target:3,minAge:13},
+ {id:'relations',scope:'personal',label:'Cultiver mes relations',description:'Enregistrer trois échanges qui améliorent une affinité.',target:3,minAge:6},
+ {id:'souvenirs',scope:'personal',label:'Constituer mes souvenirs',description:'Acquérir deux objets ou souvenirs du récit.',target:2,minAge:6},
+ {id:'accompagner',scope:'family',label:'Accompagner mes enfants',description:'Réaliser trois actions éducatives pour mes enfants.',target:3,minAge:21},
+ {id:'transmettre',scope:'family',label:'Transmettre un souvenir',description:'Donner un objet à un enfant de la lignée.',target:1,minAge:21},
+ {id:'orientation',scope:'family',label:'Encourager leur autonomie',description:'Voir un enfant déclarer une aspiration personnelle (hors projet libre).',target:1,minAge:21},
+ {id:'metier-enfant',scope:'family',label:'Voir un enfant se qualifier',description:'Voir un enfant achever une formation professionnelle.',target:1,minAge:21}
+]);
+const goalIndex=new Map(lifeGoals.map(g=>[g.id,g]));
+const history=s=>s.lifeGoals??[];
+function eligible(s,id,scope,goalId,year){
+ const p=who(s,id),min=scope==='personal'?6:scope==='family'?21:Infinity;
+ if(!p?.stats||p.birthYear===null||p.deathYear!==null&&p.deathYear<year||year-p.birthYear<min)return false;
+ const g=goalIndex.get(goalId);return goalId===null||!!g&&g.scope===scope&&year-p.birthYear>=g.minAge;
+}
+export function goalChoices(s,scope,id=s.actorId){
+ return lifeGoals.filter(g=>g.scope===scope&&eligible(s,id,scope,g.id,s.year));
+}
+export function canSetLifeGoal(s,scope,goalId,id=s.actorId){
+ return !s.ended&&id===s.actorId&&who(s,id)?.deathYear===null&&eligible(s,id,scope,goalId,s.year)&&
+ !history(s).some(e=>e.actorId===id&&e.scope===scope&&e.year===s.year)&&
+ (history(s).findLast(e=>e.actorId===id&&e.scope===scope)?.goalId??null)!==goalId;
+}
+export function setLifeGoal(s,year,actorId,scope,goalId){
+ if(year!==s.year||actorId!==s.actorId||!canSetLifeGoal(s,scope,goalId,actorId))throw Error('Objectif indisponible cette année.');
+ const n=structuredClone(s);n.lifeGoals??=[];n.lifeGoals.push({year,actorId,scope,goalId});return n;
+}
+export function validateLifeGoals(s){
+ if(!Object.hasOwn(s,'lifeGoals'))return true;
+ if(!Array.isArray(s.lifeGoals)||s.lifeGoals.length>112*s.family.length)return false;
+ let year=1883;const last=new Map(),seen=new Set();
+ for(const r of s.lifeGoals){
+  if(!r||!Number.isInteger(r.year)||r.year<year||r.year>chapterYear(s)||typeof r.actorId!=='string'||!['personal','family'].includes(r.scope)||!eligible(s,r.actorId,r.scope,r.goalId,r.year))return false;
+  const key=r.actorId+':'+r.scope,turn=key+':'+r.year;
+  if(seen.has(turn)||(last.get(key)??null)===r.goalId)return false;
+  last.set(key,r.goalId);seen.add(turn);year=r.year;
+ }
+ return true;
+}
+export function goalProgress(s,id=s.actorId){
+ const log=history(s).filter(e=>e.actorId===id),kids=new Set(children(s,id).map(p=>p.id));
+ return log.flatMap((r,i)=>{
+  if(r.goalId===null)return [];
+  const g=goalIndex.get(r.goalId),next=log.slice(i+1).find(x=>x.scope===r.scope);
+  const end=Math.min(effectiveYear(s,id),next?next.year:1939),inRange=y=>y>=r.year&&y<=end;
+  let years=[];
+  if(g.id==='qualification')years=qualifies(s,id).map(x=>x.finish);
+  if(g.id==='experience')years=paid(s).filter(x=>x.actorId===id&&x.amount>0).map(x=>x.year);
+  if(g.id==='relations')years=positiveRelations(s).filter(x=>x.actorId===id).map(x=>x.year);
+  if(g.id==='souvenirs')years=s.objects.filter(x=>x.originId===id).map(x=>x.year);
+  if(g.id==='accompagner')years=education(s).filter(x=>x.kind==='support'&&x.actorId===id&&kids.has(x.targetId)).map(x=>x.year);
+  if(g.id==='transmettre')years=transfers(s).filter(x=>x.kind==='don'&&x.from===id&&kids.has(x.to)).map(x=>x.year);
+  if(g.id==='orientation')years=education(s).filter(x=>x.kind==='goal'&&x.actorId===x.targetId&&kids.has(x.targetId)&&x.value!=='libre').map(x=>x.year);
+  if(g.id==='metier-enfant')years=[...kids].flatMap(k=>qualifies(s,k).map(x=>x.finish));
+  years=years.filter(inRange).sort((a,b)=>a-b);
+  return [{...r,goal:g,value:Math.min(years.length,g.target),completedYear:years[g.target-1]??null,current:!next,status:years.length>=g.target?'Accompli':next?'Remplacé':s.ended||who(s,id).deathYear!==null?'Clôturé':'En cours'}];
+ });
+}
+// No synthetic score: each measure is a documented fact of the fictional trajectory.
+export function lifeSummary(s,id=s.actorId){
+ const p=who(s,id);if(!p)return null;
+ const jobs=qualifies(s,id),income=paid(s).filter(e=>e.actorId===id&&e.amount>0),allTransfers=transfers(s);
+ const mentored=education(s).filter(e=>e.kind==='support'&&e.action==='mentorat'&&e.actorId===id);
+ const supported=education(s).filter(e=>e.kind==='support'&&e.actorId===id&&e.targetId!==id);
+ const holdings=s.assets.filter(a=>Object.hasOwn(a.shares,id));
+ return {person:p,year:effectiveYear(s,id),knownAge:p.birthYear===null?null:effectiveYear(s,id)-p.birthYear,
+  annualDecisions:s.journal.filter(j=>j.actorId===id).length,children:children(s,id),jobs,work:p.stats?occupation(s,id).work:null,paidYears:income.length,totalIncome:income.reduce((sum,e)=>sum+e.amount,0),
+  goals:goalProgress(s,id),aspiration:aspirationOf(s,id),objectsCreated:s.objects.filter(o=>o.originId===id),objectsHeld:s.objects.filter(o=>o.ownerId===id),
+  given:allTransfers.filter(t=>t.from===id&&t.kind==='don'),received:allTransfers.filter(t=>t.to===id),inherited:allTransfers.filter(t=>t.to===id&&t.kind==='heritage'),
+  mentored,supported,holdings,assetValue:holdings.reduce((sum,a)=>sum+a.value*a.shares[id]/10000,0),succession:s.successions.find(x=>x.personId===id)??null};
+}
+export const timelineCategories=Object.freeze(['Famille','Parcours','Souvenirs et patrimoine','Objectifs','Épisodes personnels','Relations']);
+export function lineageTimeline(s,actorId='all',category='all'){
+ const events=[];
+ const add=(id,year,kind,title,people,detail='')=>{
+  if(!Number.isInteger(year)||year> s.year||year<1884)return;
+  events.push({id,year,kind,title,people:[...new Set(people)],detail,card:postcardFor(year,s.region)?.src??null});
+ };
+ for(const p of s.family){
+  const name=p.name;
+  if(p.birthYear!==null)add('birth-'+p.id,p.birthYear,'Famille','Naissance de '+name,[p.id,...p.parents]);
+  if(p.joinedYear!==undefined)add('marriage-'+p.id,p.joinedYear,'Famille','Mariage de '+name+' et '+who(s,p.partnerId).name,[p.id,p.partnerId]);
+  if(p.deathYear!==null)add('death-'+p.id,p.deathYear,'Famille','Décès de '+name+' (fiction)',[p.id]);
+  if(!p.stats)continue;
+  for(const entry of pathFor(s,p.id)){
+   add('training-'+p.id+'-'+entry.year,entry.year,'Parcours',name+' commence sa formation : '+jobName(entry.job,p.sex),[p.id]);
+   if(!entry.interrupted&&entry.finish<=effectiveYear(s,p.id))add('qualified-'+p.id+'-'+entry.year,entry.finish,'Parcours',name+' se qualifie : '+jobName(entry.job,p.sex),[p.id]);
+  }
+  const counts=new Map();
+  for(const e of paid(s).filter(e=>e.actorId===p.id&&e.amount>0)){
+   const key=e.jobId+':'+e.startYear,n=(counts.get(key)??0)+1;counts.set(key,n);
+   if(n===3||n===8)add('promotion-'+p.id+'-'+e.year,e.year,'Parcours',name+' atteint le niveau '+(n===3?'Confirmé':'Expérimenté'),[p.id]);
+  }
+  for(const g of goalProgress(s,p.id))if(g.completedYear!==null)add('goal-'+p.id+'-'+g.scope+'-'+g.year,g.completedYear,'Objectifs',name+' accomplit : '+g.goal.label,[p.id]);
+ }
+ for(const r of s.careerEvents?.entries??[])if(r.choice!==null&&careerRecordText(r).enterprise)add('independent-'+r.actorId+'-'+r.year,r.year,'Parcours',who(s,r.actorId).name+' lance une activité indépendante',[r.actorId]);
+ for(const r of education(s)){
+  if(r.kind==='support'&&r.action==='mentorat')add('mentor-'+r.targetId+'-'+r.year,r.year,'Parcours',who(s,r.actorId).name+' transmet un savoir-faire à '+who(s,r.targetId).name,[r.actorId,r.targetId]);
+  if(r.kind==='goal')add('aspiration-'+r.actorId+'-'+r.targetId+'-'+r.year,r.year,'Objectifs',educationRecordText(s,r),[r.actorId,r.targetId]);
+ }
+ for(const r of s.relations?.entries??[])if(r.before<80&&r.after>=80){
+  const words=relationRecordText(s,r);
+  add('relation-'+r.actorId+'-'+r.year,r.year,'Relations','Un lien se renforce : '+words.actor+' et '+words.target,[r.actorId,...(who(s,r.targetId)?[r.targetId]:[])],words.label);
+ }
+ for(const o of s.objects){
+  add('object-'+o.id,o.year,'Souvenirs et patrimoine','Souvenir : '+o.label,[o.originId]);
+  o.transfers.forEach((t,i)=>add('transfer-'+o.id+'-'+i,t.year,'Souvenirs et patrimoine',(t.kind==='heritage'?'Héritage : ':'Don : ')+o.label,[t.from,t.to],who(s,t.from).name+' → '+who(s,t.to).name));
+ }
+ for(const a of s.assets){
+  const original=s.journal.find(j=>j.year===a.year)?.actorId;
+  add('asset-'+a.id,a.year,'Souvenirs et patrimoine','Acquisition : '+a.label,original?[original]:[]);
+ }
+ for(const r of s.successions)add('succession-'+r.personId,r.year,'Souvenirs et patrimoine','Succession de '+who(s,r.personId).name,[r.personId,...r.heirs.map(h=>h.personId)],r.status==='settled'?'Partage effectué':'En attente de règlement');
+ for(const r of s.sideStory?.entries??[])if(r.choice!==null){const t=personalRecordText(r);add('personal-'+r.actorId+'-'+r.year,r.year,'Épisodes personnels',t.title,[r.actorId],who(s,r.actorId).name+' · '+t.choice)}
+ return events.filter(e=>(actorId==='all'||e.people.includes(actorId))&&(category==='all'||category===e.kind)).sort((a,b)=>b.year-a.year||a.id.localeCompare(b.id));
+}
