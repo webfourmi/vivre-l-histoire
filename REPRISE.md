@@ -174,3 +174,8 @@ Rapport TESTS-V065.txt · ℹ pass 148. Complexité moyenne, Sol moyen. Reprise 
 
 Dans Mon foyer, la part des revenus versée à la caisse familiale est facultative et reconduite chaque année. Le bilan distingue épargne personnelle, logement, alimentation, école, imprévus et solde reporté. Le temps restant tient compte des formations et des proches.
 Rapport TESTS-V066.txt · ℹ pass 150. Complexité haute, Astra moyen. Reprise avec les enfants et les contributions selon la période.
+
+## V0.6.7 — Grandir, apprendre et contribuer au foyer
+
+Naissances supplémentaires, soins, goûts et aptitudes, études, aide en nature et activité rémunérée annuelle. Les gains sont fictifs, modulés par période, sans équivalence en francs. Le jeu simplifie la fin de l’obligation scolaire (13 ans puis 14 dès 1936). Repères historiques [Éducation nationale](https://www.education.gouv.fr/lettre-information/lettre-information-juridique/LIJ_2018_204_novembre.html) et [Assemblée nationale](https://www.assemblee-nationale.fr/14/rap-enq/r2436.asp).
+Rapport TESTS-V067.txt · ℹ pass 153. Complexité haute, Astra moyen. Reprendre par les métiers du conjoint et l’autonomie des adultes.

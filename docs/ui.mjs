@@ -1,4 +1,4 @@
-import {forecast,budgetMode,budgetOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
+import {childProfile,childOptions,shares,forecast,budgetMode,budgetOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
 import {loveState,loveChoice,loveLabels,prospects} from './sentiments.mjs';
 import {relatives,mailState,mailOptions,mailText} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -345,10 +345,34 @@ function household(){
   else para(budget,'Aucune dépense automatique. Le solde antérieur reste conservé.');
   p.append(budget);
  }
+ if(!r.ended){
+  for(const c of childrenOf(r,f).filter(living)){
+   const age=r.year-c.birthYear,profile=childProfile(r,c),items=childOptions(r,c,f);
+   const kid=fold(c.name+' · '+yearsText(age)+(selected(r,'child',c.id)?' · choix prévu':''),false,'child-plan');
+   para(kid,profile.trait+' · aime '+profile.taste+' · aptitude en '+labels[profile.skill].toLowerCase());
+   const aspiration=aspirationOf(r,c.id).own;
+   if(aspiration)para(kid,'Projet · '+aspirationName(aspiration.value));
+   const job=occupation(r,c.id);
+   if(job.work||job.training)para(kid,jobSummary(r,c));
+   if(age>=schoolEnd(r.year)&&age<21&&!job.work)para(kid,'L’activité choisie ici dure un an. Pour inscrire '+c.name+' à un cursus qualifiant, suis son personnage depuis Famille.','muted');
+   if(items.length)options(kid,'child',c.id,items);else para(kid,'Indisponible cette année.');
+   if(age>=schoolEnd(r.year)){
+    if(budgetMode(r)!=='off'){
+     para(kid,'Contribution annuelle sur les revenus gagnés. Sans choix, les mineurs conservent leur revenu et les adultes suivent le taux familial.');
+     options(kid,'share',c.id,shares);
+    }else para(kid,'Active le budget pour répartir les revenus.','muted');
+   }
+   p.append(kid);
+  }
+  if(currentEvent(r).choices.some(c=>['child','expand'].includes(c.familyAction)&&available(r,c))){
+   p.append(btn('Agrandir la famille',()=>{go('game');const d=main.querySelector?.('.annual-heading');if(d)jumpTo(d)},'secondary'));
+   para(p,'Sélectionne la naissance dans la décision annuelle pour choisir le prénom.','muted');
+  }
+ }
  function showBudget(box,b){
   for(const x of b.incomes){
    const label=r.family.find(a=>a.id===x.id).name;
-   para(box,label+' · revenus '+formatMoney(x.pay+x.bonus)+' dont appoint '+formatMoney(x.bonus)+' · foyer '+formatMoney(x.contribution)+' · part personnelle '+formatMoney(x.pay+x.bonus-x.contribution));
+   para(box,label+' · revenus '+formatMoney(x.pay+x.bonus)+' dont activité complémentaire '+formatMoney(x.bonus)+' · foyer '+formatMoney(x.contribution)+' · part personnelle '+formatMoney(x.pay+x.bonus-x.contribution));
   }
   para(box,'Solde précédent '+formatMoney(b.opening)+' · apports '+formatMoney(b.total));
   para(box,Object.entries(b.bills).map(([k,v])=>k+' '+formatMoney(v)).join(' · '),'muted');
@@ -375,7 +399,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);p.append(profile);
 const activity=el('div','row compact');
-p.append(btn('Mon foyer · temps et budget',()=>go('household'),'path-link'));
+p.append(btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'));
 p.append(btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
@@ -429,7 +453,7 @@ e.choices.forEach((c,i)=>{
  }
  const branch=['death','widow'].includes(c.familyAction);
  const b=btn('',()=>{
-  pendingDecision={year:r.year,index:i,type:branch?'branch':c.familyAction==='child'?'child':'annual'};
+  pendingDecision={year:r.year,index:i,type:branch?'branch':['child','expand'].includes(c.familyAction)?'child':'annual'};
   render();
  },'choice'+(branch?' branch':''));
  b.setAttribute('aria-pressed',String(selected?.index===i));
@@ -451,7 +475,7 @@ if(pendingDecision?.year===r.year&&pendingDecision.type==='child'){
  title(panel,'Choisir le prénom de l’enfant','h3');
  para(panel,(candidate.sex==='f'?'Fille':'Garçon')+' · '+candidate.year+(candidate.surname?' · '+candidate.surname:' · patronyme non renseigné'));
  given.required=true;given.maxLength=40;given.value=candidate.givenName;field(form,'Prénom',given);
- form.append(btn('Autre prénom d’époque',()=>{given.value=generateGiven(candidate.sex,candidate.year,r.region)},'secondary'));
+ form.append(btn('Autre prénom d’époque',()=>{given.value=generateGiven(candidate.sex,Math.min(candidate.year,1939),r.region)},'secondary'));
  const error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
  const row=el('div','row'),confirm=el('button','','Confirmer la naissance');confirm.type='submit';
  put(row,confirm,btn('Annuler',cancelDecision,'secondary'));form.append(row);
@@ -846,6 +870,7 @@ function family(){
  let p=section('Carnet de famille'),root=r.family.find(f=>f.id==='p0');
  para(p,(r.ended?'Prochaine année du foyer : ':'Année du foyer : ')+r.year+' · Les âges affichés suivent le calendrier de la partie.','muted');
  para(p,portraitNotice+' Les dates de naissance inconnues ne sont pas inventées.','muted');
+ p.append(btn('Gérer mon foyer et mes enfants',()=>go('household'),'secondary'));
  const mail=mailPanel(r);if(mail)p.append(mail);
  p.append(btn('Exporter l’arbre en SVG',()=>exportPortraitTree(r),'secondary'));
  const education=[activePerson(r),...r.family.filter(f=>f.parents.includes(r.actorId))].map(f=>educationPanel(r,f)).filter(Boolean);

@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.6.6, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.6.7, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -88,3 +88,7 @@ Ma vie → Mon foyer. Choisis pour l’année une activité complémentaire comp
 ## V0.6.6 — Temps et budget familial
 
 Dans Mon foyer, la part des revenus versée à la caisse familiale est facultative et reconduite chaque année. Le bilan distingue épargne personnelle, logement, alimentation, école, imprévus et solde reporté. Le temps restant tient compte des formations et des proches.
+
+## V0.6.7 — Grandir, apprendre et contribuer au foyer
+
+Naissances supplémentaires, soins, goûts et aptitudes, études, aide en nature et activité rémunérée annuelle. Les gains sont fictifs, modulés par période, sans équivalence en francs. Le jeu simplifie la fin de l’obligation scolaire (13 ans puis 14 dès 1936). Repères historiques [Éducation nationale](https://www.education.gouv.fr/lettre-information/lettre-information-juridique/LIJ_2018_204_novembre.html) et [Assemblée nationale](https://www.assemblee-nationale.fr/14/rap-enq/r2436.asp).

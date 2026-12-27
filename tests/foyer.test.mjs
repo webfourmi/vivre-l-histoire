@@ -54,3 +54,31 @@ test('temps et arbitrages personnels',()=>{
  assert.equal(timeUse(t,actor(t)).free,20);
  assert.ok(actor(step(t)).stats.liens>=actor(step(s)).stats.liens);
 });
+import {childOptions,childProfile} from '../docs/foyer.mjs';
+const family=()=>step(step(until(adult(),1907),'partner'),'child');
+test('naissances supplémentaires, profil stable et passage de 1918 à 1919',()=>{
+ let s=family();
+ for(const y of [1910,1912,1918])s=step(until(s,y),'expand');
+ assert.equal(s.family.filter(p=>p.role==='Enfant').length,4);
+ assert.equal(s.family.at(-1).birthYear,1919);
+ assert.deepEqual(childProfile(s,s.family.at(-1)),childProfile(restore(s),s.family.at(-1)));
+});
+test('soins puis aide en nature sans salaire, apprentissage et partage sans double versement',()=>{
+ let s=family(),c=s.family.at(-1);
+ assert.throws(()=>plan(s,'child','practice',c.id));
+ s=until(step(plan(s,'child','care',c.id)),1916);
+ assert.equal(forecast(plan(s,'child','help',c.id)).lines[0].amount,0);
+ s=until(s,1922);
+ s=plan(plan(plan(s,'budget','half'),'child','practice',c.id),'share','half',c.id);
+ const b=forecast(s).budget;
+ assert.equal(b.incomes.find(x=>x.id===c.id).contribution,35);
+ const n=step(restore(s));
+ assert.equal(n.family.at(-1).cash,35);
+ assert.deepEqual(n.home.years.at(-1).budget,b);
+ assert.equal(step(n).family.at(-1).cash,35);
+});
+test('à 13 ans en 1936 les choix scolaires restent disponibles',()=>{
+ const s=until(step(until(family(),1922),'expand'),1936);
+ const ids=childOptions(s,s.family.at(-1),actor(s)).map(o=>o.id);
+ assert.ok(ids.includes('read')&&!ids.includes('practice'));
+});

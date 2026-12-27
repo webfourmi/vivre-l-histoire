@@ -35,7 +35,10 @@ export function timeUse(s,p){
  const {training,work}=occupation(s,p.id);
  const main=busy(s,p)?90:(work?40:0)+(training?(work?25:38):0);
  const extra=extraJobs(s,p).find(o=>o.id===selected(s,'extra',p.id)&&!o.blocked)?.time??0;
- const care=Math.min(45,children(s,p).reduce((v,c)=>v+(s.year-c.birthYear<6?15:7),0));
+ const care=Math.min(75,children(s,p).reduce((v,c)=>{
+  const o=childOptions(s,c,p).find(a=>a.id===selected(s,'child',c.id));
+  return v+(s.year-c.birthYear<6?15:7)+(o?.time??0);
+ },0));
  const couple=living(member(s,p.partnerId))?8:0;
  const focus=timeOptions(s,p).find(o=>o.id===selected(s,'time',p.id))?.time??0;
  return {main,extra,care,couple,focus,free:100-main-extra-care-couple-focus};
@@ -58,11 +61,13 @@ function account(s,lines,echoes){
  if(mode==='off')return null;
  const bills=expenses(s),opening=previous(s);
  const incomes=[];
- for(const p of adults(s)){
+ for(const p of s.family.filter(p=>living(p)&&p.stats&&(s.year-p.birthYear>=18||youth(s,p)))){
   const pay=s.professional?.entries.find(e=>e.actorId===p.id&&e.year===s.year)?.amount??0;
-  const bonus=lines.filter(l=>l.id===p.id&&l.kind==='extra').reduce((n,l)=>n+l.amount,0);
+  const bonus=lines.filter(l=>l.id===p.id&&['extra','child'].includes(l.kind)).reduce((n,l)=>n+l.amount,0);
   const gross=pay+bonus;
-  const contribution=Math.min(p.cash,Math.floor(gross*rates[mode]/100));
+  const share=selected(s,'share',p.id);
+  const rate=share==='keep'?0:share?rates[share]:s.year-p.birthYear<18?0:rates[mode];
+  const contribution=Math.min(p.cash,Math.floor(gross*rate/100));
   p.cash-=contribution;
   incomes.push({id:p.id,pay,bonus,contribution});
  }
@@ -83,8 +88,49 @@ function validBudget(b,s,opening){
  return Object.values(b.bills).every(amount)&&b.total===b.incomes.reduce((n,x)=>n+x.contribution,0)&&
  b.spent===Object.values(b.bills).reduce((a,b)=>a+b,0)&&b.balance===opening+b.total-b.spent;
 }
-const groups={budget:Object.keys(rates),time:priorities.map(o=>o.id),extra:['cours','atelier','saison','courses','couture','jardin','reparation']};
+export function childProfile(s,c){
+ const rng=seededRandom(sideSeed(s)+'|enfant|'+c.id);
+ const pick=arr=>arr[Math.floor(rng()*arr.length)];
+ return {trait:pick(['Curiosité','Patience','Indépendance','Sociabilité']),taste:pick(['lecture','musique','nature','dessin']),skill:pick(['savoir','habilete','liens']),wish:pick(['study','practice','help'])};
+}
+const childIds=['care','nurse','play','read','help','study','practice','student','stand','leave','stay'];
+export function childOptions(s,c,p){
+ if(!living(c)||!c.stats||!c.parents.includes(p.id)||busy(s,c))return [];
+ const age=s.year-c.birthYear,{work,training}=occupation(s,c.id);
+ if(age<0)return [];
+ const items=[];
+ function add(id,label,pay,time,cost,delta){
+  const o=option(id,label,Math.round(pay*period(s.year)/100),time);
+  const match=childProfile(s,c).wish===id;
+  items.push({...o,cost,delta,note:[cost?(cost>0?'Réserves −'+cost:'Réserves +'+(-cost)):'',match?'Souhait de l’enfant':'',...Object.entries(delta).map(([k,v])=>({savoir:'Instruction',sante:'Santé',liens:'Liens',energie:'Énergie',bienetre:'Bien-être',habilete:'Savoir-faire'}[k])+' '+(v>0?'+':'')+v)].filter(Boolean).join(' · ')});
+ }
+ if(age<4){
+  add('care','Soins et repas à la maison',0,8,1,{sante:5,liens:4});
+  add('nurse','Faire appel à une nourrice',0,-9,5,{sante:4,bienetre:3});
+ }else if(age<6){
+  add('play','Jeux avec les autres enfants',0,4,0,{liens:5,bienetre:3});
+  add('read','Lire ensemble',0,5,0,{savoir:5,liens:2});
+ }else{
+  if(age<schoolEnd(s.year)){
+   add('read',c.stats.savoir<30?'Reprendre les leçons difficiles':'Découvrir de nouveaux livres',0,5,1,{savoir:7,bienetre:2});
+   add('help',s.region==='village'?'Aider au potager après les leçons':'Aider à la maison après les leçons',0,0,-2,{habilete:3,energie:-2});
+  }else if(!work&&age<=20){
+   if(!training)add('study','Financer la poursuite des études',0,4,5,{savoir:9,bienetre:3});
+   add('practice',training?'Pratique rémunérée en formation':s.region==='village'?'Apprentissage agricole':'Apprentissage en atelier',age<16?70:120,2,0,{habilete:6,energie:-4});
+   if(!training&&age>=16&&!selected(s,'extra',c.id))add('student','Emploi de jeune aide',age<18?180:250,0,0,{habilete:4,energie:-7});
+   if(!training)add('help','Aider la famille en nature',0,0,-4,{liens:3,habilete:3});
+  }else add('stand','Accompagner ses projets',0,3,1,{liens:5,bienetre:3});
+ }
+ return items;
+}
+export const shares=[option('keep','Garder son revenu'),option('half','Verser la moitié au foyer'),option('all','Verser la totalité au foyer')];
+function youth(s,p){
+ return p.role==='Enfant'&&s.year-p.birthYear>=schoolEnd(s.year);
+}
+const groups={child:childIds,share:shares.map(o=>o.id),budget:Object.keys(rates),time:priorities.map(o=>o.id),extra:['cours','atelier','saison','courses','couture','jardin','reparation']};
 function choices(s,kind,p,actor){
+ if(kind==='child')return childOptions(s,p,actor);
+ if(kind==='share'&&youth(s,p)&&p.parents.includes(actor.id))return shares;
  if(p===actor&&s.year-p.birthYear>=18){
   if(kind==='budget')return budgetOptions;
   if(kind==='time')return timeOptions(s,p);
@@ -111,6 +157,16 @@ export function settleHome(s,echoes){
   const p=member(s,e.id),actor=member(s,e.actorId);
   const o=choices(s,e.kind,p,actor).find(x=>x.id===e.value&&!x.blocked);
   if(!o){echoes.push(p.name+' · activité devenue indisponible.');continue}
+  if(e.kind==='child'){
+   if(o.cost>s.stats.reserve){echoes.push(p.name+' · réserves insuffisantes pour '+o.label+'.');continue}
+   s.stats.reserve=cap(s.stats.reserve-o.cost);
+   const profile=childProfile(s,p);
+   for(const [k,v] of Object.entries(o.delta))p.stats[k]=cap(p.stats[k]+v+(profile.skill===k?2:0));
+   if(profile.wish===o.id){p.stats.bienetre=cap(p.stats.bienetre+4);p.stats.liens=cap(p.stats.liens+3)}
+   if(o.id==='student'&&profile.wish==='study'){p.stats.bienetre=cap(p.stats.bienetre-4);p.stats.liens=cap(p.stats.liens-2)}
+   p.cash+=o.pay;lines.push({id:p.id,kind:e.kind,label:o.label,amount:o.pay});
+   echoes.push(p.name+' · '+o.label+(o.pay?' +'+(o.pay/100).toLocaleString('fr-FR')+' u':'')+'.');
+  }
   if(e.kind==='time'){
    if(o.id==='rest')p.stats.energie=cap(p.stats.energie+5);
    else p.stats.liens=cap(p.stats.liens+4);
@@ -142,6 +198,7 @@ export function validateHome(s){
   const p=member(s,e.id),a=member(s,e.actorId),key=e.kind==='budget'?'budget':e.kind+'|'+e.id;
   if(s.ended||!living(p)||!living(a)||!a.stats||e.year!==s.year||seen.has(key)||!Object.hasOwn(groups,e.kind)||!groups[e.kind].includes(e.value))return false;
   if(['extra','time','budget'].includes(e.kind)&&(p!==a||s.year-p.birthYear<18))return false;
+  if(['child','share'].includes(e.kind)&&(!p.stats||!p.parents.includes(a.id)||p.birthYear>s.year))return false;
   seen.add(key);
  }
  let year=1883,opening=0;
