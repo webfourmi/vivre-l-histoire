@@ -8,14 +8,15 @@ export const sourcesMaison=[
  ['Énergie SDED · Les villages de la Drôme','https://www.sded.org/application/files/7215/9827/3641/SDED_21X21_LIVRE_2020_WEB_1.pdf#page=5']
 ];
 const work=(id,label,cost,story,stat,gain,extra={})=>({id,label,cost,story,stat,gain,...extra});
+export const connectionYears=region=>region==='paris'?{power:1908,water:1895}:{power:1928,water:1935};
 function catalog(s){
  const city=s.region==='paris';
  return [
   work('bed','Installer un second lit',6,'On peut enfin laisser les couvertures en place au lieu de refaire une couche chaque soir.','energie',4),
   work('stove','Installer un poêle en fonte',10,'Les chaises se rapprochent du poêle. La soupe reste chaude le temps de rentrer du travail.','bienetre',5),
   work('desk','Aménager un coin pour écrire',5,'Le cahier et la plume restent sur le petit bureau. Plus besoin de débarrasser la table pour écrire.','savoir',4),
-  work('water','Faire venir l’eau dans la cuisine',14,'On remplit la marmite au robinet. Il reste encore à chauffer l’eau de la toilette.','energie',6,{since:city?1895:1935}),
-  work('power','Installer la lumière électrique',16,'Un tour de bouton et la pièce s’éclaire. On garde une lampe à pétrole pour les coupures.','bienetre',6,{since:city?1908:1928}),
+  work('water','Faire venir l’eau dans la cuisine',14,'On remplit la marmite au robinet. Il reste encore à chauffer l’eau de la toilette.','energie',6,{since:connectionYears(s.region).water}),
+  work('power','Installer la lumière électrique',16,'Un tour de bouton et la pièce s’éclaire. On garde une lampe à pétrole pour les coupures.','bienetre',6,{since:connectionYears(s.region).power}),
   work('move',city?'Louer un appartement plus grand':'Louer une maison plus grande',12,'Les draps roulés et les caisses franchissent la porte. Une pièce de plus permet de dormir à l’écart de la table familiale.','bienetre',6,{bill:20}),
   work('own','Acheter le logement familial',40,'La famille conserve soigneusement son acte de vente. Il faudra désormais assurer les réparations.','bienetre',8,{bill:-35}),
   ...city?[]:[

@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.9.3, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.9.4, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -178,3 +178,9 @@ La réputation locale de chaque personnage débute à 50 sur 100. Elle est disti
 Ouvrir « Mes loisirs et mes vacances » ou « Calendrier des fêtes et marchés » depuis le quartier ou le village. Le calendrier partage le choix annuel des loisirs et reste indépendant de la visite de voisinage. Une nouvelle proposition remplace la précédente. Le passage de l’année règle le coût en réserves et ajoute la sortie aux souvenirs si le budget le permet.
 
 Les repères documentés renvoient à leurs sources dans les cartes. Les dialogues, les scènes familiales, les mois des traditions locales et les effets sont des choix de simulation. Les marchés sont ici des promenades. Les achats de nourriture se préparent dans « À table ! ».
+
+### V0.9.4 — La rue au fil des années
+
+Ouvrir « Explorer mon quartier » ou « Explorer mon village », puis choisir une année dans « La rue au fil des années ». Cette consultation ne modifie ni la date jouée ni les projets. L’illustration schématique varie selon la circulation et les réseaux. Les cartes postales existantes restent visibles. Les dates locales du jeu ne représentent pas toutes les communes françaises.
+
+Les réseaux collectifs et les travaux payés par la famille sont distincts. La vue décrit le début de l’année choisie. Les travaux achevés en fin d’année apparaissent l’année suivante. De nouvelles activités de visite sont proposées à l’école, au lavoir et au marché quand les conditions le permettent.

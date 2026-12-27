@@ -372,3 +372,15 @@ Branche v0.9.3-fetes sur f40e3a79. Recherche historique et calendrier de complex
 253 tests réussis dans TESTS-V093.txt. Les 56 parcours de node scripts/audit-v080.mjs --historique --visites --entraide --fetes couvrent les 15 activités, soit 3 241 sorties réalisées (TESTS-PARCOURS-V093.txt). Les 56 parcours sans --fetes donnent un relevé identique à TESTS-PARCOURS-V092.txt. Interface sur DOM simulé, sans test Android physique.
 
 Reprise après accord, fusionner la PR V0.9.3, contrôler Pages et le cache v093. Vérifier sur mobile le calendrier et les cartes sources en 1919, 1934 et 1944 à Paris, puis une veillée des colis au village. Vérifier la réouverture hors ligne. V0.9.4 (modernisation des rues) à confirmer.
+
+## Fusion V0.9.3
+
+PR 35 fusionnée et publiée, voir TESTS-FUSION-V093.txt. Reprise validée sur la modernisation du quartier et du village.
+
+## V0.9.4 — La rue au fil des années
+
+Branche v0.9.4-rues sur 033f782f. Intégration de l’historique des travaux et des transports de complexité haute (Astra moyen recommandé). Illustration comparative et vérification de complexité moyenne (Sol moyen recommandé).
+
+Vue de la rue calculée sans changement de schéma. Les actions d’indice 2 du lavoir, de l’école et du marché nécessitent respectivement le réseau d’eau, l’électricité et une automobile disponible. Sources et dates de simulation dans docs/rues.mjs et les modules existants.
+
+257 tests réussis dans TESTS-V094.txt. 56 parcours et vérification visuelle des illustrations dans TESTS-PARCOURS-V094.txt. Reprise après accord, fusionner la PR V0.9.4, vérifier Pages et le cache v094. Contrôler à 360 px le sélecteur d’année et les projets à Paris en 1908 et au village en 1928, puis la réouverture hors ligne. La V0.9.5 (déménagement et changement de milieu social) reste à valider.

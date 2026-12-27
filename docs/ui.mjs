@@ -1,3 +1,5 @@
+import {streetView,streetYears,streetReferences} from './rues.mjs';
+import {streetSVG} from './rue-svg.mjs';
 import {residentAt} from './habitants.mjs';
 import {district,districtName,planVisit} from './quartier.mjs';
 import {activateEconomy,indices,indexed,priceAt,wageAt,economySources} from './economie.mjs';
@@ -467,6 +469,51 @@ function residentCard(person,year,linkInfo){
  put(row,portraitImage(person,year,'contact-face'),name);
  return row;
 }
+function streetPanel(r){
+ const now=streetView(r),panel=fold('La rue au fil des années',true,'street-panel');
+ const years=streetYears(r).slice().reverse();
+ const control=el('div','street-controls'),display=el('div','street-view');
+ const chooseYear=field(control,'Année à observer',select(Array.from({length:now.end-1883},(_,i)=>[String(now.end-i),String(now.end-i)])));
+ chooseYear.value=String(now.end);
+ const back=btn('Revenir en '+now.end,()=>show(now.end),'secondary');
+ if(now.end>1884)control.append(back);
+ display.setAttribute('aria-live','polite');put(panel,control,display);
+ function show(year){
+  const v=streetView(r,year),today=year===v.end,live=today&&!r.ended;
+  chooseYear.value=String(year);back.disabled=today;
+  const image=el('img','street-picture');
+  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(streetSVG(v));
+  image.alt=(v.city?'Boulevard':'Place du village')+' en '+year+' · '+(v.bus&&!v.occupied?(v.city?'autobus':'autocar'):'carriole')+(v.metro?', métro':'')+(v.auto?', automobile':', bicyclette')+(v.power?', lignes électriques':'');
+  image.width=760;image.height=310;
+  display.replaceChildren();display.append(image);
+  para(display,(today?'Vue de '+year:'Souvenir de '+year+' · ta partie reste en '+v.end)+' · Illustration du jeu','muted');
+  title(display,v.since+' · '+v.title,'h3');para(display,v.story);
+  const items=el('div','street-items');
+  function row(label,detail,view,button){
+   const cell=el('div','street-item');cell.append(el('strong','',label));para(cell,detail);
+   if(live&&view)cell.append(btn(button,()=>go(view),'secondary'));
+   items.append(cell);
+  }
+  for(const n of v.networks){
+   const light=n.id==='power';
+   const old=light?'Lampe à pétrole':v.city?'Eau dans la cour':'Eau à la fontaine';
+   const info=n.installed?(light?'Lumière électrique':'Robinet dans la cuisine')+' · travaux réalisés en '+n.installed+'.':
+    old+'. '+(!n.ready?'Le réseau ne dessert pas encore la maison.':n.planned?'Travaux prévus cette année.':'Raccordement possible · '+n.cost+' réserves.');
+   row(light?'Éclairage':'Eau du foyer',info,n.ready&&!n.installed?'dwelling':null,n.planned?'Revoir les travaux':light?'Voir le projet électrique':'Voir le projet d’eau');
+  }
+  const modes=[v.city?'À pied':'À pied ou en carriole',v.tram?'tramway':'',v.metro?'métro':'',v.bus?(v.city?'autobus':'autocar'):'',v.auto?'automobile avec chauffeur':'','train'].filter(Boolean);
+  row('Se déplacer',modes.join(' · ')+(v.occupied?' · carburant rationné':''),'travel','Comparer les trajets');
+  const radio=v.media.radio==='home'?'TSF au foyer.':v.media.radio?'TSF chez un voisin.':'Les nouvelles circulent par la presse et le courrier.';
+  row('Garder le contact',(v.media.phone?'Téléphone à la poste. ':'')+radio,'information','Voir les communications');
+  display.append(items);
+ }
+ chooseYear.addEventListener('change',()=>show(Number(chooseYear.value)));show(now.end);
+ const timeline=fold('Les changements depuis 1884 · '+years.length);
+ for(const [y,t] of years)timeline.append(btn(y+' · '+t,()=>{show(y);jumpTo(panel)},'path-link'));
+ para(timeline,'Les dates de raccordement sont celles du lieu fictif de cette partie. Le déploiement des réseaux varie selon les communes. La vue montre la situation au début de chaque année.','muted');
+ for(const [name,url] of streetReferences(now)){const line=el('p');link(line,url,name);timeline.append(line)}
+ panel.append(timeline);return panel;
+}
 let localFocus=null;
 function districtPage(){
  const r=current();if(!r)return go('home');
@@ -497,6 +544,7 @@ function districtPage(){
  if(known.size)desk.append(btn('Mes connaissances du '+(city?'quartier':'village')+' · '+known.size,()=>social(known.keys().next().value),'secondary'));
  if(!r.ended)desk.append(btn('Calendrier des fêtes et marchés',()=>go('leisure')));
  desk.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
+ p.append(streetPanel(r));
  if(!r.ended&&!m.away){
   title(p,'Où aller cette année ?','h3');
   const grid=el('div','visit-grid');p.append(grid);
@@ -505,7 +553,7 @@ function districtPage(){
    const selected=m.plan?.id===o.id;
    const d=fold(o.title,selected,'visit-place'),head=d.children[0];
    const person=residentAt(r,o.id,year),friend=known.get(person.id);
-   head.append(el('span','visit-tag',selected?'Prévu':friend?person.name.split(' ')[0]:seen.has(o.id)?'Déjà visité':'Nº '+String(index+1).padStart(2,'0')));
+   head.append(el('span','visit-tag',selected?'Prévu':o.actions.length>2?'3 choix':friend?person.name.split(' ')[0]:seen.has(o.id)?'Déjà visité':'Nº '+String(index+1).padStart(2,'0')));
    d.addEventListener('toggle',()=>{if(d.open)for(const other of items)if(other!==d)other.open=false});
    items.push(d);grid.append(d);
    d.append(residentCard(person,year,friend?affinityLabel(friend.score)+' · '+friend.score+'/100':'Première rencontre'));
@@ -530,10 +578,11 @@ function districtPage(){
    if(o.id==='bread'&&year>=1940)ref=['En 1940, les mesures de rationnement changent le quotidien des familles.',foodSources[1][1],'Musée de la Résistance'];
    if(ref){const note=el('p','muted',ref[0]+' ');link(note,ref[1],ref[2]);d.append(note)}
    for(const [i,a] of o.actions.entries()){
+    if(a.story)para(d,a.story,'muted');
     const chosen=selected&&m.plan.action===i&&m.plan.actorId===r.actorId;
     const b=btn((chosen?'Prévu · ':m.plan?'Remplacer · ':'')+a.title,()=>change(o.id,i),'visit-action');
     b.disabled=chosen;
-    b.append(el('span','',Object.entries(a.delta).map(([k,v])=>labels[k]+' '+(v>0?'+':'−')+Math.abs(v)).join(' · ')+(person.age===64||year===1945?'':' · Affinité +'+(i?10:5))));
+    b.append(el('span','',Object.entries(a.delta).map(([k,v])=>labels[k]+' '+(v>0?'+':'−')+Math.abs(v)).join(' · ')+(person.age===64||year===1945?'':' · Affinité +'+(i===1?10:5))));
     d.append(b);
    }
   }
@@ -1176,6 +1225,8 @@ function annualAmbience(r,event){
  const card=postcardFor(r.year,r.region);
  if(card)spread.append(postcard(card,'scene-card'));
  sc.append(btn('Explorer '+districtName(r).toLowerCase(),()=>go('visits'),'secondary'));
+ const change=streetYears(r).find(([y])=>y===r.year);
+ if(change&&r.year>1884)para(sc,'Dans la rue · '+change[1],'house-effect');
  const special=leisure(r).calendar.find(o=>o.date.includes(String(r.year))||o.id==='montmartre'&&r.year===1934);
  if(special)sc.append(btn('Au calendrier · '+special.title,()=>go('leisure'),'festival-shortcut'));
  spread.append(sc);

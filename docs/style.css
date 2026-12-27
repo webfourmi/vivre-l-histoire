@@ -426,3 +426,12 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
  .festival-list .leisure-item button{width:100%}
 }
 .scene .festival-shortcut{display:block;white-space:normal;max-width:100%;margin-top:8px;overflow-wrap:anywhere}
+.street-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:10px 0}
+.street-controls .field{margin:0;flex:1;min-width:120px}
+.street-picture{display:block;width:100%;height:auto;border-radius:4px}
+.street-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.street-item{background:var(--paper);padding:10px;border-left:3px solid var(--orange);display:flex;flex-direction:column;align-items:start}
+.street-item p{margin:5px 0 10px}
+.street-item button{white-space:normal;margin-top:auto}
+.street-panel .path-link{display:block;text-align:left;width:100%;margin:5px 0;white-space:normal}
+@media(max-width:540px){.street-items{grid-template-columns:minmax(0,1fr)}.street-controls button{font-size:.92rem}}

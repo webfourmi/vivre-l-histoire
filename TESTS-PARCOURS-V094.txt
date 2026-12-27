@@ -1,0 +1,3 @@
+node scripts/audit-v080.mjs --historique --visites --entraide --fetes
+56 simulations complètes sur 1884–1945. Comparaison exacte par cmp avec TESTS-PARCOURS-V093.txt réussie, sans sélection des nouvelles visites.
+tests/rues.test.mjs et tests/rues-ui.test.mjs couvrent les nouvelles actions, 124 vues, le changement de date et la conservation des données. Rendus SVG inspectés avec Sharp pour le village en 1884 et 1936 et Paris en 1935. Interface sur DOM simulé. Android physique non testé.
