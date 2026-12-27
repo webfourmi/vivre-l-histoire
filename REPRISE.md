@@ -372,3 +372,7 @@ Branche v0.9.3-fetes sur f40e3a79. Recherche historique et calendrier de complex
 253 tests réussis dans TESTS-V093.txt. Les 56 parcours de node scripts/audit-v080.mjs --historique --visites --entraide --fetes couvrent les 15 activités, soit 3 241 sorties réalisées (TESTS-PARCOURS-V093.txt). Les 56 parcours sans --fetes donnent un relevé identique à TESTS-PARCOURS-V092.txt. Interface sur DOM simulé, sans test Android physique.
 
 Reprise après accord, fusionner la PR V0.9.3, contrôler Pages et le cache v093. Vérifier sur mobile le calendrier et les cartes sources en 1919, 1934 et 1944 à Paris, puis une veillée des colis au village. Vérifier la réouverture hors ligne. V0.9.4 (modernisation des rues) à confirmer.
+
+## Fusion V0.9.3
+
+PR 35 fusionnée et publiée, voir TESTS-FUSION-V093.txt. Reprise validée sur la modernisation du quartier et du village.
