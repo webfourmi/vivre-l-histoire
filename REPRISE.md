@@ -358,3 +358,7 @@ La réputation locale est calculée à partir des échanges du personnage. Le se
 248 tests réussis dans TESTS-V092.txt. Les 56 parcours de node scripts/audit-v080.mjs --historique --visites --entraide ont exercé 942 services, 513 demandes, 756 disputes et 164 réconciliations (TESTS-PARCOURS-V092.txt). Les 56 parcours --historique --visites --habitants donnent un relevé identique à TESTS-PARCOURS-V091.txt. Interface testée sur DOM simulé, sans téléphone physique.
 
 Reprise après accord, fusionner la PR V0.9.2, vérifier Pages et le cache v092. Sur mobile, tester une visite à la ferme puis Ma vie sociale → Interagir → Ramasser les œufs et vérifier la demande d’aide l’année suivante. Contrôler le carnet hors ligne. La V0.9.3 (fêtes et traditions) reste à valider.
+
+## Fusion V0.9.2
+
+PR 34 fusionnée et publiée, voir TESTS-FUSION-V092.txt. Reprise validée sur les fêtes et les marchés.
