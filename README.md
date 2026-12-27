@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.7.7, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.7.8, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -130,3 +130,7 @@ Six actions illustrées, au choix pour un membre de la famille : toilette, lessi
 ### V0.7.7 — Mes déplacements
 
 Neuf moyens de transport illustrés selon le lieu et l’époque. Trois motifs de trajet, exemples fictifs de durées locales ou régionales, dépenses, fatigue et liens, restrictions de guerre et carnet de déplacements. Bicyclette liée au catalogue ; les projets se règlent après les dépenses essentielles et avant les loisirs. [Sources et conventions](SOURCES-TRANSPORTS.md).
+
+### V0.7.8 — Information et communication
+
+Une rubrique reliant les nouvelles historiques sourcées à sept actions illustrées : lecture du journal, lettre, carte, télégramme, appel au bureau de poste, écoute de la TSF chez un voisin et lecture critique des nouvelles en temps de guerre. Les sujets de messages sont fictifs. L'écoute du poste acheté et la correspondance de guerre réutilisent les systèmes existants. Carnet de communication et repères historiques. [Sources et conventions](SOURCES-INFORMATION.md).

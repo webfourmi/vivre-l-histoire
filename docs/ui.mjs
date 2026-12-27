@@ -1,3 +1,4 @@
+import {information,planInfo,infoSources,topics,infoMessage} from './information.mjs';
 import {travel,planTravel,travelSources,purposes,travelEffects} from './transports.mjs';
 import {care,planCare,careSources} from './hygiene.mjs';
 import {food,planFood,foodSources} from './alimentation.mjs';
@@ -111,7 +112,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -259,6 +260,8 @@ function dailyLinks(r,history){
  const h=housing(r);
  const purchase=r.order?market(r).order:null;
  const outing=r.leisure?.plan?leisure(r).plan:null;
+ const comm=r.info?.plan?information(r).plan:null;
+ tile('Information et communication',comm?'Prévu · '+comm.title:'Journaux, courrier, téléphone et TSF',()=>go('information'));
  const mobility=r.travel?.plan?travel(r).plan:null;
  tile('Mes déplacements',mobility?'Prévu · '+mobility.title:'Marche, transports et voyages',()=>go('travel'));
  const health=r.care?.plan?care(r).plan:null;
@@ -346,6 +349,72 @@ function merchandise(x){
  if(x.index===13)img.style.backgroundSize='420% 400%';
  return img;
 }
+let infoFocus=null;
+function informationPage(){
+ const r=current();if(!r)return go('home');
+ const m=information(r),p=section('Information et communication');
+ para(p,m.year+' · '+(r.region==='paris'?'Paris':'Village rural'),'kicker');
+ if(m.occupied)para(p,'Sous l’Occupation, la presse et les programmes officiels sont contrôlés. Les informations diffusées peuvent être incomplètes ou trompeuses.','error');
+ else if(m.war)para(p,'La guerre entraîne censure et propagande. Les nouvelles imprimées ne donnent pas une vision complète des événements.');
+ else if(m.year>=1944)para(p,'La Libération transforme le paysage des journaux et de la radio.');
+ else para(p,r.region==='paris'?'Les kiosques, les affiches et les moyens de communication rythment la vie des quartiers.':'Les nouvelles circulent au village par le journal, le facteur et les conversations.');
+ const moment=el('article','information-news');
+ title(moment,'Les nouvelles de '+m.year,'h3');
+ const fact=news[m.year];
+ if(fact){title(moment,fact.title,'h4');para(moment,fact.text);link(moment,fact.url,'Source historique');}
+ else para(moment,'Les nouvelles du foyer et du voisinage font partie du quotidien. Aucun événement historique particulier n’est retenu dans le jeu pour cette année.','muted');
+ p.append(moment);
+ if(m.warMail){
+  const story=mailPanel(r,r.ended);
+  if(story){story.open=true;p.append(story);}
+  else para(p,'La correspondance de guerre utilise le récit familial de séparation et de retrouvailles. Cette histoire est proposée seulement quand ses conditions sont réunies.','muted');
+  if(!r.ended)para(p,'Le courrier familial des années 1940–1945 est géré par ce récit existant.','muted');
+ }
+ if(!r.ended){
+  const subject=infoFocus?.run===r.id&&infoFocus.year===r.year?infoFocus.id:m.plan?.topic??'give';
+  const status=el('div','house-status');status.setAttribute('aria-live','polite');
+  title(status,'S’informer ou communiquer','h3');
+  para(status,'Réserves disponibles · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour les dépenses précédentes':''));
+  if(m.plan)status.append(el('strong','','Prévu · '+m.plan.title+(m.plan.topicLabel?' · '+m.plan.topicLabel:'')),btn('Annuler la communication',()=>change(null),'secondary'));
+  else para(status,'Une action facultative par année, en plus du récit familial et avant les loisirs.','muted');
+  if(m.offers.some(o=>o.message)){
+   const picker=select(topics.map(x=>[x.id,x.label]));picker.value=subject;
+   picker.addEventListener('change',()=>{infoFocus={run:r.id,year:r.year,id:picker.value};render()});
+   const label=el('label','','Sujet du message (courrier, télégramme, appel)');label.append(picker);status.append(label);
+   para(status,'Les messages ci-dessous sont de courts exemples fictifs, pas des envois réels.','muted');
+  }
+  status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
+  function change(id){
+   if(current()!==r)return;
+   try{const n=planInfo(r,r.year,r.actorId,id,subject);notice='';if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;}
+   catch(err){notice=err.message}render();
+  }
+  const grid=el('div','leisure-grid');
+  function art(card,i){const img=el('div','info-art');img.style.backgroundPosition=(i%3)*50+'% '+Math.floor(i/3)*100+'%';img.setAttribute('aria-hidden','true');card.append(img);}
+  for(const o of m.offers){
+   const card=el('article','leisure-item info-item');art(card,o.art);title(card,o.title,'h3');para(card,o.story);
+   if(o.message)para(card,'Exemple · '+infoMessage(o,subject),'muted');
+   para(card,(o.cost?o.cost+' réserves':'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'house-effect');
+   const chosen=m.plan?.id===o.id&&(!o.message||m.plan.topic===subject);
+   const b=btn(chosen?'Communication prévue':o.blocked?'Réserves insuffisantes':m.plan?'Remplacer par cette action':'Prévoir cette action',()=>change(o.id),'secondary');
+   b.disabled=chosen||o.blocked;b.setAttribute('aria-pressed',String(chosen));b.setAttribute('aria-label',b.textContent+' · '+o.title);card.append(b);grid.append(card);
+  }
+  if(m.radio){
+   const card=el('article','leisure-item info-item');art(card,5);title(card,'Écouter la TSF à la maison','h3');
+   para(card,'Le poste familial est déjà acquis. L’écoute à la maison utilise l’activité de loisirs existante, sans créer une seconde dépense.');
+   if(r.leisure?.plan?.id==='radio')para(card,'Écoute déjà prévue cette année.','house-effect');
+   card.append(btn('Écouter les nouvelles · loisirs',()=>go('leisure'),'secondary'));grid.append(card);
+  }else if(m.year>=1930){const card=el('article','leisure-item info-item');art(card,5);title(card,'Un poste de TSF au foyer','h3');para(card,'L’achat d’un poste permet de passer de l’écoute chez un voisin à celle à la maison dès l’année suivante.');card.append(btn('Voir le catalogue des commerces',()=>go('shops'),'secondary'));grid.append(card);}
+  p.append(grid);
+ }else p.append(btn('Retour à ma vie',()=>go('game')));
+ if(m.history.length){const log=fold('Carnet de communication · '+m.history.length,true);for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));para(log,o.story);if(o.example)para(log,o.topicLabel+' · Exemple fictif : '+o.example,'muted');}p.append(log);}
+ const timeline=fold('L’information au fil des années',true);
+ if(!m.milestones.length)para(timeline,'La presse, le courrier et le télégraphe existent déjà.');
+ for(const o of m.milestones.slice().reverse()){timeline.append(el('strong','',o.year+' · '+o.title));const row=el('p');link(row,o.source[1],o.source[0]);timeline.append(row);}p.append(timeline);
+ const notes=fold('Sources et conventions');para(notes,'Les messages, les coûts et les seuils locaux sont des conventions de jeu ; les nouvelles documentées sont séparées des scènes fictives. Les contraintes de diffusion et la censure sont décrites historiquement, sans faire d’une source officielle un récit fiable par défaut.');
+ for(const [name,url] of infoSources){const row=el('p');link(row,url,name);notes.append(row)}p.append(notes);
+}
+
 let travelFocus=null;
 function travelPage(){
  const r=current();if(!r)return go('home');
@@ -515,7 +584,7 @@ function leisurePage(){
  else para(p,'Le dimanche, une fête ou quelques jours libres changent le rythme de la maison.');
  const status=el('div','house-status');
  status.setAttribute('aria-live','polite');
- para(status,'Réserves disponibles pour les loisirs · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement, achats, soins, alimentation et déplacements':''));
+ para(status,'Réserves disponibles pour les loisirs · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement, achats, soins, alimentation, déplacements et communication':''));
  function change(id){
   if(current()!==r)return;
   try{
@@ -865,7 +934,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
 const activity=el('div','row compact');
-if(r.ended)profile.append(btn('Mes déplacements',()=>go('travel'),'path-link'),btn('Hygiène et soins',()=>go('care'),'path-link'),btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
+if(r.ended)profile.append(btn('Information et communication',()=>go('information'),'path-link'),btn('Mes déplacements',()=>go('travel'),'path-link'),btn('Hygiène et soins',()=>go('care'),'path-link'),btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('family'),'secondary'));profile.append(activity);
@@ -928,6 +997,11 @@ if(selected){
   const purchase=market(r).order;
   para(summary,'Commande · '+orderText(purchase)+' · sous réserve de fonds suffisants.');
   summary.append(btn('Revoir la commande',()=>go('shops'),'secondary'));
+ }
+ const comm=information(r).plan;
+ if(comm){
+  para(summary,'Information · '+comm.title+(comm.topicLabel?' · '+comm.topicLabel:'')+' · '+(comm.cost?comm.cost+' réserves':'gratuit'));
+  summary.append(btn('Revoir la communication',()=>go('information'),'secondary'));
  }
  const mobility=travel(r).plan;
  if(mobility){

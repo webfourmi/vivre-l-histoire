@@ -1,3 +1,4 @@
+import {infoCommitment} from './information.mjs';
 import {travelCommitment} from './transports.mjs';
 import {careCommitment} from './hygiene.mjs';
 import {foodCommitment} from './alimentation.mjs';
@@ -44,7 +45,7 @@ function available(s,o,y,actor){
 }
 export function leisure(s){
  const y=Math.min(s.year,lastYear(s)),actor=get(s,s.actorId);
- const committed=travelCommitment(s)+careCommitment(s)+foodCommitment(s)+(housing(s).plan?.cost??0)+(s.order?.mode==='reserve'?(getPrice(s,s.order.id)??0):0);
+ const committed=infoCommitment(s)+travelCommitment(s)+careCommitment(s)+foodCommitment(s)+(housing(s).plan?.cost??0)+(s.order?.mode==='reserve'?(getPrice(s,s.order.id)??0):0);
  const reserve=Math.max(0,s.stats.reserve-committed);
  const history=(s.leisure?.history??[]).map(e=>({...lookup(e.id),...e,name:get(s,e.actorId).name}));
  const planned=s.leisure?.plan;
