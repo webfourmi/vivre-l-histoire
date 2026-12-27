@@ -30,10 +30,12 @@ export function foodResidents(s){
  return s.family.filter(p=>p.deathYear===null&&p.birthYear!==null&&p.birthYear<=s.year&&(p.role==='Conjoint'?!p.unionEnd&&person(s,p.partnerId)?.residence!=='leave':p.residence!=='leave'));
 }
 export function foodBudget(s,count,houseFood){
- const base=count*(s.year>=1940?85:65);
+ const children=foodResidents(s).filter(p=>s.year-p.birthYear<14).length;
+ const childSaving=Math.min(count,children)*20;
+ const base=count*(s.year>=1940?85:65)-childSaving;
  const gardenSaving=Math.min(base,Math.max(0,-houseFood));
  const pantry=s.food?.history.some(e=>e.id==='preserve'&&e.year===s.year-1)?Math.min(10,base-gardenSaving):0;
- return {base,gardenSaving,pantrySaving:pantry,total:base-gardenSaving-pantry};
+ return {base,childSaving,gardenSaving,pantrySaving:pantry,total:base-gardenSaving-pantry};
 }
 const menus=[
  ['Printemps','Soupe aux poireaux, pain et œufs','Radis, fromage et pain'],
@@ -48,6 +50,11 @@ const rationMenus=[
  ['Hiver','Légumes de garde, légumineuses et pain selon arrivages','Soupe, provisions conservées']
 ];
 export function foodCommitment(s){return lookup(s.food?.plan?.id)?.cost??0}
+function mealEffects(s,o,id){
+ if(s.year-person(s,id).birthYear>=6||!o.delta.habilete)return o.delta;
+ const {habilete,...rest}=o.delta;
+ return {...rest,liens:rest.liens??2};
+}
 export function food(s){
  const year=Math.min(s.year,lastYear(s)),h=housing(s);
  const committed=careCommitment(s)+(h.plan?.cost??0)+(s.order?.mode==='reserve'?(market(s).order?.reserve??0):0);
@@ -59,7 +66,7 @@ export function food(s){
  return {year,ration,war:wartime(year),examples,breakfast:ration?'Pain selon arrivages, boisson de substitution selon disponibilité':s.region==='village'?'Pain, lait ou café selon les habitudes':'Pain et café ou lait selon les moyens',
   garden:installed(s,'garden',year),hens:installed(s,'hens',year),reserve,committed,
   budget:foodBudget(s,foodResidents(s).length,h.food),count:foodResidents(s).length,
-  offers:options.filter(o=>eligible(s,o,year)).map(o=>({...o,blocked:o.cost>reserve})),
+  offers:options.filter(o=>eligible(s,o,year)).map(o=>({...o,delta:mealEffects(s,o,s.actorId),blocked:o.cost>reserve})),
   plan:s.food?.plan?{...lookup(s.food.plan.id),...s.food.plan}:null,
   history:(s.food?.history??[]).map(e=>({...lookup(e.id),...e,name:person(s,e.actorId).name}))
  };
@@ -79,7 +86,7 @@ export function settleFood(s,echoes){
  }
  s.stats.reserve-=o.cost;
  const p=person(s,e.actorId);
- for(const [k,v] of Object.entries(o.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
+ for(const [k,v] of Object.entries(mealEffects(s,o,e.actorId)))p.stats[k]=Math.min(100,p.stats[k]+v);
  s.food.history.push({...e,cost:o.cost});
  echoes.push('Alimentation · '+o.title+' · '+(o.cost?'−'+o.cost+' réserves':'gratuit')+'. '+o.story);
 }

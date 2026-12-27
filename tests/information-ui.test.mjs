@@ -46,6 +46,6 @@ test('Information : sujet, nouvelles documentées, confirmation et carnet',async
  const advance=button('Passer en 1885');advance.click();advance.click();
  button('Information et communication').click();
  assert.equal(saved().info.plan,null);assert.equal(saved().info.history.length,1);
- assert.ok(root.walk().some(n=>n.textContent.includes('1884 · Louise · Écrire une lettre')));
+ assert.ok(root.walk().some(n=>n.textContent.includes('1884 · Famille de Louise · Écrire une lettre')));
  assert.ok(E.validate(saved()));
 });

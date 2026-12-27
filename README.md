@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.7.9, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.8.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -138,3 +138,11 @@ Une rubrique reliant les nouvelles historiques sourcées à sept actions illustr
 ### V0.7.9 — Mon année
 
 Tableau de bord annuel en tête de page, actions prévues et estimation des réserves avant validation, caisse familiale distincte de l’épargne. Quatre groupes repliables regroupent les activités du quotidien. Le choix annuel reste sélectionné pendant la navigation et la modification des projets, tant qu'il est disponible et que l'année et le personnage n'ont pas changé (brouillon de session, non enregistré). Le moteur de règlement et les sauvegardes restent inchangés.
+
+### V0.8.0 — Réalisme et équilibre
+
+Après sélection, le jeu simule la décision sur une copie de la partie. Les réserves finales, la caisse et les projets non réalisés sont visibles avant la confirmation. Le tableau initial reste une estimation. Avant six ans, la famille gère les communications et les préparations culinaires sans gain de savoir-faire lié à ces tâches. Deux décisions gratuites en 1935 varient selon le lieu et le milieu.
+
+Dans Mon foyer → Budget familial, le mode ajustable est facultatif. Après le versement de 50 %, il couvre si possible les charges et le déficit avec le reliquat des revenus adultes de cette année, en respectant les parts individuelles explicites. Les taux fixes restent disponibles. La charge alimentaire annuelle est réduite de 0,20 u par enfant de moins de 14 ans, convention de jeu. Le mode ajustable nécessite la V0.8.0 pour relire une partie enregistrée avec cette option.
+
+Recette : node scripts/audit-v080.mjs contrôle les projections après décision. Pour reproduire le rapport initial, utiliser le script du commit f800806. node scripts/economie-v080.mjs compare quatre métiers avec deux enfants quittant le foyer à 18 ans, sur huit profils et 41 ans de caisse par profil. Les chiffres mesurent les règles de simulation.

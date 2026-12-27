@@ -300,16 +300,20 @@ function draftFor(r){
 }
 function annualBudget(model){
  const box=el('div','annual-budget'),metrics=el('div','annual-metrics');
- para(box,'Réserves du foyer · estimation avant le choix annuel','budget-label');
- for(const [label,value] of [['Disponibles',model.current],['Coûts fixes prévus',model.committed],[model.balance<0?'Manque estimé':'Resteraient',model.balance<0?-model.balance:model.balance]]){
+ para(box,model.projected?'Réserves en fin d’année avec ce choix':'Réserves du foyer · estimation avant le choix annuel','budget-label');
+ for(const [label,value] of [['Disponibles',model.current],[model.projected?'Coûts fixes débités':'Coûts fixes prévus',model.committed],[model.balance<0?'Manque estimé':'Resteraient',model.balance<0?-model.balance:model.balance]]){
   put(metrics,put(el('div','annual-metric'),el('strong','',String(value)),el('span','',label)));
  }
  box.append(metrics);
  if(model.budget){
   const b=model.budget;
+  if(b.balance<0)para(box,'Déficit reporté · jusqu’à 4 points de réserves en moins.','error');
   para(box,'Caisse familiale · solde estimé '+formatMoney(b.balance)+' (apports '+formatMoney(b.total)+' · dépenses '+formatMoney(b.spent)+')','cash-estimate');
  }
- para(box,'Estimation hors effets du foyer, pénuries et décision annuelle. Épargne personnelle et caisse familiale distinctes des réserves.','muted');
+ if(model.projected){
+  para(box,'Le solde inclut les effets de la décision, les dépenses du foyer et les éventuelles pénuries.','muted');
+  if(model.rows.some(r=>r.cancelled))para(box,'Certains projets ne pourront pas être réalisés. Tu peux les modifier avant de confirmer.','error');
+ }else para(box,'Estimation hors effets du foyer, pénuries et décision annuelle. Épargne personnelle et caisse familiale distinctes des réserves.','muted');
  return box;
 }
 function planList(model,expanded=false){
@@ -317,7 +321,7 @@ function planList(model,expanded=false){
  if(!model.rows.length)para(d,'Aucune action facultative prévue.','muted');
  for(const row of model.rows){
   const cell=el('div','plan-row');
-  put(cell,el('strong','',row.category+' · '+row.title),el('span','muted',[row.detail,row.cash?formatMoney(row.cash)+' sur l’épargne':row.reserve?row.reserve+' réserves':row.view==='household'?'':'Sans coût fixe'].filter(Boolean).join(' · ')),btn(row.edit,()=>go(row.view),'secondary'));
+  put(cell,el('strong','',row.category+' · '+row.title+(row.cancelled?' · non réalisé, sans débit':'')),el('span','muted',[row.detail,row.cancelled?'':row.cash?formatMoney(row.cash)+' sur l’épargne':row.reserve?row.reserve+' réserves':row.view==='household'?'':'Sans coût fixe'].filter(Boolean).join(' · ')),btn(row.edit,()=>go(row.view),'secondary'));
   d.append(cell);
  }
  return d;
@@ -348,6 +352,7 @@ function yearGuide(r,history){
   const heading=el('div','guide-title');
   put(heading,el('div','kicker','Mon année '+r.year),el('span','guide-next',closing?'Fin de chapitre':'→ '+(r.year+1)));
   box.append(heading);
+  if(r.age<6)para(box,'Tu choisis pour le foyer. Les adultes s’occupent des achats, des repas et du courrier.','muted');
   box.append(btn(orientation?'Choisir mon orientation':'Voir la décision de '+r.year,()=>jumpTo(decision),'annual-link'));
   para(box,draftFor(r)?'Choix annuel préparé, à confirmer.':'Décision annuelle à choisir.','muted');
   box.append(annualBudget(model),planList(model));
@@ -415,6 +420,7 @@ function informationPage(){
   const subject=infoFocus?.run===r.id&&infoFocus.year===r.year?infoFocus.id:m.plan?.topic??'give';
   const status=el('div','house-status');status.setAttribute('aria-live','polite');
   title(status,'S’informer ou communiquer','h3');
+  if(r.age<6)para(status,'Tu choisis pour ta famille. Les adultes lisent et écrivent pour toi.');
   para(status,'Réserves disponibles · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour les dépenses précédentes':''));
   if(m.plan)status.append(el('strong','','Prévu · '+m.plan.title+(m.plan.topicLabel?' · '+m.plan.topicLabel:'')),btn('Annuler la communication',()=>change(null),'secondary'));
   else para(status,'Une action facultative par année, en plus du récit familial et avant les loisirs.','muted');
@@ -570,6 +576,7 @@ function foodPage(){
  const b=el('div','house-status');
  title(b,'Budget alimentaire du foyer','h3');
  para(b,'Estimation annuelle (composition actuelle) · '+formatMoney(m.budget.total)+' pour '+m.count+' personne(s) comptabilisée(s).');
+ if(m.budget.childSaving)para(b,'Tarif enfant avant 14 ans · réduction totale de '+formatMoney(m.budget.childSaving)+' déjà incluse.');
  if(m.budget.gardenSaving)para(b,'Économie liée au potager et/ou poulailler · '+formatMoney(m.budget.gardenSaving));
  if(m.budget.pantrySaving)para(b,'Provisions de l’année précédente · économie '+formatMoney(m.budget.pantrySaving));
  para(b,'Cette estimation reprend le budget du foyer, si celui-ci est activé. Les préparations ci-dessous utilisent les réserves, distinctes de ce budget.','muted');
@@ -647,6 +654,7 @@ function leisurePage(){
    for(const o of list){
     const card=el('article','leisure-item');if(o.art!==null)card.append(art(o));
     title(card,o.title,'h3');para(card,o.story);
+    if(o.id==='leave')para(card,'En 1936, la durée dépend du temps passé chez le même employeur. Le jeu simplifie cette condition en vérifiant le revenu professionnel de l’année.','muted');
     para(card,(o.cost?o.cost+' réserves · reste '+Math.max(0,m.reserve-o.cost):'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'house-effect');
     const chosen=m.plan?.id===o.id&&m.plan.actorId===r.actorId;
     const b=btn(chosen?'Activité prévue':o.blocked?'Réserves insuffisantes':m.plan?'Remplacer par cette activité':'Prévoir cette activité',()=>change(o.id),'secondary');
@@ -891,8 +899,9 @@ function household(){
   if(t.free<0)para(time,'Surcharge prévue · baisse d’énergie, de bien-être et de liens.','error');
   para(time,'Priorité pour cette année · repos (+5 énergie), famille ou couple (+4 liens).','muted');
   options(time,'time',f.id,timeOptions(r,f));p.append(time);
-  const mode=budgetMode(r),budget=fold('Budget familial · '+(mode==='off'?'facultatif':rates[mode]+' %'),true);
+  const mode=budgetMode(r),budget=fold('Budget familial · '+(mode==='off'?'facultatif':mode==='flex'?'ajustable':rates[mode]+' %'),true);
   para(budget,'Choisis la part des salaires et appoints versée à la caisse commune. Le reste demeure dans les épargnes personnelles. Ce réglage est reconduit chaque année.','muted');
+  para(budget,'En mode ajustable, la moitié des revenus adultes va au foyer. Si nécessaire, le reste des revenus de l’année couvre les factures et le déficit antérieur, au prorata des revenus disponibles. L’épargne passée et les parts individuelles choisies restent intactes.','muted');
   options(budget,'budget',f.id,budgetOptions);
   const preview=forecast(r).budget;
   if(preview){title(budget,'Prévision pour '+r.year,'h3');showBudget(budget,preview)}
@@ -1035,7 +1044,8 @@ e.choices.forEach((c,i)=>{
 if(selected){
  const summary=el('div','year-confirm');
  put(summary,el('strong','','Ton choix · '+e.choices[selected.index].label),el('p','','La confirmation clôture '+r.year+' pour toute la famille.'));
- summary.append(annualBudget(guide.model),planList(guide.model,true));
+ const projection=annualPlan(r,selected.index);
+ summary.append(annualBudget(projection),planList(projection,true));
  if(guide.list.children.length)summary.append(btn('Revoir les activités de '+r.year,()=>jumpTo(guide.list.parentElement??guide.box),'secondary'));
  if(selected.type==='annual')put(summary,btn(guide.advance,()=>playChoice(selected.index),'advance-year'),btn('Modifier mon choix',cancelDecision,'secondary'));
  else para(summary,'Après confirmation · '+guide.advance);

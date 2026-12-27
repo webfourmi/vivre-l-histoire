@@ -1,3 +1,4 @@
+import {choose} from './engine.mjs';
 import {housing} from './logement.mjs';
 import {market} from './commerces.mjs';
 import {care} from './hygiene.mjs';
@@ -8,7 +9,7 @@ import {leisure} from './loisirs.mjs';
 import {plannedHome,forecast,budgetMode} from './foyer.mjs';
 
 // Read-only projection. Household activities and annual effects are not fixed costs.
-export function annualPlan(s){
+export function annualPlan(s,index){
  const rows=[];
  const add=(view,category,title,reserve,edit,detail='',cash=0)=>rows.push({view,category,title,reserve,edit,detail,cash});
  if(!s.ended){
@@ -29,5 +30,15 @@ export function annualPlan(s){
   if(l)add('leisure','Loisirs',l.title,l.cost,'Revoir le loisir');
  }
  const committed=rows.reduce((n,r)=>n+r.reserve,0),current=s.stats.reserve;
+ if(index!==undefined){
+  const next=choose(s,s.year,index);
+  const budget=next.home?.years.find(b=>b.year===s.year)?.budget??null;
+  const keys={dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure'};
+  for(const row of rows){
+   if(row.view==='household')continue;
+   row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year);
+  }
+  return {rows,current,committed:rows.reduce((n,r)=>n+(r.cancelled?0:r.reserve),0),balance:next.stats.reserve,budget,projected:true};
+ }
  return {rows,current,committed,balance:current-committed,budget:!s.ended&&budgetMode(s)!=='off'?forecast(s).budget:null};
 }

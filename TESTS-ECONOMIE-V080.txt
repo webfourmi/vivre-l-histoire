@@ -1,0 +1,22 @@
+V0.7.9 avant modification
+vente half { years: 328, negative: 269, zero: 82, departures: 16 }
+vente most { years: 328, negative: 60, zero: 2, departures: 16 }
+domestique half { years: 328, negative: 289, zero: 109, departures: 16 }
+domestique most { years: 328, negative: 118, zero: 17, departures: 16 }
+culture half { years: 328, negative: 316, zero: 156, departures: 16 }
+culture most { years: 328, negative: 155, zero: 42, departures: 16 }
+comptabilite half { years: 328, negative: 30, zero: 0, departures: 16 }
+comptabilite most { years: 328, negative: 0, zero: 0, departures: 16 }
+V0.8.0 après modification
+vente half { years: 328, negative: 239, zero: 65, departures: 16 }
+vente most { years: 328, negative: 37, zero: 0, departures: 16 }
+vente flex { years: 328, negative: 52, zero: 0, departures: 16 }
+domestique half { years: 328, negative: 283, zero: 103, departures: 16 }
+domestique most { years: 328, negative: 87, zero: 13, departures: 16 }
+domestique flex { years: 328, negative: 64, zero: 0, departures: 16 }
+culture half { years: 328, negative: 308, zero: 146, departures: 16 }
+culture most { years: 328, negative: 136, zero: 31, departures: 16 }
+culture flex { years: 328, negative: 93, zero: 9, departures: 16 }
+comptabilite half { years: 328, negative: 16, zero: 0, departures: 16 }
+comptabilite most { years: 328, negative: 0, zero: 0, departures: 16 }
+comptabilite flex { years: 328, negative: 5, zero: 0, departures: 16 }
