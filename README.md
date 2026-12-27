@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.7.0, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.7.1, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -100,3 +100,11 @@ Dans Mon foyer, le conjoint peut travailler à temps plein ou partiel, changer d
 ## V0.7.0 — Une année dans la vie
 
 Ma vie ouvre directement sur le portrait, la scène de l’année et une carte postale illustrative adaptée à la période et au décor. Le repère historique documenté, lorsqu’il existe, reste distinct de la fiction. La grille permanente mène au foyer, au parcours scolaire et professionnel, à la famille, aux relations, au patrimoine et à la galerie. Les activités facultatives et la décision annuelle utilisent les règles existantes. Les détails et épisodes sont accessibles depuis les raccourcis et sous la décision. Aucune nouvelle donnée de sauvegarde. Les systèmes de logement, de commerce et de loisirs historiques seront développés séparément.
+
+## V0.7.1 — Mon logement
+
+Dans **Ma vie → Mon logement** ou depuis **Mon foyer**, découvre l’intérieur d’origine, les équipements actuels et les gestes de la maison. Les quatre illustrations évoquent les milieux modeste et aisé, à Paris et au village. Le décor d’origine est un souvenir fixe. Les textes et les caractéristiques évoluent avec les travaux.
+
+Prépare jusqu’à un projet familial par an. Tu peux le remplacer ou l’annuler jusqu’à la décision annuelle. Les réserves sont débitées une seule fois après les autres dépenses, si elles suffisent. Le journal garde le résultat. Si le budget familial est actif, le déménagement, l’achat, le potager ou le poulailler modifient certaines dépenses à compter de l’année suivante.
+
+Le logement est commun à toute la lignée. L’achat est définitif dans ce scénario. Les seuils de raccordement sont fictifs et contextualisés dans [les repères du logement](SOURCES-LOGEMENT.md). Les anciennes parties reçoivent une situation de départ sans dépense rétroactive.

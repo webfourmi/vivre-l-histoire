@@ -1,0 +1,102 @@
+// Le logement familial est dérivé des projets réalisés, y compris après un changement de personnage.
+import {lastYear} from './calendrier.mjs';
+
+export const sourcesMaison=[
+ ['Eau de Paris · Les réseaux de la capitale','https://www.eaudeparis.fr/lhistoire-de-leau-paris'],
+ ['Archives du Doubs · L’eau au village','https://archives.doubs.fr/retour-aux-sources/eau.siteweb-factory.fr/page19.html'],
+ ['Ville de Paris · L’éclairage','https://patpro.paris.fr/in/rest/public/Attachment/attach_cmsUpload_616acb91-bc24-4c49-bddd-34cfd2fce57c#page=9'],
+ ['Énergie SDED · Les villages de la Drôme','https://www.sded.org/application/files/7215/9827/3641/SDED_21X21_LIVRE_2020_WEB_1.pdf#page=5']
+];
+const work=(id,label,cost,story,stat,gain,extra={})=>({id,label,cost,story,stat,gain,...extra});
+function catalog(s){
+ const city=s.region==='paris';
+ return [
+  work('bed','Installer un second lit',6,'On peut enfin laisser les couvertures en place au lieu de refaire une couche chaque soir.','energie',4),
+  work('stove','Installer un poêle en fonte',10,'Les chaises se rapprochent du poêle. La soupe reste chaude le temps de rentrer du travail.','bienetre',5),
+  work('desk','Aménager un coin pour écrire',5,'Le cahier et la plume restent sur le petit bureau. Plus besoin de débarrasser la table pour écrire.','savoir',4),
+  work('water','Faire venir l’eau dans la cuisine',14,'On remplit la marmite au robinet. Il reste encore à chauffer l’eau de la toilette.','energie',6,{since:city?1895:1935}),
+  work('power','Installer la lumière électrique',16,'Un tour de bouton et la pièce s’éclaire. On garde une lampe à pétrole pour les coupures.','bienetre',6,{since:city?1908:1928}),
+  work('move',city?'Louer un appartement plus grand':'Louer une maison plus grande',12,'Les draps roulés et les caisses franchissent la porte. Une pièce de plus permet de dormir à l’écart de la table familiale.','bienetre',6,{bill:20}),
+  work('own','Acheter le logement familial',40,'La famille conserve soigneusement son acte de vente. Il faudra désormais assurer les réparations.','bienetre',8,{bill:-35}),
+  ...city?[]:[
+   work('garden','Cultiver un potager',5,'Les poireaux passent l’hiver en terre. Une partie de la récolte rejoint la soupe familiale.','habilete',3,{food:-10}),
+   work('hens','Aménager un poulailler',7,'Chaque matin, on remplit l’abreuvoir et on cherche les œufs dans la paille.','habilete',3,{food:-5})
+  ]
+ ];
+}
+function initial(s){
+ const city=s.region==='paris',rich=s.wealth==='aise';
+ return {city,rich,rooms:(city?1:2)+(rich?2:0),items:new Set(rich?['stove','bed','desk']:[]),bill:0,food:0};
+}
+function allowed(h,o,y){
+ return !h.items.has(o.id)&&!(o.id==='move'&&h.items.has('own'))&&(!o.since||y>=o.since);
+}
+function equip(h,o){
+ h.items.add(o.id);if(o.id==='move')h.rooms++;
+ h.bill+=o.bill??0;h.food+=o.food??0;
+}
+function replay(s){
+ const h=initial(s),list=catalog(s),history=[];
+ let last=1883;
+ for(const entry of s.dwelling?.history??[]){
+  const o=list.find(x=>x.id===entry.id);
+  if(!o||!Number.isInteger(entry.year)||entry.year<=last||entry.year>=s.year||!allowed(h,o,entry.year))throw Error('Historique du logement incohérent.');
+  equip(h,o);history.push({...o,year:entry.year});last=entry.year;
+ }
+ return {...h,history,list};
+}
+export function validateHousing(s){
+ if(!Object.hasOwn(s,'dwelling'))return true;
+ const d=s.dwelling;
+ if(!d||!Array.isArray(d.history)||d.history.length>9)return false;
+ try{
+  const h=replay(s);
+  if(d.plan===null)return true;
+  const o=h.list.find(x=>x.id===d.plan?.id);
+  return !!o&&!s.ended&&d.plan.year===s.year&&allowed(h,o,s.year);
+ }catch{return false}
+}
+export function housing(s){
+ const h=replay(s),has=k=>h.items.has(k),year=Math.min(s.year,lastYear(s));
+ const name=(h.city?'Appartement':'Maison au village')+' · '+h.rooms+(h.rooms===1?' pièce':' pièces');
+ const features=[
+  ['Statut',has('own')?'Propriété familiale':'Location'],
+  ['Eau',has('water')?'Robinet dans la cuisine':h.city?'Point d’eau dans la cour':'Fontaine du village'],
+  ['Éclairage',has('power')?'Lumière électrique':'Lampe à pétrole'],
+  ['Chauffage',has('stove')?'Poêle en fonte':'Cheminée'],
+  ['Mobilier',[has('bed')?'Deux lits':'Un lit et une paillasse',has('desk')?'bureau':'table commune'].join(' · ')]
+ ];
+ if(!h.city)features.push(['Cour',[has('garden')?'Potager':'',has('hens')?'Poulailler':''].filter(Boolean).join(' et ')||'Terre battue']);
+ const scenes=[
+  has('water')?'Le matin, le robinet de la cuisine remplit la bassine. Pour une toilette chaude, on pose une casserole sur le feu.':h.city?'Le seau cogne contre les marches. Il faut remonter l’eau de la cour pour la toilette, la vaisselle et la soupe.':'À la fontaine, on échange les nouvelles en attendant son tour. Les deux seaux pèsent lourd sur le chemin du retour.',
+  has('power')?'La lumière du plafond atteint les deux bouts de la table. On peut repriser une manche pendant que quelqu’un écrit.':'À la veillée, on taille la mèche et on essuie le verre de la lampe. Les mains se rapprochent de la lumière pour enfiler une aiguille.',
+  has('stove')?'Au réveil, on vide le cendrier du poêle. Les chaussures encore humides de la veille attendent tout près.':'Les bûches crépitent dans la cheminée. Les sièges sont disposés en demi-cercle, le dos tourné à la partie froide de la pièce.',
+  has('desk')?'Sur le bureau, un buvard protège une lettre à peine commencée. On pourra la reprendre après le repas.':'Il faut rassembler le fil, les boutons et les papiers. La même table sert à écrire, à coudre et à souper.'
+ ];
+ if(has('garden'))scenes.push('Le panier de légumes rentre de la cour. On met de côté les plus beaux haricots pour les semis.');
+ if(has('hens'))scenes.push('Un œuf est encore tiède dans le nid. On le glisse dans un bol pour le rapporter à la cuisine.');
+ const projects=h.list.filter(o=>!has(o.id)&&!(o.id==='move'&&has('own'))).map(o=>({...o,locked:!allowed(h,o,year)}));
+ const plan=projects.find(o=>o.id===s.dwelling?.plan?.id);
+ return {...h,name,features,scenes,story:scenes[(year-1884)%scenes.length],projects,plan};
+}
+export function planHousing(s,year,id){
+ if(s.ended||s.year!==year||!validateHousing(s))throw Error('Le calendrier a changé.');
+ const h=housing(s),o=h.projects.find(x=>x.id===id);
+ if(id===null?!h.plan:!o||o.locked||s.stats.reserve<o.cost)throw Error('Projet indisponible.');
+ const n=structuredClone(s);
+ n.dwelling??={history:[],plan:null};
+ n.dwelling.plan=id===null?null:{id,year};
+ return n;
+}
+export function settleHousing(s,echoes){
+ if(!s.dwelling?.plan)return;
+ const o=housing(s).plan;
+ if(!o||o.locked||s.dwelling.plan.year!==s.year)throw Error('Projet de logement invalide.');
+ s.dwelling.plan=null;
+ if(s.stats.reserve<o.cost){echoes.push('Logement · '+o.label+' reporté, réserves insuffisantes. Aucun débit. À reprogrammer.');return}
+ s.stats.reserve-=o.cost;
+ const actor=s.family.find(p=>p.id===s.actorId);
+ actor.stats[o.stat]=Math.min(100,actor.stats[o.stat]+o.gain);
+ s.dwelling.history.push({id:o.id,year:s.year});
+ echoes.push('Logement · '+o.label+' (−'+o.cost+' réserves). '+o.story);
+}
