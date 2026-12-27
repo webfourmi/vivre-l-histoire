@@ -254,3 +254,13 @@ PR nº 23 fusionnée et publication GitHub Pages réussie. Voir TESTS-FUSION-V07
 Complexité moyenne : Sol moyen pour contenu et interface, Astra moyen recommandé pour intégration et vérification. Le champ facultatif travel contient un trajet annuel représentatif avec motif et historique. Neuf moyens de transport selon l'époque et le lieu ; la bicyclette dépend d'un achat préalable. Durées et coûts fictifs ; automobile avec chauffeur, non achat de véhicule. Le moteur règle le déplacement après logement, achats, soins et alimentation, avant loisirs. Les pénuries perturbent les durées et coûts ; aucune voiture avec chauffeur en 1940–1944. Sources et conventions dans SOURCES-TRANSPORTS.md. 203 tests réussis, TESTS-V077.txt ; cache v077. Rendu Android réel non vérifié (Chromium absent).
 
 Point de reprise : vérifier la PR de v0.7.7-transports, tester si possible sur mobile le sélecteur de motif, le catalogue de modes, l'annulation, la confirmation et le carnet. Fusionner seulement après accord, contrôler Pages. Suite possible V0.7.8 : information et communication (journaux, courrier, téléphone, télégraphe, TSF) en réutilisant les systèmes existants de correspondance et de radio, à valider.
+
+## Fusion V0.7.7
+
+PR nº 24 fusionnée et publication GitHub Pages réussie. Voir TESTS-FUSION-V077.txt. V0.7.8 information et communication autorisée.
+
+## V0.7.8 — Information et communication
+
+Complexité moyenne : Sol moyen pour contenu et interface, Astra moyen recommandé pour intégration et vérification. Le champ facultatif info contient une action annuelle et son historique. Trois sujets de messages fictifs pour courrier, télégramme et téléphone. Les nouvelles de content.mjs sont réutilisées avec leurs sources ; la TSF acquise utilise le loisir radio existant, la correspondance 1940–1945 réutilise mailPanel et le récit de séparation. Les dépenses passent après logement, achats, soins, alimentation et déplacements, avant loisirs. Conventions dans SOURCES-INFORMATION.md. 210 tests réussis, TESTS-V078.txt ; cache v078. Rendu Android réel non vérifié (Chromium absent).
+
+Point de reprise : contrôler la PR de v0.7.8-information, vérifier sur téléphone les actions, le choix du sujet, l'accès à la TSF achetée et au récit de guerre, puis fusion après accord et contrôle Pages. Suite recommandée V0.7.9 : regrouper les rubriques du quotidien en domaines clairs sur mobile, synthétiser les actions prévues et le budget de l'année avant confirmation ; conserver les fonctionnalités et les sauvegardes. Attendre validation.

@@ -343,3 +343,8 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 /* V0.7.7 · Mes déplacements */
 .travel-art{aspect-ratio:1;background:url('cartes/transports.webp') no-repeat;background-size:300% 300%;border-radius:4px;margin-bottom:8px}
+
+/* V0.7.8 · Information et communication */
+.info-art{aspect-ratio:1;background:url('cartes/information.webp') no-repeat;background-size:300% 200%;border-radius:4px;margin-bottom:8px}
+.information-news{background:var(--light);border:1px solid var(--line);border-left:4px solid var(--sepia);border-radius:6px;padding:14px;margin:12px 0}
+.information-news h3,.information-news h4{font-family:Georgia,serif;margin:4px 0 8px}
