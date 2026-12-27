@@ -316,3 +316,17 @@ PR 29 puis 30 fusionnées, publication réussie. Voir TESTS-FUSION-V082.txt. Rep
 Branche v0.8.3-cout-de-la-vie. Calculs et compatibilité des archives de complexité haute (Astra moyen recommandé), présentation et recette de complexité moyenne (Sol moyen). Voir SOURCES-ECONOMIE.md pour les approximations.
 230 tests réussis avec node --test (TESTS-V083.txt). Les 56 parcours de node scripts/audit-v080.mjs --historique couvrent 3 472 années jouées (TESTS-PARCOURS-V083.txt). DOM simulé, sans essai physique Android.
 Reprise après validation de la V0.8.3, fusionner la branche dans main, contrôler Pages et le nouveau cache v083, puis vérifier sur mobile le panneau Coût de la vie, la reprise d’une famille et le passage de 1939 à 1940. Le quartier et le village restent en pause.
+
+## Fusion V0.8.3
+
+PR 31 publiée sur main, contrôles dans TESTS-FUSION-V083.txt. Reprise sur téléphone Android, vérifier le cache v083 et le panneau Coût de la vie avant et après le passage à 1940 sur une famille de test. Aucune nouvelle évolution engagée. Vérification de faible complexité, Sol faible recommandé.
+
+## V0.9.0 — Mon quartier et mon village, phase 1
+
+Branche v0.9.0-quartier basée sur la publication a216588. Intégration calendrier et sauvegardes de complexité haute (Astra moyen recommandé). Interface et recette de complexité moyenne (Sol moyen recommandé).
+
+Accès par la scène de l’année ou Ma vie quotidienne → Sorties et communication. Une visite facultative par foyer et par an. Jusqu’à 11 lieux à Paris et 9 au village. Le carnet conserve le visiteur, la destination et le choix. Les scènes et les effets sont fictifs. Cartes postales existantes par époque. Repères consultables au métro, à l’école, au lavoir et à la boulangerie pendant le rationnement.
+
+237 tests réussis (TESTS-V090.txt). 56 parcours 1884–1945 avec visites et indices (TESTS-PARCOURS-V090.txt). Sans visite, sortie de l’audit historique identique à TESTS-PARCOURS-V083.txt. Recette mobile non exécutée, voir TESTS-MOBILE-V090.txt.
+
+Reprise avant publication, exécuter CHROMIUM_PATH=/chemin/vers/chromium node scripts/recette-mobile.cjs sur un environnement avec Chromium, contrôler les deux décors à 360 px et le carnet après rechargement. Après accord, fusionner et vérifier Pages et le cache v090. Les habitants récurrents de la phase 2 restent à valider séparément.

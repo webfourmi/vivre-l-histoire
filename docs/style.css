@@ -386,3 +386,16 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .money-entry p,.money-panel>p{margin:6px 0}
 .money-entry .money-coin{max-width:112px}
 @media(max-width:480px){.money-entry{grid-template-columns:1fr}.money-entry .money-note{max-width:300px}.money-pair{gap:6px}.money-panel{padding:4px 8px}}
+
+/* Le carnet de promenades */
+.visit-desk{align-self:center}
+.visit-desk strong,.visit-desk button{display:block;margin:10px 0}
+.visit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.visit-grid .visit-place{margin:0;border:1px solid var(--line);border-left:4px solid var(--green);background:#fffaf0;min-width:0}
+.visit-place summary{font-family:Georgia,serif;overflow-wrap:anywhere}
+.visit-tag{float:right;color:var(--sepia);font:600 .74rem/1.6 system-ui;letter-spacing:.04em;margin-left:6px}
+.visit-place[open]{border-left-color:var(--orange)}
+.visit-scene{font:1.13rem/1.5 Georgia,serif}
+.visit-place .visit-action{display:block;width:100%;margin:7px 0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.visit-action span{display:block;font-size:.84rem;margin-top:4px;font-weight:400}
+@media(max-width:680px){.visit-grid{grid-template-columns:minmax(0,1fr)}.visit-tag{float:none;display:block;margin:2px 0 0}}
