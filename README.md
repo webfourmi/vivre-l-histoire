@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.6.2, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.6.3, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -62,3 +62,11 @@ Dans **Ma vie**, utilise « Replier les infos » pour réduire les rubriques tou
 **Mon parcours scolaire et professionnel** affiche ta situation et la prochaine étape. L’orientation du récit et le projet personnel expriment des choix. Pour commencer une formation, ouvre le catalogue et confirme une inscription. Les critères indiquent les valeurs actuelles et les seuils nécessaires.
 
 Deux historiques datés distinguent les apprentissages des inscriptions et des débuts de métier. Une reconversion conserve le métier précédent pendant la formation. Une inscription qui remplace une formation en cours en interrompt la progression. Les revenus, règles et sources sont consultables séparément.
+
+## V0.6.3 — Projet et réorientation
+
+Dans **Ma vie**, « Choisir un métier » apparaît uniquement pour un personnage sans formation ni emploi qualifié, avec au moins une formation accessible dans son projet. Pendant les études, le carnet indique le métier préparé et l’année de fin.
+
+Dans **Mon parcours scolaire et professionnel**, le catalogue et la recherche restent dans le secteur du projet. Sans projet, choisis d’abord un secteur. Pour les anciennes parties, le souhait scolaire personnel est utilisé s’il est défini, puis le secteur de la formation ou du métier actuel. Le conseil d’un proche reste une suggestion.
+
+**Changer de parcours professionnel** permet d’explorer un secteur à la fois, y compris le secteur actuel. Tu peux enregistrer un projet sans t’inscrire. Confirmer une nouvelle inscription interrompt une formation inachevée et conserve le métier déjà exercé pendant la reconversion. La limite d’une inscription par an reste applicable.

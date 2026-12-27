@@ -34,8 +34,9 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   assert.match(await page.locator('.hero-portrait').getAttribute('src'),/-adulte\.webp$/);
   await page.getByRole('button',{name:'Plus',exact:true}).click();
   await page.getByRole('button',{name:'Études et métier',exact:true}).click();
-  assert.equal(await page.locator('.job-card').count(),50);
-  await page.getByRole('button',{name:'Tous les métiers',exact:true}).click();
+  await page.getByRole('button',{name:'Définir mon projet professionnel',exact:true}).click();
+  await page.getByLabel('Secteur du projet professionnel').selectOption('Commerce');
+  assert.equal(await page.locator('.job-card').count(),5);
   await page.getByLabel('Rechercher un métier').fill('vendeur');
   await page.locator('.job-card summary').click();
   await page.getByRole('button',{name:'Choisir cette formation'}).click();

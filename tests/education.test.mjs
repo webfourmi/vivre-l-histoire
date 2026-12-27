@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../docs/engine.mjs';
 import {enroll,occupation} from '../docs/metiers.mjs';
-import {educationOptions,goalAvailable,aspirationOf,educationRecordText,aspirations} from '../docs/education.mjs';
+import {careerProject,projectJobs,setCareerProject,educationOptions,goalAvailable,aspirationOf,educationRecordText,aspirations} from '../docs/education.mjs';
 function play(s,prefer=()=>false){const choices=E.currentEvent(s).choices;const i=choices.findIndex(c=>prefer(c)&&E.available(s,c));return E.choose(s,s.year,i<0?choices.findIndex(c=>E.available(s,c)):i)}
 function advance(s,year){while(s.year<year)s=play(s,c=>['partner','child'].includes(c.familyAction));return s}
 function family(year=1920,sex='f'){
@@ -70,4 +70,33 @@ test('troisième génération : parent jouable et grand-parent sans contrôle di
  s=support(s,grandchild.id,'lecture');assert.equal(s.education.at(-1).targetId,grandchild.id);assert.ok(E.validate(s));
  s=E.switchPerson(s,'p0');assert.equal(educationOptions(s,grandchild.id).length,0);assert.throws(()=>support(s,grandchild.id,'pratique'));
  assert.ok(E.validate(play(s)));
+});
+test('le projet est individuel, durable et indépendant du conseil familial',()=>{
+ let s=family(1920),kid=E.childrenOf(s)[0];
+ assert.equal(careerProject(s),'Santé');
+ s=goal(s,kid.id,'Artisanat');
+ s=E.switchPerson(s,kid.id);
+ assert.deepEqual(projectJobs(s),[]);
+ s=goal(s,kid.id,'Commerce');
+ assert.equal(projectJobs(s).length,5);
+ assert.ok(projectJobs(s).every(j=>j.sector==='Commerce'));
+ const changed=setCareerProject(s,s.year,kid.id,'Industrie');
+ assert.equal(careerProject(s),'Commerce');
+ assert.equal(changed.year,s.year);
+ assert.equal(careerProject(changed,'p0'),'Santé');
+ assert.deepEqual(changed.vocations,s.vocations);
+ const restored=E.importBackup([],JSON.stringify(E.exportBackup([changed])))[0];
+ assert.equal(careerProject(restored),'Industrie');
+ assert.equal(careerProject(goal(play(restored),kid.id,'Marine')),'Marine');
+});
+test('projet et import refusent les secteurs inconnus, les demandes périmées et les actions hors chapitre',()=>{
+ const s=family();
+ for(const sector of ['libre','all','',null,'Inconnu']){
+  assert.throws(()=>setCareerProject(s,s.year,s.actorId,sector));
+  const bad=structuredClone(s);E.activePerson(bad).careerSector=sector;
+  assert.ok(!E.validate(bad));
+ }
+ assert.throws(()=>setCareerProject(s,s.year-1,s.actorId,'Marine'));
+ assert.throws(()=>setCareerProject(s,s.year,'p1','Marine'));
+ assert.throws(()=>setCareerProject(advance(s,1940),1940,s.actorId,'Marine'));
 });

@@ -203,3 +203,9 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
  .path-steps li{gap:4px}
  .path-steps li>div{padding-left:12px}
 }
+
+/* V0.6.3 · Projet professionnel */
+.project-editor{padding:10px 12px;background:var(--light);border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+.project-editor button{width:100%;margin-top:6px}
+.catalogue [hidden]{display:none}
+.training-note{font-weight:600;color:var(--green);margin:8px 0}

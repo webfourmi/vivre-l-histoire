@@ -28,24 +28,38 @@ test('Études et métier depuis accueil et Ma vie, filtres, annulation et inscri
  const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
 
  button('Reprendre ma vie').click();
- const shortcut=root.walk().find(n=>n.tagName==='button'&&n.textContent.startsWith('Choisir un métier ·'));
- assert.ok(shortcut);shortcut.click();
- assert.equal(root.walk().filter(n=>n.className==='job-card').length,Number(shortcut.textContent.match(/\d+/)[0]));
- button('Accueil').click();
- button('Études et métier').click();
  const cards=()=>root.walk().filter(n=>n.className==='job-card');
- assert.equal(cards().length,50);
- const query=root.walk().find(n=>n.type==='search');query.value='DENTISTE';query.handlers.input();assert.equal(cards().length,1);
- query.value='vente';query.handlers.input();query.value='vendeur';query.handlers.input();assert.equal(cards().length,1);
+ const shortcut=()=>root.walk().find(n=>n.tagName==='button'&&n.textContent.startsWith('Choisir un métier ·'));
+ const edit=()=>root.walk().find(n=>n.className==='project-editor');
+ function preview(area){
+  const sector=edit().walk().find(n=>n.tagName==='select');sector.value=area;sector.handlers.change();
+ }
+ assert.ok(!shortcut());
+ button('Définir mon projet professionnel').click();
+ assert.equal(cards().length,0);
+ preview('Commerce');assert.equal(cards().length,5);
+ button('Enregistrer ce projet').click();assert.equal(saved().year,year);
+ button('Ma vie').click();
+ const first=shortcut();assert.ok(first);first.click();
+ assert.equal(cards().length,Number(first.textContent.match(/\d+/)[0]));
+ button('Accueil').click();button('Études et métier').click();
+ assert.equal(cards().length,5);assert.ok(edit().hidden);
+ assert.ok(cards().every(n=>n.walk().some(t=>t.textContent.startsWith('Commerce ·'))));
+ const query=root.walk().find(n=>n.type==='search');query.value='DENTISTE';query.handlers.input();assert.equal(cards().length,0);
+ query.value='vendeur';query.handlers.input();assert.equal(cards().length,1);
  button('Choisir cette formation').click();button('Annuler').click();assert.equal(saved().vocations,undefined);
  button('Choisir cette formation').click();button('Confirmer mon choix').click();assert.equal(saved().year,year);assert.equal(saved().vocations[0].jobId,'vente');
- button('Ma vie').click();assert.ok(root.walk().some(n=>n.textContent.includes('Vendeuse')));button('Mon parcours scolaire et professionnel').click();
- const sector=root.walk().find(n=>n.tagName==='select'&&n.children.some(o=>o.value==='Santé'));sector.value='Santé';sector.handlers.change();assert.equal(cards().length,5);
+ button('Ma vie').click();assert.ok(!shortcut());assert.ok(root.walk().some(n=>n.textContent.includes('Vendeuse')));
+ button('Mon parcours scolaire et professionnel').click();
+ const before=saved();
+ button('Changer de parcours professionnel').click();preview('Santé');assert.equal(cards().length,5);
  assert.ok(root.walk().some(n=>n.textContent.includes('Revenu de départ')));
+ button('Annuler le changement').click();assert.deepEqual(saved(),before);
+ assert.ok(cards().every(n=>n.walk().some(t=>t.textContent.startsWith('Commerce ·'))));
  // Progression par les véritables contrôles annuels.
  button('Ma vie').click();
  for(let i=0;i<3;i++){const choice=root.walk().find(n=>n.className==='choice'&&!n.disabled);assert.ok(choice);choice.click();root.walk().find(n=>n.className==='advance-year').click()}
- assert.equal(saved().professional.entries.at(-1).amount,400);
+ assert.equal(saved().professional.entries.at(-1).amount,400);assert.ok(!shortcut());
  assert.ok(root.walk().some(n=>n.textContent.includes('Revenu professionnel')));
  button('Mon parcours scolaire et professionnel').click();
  assert.ok(root.walk().some(n=>n.textContent.includes('1 an d’expérience')));

@@ -143,3 +143,13 @@ Reprise — partir de ce commit publié. Contrôler à la prochaine recette Andr
 Complexité moyenne. Sol avec raisonnement moyen recommandé pour l’interface et les tests. Base publiée 477b1d01404a60cbfb03d2e538d32fe6f5618b29. Commandes de dépliage sur Ma vie et Études et métier. Accès direct au parcours, situation et prochaine étape, deux chronologies individuelles, progression et conditions du catalogue. Cache v062-20261227-1. Moteur et format de sauvegarde inchangés.
 TESTS-V062.txt — 136/136 tests Node réussis. Vérifications supplémentaires des raccourcis, de la séparation des générations, de l’interruption et de la reconversion. Interface et cache simulés. Chromium absent.
 Reprise exacte — sur mobile vérifier le dépliage de Ma vie, la décision de 1897, les deux historiques et le filtre des formations accessibles. Attendre la validation de la branche v0.6.2-parcours avant fusion. Après fusion vérifier GitHub Pages et le cache hors connexion.
+
+## V0.6.2 publiée — 27 décembre 2026
+
+PR n°14 fusionnée avec accord sur main, commit 5dbd1761f5fb8dd04d3e538b47facdab84885e1e. GitHub Pages 52085640430 réussi. TESTS-FUSION-V062.txt, 136/136 tests Node. Suivi de publication de complexité faible, Sol faible recommandé.
+Reprise — partir de ce commit publié. Contrôler à la prochaine recette Android le cache v062-20261227-1 depuis Installation, le repli des informations, les deux historiques et les filtres des métiers, puis la reprise hors ligne. Aucune nouvelle version engagée.
+
+## V0.6.3 — Catalogue par projet et réorientation
+
+Complexité moyenne, Sol moyen recommandé. Base publiée 5dbd1761f5fb8dd04d3e538b47facdab84885e1e. Le raccourci annuel disparaît en formation et en emploi. Filtrage par secteur et accès explicite à la réorientation. Champ facultatif careerSector par personnage, validé à l’import. Un nouveau souhait scolaire personnel actualise le projet, un conseil familial ne le change pas. Cache v063-20261227-1. TESTS-V063.txt — 138/138 tests Node, dont formation en cours, conservation du métier, annulation et confirmation, filtrage, import et indépendance des personnages. Chromium absent.
+Reprise exacte — sur téléphone ouvrir une partie en cours de formation, vérifier le suivi annuel puis le catalogue et l’annulation de la réorientation. Attendre la validation de la branche v0.6.3-projet-metier avant fusion. Après fusion contrôler Pages et la mise à jour du cache.
