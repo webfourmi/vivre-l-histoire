@@ -1,3 +1,4 @@
+import {formatMoney} from './monnaie.mjs';
 import {foodBudget,foodResidents} from './alimentation.mjs';
 import {housing} from './logement.mjs';
 import {seededRandom} from './names.mjs';
@@ -50,9 +51,9 @@ const resident=(s,p)=>p.role==='Conjoint'?!p.unionEnd&&member(s,p.partnerId)?.re
 export function adultOptions(s,c,p,kind){
  if(!living(c)||c.role!=='Enfant'||s.year-c.birthYear<18||!(c===p||parent(s,c)===p))return [];
  const a=parent(s,c),older=living(a)&&s.year-a.birthYear>=55;
- if(kind==='support')return older?[{...option('gift','Aider '+a.name+' · 1 u cette année'),blocked:c.cash<100}]:[];
+ if(kind==='support')return older?[{...option('gift','Aider '+a.name+' · 100 F cette année'),blocked:c.cash<100}]:[];
  const list=[option('stay','Vivre au foyer familial'),option('leave','Prendre son indépendance')];
- if(older)list.push(option('host','Héberger '+a.name+' · logement commun réduit de 0,30 u'));
+ if(older)list.push(option('host','Héberger '+a.name+' · logement commun réduit de 30 F'));
  return list;
 }
 function settleAdults(s,lines,echoes){
@@ -63,7 +64,7 @@ function settleAdults(s,lines,echoes){
    if(!busy(s,q)){
     q.cash+=o.pay;
     lines.push({id:q.id,kind:'spouse',label:o.label,amount:o.pay});
-    echoes.push(q.name+' · '+o.label+' (+'+(o.pay/100).toLocaleString('fr-FR')+' u).');
+    echoes.push(q.name+' · '+o.label+' (+'+formatMoney(o.pay)+').');
    }
   }
   if(p.role!=='Enfant')continue;
@@ -132,7 +133,7 @@ function account(s,lines,echoes){
  const spent=Object.values(bills).reduce((a,b)=>a+b,0);
  const balance=opening+total-spent;
  if(balance<0)s.stats.reserve=cap(s.stats.reserve-4);
- echoes.push('Caisse familiale · solde '+(balance/100).toLocaleString('fr-FR')+' u'+(balance<0?' · réserves −4.':'.'));
+ echoes.push('Caisse familiale · solde '+formatMoney(balance)+(balance<0?' · réserves −4.':'.'));
  return {bills,opening,incomes,total,spent,balance};
 }
 function validBudget(b,s,opening){
@@ -229,7 +230,7 @@ export function settleHome(s,echoes){
    p.cash-=100;a.cash+=100;
    a.stats.liens=cap(a.stats.liens+4);
    lines.push({id:p.id,kind:'support',amount:100,label:o.label});
-   echoes.push(p.name+' verse 1 u à '+a.name+'.');
+   echoes.push(p.name+' verse 100 F à '+a.name+'.');
   }
   if(e.kind==='child'){
    if(o.cost>s.stats.reserve){echoes.push(p.name+' · réserves insuffisantes pour '+o.label+'.');continue}
@@ -239,7 +240,7 @@ export function settleHome(s,echoes){
    if(profile.wish===o.id){p.stats.bienetre=cap(p.stats.bienetre+4);p.stats.liens=cap(p.stats.liens+3)}
    if(o.id==='student'&&profile.wish==='study'){p.stats.bienetre=cap(p.stats.bienetre-4);p.stats.liens=cap(p.stats.liens-2)}
    p.cash+=o.pay;lines.push({id:p.id,kind:e.kind,label:o.label,amount:o.pay});
-   echoes.push(p.name+' · '+o.label+(o.pay?' +'+(o.pay/100).toLocaleString('fr-FR')+' u':'')+'.');
+   echoes.push(p.name+' · '+o.label+(o.pay?' +'+formatMoney(o.pay):'')+'.');
   }
   if(e.kind==='time'){
    if(o.id==='rest')p.stats.energie=cap(p.stats.energie+5);
@@ -249,7 +250,7 @@ export function settleHome(s,echoes){
   if(e.kind==='extra'){
    p.cash+=o.pay;p.stats.energie=cap(p.stats.energie-o.fatigue);
    lines.push({id:p.id,kind:e.kind,label:o.label,amount:o.pay});
-   echoes.push(p.name+' · '+o.label+' +'+(o.pay/100).toLocaleString('fr-FR')+' u, énergie −'+o.fatigue+'.');
+   echoes.push(p.name+' · '+o.label+' +'+formatMoney(o.pay)+', énergie −'+o.fatigue+'.');
   }
  }
  const budget=account(s,lines,echoes);

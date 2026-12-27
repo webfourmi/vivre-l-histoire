@@ -1,3 +1,4 @@
+import {formatMoney} from './monnaie.mjs';
 import {careerStatus} from './carrieres.mjs';
 import {lastYear} from './calendrier.mjs';
 import {housing} from './logement.mjs';
@@ -88,7 +89,7 @@ export function settleOrder(s,echoes){
  actor.stats[item.stat]=Math.min(100,actor.stats[item.stat]+item.gain);
  const cost=personal?item.price:item.reserve;
  s.objects.push({id:'achat-'+s.year,year:s.year,label:item.label,originId:actorId,ownerId:actorId,transfers:[],purchase:{id,mode,cost}});
- echoes.push(actor.name+' · '+item.label+' · '+(personal?(cost/100).toLocaleString('fr-FR')+' u':cost+' points de réserves')+'. '+item.story);
+ echoes.push(actor.name+' · '+item.label+' · '+(personal?formatMoney(cost):cost+' points de réserves')+'. '+item.story);
 }
 export function validateMarket(s){
  const seen=new Set();

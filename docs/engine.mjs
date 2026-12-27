@@ -1,3 +1,4 @@
+import {formatMoney} from './monnaie.mjs';
 import {settleClothes,validateClothes} from './vetements.mjs';
 import {settleInfo,validateInfo} from './information.mjs';
 import {settleTravel,validateTravel} from './transports.mjs';
@@ -170,7 +171,7 @@ function createChild(s,p,givenName,additional){
  const key=legacy?'child-'+year:'child-'+p.id+'-'+year;
  s.family.push(enrich({id:key,...identity,role:'Enfant',...(additional?{additional:true}:{}),birthYear:year,sex,parents:[p.id,q.id],stats:newborn(),track:'enfance',war:null}));
 }
-export const formatMoney=n=>(n/100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' u';
+export {formatMoney};
 export function estateSummary(s,key){
  const p=person(s,key);const holdings=s.assets.filter(a=>Object.hasOwn(a.shares,key)).map(a=>({...a,share:a.shares[key],portion:a.value*a.shares[key]/10000}));
  const assetValue=holdings.reduce((v,a)=>v+a.portion,0);
