@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.6.7, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.6.8, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -92,3 +92,7 @@ Dans Mon foyer, la part des revenus versée à la caisse familiale est facultati
 ## V0.6.7 — Grandir, apprendre et contribuer au foyer
 
 Naissances supplémentaires, soins, goûts et aptitudes, études, aide en nature et activité rémunérée annuelle. Les gains sont fictifs, modulés par période, sans équivalence en francs. Le jeu simplifie la fin de l’obligation scolaire (13 ans puis 14 dès 1936). Repères historiques [Éducation nationale](https://www.education.gouv.fr/lettre-information/lettre-information-juridique/LIJ_2018_204_novembre.html) et [Assemblée nationale](https://www.assemblee-nationale.fr/14/rap-enq/r2436.asp).
+
+## V0.6.8 — Activité du conjoint et solidarité entre générations
+
+Dans Mon foyer, le conjoint peut travailler à temps plein ou partiel, changer de métier ou rester au foyer. Son activité est reconduite. Dès 18 ans, un enfant peut quitter le budget familial ou y revenir. Dès les 55 ans du parent joué, l’enfant adulte peut lui verser 1 unité ou l’héberger. L’aide et la réduction de logement sont des conventions de jeu. Le test d’interface couvre l’ouverture du foyer, les soins, le travail du conjoint et le budget.

@@ -179,3 +179,8 @@ Rapport TESTS-V066.txt · ℹ pass 150. Complexité haute, Astra moyen. Reprise 
 
 Naissances supplémentaires, soins, goûts et aptitudes, études, aide en nature et activité rémunérée annuelle. Les gains sont fictifs, modulés par période, sans équivalence en francs. Le jeu simplifie la fin de l’obligation scolaire (13 ans puis 14 dès 1936). Repères historiques [Éducation nationale](https://www.education.gouv.fr/lettre-information/lettre-information-juridique/LIJ_2018_204_novembre.html) et [Assemblée nationale](https://www.assemblee-nationale.fr/14/rap-enq/r2436.asp).
 Rapport TESTS-V067.txt · ℹ pass 153. Complexité haute, Astra moyen. Reprendre par les métiers du conjoint et l’autonomie des adultes.
+
+## V0.6.8 — Activité du conjoint et solidarité entre générations
+
+Dans Mon foyer, le conjoint peut travailler à temps plein ou partiel, changer de métier ou rester au foyer. Son activité est reconduite. Dès 18 ans, un enfant peut quitter le budget familial ou y revenir. Dès les 55 ans du parent joué, l’enfant adulte peut lui verser 1 unité ou l’héberger. L’aide et la réduction de logement sont des conventions de jeu. Le test d’interface couvre l’ouverture du foyer, les soins, le travail du conjoint et le budget.
+Rapport TESTS-V068.txt · ℹ pass 158. Complexité haute, Astra moyen. Contrôler la publication GitHub Pages et le cache v068 puis vérifier sur Android Ma vie → Mon foyer → activité, budget et enfant. La recette mobile locale n’a pas pu démarrer, exécutable Chromium absent.

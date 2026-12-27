@@ -82,3 +82,50 @@ test('à 13 ans en 1936 les choix scolaires restent disponibles',()=>{
  const ids=childOptions(s,s.family.at(-1),actor(s)).map(o=>o.id);
  assert.ok(ids.includes('read')&&!ids.includes('practice'));
 });
+test('conjoint, temps partiel, changement de métier et arrêt',()=>{
+ const s=family(),id=actor(s).partnerId,q=n=>n.family.find(x=>x.id===id);
+ let n=plan(plan(s,'spouse','trade',id),'budget','half');
+ assert.ok(timeUse(plan(n,'spouse','part',id),actor(n)).care<timeUse(n,actor(n)).care);
+ n=step(restore(n));assert.equal(q(n).cash,208);
+ n=step(n);assert.equal(q(n).cash,416);
+ n=step(plan(n,'spouse','craft',id));assert.equal(q(n).cash,611);
+ n=step(plan(n,'spouse','home',id));assert.equal(q(n).cash,611);
+ q(n).houseJob='erreur';assert.equal(E.validate(n),false);
+});
+test('départ, aide au parent et hébergement, import et comptes',()=>{
+ let s=until(family(),1927),id=s.family.at(-1).id;
+ assert.throws(()=>plan(s,'residence','host',id));
+ s=plan(plan(s,'child','student',id),'budget','all');
+ const b=forecast(s).budget;
+ s=step(plan(s,'residence','leave',id));
+ assert.equal(s.family.at(-1).cash,250);
+ assert.equal(s.home.years.at(-1).budget.bills.alimentation,b.bills.alimentation-65);
+ s=until(restore(s),1939);
+ const base=step(s);
+ const n=step(restore(plan(plan(s,'residence','host',id),'support','gift',id)));
+ assert.equal(n.family.at(-1).cash,150);
+ assert.equal(actor(n).cash,actor(base).cash+100);
+ assert.equal(n.home.years.at(-1).budget.bills.logement,90);
+});
+import {loveChoice} from '../docs/sentiments.mjs';
+test('une séparation interrompt les revenus communs du conjoint',()=>{
+ let s=family(),id=actor(s).partnerId;
+ s=step(plan(plan(s,'spouse','trade',id),'budget','half'));
+ s=loveChoice(plan(s,'spouse','craft',id),s.year,s.actorId,'separate');
+ const n=step(restore(s));
+ assert.equal(n.family.find(p=>p.id===id).cash,208);
+ assert.ok(!n.home.years.at(-1).budget.incomes.some(x=>x.id===id));
+});
+test('les choix du foyer restent compatibles avec les 62 années et la reprise de partie',()=>{
+ let s=family();
+ s=plan(plan(s,'spouse','part',actor(s).partnerId),'budget','most');
+ while(s.year<=1945){
+  if(s.ended)s=E.continue1940(restore(s));
+  for(const c of s.family.filter(x=>x.parents.includes(s.actorId))){
+   const o=childOptions(s,c,actor(s)).at(-1);
+   if(o)s=plan(s,'child',o.id,c.id);
+  }
+  s=step(s);
+ }
+ assert.equal(restore(s).year,1946);
+});

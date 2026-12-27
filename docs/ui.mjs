@@ -1,4 +1,4 @@
-import {childProfile,childOptions,shares,forecast,budgetMode,budgetOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
+import {partnerOptions,adultOptions,residence,childProfile,childOptions,shares,forecast,budgetMode,budgetOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
 import {loveState,loveChoice,loveLabels,prospects} from './sentiments.mjs';
 import {relatives,mailState,mailOptions,mailText} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -15,7 +15,7 @@ import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from '.
 import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
 import {generateIdentity,generateGiven,makeIdentity,nameSources} from './names.mjs';
 import {news} from './content.mjs';
-import {chooseMail,continue1940,supportEducation,setAspiration,resolveCareerEvent,create,choose,available,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,personAge,canPlay,switchPerson,canTransfer,transferObject,careers,living,generationOf,partnerOf,estateSummary,formatMoney,requirementText,successionSource,childIdentity,resolvePersonalEvent} from './engine.mjs';
+import {chooseMail,continue1940,supportEducation,setAspiration,resolveCareerEvent,create,choose,available,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,childrenOf,personAge,canPlay,switchPerson,canTransfer,transferObject,careers,living,generationOf,partnerOf,estateSummary,formatMoney,requirementText,successionSource,childIdentity,resolvePersonalEvent} from './engine.mjs';
 import {initPWA,pwaStatus,installPWA,activateUpdate} from './pwa.mjs';
 import {familyTreeSVG} from './family-svg.mjs';
 const main=document.querySelector('#app'),KEY='vivre-histoire-v01';
@@ -303,12 +303,15 @@ function household(){
  function plan(kind,id,value){
   try{
    if(current()!==r)return;
+   const opened=Array.from(p.children).filter(x=>x.open&&x.foldKey).map(x=>x.foldKey);
    const n=planHome(r,r.year,r.actorId,kind,id,value);
    notice='';pendingDecision=null;save(runs.map(x=>x.id===r.id?n:x),r.id);render();
+   for(const d of main.querySelectorAll?.('details')??[])if(opened.includes(d.foldKey))d.open=true;
   }catch(e){notice=e.message;render()}
  }
  function options(box,kind,id,items){
-  const grid=el('div','house-options'),chosen=kind==='budget'?budgetMode(r):selected(r,kind,id);
+  const target=r.family.find(a=>a.id===id);
+  const grid=el('div','house-options'),chosen=kind==='budget'?budgetMode(r):selected(r,kind,id)??(kind==='spouse'?target.houseJob:kind==='residence'?residence(r,target):null);
   for(const o of items){
    const b=btn(o.label,()=>plan(kind,id,o.id),'secondary');
    b.setAttribute('aria-pressed',String(chosen===o.id));b.disabled=!!o.blocked;
@@ -317,7 +320,28 @@ function household(){
    grid.append(b);
   }
   box.append(grid);
-  if(chosen&&r.home.plans.some(e=>e.id===id&&e.kind===kind&&e.actorId===f.id))box.append(btn('Annuler ce choix',()=>plan(kind,id,null),'secondary'));
+  if(chosen&&r.home?.plans.some(e=>e.id===id&&e.kind===kind&&e.actorId===f.id))box.append(btn('Annuler ce choix',()=>plan(kind,id,null),'secondary'));
+ }
+ function independence(box,c){
+  const moves=adultOptions(r,c,f,'residence');
+  if(!moves.length)return;
+  title(box,'Vie adulte','h3');
+  para(box,'Le départ retire ses revenus et ses repas du budget commun. Le logement choisi est conservé. Dès les 55 ans du parent, une aide ou un hébergement devient possible.','muted');
+  options(box,'residence',c.id,moves);
+  options(box,'support',c.id,adultOptions(r,c,f,'support'));
+ }
+ if(!r.ended&&r.age>=18){
+  const jobs=partnerOptions(r,f);
+  if(jobs.length){
+   const q=r.family.find(a=>a.id===f.partnerId),job=jobs.find(o=>o.id===(selected(r,'spouse',q.id)??q.houseJob));
+   const couple=fold(q.name+' · '+(job?.label??'Activité du conjoint'),true);
+   para(couple,'Épargne personnelle · '+formatMoney(q.cash)+'. Changer de métier, ralentir ou reprendre le travail est possible chaque année. Le choix reste en vigueur et peut alléger le temps consacré aux enfants.','muted');
+   options(couple,'spouse',q.id,jobs);p.append(couple);
+  }
+  if(f.role==='Enfant'){
+   const own=fold('Mon logement et mes parents',true);
+   independence(own,f);p.append(own);
+  }
  }
  if(!r.ended){
   para(p,'Tes choix restent modifiables jusqu’à la validation de l’année dans « Ma vie ».','muted');
@@ -349,6 +373,9 @@ function household(){
   for(const c of childrenOf(r,f).filter(living)){
    const age=r.year-c.birthYear,profile=childProfile(r,c),items=childOptions(r,c,f);
    const kid=fold(c.name+' · '+yearsText(age)+(selected(r,'child',c.id)?' · choix prévu':''),false,'child-plan');
+   kid.foldKey=c.id;
+   independence(kid,c);
+   para(kid,'Épargne · '+formatMoney(c.cash));
    para(kid,profile.trait+' · aime '+profile.taste+' · aptitude en '+labels[profile.skill].toLowerCase());
    const aspiration=aspirationOf(r,c.id).own;
    if(aspiration)para(kid,'Projet · '+aspirationName(aspiration.value));
@@ -356,7 +383,7 @@ function household(){
    if(job.work||job.training)para(kid,jobSummary(r,c));
    if(age>=schoolEnd(r.year)&&age<21&&!job.work)para(kid,'L’activité choisie ici dure un an. Pour inscrire '+c.name+' à un cursus qualifiant, suis son personnage depuis Famille.','muted');
    if(items.length)options(kid,'child',c.id,items);else para(kid,'Indisponible cette année.');
-   if(age>=schoolEnd(r.year)){
+   if(age>=schoolEnd(r.year)&&residence(r,c)!=='leave'){
     if(budgetMode(r)!=='off'){
      para(kid,'Contribution annuelle sur les revenus gagnés. Sans choix, les mineurs conservent leur revenu et les adultes suivent le taux familial.');
      options(kid,'share',c.id,shares);
