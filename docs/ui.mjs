@@ -1,3 +1,4 @@
+import {livingStandard,movingCosts} from './mobilite.mjs';
 import {streetView,streetYears,streetReferences} from './rues.mjs';
 import {streetSVG} from './rue-svg.mjs';
 import {residentAt} from './habitants.mjs';
@@ -283,7 +284,7 @@ function dailyLinks(r,history,model){
  start('Maison et budget',['dwelling','food','care','shops','household','clothes']);
  const garment=model.rows.find(x=>x.view==='clothes');
  tile('La garde-robe familiale',garment?'Prévu · '+garment.title:'Confection, raccommodage et transmission',()=>go('clothes'));
- tile('Mon logement',h.plan?'Projet · '+h.plan.label:h.name,()=>go('dwelling'));
+ tile('Mon logement',h.plan?'Projet · '+h.plan.label:h.name+' · '+h.sector.address+(h.items.has('own')?' · Propriétaire':' · Déménager et aménager'),()=>go('dwelling'));
  tile('À table !',meals?'Prévu · '+meals.title:'Repas, marché, potager et provisions',()=>go('food'));
  tile('Hygiène et soins',health?'Prévu · '+health.title:'Eau, toilette, lessive et accès aux soins',()=>go('care'));
  tile('Les commerces',purchase?'Commande · '+purchase.label:'Catalogue et pouvoir d’achat',()=>go('shops'));
@@ -520,7 +521,7 @@ function districtPage(){
  const m=district(r),p=section(districtName(r)),city=r.region==='paris',year=m.year;
  const intro=el('div','house-intro'),desk=el('div','visit-desk');
  put(intro,postcard(postcardFor(year,r.region),'scene-card'),desk);p.append(intro);
- para(desk,(city?'Paris':'Village rural')+' · '+year,'kicker');
+ para(desk,(city?'Paris':'Village rural')+' · '+housing(r).sector.address+' · '+year,'kicker');
  para(desk,m.street,'visit-scene');
  const seen=new Set(m.history.map(v=>v.id));
  const known=new Map(relationTargets(r).filter(t=>t.visits).map(t=>[t.id,t]));
@@ -1032,18 +1033,47 @@ function shops(){
  for(const [name,url] of shopSources){const row=el('p');link(row,url,name);notes.append(row)}
  p.append(notes);
 }
+function standardPanel(r,h=housing(r),expanded=false){
+ const m=livingStandard(r,h);
+ const d=fold('Niveau de vie · '+m.current,expanded,'standard-panel');
+ para(d,'Milieu d’origine · '+m.origin+'   /   Adresse actuelle · '+h.sector.address);
+ para(d,m.count+' personne'+(m.count===1?'':'s')+' au foyer · '+h.rooms+' pièce'+(h.rooms===1?'':'s')+' · '+m.space,'house-effect');
+ if(!m.rows.length)para(d,'En attendant les premiers revenus ou comptes du foyer, le jeu conserve le milieu de départ.');
+ else{
+  if(m.current!==m.previous)para(d,'Évolution au dernier bilan · '+m.previous+' → '+m.current,'house-effect');
+  const grid=el('div','standard-years');
+  for(const x of m.rows){
+   const cell=el('div','standard-year');
+   put(cell,el('strong','',x.year+(x.estimated?' · estimation':'')),el('span','','Revenus · '+formatMoney(x.income)),el('span','','Dépenses · '+formatMoney(x.expenses)));
+   grid.append(cell);
+  }
+  d.append(grid);
+  if(m.rows.some(x=>x.estimated))para(d,'Sans comptes pour une année, le jeu estime le coût du logement et des repas à partir des membres actuels du foyer. Seuls les revenus enregistrés sont pris en compte.','muted');
+ }
+ const method=fold('Comment évolue le niveau de vie ?');
+ para(method,'Le jeu compare les revenus du travail aux dépenses sur les trois dernières années disponibles. Il compte les salaires avant versement à la caisse, les activités complémentaires et les revenus des enfants.');
+ para(method,'Le rapport moyen donne quatre situations de jeu. Moins de 100 % des dépenses couvertes, situation fragile. Dès 100 %, modeste. Dès 130 %, stable. Dès 200 %, à l’aise. L’épargne et les héritages ne sont pas inclus.');
+ d.append(method);return d;
+}
+function rentText(r,h,o){
+ const x=movingCosts(r,h,o);
+ return (r.year===1945?'Aux prix de 1945':'En '+x.year)+' · '+formatMoney(x.before)+' → '+formatMoney(x.after)+' par an';
+}
 function dwelling(){
  const r=current();if(!r)return go('home');
  const h=housing(r),page=section('Mon logement'),year=Math.min(r.year,lastYear(r));
- const intro=el('div','house-intro'),photo=el('figure','postcard'),view=el('div','interior '+r.region+' '+r.wealth);
+ const furnished=h.sector.id==='comfort'||h.rich&&h.sector.id==='origin';
+ const intro=el('div','house-intro'),photo=el('figure','postcard'),view=el('div','interior '+r.region+' '+(furnished?'aise':'modeste'));
  view.setAttribute('role','img');
- view.setAttribute('aria-label',(h.city?'Intérieur parisien':'Maison rurale')+(h.rich?' de famille aisée':' de famille modeste'));
- put(photo,view,el('figcaption','','Le foyer d’origine · illustration d’ambiance'));
+ view.setAttribute('aria-label',(h.city?'Intérieur parisien':'Maison rurale')+(furnished?' · intérieur confortable':' · intérieur simple'));
+ put(photo,view,el('figcaption','',h.sector.address+' · illustration d’ambiance'));
  const info=el('div','house-description');
  put(info,el('div','kicker',year+' · '+(h.city?'Paris':'Village rural')),el('h3','',h.name),el('p','house-story',h.story));
  const list=el('dl','house-features');
  for(const [name,value] of h.features)put(list,el('dt','',name),el('dd','',value));
- info.append(list);put(intro,photo,info);page.append(intro);
+ info.append(list);
+ if(!r.ended&&h.sector.id!=='origin')info.append(btn(h.sector.id==='comfort'?'Loisir · Recevoir les voisins au salon':'Loisir · La veillée des réparations',()=>go('leisure'),'secondary'));
+ put(intro,photo,info);page.append(intro,standardPanel(r,h,true));
  const scenes=fold('Les gestes du quotidien · scènes fictives');
  for(const story of h.scenes)if(story!==h.story)para(scenes,story);
  page.append(scenes);
@@ -1065,12 +1095,32 @@ function dwelling(){
   if(h.plan){
    status.append(el('strong','',h.plan.label+' · −'+h.plan.cost+' réserves'));
    para(status,'Tu peux remplacer ce projet avant de confirmer l’année. Si les réserves ne suffisent plus après les autres dépenses, il faudra le reprogrammer.');
+   if(h.plan.relocation)para(status,h.plan.cost+' réserves · '+rentText(r,h,h.plan),'house-effect');
    status.append(btn('Annuler le projet',()=>change(null),'secondary'));
   }else para(status,'Un projet facultatif pour toute la famille. Les réserves sont débitées à la fin de l’année si elles suffisent.');
   status.append(btn('Retour à ma vie',()=>go('game')));
   page.append(status);
+  const moves=fold(h.city?'Changer de quartier':'Déménager dans le village',true,'moving-panel');
+  const alternatives=el('div','house-projects');
+  if(h.items.has('own'))para(moves,'Le foyer est propriétaire. Dans cette version, la maison familiale est conservée et ne peut pas être revendue.');
+  else{
+   para(moves,'Tu restes '+(h.city?'à Paris':'dans le même village')+'. Les équipements, les voisins connus et les activités sont conservés. Une seule décision de logement par an.');
+   para(moves,budgetMode(r)==='off'?'Caisse commune inactive. Les montants annuels sont indicatifs et ne seront pas débités tant que la caisse reste inactive.':'Charges annuelles de logement à composition familiale constante. Le nouveau montant prendra effet après le déménagement.','muted');
+   for(const o of h.projects.filter(x=>x.relocation)){
+    const card=el('article','house-project'),chosen=h.plan?.id===o.id;
+    title(card,o.address,'h4');para(card,o.story);
+    para(card,o.rooms+' pièce'+(o.rooms===1?'':'s')+' · '+o.cost+' réserves pour déménager','house-effect');
+    para(card,rentText(r,h,o));
+    if(r.year<lastYear(r)&&o.id!=='origin')para(card,'Loisir dès l’année suivante · '+(o.id==='comfort'?'Recevoir les voisins au salon':'La veillée des réparations'),'muted');
+    const b=btn(chosen?'Déménagement prévu':o.cost>r.stats.reserve?'Il manque '+(o.cost-r.stats.reserve)+' réserves':h.plan?'Remplacer par ce déménagement':'Prévoir ce déménagement',()=>change(o.id),'secondary');
+    b.disabled=chosen||o.cost>r.stats.reserve;b.setAttribute('aria-label',b.textContent+' · '+o.address);
+    b.setAttribute('aria-pressed',String(chosen));card.append(b);alternatives.append(card);
+   }
+   moves.append(alternatives);
+  }
+  page.append(moves);
   const projects=el('div','house-projects');
-  for(const o of h.projects){
+  for(const o of h.projects.filter(x=>!x.relocation)){
    const tile=el('article','house-project'),chosen=o.id===h.plan?.id;
    title(tile,o.label,'h4');para(tile,o.story);
    para(tile,'−'+o.cost+' réserves · '+labels[o.stat]+' +'+o.gain,'house-effect');
@@ -1099,7 +1149,7 @@ function dwelling(){
 }
 function household(){
  const r=current();if(!r)return go('home');
- const f=activePerson(r),p=section('Mon foyer');p.append(economyPanel(r));
+ const f=activePerson(r),p=section('Mon foyer');p.append(standardPanel(r),economyPanel(r));
  p.append(btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Les commerces',()=>go('shops'),'path-link'));
  para(p,Math.min(r.year,lastYear(r))+' · '+f.name,'kicker');
  function plan(kind,id,value){
@@ -1244,6 +1294,8 @@ function game(){let r=current();if(!r){go('home');return}
 let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));if(!r.ended)who.append(el('p','year-occupation',jobSummary(r,activePerson(r))));put(line,el('span','year',r.ended?String(lastYear(r)):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line,infoControls(p));
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
 if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=fold('Bilan de '+j.year+' · '+j.actorName,true,'last');put(d,el('strong','',j.choice),el('p','',j.reply));for(let e of j.echoes)para(d,moneyText(e));const dif=Object.entries(j.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');p.append(d);}
+const livingNow=livingStandard(r);
+if(livingNow.current!==livingNow.previous)p.append(btn('Niveau de vie · '+livingNow.previous+' → '+livingNow.current,()=>go('dwelling'),'secondary'));
 const e=r.ended?null:currentEvent(r),history=r.ended?null:annualHistory(r);
 const guide=r.ended?null:yearGuide(r,history),rest=[];
 if(guide)p.append(guide.box);

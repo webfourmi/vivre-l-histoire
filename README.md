@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.9.4, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.9.5, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -184,3 +184,9 @@ Les repères documentés renvoient à leurs sources dans les cartes. Les dialogu
 Ouvrir « Explorer mon quartier » ou « Explorer mon village », puis choisir une année dans « La rue au fil des années ». Cette consultation ne modifie ni la date jouée ni les projets. L’illustration schématique varie selon la circulation et les réseaux. Les cartes postales existantes restent visibles. Les dates locales du jeu ne représentent pas toutes les communes françaises.
 
 Les réseaux collectifs et les travaux payés par la famille sont distincts. La vue décrit le début de l’année choisie. Les travaux achevés en fin d’année apparaissent l’année suivante. De nouvelles activités de visite sont proposées à l’école, au lavoir et au marché quand les conditions le permettent.
+
+## V0.9.5 — Déménager
+
+Dans **Mon logement**, les locataires comparent le nombre de pièces, les frais en réserves et les charges annuelles en francs. On peut changer de projet jusqu’à la clôture de l’année. Si les réserves sont insuffisantes à ce moment, le foyer reste à son adresse. Les nouvelles charges s’appliquent l’année suivante avec la caisse commune. Les adresses sont fictives et restent à Paris ou dans le village de départ.
+
+Dans **Mon foyer**, le niveau de vie suit la moyenne des rapports annuels entre revenus et dépenses sur trois ans au maximum. Avant les premiers revenus, le milieu de départ sert de repère. Sans comptes détaillés, les dépenses sont estimées à partir du logement et de l’alimentation. Les seuils de 100 %, 130 % et 200 % et les écarts de loyer sont des conventions de jeu.
