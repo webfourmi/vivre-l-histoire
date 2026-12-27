@@ -159,3 +159,13 @@ Reprise exacte — sur téléphone ouvrir une partie en cours de formation, vér
 Complexité haute, Astra avec raisonnement moyen recommandé pour l’intégration familiale et la validation des imports. Base de travail 07e6b6b03b5c32a35c03da0b33a5ac122fa1c29c, branche v0.6.3-projet-metier, PR n°15 encore distincte. Branche v0.6.4-rencontres. Schéma 3, historique facultatif love rejoué à l’import, unionEnd sur les unions archivées et loveFace sur les nouveaux conjoints. Le lien du conjoint archivé vers le personnage est conservé pour la filiation et le bilan. Accès par Ma vie ou Relations à partir de 21 ans. Cache v064-20261227-1.
 TESTS-V064.txt — 146/146 tests Node dont 24 lignées, identité stable et réimport, choix non réciproque, fiançailles, mariage, enfants, séparation, veuvage, remariage, courrier, arbre et interface simulée. Chromium indisponible.
 Reprise exacte — contrôler sur mobile une partie en 1905, le choix du lieu et le retour à Ma vie, puis les portraits dans Famille après séparation. Attendre la validation des fusions. Intégrer d’abord la V0.6.3, puis remettre la V0.6.4 sur la base de main en conservant uniquement ses changements si nécessaire après fusion squash. Vérifier les tests, Pages et le cache hors connexion.
+
+## V0.6.4 publiée — 27 décembre 2026
+
+PR n°15 puis n°16 fusionnées sur main avec accord. Déploiement intermédiaire annulé, version combinée publiée par GitHub Pages 52089857860. Rapport TESTS-FUSION-V064.txt, 146/146. Complexité du suivi faible, Sol faible recommandé.
+Reprise — partir de e9c9f095fd452d0f9ffe8165323f15036aa608cf. À la prochaine recette Android, contrôler la mise à jour en V0.6.4, la formation en cours, les rencontres à 21 ans et la reprise hors ligne. Aucune version suivante engagée.
+
+## V0.6.5 — Second métier et travail d’appoint
+
+Ma vie → Mon foyer. Choisis pour l’année une activité complémentaire compatible avec ton âge, ton lieu, ton métier ou ta formation. Le revenu et la fatigue sont appliqués à la validation annuelle si les conditions restent remplies.
+Rapport TESTS-V065.txt · ℹ pass 148. Complexité moyenne, Sol moyen. Reprise en V0.6.6 avec temps et budget familial.

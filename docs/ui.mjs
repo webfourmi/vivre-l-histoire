@@ -1,3 +1,4 @@
+import {extraJobs,selected,planHome} from './foyer.mjs';
 import {loveState,loveChoice,loveLabels,prospects} from './sentiments.mjs';
 import {relatives,mailState,mailOptions,mailText} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -104,7 +105,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -252,6 +253,7 @@ function yearGuide(r){
   const formations=projectJobs(r).filter(j=>!access(r,j).errors.length).length;
   if(!training&&!work&&formations)add('Choisir un métier · '+formations+' formation'+(formations>1?'s':'')+' accessible'+(formations>1?'s':''),()=>go('jobs-available'));
   else if(!training&&!work&&!project&&r.age>=schoolEnd(r.year))add('Définir mon projet professionnel',()=>go('jobs-available'));
+  if(extraJobs(r,activePerson(r)).length)add(selected(r,'extra',r.actorId)?'Modifier mon activité complémentaire':'Travail d’appoint',()=>go('household'));
   if(r.age>=21){
    const romance=loveState(r);
    if(romance.used)done.push('Vie sentimentale');
@@ -294,6 +296,45 @@ function infoControls(page){
  put(controls,btn('Replier les infos',()=>change(false),'secondary'),btn('Déplier les infos',()=>change(true),'secondary'));
  return controls;
 }
+function household(){
+ const r=current();if(!r)return go('home');
+ const f=activePerson(r),p=section('Mon foyer');
+ para(p,Math.min(r.year,lastYear(r))+' · '+f.name,'kicker');
+ function plan(kind,id,value){
+  try{
+   if(current()!==r)return;
+   const n=planHome(r,r.year,r.actorId,kind,id,value);
+   notice='';pendingDecision=null;save(runs.map(x=>x.id===r.id?n:x),r.id);render();
+  }catch(e){notice=e.message;render()}
+ }
+ function options(box,kind,id,items){
+  const grid=el('div','house-options'),chosen=selected(r,kind,id);
+  for(const o of items){
+   const b=btn(o.label,()=>plan(kind,id,o.id),'secondary');
+   b.setAttribute('aria-pressed',String(chosen===o.id));b.disabled=!!o.blocked;
+   const parts=[o.pay?'+'+formatMoney(o.pay):'',o.time?o.time+' % du temps':'',o.fatigue?'Énergie −'+o.fatigue:'',o.note??'',o.blocked?'Indisponible':''].filter(Boolean);
+   if(parts.length)b.append(el('small','',parts.join(' · ')));
+   grid.append(b);
+  }
+  box.append(grid);
+  if(chosen&&r.home.plans.some(e=>e.id===id&&e.kind===kind&&e.actorId===f.id))box.append(btn('Annuler ce choix',()=>plan(kind,id,null),'secondary'));
+ }
+ if(!r.ended){
+  para(p,'Tes choix restent modifiables jusqu’à la validation de l’année dans « Ma vie ».','muted');
+  const extra=fold('Second métier et travail d’appoint',true),offers=extraJobs(r,f);
+  para(extra,offers.length?'Une activité complémentaire par personne pour cette année. Les gains sont versés dans ton épargne personnelle.':'À partir de 18 ans, en formation ou en emploi et hors mobilisation. Les offres dépendent du lieu, de l’année et des compétences.');
+  options(extra,'extra',f.id,offers);p.append(extra);
+ }
+ if(r.home?.years.length){
+  const log=fold('Historique du foyer');
+  for(const b of [...r.home.years].reverse()){
+   title(log,String(b.year),'h3');
+   for(const l of b.lines)para(log,r.family.find(x=>x.id===l.id).name+' · '+l.label+' · '+formatMoney(l.amount));
+  }
+  p.append(log);
+ }
+ p.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
+}
 function game(){let r=current();if(!r){go('home');return}
 let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));put(line,el('span','year',r.ended?String(lastYear(r)):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line,infoControls(p));
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
@@ -304,6 +345,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);p.append(profile);
 const activity=el('div','row compact');
+p.append(btn('Mon foyer · travail et revenus',()=>go('household'),'path-link'));
 p.append(btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));

@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.6.4, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.6.5, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -80,3 +80,7 @@ Choisis un lieu ou reste célibataire. Une décision sentimentale par personnage
 La première décision sentimentale remplace pour ce personnage les propositions de mariage automatiques du récit. Sans intervention, les anciennes possibilités de mariage sont conservées. Les unions reprennent les conventions du jeu existant, avec un partenaire de sexe opposé. Une séparation ou un veuvage permet de refaire sa vie. Les liens de filiation, l’arbre et les souvenirs sont conservés. Le carnet sentimental se trouve dans Relations.
 
 Les seuils, le rythme et la fin d’une union sont des choix de simulation. Le jeu ne simule ni procédure juridique de divorce ni partage des biens à la séparation.
+
+## V0.6.5 — Second métier et travail d’appoint
+
+Ma vie → Mon foyer. Choisis pour l’année une activité complémentaire compatible avec ton âge, ton lieu, ton métier ou ta formation. Le revenu et la fatigue sont appliqués à la validation annuelle si les conditions restent remplies.
