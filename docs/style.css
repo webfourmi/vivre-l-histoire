@@ -317,3 +317,15 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
  .shop-order button{width:100%;margin-right:0}
 }
 @media(max-width:340px){.shop-grid,.shop-filter{grid-template-columns:minmax(0,1fr)}}
+
+/* V0.7.4 · Les loisirs */
+.leisure-season{background:transparent}
+.leisure-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.leisure-item{background:var(--light);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.leisure-art{aspect-ratio:1;background:url('cartes/loisirs.webp') no-repeat;background-size:300% 200%;border-radius:4px;margin-bottom:8px}
+.leisure-item h3{font:700 1.16rem Georgia,serif;color:var(--sepia);margin:4px 0}
+.leisure-item p{margin:5px 0}
+.leisure-item .house-effect{font-size:.87rem;font-weight:600;color:var(--green);margin-bottom:10px}
+.leisure-item button{margin-top:auto;min-height:44px}
+.leisure-item button[aria-pressed=true]{color:var(--light);background:var(--green);opacity:1}
+@media(max-width:500px){.leisure-item{padding:9px}.leisure-grid{grid-template-columns:minmax(0,1fr)}}
