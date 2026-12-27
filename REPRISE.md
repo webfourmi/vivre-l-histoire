@@ -234,3 +234,13 @@ L'alimentation proposée initialement en V0.7.3 est réalisée en V0.7.5 pour co
 Le module docs/alimentation.mjs réutilise la même composition du foyer que foyer.mjs. Les provisions réduisent de 10 centi-unités au plus la ligne alimentation de l'année suivante. La préparation annuelle est facultative, stockée dans food.plan puis food.history ; elle se règle après logement et achats, avant loisirs. Potager et poulailler restent gérés par logement. Repères de rationnement 1917–1918 et 1940–1945. Les anciennes parties ne requièrent pas ce champ. Sources et conventions dans SOURCES-ALIMENTATION.md ; 189 tests réussis, TESTS-V075.txt. Cache v075. Aucun rendu Android réel faute de Chromium.
 
 Point de reprise : vérifier la PR de v0.7.5-alimentation. Tester si possible sur téléphone « À table ! », les 4 menus, l'activation du budget, la préparation des provisions et l'effet l'année suivante. Fusionner seulement après accord, contrôler Pages. Suite possible V0.7.6 : hygiène, santé et soins historiques (contenu documentaire, pas de conseils médicaux), après validation.
+
+## Fusion V0.7.5
+
+PR nº 22 fusionnée et publication GitHub Pages réussie. Voir TESTS-FUSION-V075.txt. V0.7.6 autorisée : hygiène, santé et soins dans la vie quotidienne.
+
+## V0.7.6 — Hygiène et soins
+
+Complexité moyenne à haute : Sol moyen pour contenu historique et interface, Astra moyen recommandé pour intégration et vérification. Le champ facultatif care contient un projet annuel et son historique. Le personnage actif peut sélectionner un membre vivant de la famille disposant de jauges. Les effets sont ludiques et les conditions d'accès simplifiées ; aucune prescription médicale. Le moteur règle le soin après logement et achats, avant alimentation et loisirs. Le raccordement à l'eau est reconnu dès l'année suivante. Chronologie visible au fil de l'époque. Sources dans SOURCES-HYGIENE.md ; 196 tests réussis, TESTS-V076.txt ; cache v076. Rendu Android réel non vérifié (Chromium absent).
+
+Point de reprise : contrôler la PR v0.7.6-hygiene et vérifier si possible sur mobile le sélecteur de personne concernée, les six actions, l'annulation, la confirmation annuelle et le carnet des soins ; fusion après accord et contrôle Pages. Suite possible V0.7.7 : transports et déplacements quotidiens (marche, vélo, train, tramway, autobus, automobile), à valider.
