@@ -1,3 +1,4 @@
+import {festivities,localDates} from './fetes.mjs';
 import {infoCommitment} from './information.mjs';
 import {travelCommitment} from './transports.mjs';
 import {careCommitment} from './hygiene.mjs';
@@ -13,7 +14,7 @@ export const leisureSources=[
  ['Les images et les lectures en famille · Gallica','https://gallica.bnf.fr/selections/fr/html/lillustre-national']
 ];
 const option=(id,title,season,cost,delta,story,art,extra={})=>({id,title,season,cost,delta,story,art,...extra});
-const options=[
+const usual=[
  option('walk','Promenade du dimanche','Printemps',0,{energie:4,bienetre:3},'Les chaussures prennent la poussière des chemins. On s’arrête à l’ombre pour contempler le paysage.',3),
  option('picnic','Pique-nique en famille','Été',3,{liens:5,bienetre:4},'On déballe le pain et le repas sur une nappe. Les enfants inventent un jeu dans l’herbe.',3),
  option('reading','Une soirée de lecture','Hiver',0,{savoir:4,bienetre:2},'Chacun écoute quelques pages lues à haute voix autour de la table.',null),
@@ -27,12 +28,15 @@ const options=[
  option('leave','Partir grâce aux congés payés','Été',10,{energie:9,bienetre:10,liens:5},'Les jours libérés permettent de voyager en famille. On garde le souvenir des premières vacances.',4,{since:1936,paid:true,peace:true}),
  option('winter','Veillée et jeux en famille','Hiver',0,{liens:5,bienetre:3},'On ressort les jeux de table et les histoires transmises par les anciens.',null)
 ];
+const options=[...usual.map(o=>({...o,...localDates[o.id]})),...festivities];
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
 const ageAt=(p,y)=>y-p.birthYear;
 const lookup=id=>options.find(o=>o.id===id);
 function available(s,o,y,actor){
  if(!actor?.stats||actor.birthYear>y||actor.deathYear!==null&&actor.deathYear<y||actor.id!=='p0'&&ageAt(actor,y)<6)return false;
+ if(o.when&&!o.when(y,s.region))return false;
+ if(o.when&&y>=1914&&y<=1918&&actor.sex==='m'&&1914-actor.birthYear>=20&&1914-actor.birthYear<=40)return false;
  if(o.region&&o.region!==s.region||y<(o.since??1884)||s.region==='village'&&y<(o.ruralSince??1884)||o.peace&&war(y)||ageAt(actor,y)<(o.minAge??0))return false;
  if(o.object&&!s.objects.some(x=>x.purchase?.id===o.object&&x.year<y))return false;
  if(o.paid){
@@ -51,7 +55,8 @@ export function leisure(s){
  const planned=s.leisure?.plan;
  const plan=planned?{...lookup(planned.id),...planned,name:get(s,planned.actorId).name}:null;
  const offers=options.filter(o=>available(s,o,y,actor)).map(o=>({...o,blocked:reserve<o.cost}));
- return {year:y,reserve,committed,offers,history,plan,war:war(y)};
+ const calendar=offers.filter(o=>o.date).sort((a,b)=>a.month-b.month);
+ return {year:y,reserve,committed,offers,calendar,history,plan,war:war(y)};
 }
 // Cost of a reserved order is read from the same catalogue used by the shop.
 import {market} from './commerces.mjs';
@@ -74,7 +79,7 @@ export function settleLeisure(s,echoes){
  s.stats.reserve-=o.cost;
  for(const [k,v]of Object.entries(o.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
  s.leisure.history.push({...e,cost:o.cost});
- echoes.push(p.name+' · '+o.title+' · '+(o.cost?'−'+o.cost+' réserves':'gratuit')+'. '+o.story);
+ echoes.push(p.name+' · '+(o.date?o.date+' · ':'')+o.title+' · '+(o.cost?'−'+o.cost+' réserves':'gratuit')+'. '+o.story);
 }
 export function validateLeisure(s){
  if(!Object.hasOwn(s,'leisure'))return true;

@@ -358,3 +358,17 @@ La réputation locale est calculée à partir des échanges du personnage. Le se
 248 tests réussis dans TESTS-V092.txt. Les 56 parcours de node scripts/audit-v080.mjs --historique --visites --entraide ont exercé 942 services, 513 demandes, 756 disputes et 164 réconciliations (TESTS-PARCOURS-V092.txt). Les 56 parcours --historique --visites --habitants donnent un relevé identique à TESTS-PARCOURS-V091.txt. Interface testée sur DOM simulé, sans téléphone physique.
 
 Reprise après accord, fusionner la PR V0.9.2, vérifier Pages et le cache v092. Sur mobile, tester une visite à la ferme puis Ma vie sociale → Interagir → Ramasser les œufs et vérifier la demande d’aide l’année suivante. Contrôler le carnet hors ligne. La V0.9.3 (fêtes et traditions) reste à valider.
+
+## Fusion V0.9.2
+
+PR 34 fusionnée et publiée, voir TESTS-FUSION-V092.txt. Reprise validée sur les fêtes et les marchés.
+
+## V0.9.3 — Fêtes, bals et marchés
+
+Branche v0.9.3-fetes sur f40e3a79. Recherche historique et calendrier de complexité moyenne (Sol moyen recommandé), intégration et validation des sauvegardes de complexité moyenne (Sol moyen recommandé).
+
+11 nouveautés et 4 loisirs existants réunis en un seul calendrier. Sources liées dans docs/fetes.mjs. Les fêtes et marchés partagent le créneau de loisir du foyer, les visites restent indépendantes. Raccourci pour les événements exceptionnels depuis la scène annuelle.
+
+253 tests réussis dans TESTS-V093.txt. Les 56 parcours de node scripts/audit-v080.mjs --historique --visites --entraide --fetes couvrent les 15 activités, soit 3 241 sorties réalisées (TESTS-PARCOURS-V093.txt). Les 56 parcours sans --fetes donnent un relevé identique à TESTS-PARCOURS-V092.txt. Interface sur DOM simulé, sans test Android physique.
+
+Reprise après accord, fusionner la PR V0.9.3, contrôler Pages et le cache v093. Vérifier sur mobile le calendrier et les cartes sources en 1919, 1934 et 1944 à Paris, puis une veillée des colis au village. Vérifier la réouverture hors ligne. V0.9.4 (modernisation des rues) à confirmer.

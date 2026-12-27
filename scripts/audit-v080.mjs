@@ -8,9 +8,9 @@ import {planFood,food} from '../docs/alimentation.mjs';
 import {planInfo,information} from '../docs/information.mjs';
 import {annualPlan} from '../docs/annual-plan.mjs';
 import {enroll,access,jobs,schoolEnd} from '../docs/metiers.mjs';
-import {leisure} from '../docs/loisirs.mjs';
+import {leisure,planLeisure} from '../docs/loisirs.mjs';
 import {travel} from '../docs/transports.mjs';
-const results=[],services={};
+const results=[],services={},festivals={};
 for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])for(const sex of ['f','m']){
  const base=E.create(sex==='f'?'Louise':'Louis',sex,region,wealth);
  base.id=base.sideStory.seed=base.relations.seed=['audit',region,wealth,sex].join('-');
@@ -58,8 +58,18 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
     assert.equal(s.stats.energie,a.energyAfter);
    }
   }
+  if(process.argv.includes("--fetes")){
+   const offers=leisure(s).calendar.filter(o=>!o.blocked);
+   const choice=offers.find(o=>o.date.includes(String(y)))??offers[(y+results.length)%offers.length];
+   if(choice)s=planLeisure(s,y,s.actorId,choice.id);
+  }
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
+  if(s.leisure?.plan){
+   const made=next.leisure.history.find(e=>e.year===y);
+   assert.equal(forecast.rows.find(r=>r.view==="leisure").cancelled,!made);
+   if(made)festivals[made.id]=(festivals[made.id]??0)+1;
+  }
   if(s.visits?.plan)assert.equal(forecast.rows.find(r=>r.view==="visits").cancelled,!next.visits.history.some(e=>e.year===y));
   const budget=next.home?.years.find(b=>b.year===y)?.budget??null;
   assert.deepEqual(forecast.budget,budget);assert.equal(forecast.balance,next.stats.reserve);
@@ -79,6 +89,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
 }
 console.table(results);
+if(process.argv.includes("--fetes"))console.log("Calendrier",festivals);
 if(process.argv.includes("--entraide"))console.log("Voisinage",services);
 for(const mode of ['off','half','all','market','two','dual','dualMarket']){
  const batch=results.filter(r=>r.mode===mode);
