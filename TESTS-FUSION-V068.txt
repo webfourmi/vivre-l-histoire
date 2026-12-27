@@ -1,0 +1,11 @@
+PR nº 17 — 4 commits / 16 fichiers. Fusion confirmée sur main 9cb2d096dd8bce6985c402bb907dc5b8a2cacc17.
+V0.6.5 3c5d6af0342b79b0126601afe33d7b81a88705d0 — 148 tests réussis
+V0.6.6 72c7d3f652e368ec39f5d301bbb02c019caa2527 — 150 tests réussis
+V0.6.7 262e9f533b4d7c9db7020a171dc3badbdb6c2f38 — 153 tests réussis
+V0.6.8 49b2e47cfce7f97361355592f503feabf6cb2bd1 — 158 tests réussis
+GitHub Pages 52096147680 completed success
+Contrôle des objets Git après fusion, identiques aux fichiers testés
+docs/foyer.mjs 1843a9246bf92e229911f5312395c9532d36a259
+docs/sw.js cfab01e928279fccb82bfb16f164f84f97943ad1
+docs/index.html ec732506d9fd5085ce28fa00eb22b10b4d482e5a
+Chromium absent, rendu mobile réel et mode avion à vérifier.

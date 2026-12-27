@@ -233,3 +233,27 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .house-line{display:grid;grid-template-columns:1.6fr 1fr 3em;align-items:center;gap:6px;margin:6px 0}
 .house-line meter{width:100%;height:18px}
 .house-line strong{text-align:right}
+
+/* V0.7.0 · Une année dans la vie */
+.story-spread{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:22px;padding:13px 0}
+.story-spread .scene-card{transform:none}
+.story-spread .scene-card img{aspect-ratio:3/2;object-fit:contain;background:#e9dfc9}
+.story-spread .scene{border-left:0;padding:6px 0 0}
+.story-spread .scene h2{color:var(--sepia);font-size:clamp(1.35rem,3vw,2rem);line-height:1.16}
+.daily-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 6px}
+.daily-tile{min-width:0;background:var(--light);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.daily-tile .path-link{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:3px 0 8px;min-height:44px;margin:0;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.daily-tile .path-link:hover{color:var(--orange);background:transparent}
+.daily-tile p.muted{margin:5px 0 0;text-align:left;font-size:.81rem;line-height:1.4;overflow-wrap:anywhere}
+.year-guide>.annual-link{width:100%;margin-top:4px}
+.annual-heading{scroll-margin-top:68px}
+@media(max-width:650px){
+ .story-spread{display:flex;flex-direction:column;gap:11px;padding:5px 0}
+ .story-spread .scene-card{max-width:none;width:100%}
+ .story-spread .scene-card img{max-height:250px;object-fit:contain}
+ .story-spread .scene p{font-size:1.04rem;line-height:1.48}
+ .daily-tile{padding:7px;min-height:0}
+ .daily-tile .path-link{font-size:.87rem}
+ .daily-tile p.muted{font-size:.78rem}
+}
+.year-person .year-occupation{font-size:.84rem;color:var(--green);font-weight:600;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}

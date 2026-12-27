@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.6.8, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.7.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -96,3 +96,7 @@ Naissances supplémentaires, soins, goûts et aptitudes, études, aide en nature
 ## V0.6.8 — Activité du conjoint et solidarité entre générations
 
 Dans Mon foyer, le conjoint peut travailler à temps plein ou partiel, changer de métier ou rester au foyer. Son activité est reconduite. Dès 18 ans, un enfant peut quitter le budget familial ou y revenir. Dès les 55 ans du parent joué, l’enfant adulte peut lui verser 1 unité ou l’héberger. L’aide et la réduction de logement sont des conventions de jeu. Le test d’interface couvre l’ouverture du foyer, les soins, le travail du conjoint et le budget.
+
+## V0.7.0 — Une année dans la vie
+
+Ma vie ouvre directement sur le portrait, la scène de l’année et une carte postale illustrative adaptée à la période et au décor. Le repère historique documenté, lorsqu’il existe, reste distinct de la fiction. La grille permanente mène au foyer, au parcours scolaire et professionnel, à la famille, aux relations, au patrimoine et à la galerie. Les activités facultatives et la décision annuelle utilisent les règles existantes. Les détails et épisodes sont accessibles depuis les raccourcis et sous la décision. Aucune nouvelle donnée de sauvegarde. Les systèmes de logement, de commerce et de loisirs historiques seront développés séparément.

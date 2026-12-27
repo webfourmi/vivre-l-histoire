@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as E from '../docs/engine.mjs';
+
+// Minimal DOM harness exercising the actual UI event handlers, not layout rendering.
+class Node {
+ constructor(tag){this.tagName=tag;this.children=[];this.handlers={};this.textContent='';this.value='';this.style={};}
+ append(...nodes){for(const node of nodes){if(this.tagName==='select'&&node.tagName==='option'&&!this.children.length)this.value=node.value;this.children.push(node)}}
+ get lastChild(){return this.children.at(-1)}
+ replaceChildren(...nodes){this.children=[];this.append(...nodes)}
+ addEventListener(name,fn){this.handlers[name]=fn}
+ setAttribute(name,value){this[name]=value}
+ click(){this.handlers.click?.({preventDefault(){}})}
+ walk(){return [this,...this.children.flatMap(n=>n.walk?.()??[])]}
+}
+
+
+import {postcardFor} from '../docs/postcards.mjs';
+test('une année immersive présente le décor, les repères puis les activités et la décision',async()=>{
+ const root=new Node('main'),data=new Map();
+ let state=E.create('Louise','f','paris','aise');
+ while(state.year<1936)state=E.choose(state,state.year,E.currentEvent(state).choices.findIndex(c=>E.available(state,c)));
+ data.set('vivre-histoire-v01',JSON.stringify({runs:[state],active:state.id}));
+ globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ globalThis.document={querySelector:q=>root,createElement:t=>new Node(t),addEventListener(){},createTextNode:t=>Object.assign(new Node('#text'),{textContent:t})};
+ globalThis.window={addEventListener(){},scrollTo(){}};
+ Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:false}});
+ await import('../docs/ui.mjs');
+ const button=t=>{const b=root.walk().find(n=>n.tagName==='button'&&n.textContent===t);assert.ok(b,t);return b};
+ const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
+ const get=cl=>root.walk().find(n=>n.className===cl);
+ button('Reprendre ma vie').click();
+ const before=saved();
+ const page=get('paper'),order=page.children.map(n=>n.className);
+ assert.ok(order.indexOf('story-spread')<order.indexOf('year-guide'));
+ assert.ok(order.indexOf('historical')<order.indexOf('year-guide'));
+ assert.ok(order.indexOf('annual-heading')<order.indexOf('life-profile'));
+ assert.equal(get('story-spread').walk().find(n=>n.tagName==='img').src,postcardFor(1936,'paris').src);
+ assert.ok(get('story-spread').walk().some(n=>n.textContent===E.currentEvent(before).title));
+ assert.equal(get('daily-grid').children.length,7);
+ button('Les nouvelles de 1936').click();
+ assert.equal(get('historical').open,true);
+ for(const label of ['Mon foyer · enfants, temps et budget','Mon parcours scolaire et professionnel','Ma famille','Ma vie sociale','Mes biens et souvenirs','Cartes postales de l’époque']){
+  button(label).click();
+  assert.ok(!get('daily-grid'),label);
+  button('Ma vie').click();
+  assert.ok(get('daily-grid'),label);
+ }
+ assert.deepEqual(saved(),before);
+ button('Replier les infos').click();
+ assert.ok(get('story-spread')&&get('daily-grid'));
+ assert.equal(get('historical').open,false);
+ button('Voir la décision de 1936').click();
+ const choice=root.walk().find(n=>n.className==='choice'&&!n.disabled);
+ choice.click();
+ assert.deepEqual(saved(),before);
+ button('Passer en 1937').click();
+ assert.equal(saved().year,1937);
+ assert.equal(get('story-spread').walk().find(n=>n.tagName==='img').src,postcardFor(1937,'paris').src);
+ assert.ok(E.validate(saved()));
+});
