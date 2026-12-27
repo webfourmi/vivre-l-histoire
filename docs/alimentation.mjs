@@ -1,3 +1,4 @@
+import {careCommitment} from './hygiene.mjs';
 import {lastYear} from './calendrier.mjs';
 import {housing} from './logement.mjs';
 import {market} from './commerces.mjs';
@@ -49,7 +50,7 @@ const rationMenus=[
 export function foodCommitment(s){return lookup(s.food?.plan?.id)?.cost??0}
 export function food(s){
  const year=Math.min(s.year,lastYear(s)),h=housing(s);
- const committed=(h.plan?.cost??0)+(s.order?.mode==='reserve'?(market(s).order?.reserve??0):0);
+ const committed=careCommitment(s)+(h.plan?.cost??0)+(s.order?.mode==='reserve'?(market(s).order?.reserve??0):0);
  const reserve=Math.max(0,s.stats.reserve-committed);
  const ration=rationPeriod(year);
  const examples=(ration?rationMenus:menus).map(([season,lunch,dinner])=>({season,

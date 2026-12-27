@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.7.5, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.7.6, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -122,3 +122,7 @@ Douze activités saisonnières, selon le lieu, l’année et les biens du foyer.
 ### V0.7.5 — À table !
 
 Menus saisonniers de la famille et repères historiques de ravitaillement, estimation du budget alimentaire existant, potager et poulailler liés au logement, six préparations facultatives illustrées, provisions influant sur le budget suivant et carnet de table. Aucun changement de schéma des anciennes sauvegardes. Voir [sources et conventions](SOURCES-ALIMENTATION.md).
+
+### V0.7.6 — Hygiène et soins
+
+Six actions illustrées, au choix pour un membre de la famille : toilette, lessive, bains-douches, médecin, dentiste et dispensaire. Accès selon le lieu et l’époque, bénéfice ludique de l’eau courante, carnet des soins et frise des progrès de la santé publique. Les réserves se règlent après logement et achats, puis soins, alimentation et loisirs. Les coûts et effets sont fictifs. [Sources et conventions](SOURCES-HYGIENE.md).

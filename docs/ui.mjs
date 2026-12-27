@@ -1,3 +1,4 @@
+import {care,planCare,careSources} from './hygiene.mjs';
 import {food,planFood,foodSources} from './alimentation.mjs';
 import {leisure,planLeisure,leisureSources} from './loisirs.mjs';
 import {market,planOrder,shopPeriod,shopSources} from './commerces.mjs';
@@ -109,7 +110,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -257,6 +258,8 @@ function dailyLinks(r,history){
  const h=housing(r);
  const purchase=r.order?market(r).order:null;
  const outing=r.leisure?.plan?leisure(r).plan:null;
+ const health=r.care?.plan?care(r).plan:null;
+ tile('Hygiène et soins',health?'Prévu · '+health.title:'Eau, toilette, lessive et accès aux soins',()=>go('care'));
  const meals=r.food?.plan?food(r).plan:null;
  tile('À table !',meals?'Prévu · '+meals.title:'Repas, marché, potager et provisions',()=>go('food'));
  tile('Mes loisirs et mes vacances',outing?'Prévu · '+outing.title:'Sorties, fêtes et moments partagés',()=>go('leisure'));
@@ -340,6 +343,61 @@ function merchandise(x){
  if(x.index===13)img.style.backgroundSize='420% 400%';
  return img;
 }
+let careFocus=null;
+function carePage(){
+ const r=current();if(!r)return go('home');
+ const m=care(r),p=section('Hygiène et soins');
+ para(p,m.year+' · '+(r.region==='paris'?'Paris':'Village rural'),'kicker');
+ const home=el('div','house-status');
+ title(home,'Les conditions de vie','h3');
+ para(home,'Eau · '+m.waterLabel);
+ para(home,m.water?'Le robinet facilite les gestes d’hygiène du foyer.':'Il faut transporter l’eau et la faire chauffer ; la toilette et la lessive demandent du temps.');
+ if(m.war)para(home,'Les pénuries et les transports perturbent le ravitaillement en savon et l’accès aux praticiens.');
+ else if(m.year>=1930)para(home,'Les assurances sociales progressent, mais les droits et l’accès effectif ne sont pas identiques pour tous.');
+ if(!r.ended)home.append(btn('Voir les équipements du logement',()=>go('dwelling'),'secondary'),btn('Voir le foyer et les enfants',()=>go('household'),'secondary'));
+ p.append(home);
+ if(!r.ended){
+  const target=careFocus?.run===r.id&&careFocus.year===r.year&&m.targets.some(x=>x.id===careFocus.id)?careFocus.id:m.plan?.targetId??r.actorId;
+  const person=m.targets.find(x=>x.id===target);
+  const status=el('div','house-status');status.setAttribute('aria-live','polite');
+  title(status,'Prévoir un soin ou un geste d’hygiène','h3');
+  para(status,'Réserves disponibles · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement et achats':''));
+  if(m.plan){status.append(el('strong','','Prévu · '+m.plan.name+' · '+m.plan.title),btn('Annuler le soin',()=>change(null),'secondary'));}
+  else para(status,'Une action facultative par an, après le logement et les achats, avant l’alimentation et les loisirs.','muted');
+  const label=el('label','','Personne concernée');
+  const picker=select(m.targets.map(x=>[x.id,x.name+' · '+x.age+' ans']));
+  picker.value=target;picker.addEventListener('change',()=>{careFocus={run:r.id,year:r.year,id:picker.value};render()});
+  label.append(picker);status.append(label);
+  if(person)para(status,'Jauges de jeu · Santé '+person.health+'/100 · Bien-être '+person.wellbeing+'/100','muted');
+  status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
+  function change(id){
+   if(current()!==r)return;
+   try{const n=planCare(r,r.year,r.actorId,id,target);notice='';if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;}
+   catch(err){notice=err.message}render();
+  }
+  const grid=el('div','leisure-grid');
+  for(const o of m.offers){
+   const card=el('article','leisure-item care-item');
+   const art=el('div','care-art');art.style.backgroundPosition=(o.art%3)*50+'% '+Math.floor(o.art/3)*100+'%';art.setAttribute('aria-hidden','true');card.append(art);
+   title(card,o.title,'h3');para(card,o.story);
+   para(card,(o.cost?o.cost+' réserves':'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'house-effect');
+   if(o.travel&&r.region==='village')para(card,'Le déplacement vers le praticien est inclus dans le coût fictif.','muted');
+   const chosen=m.plan?.id===o.id&&m.plan.targetId===target;
+   const b=btn(chosen?'Action prévue':o.blocked?'Réserves insuffisantes':m.plan?'Remplacer par cette action':'Prévoir cette action',()=>change(o.id),'secondary');
+   b.disabled=chosen||o.blocked;b.setAttribute('aria-pressed',String(chosen));b.setAttribute('aria-label',b.textContent+' · '+o.title);card.append(b);grid.append(card);
+  }
+  p.append(grid);
+ }else p.append(btn('Retour à ma vie',()=>go('game')));
+ if(m.history.length){const log=fold('Carnet de soins · '+m.history.length,true);for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));para(log,o.story)}p.append(log);}
+ const timeline=fold('Les progrès de la santé publique',true);
+ if(!m.milestones.length)para(timeline,'Les prochaines découvertes apparaîtront au fil des années.');
+ for(const o of m.milestones.slice().reverse()){timeline.append(el('strong','',o.year+' · '+o.title));para(timeline,o.story);const source=el('p');link(source,o.source[1],o.source[0]);timeline.append(source);}
+ p.append(timeline);
+ const notes=fold('Sources et conventions');
+ para(notes,'Les scènes et les jauges sont fictives. Les dates d’accès aux établissements et les tarifs de jeu illustrent une évolution progressive ; ils ne représentent pas les tarifs historiques, le droit individuel aux soins ou un pronostic. Aucune pratique ou prescription médicale n’est proposée.');
+ for(const [name,url] of careSources){const row=el('p');link(row,url,name);notes.append(row)}p.append(notes);
+}
+
 function foodPage(){
  const r=current();if(!r)return go('home');
  const m=food(r),p=section('À table !');
@@ -371,9 +429,9 @@ function foodPage(){
  }
  if(!r.ended){
   title(status,'Préparer cette année','h3');
-  para(status,'Réserves disponibles · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement et achats':''));
+  para(status,'Réserves disponibles · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement, achats et soins':''));
   if(m.plan){status.append(el('strong','','Préparation prévue · '+m.plan.title),btn('Annuler la préparation',()=>change(null),'secondary'));}
-  else para(status,'Une préparation facultative par an. Les dépenses passent après logement et achats, avant les loisirs.','muted');
+  else para(status,'Une préparation facultative par an. Les dépenses passent après logement, achats et soins, avant les loisirs.','muted');
  }
  status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
  if(!r.ended){
@@ -404,7 +462,7 @@ function leisurePage(){
  else para(p,'Le dimanche, une fête ou quelques jours libres changent le rythme de la maison.');
  const status=el('div','house-status');
  status.setAttribute('aria-live','polite');
- para(status,'Réserves disponibles pour les loisirs · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement, achats et alimentation':''));
+ para(status,'Réserves disponibles pour les loisirs · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement, achats, soins et alimentation':''));
  function change(id){
   if(current()!==r)return;
   try{
@@ -754,7 +812,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
 const activity=el('div','row compact');
-if(r.ended)profile.append(btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
+if(r.ended)profile.append(btn('Hygiène et soins',()=>go('care'),'path-link'),btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('family'),'secondary'));profile.append(activity);
@@ -817,6 +875,11 @@ if(selected){
   const purchase=market(r).order;
   para(summary,'Commande · '+orderText(purchase)+' · sous réserve de fonds suffisants.');
   summary.append(btn('Revoir la commande',()=>go('shops'),'secondary'));
+ }
+ const health=care(r).plan;
+ if(health){
+  para(summary,'Hygiène et soins · '+health.name+' · '+health.title+' · '+(health.cost?health.cost+' réserves':'gratuit'));
+  summary.append(btn('Revoir les soins',()=>go('care'),'secondary'));
  }
  const meal=food(r).plan;
  if(meal){

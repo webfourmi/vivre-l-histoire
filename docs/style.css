@@ -336,3 +336,7 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .food-menu h3{margin:0 0 6px;font:700 1.16rem Georgia,serif;color:var(--sepia)}
 .food-menu p{margin:4px 0}
 .food-art{aspect-ratio:1;background:url('cartes/alimentation.webp') no-repeat;background-size:300% 200%;border-radius:4px;margin-bottom:8px}
+
+/* V0.7.6 · Hygiène et soins */
+.care-art{aspect-ratio:1;background:url('cartes/hygiene.webp') no-repeat;background-size:300% 200%;border-radius:4px;margin-bottom:8px}
+.house-status label select{display:block;width:100%;margin-block:5px 8px;min-height:44px}
