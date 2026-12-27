@@ -1,3 +1,4 @@
+import {loveState,loveLabels} from './sentiments.mjs';
 import {mailText} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
 import {pathFor,jobName,occupation} from './metiers.mjs';
@@ -109,6 +110,9 @@ export function lineageTimeline(s,actorId='all',category='all'){
   if(p.joinedYear!==undefined)add('marriage-'+p.id,p.joinedYear,'Famille','Mariage de '+name+' et '+who(s,p.partnerId).name,[p.id,p.partnerId]);
   if(p.deathYear!==null)add('death-'+p.id,p.deathYear,'Famille','Décès de '+name+' (fiction)',[p.id]);
   if(!p.stats)continue;
+  for(const e of loveState(s,p.id).memories){
+   if(e.action!=='marry')add('coeur-'+p.id+'-'+e.year,e.year,'Famille',loveLabels[e.action]+' · '+name+(e.name?' et '+e.name:''),[p.id],e.text);
+  }
   for(const entry of pathFor(s,p.id)){
    add('training-'+p.id+'-'+entry.year,entry.year,'Parcours',name+' commence sa formation : '+jobName(entry.job,p.sex),[p.id]);
    if(!entry.interrupted&&entry.finish<=effectiveYear(s,p.id))add('qualified-'+p.id+'-'+entry.year,entry.finish,'Parcours',name+' se qualifie : '+jobName(entry.job,p.sex),[p.id]);

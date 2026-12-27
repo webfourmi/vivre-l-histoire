@@ -25,10 +25,10 @@ export function affinityLabel(score,family=false){
  if(score>=20)return 'Distance';
  return family?'Lien tendu':'Rivalité';
 }
-function roleOf(p,q){
+function roleOf(p,q,year){
  if(p.parents.includes(q.id))return q.sex==='f'?'Mère':'Père';
  if(q.parents.includes(p.id))return q.sex==='f'?'Fille':'Fils';
- if(p.partnerId===q.id)return q.sex==='f'?'Conjointe':'Conjoint';
+ if(p.partnerId===q.id||(q.partnerId===p.id&&q.unionEnd>=year))return q.sex==='f'?'Conjointe':'Conjoint';
  if(p.parents.some(id=>q.parents.includes(id)))return q.sex==='f'?'Sœur':'Frère';
  return null;
 }
@@ -39,8 +39,8 @@ function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
  const p=get(s,actorId);if(!p?.stats||p.birthYear===null||p.birthYear>year||p.deathYear!==null&&p.deathYear<year)return null;
  const q=get(s,targetId);
  if(q&&q.id!==p.id&&existsOn(q,year)){
-  const role=roleOf(p,q);if(!role)return null;
-  const base=p.partnerId===q.id?70:60;
+  const role=roleOf(p,q,year);if(!role)return null;
+  const base=q.role==='Conjoint'?70:60;
   return {id:q.id,key:[p.id,q.id].sort().join('|'),name:q.name,role,base,family:true,dead:q.deathYear!==null&&q.deathYear<year};
  }
  const slot=slots.find(x=>x.id===targetId);if(!slot||year-p.birthYear<slot.age)return null;
@@ -67,7 +67,7 @@ export function relationTargets(s,actorId=s.actorId){
  const year=Math.min(s.year,lastYear(s)),p=get(s,actorId);if(!p?.stats)return [];
  const entries=s.relations?.entries??[];
  return [...s.family.map(q=>q.id),...slots.map(x=>x.id)]
- .map(id=>targetAt(s,actorId,id,year)).filter(Boolean)
+ .filter(id=>!get(s,id)?.unionEnd).map(id=>targetAt(s,actorId,id,year)).filter(Boolean)
  .map(t=>({...t,score:scoreAt(t,year,entries),last:entries.findLast(e=>pairMatches(t,e))??null}));
 }
 export function relationAvailable(s,target,action){

@@ -13,7 +13,7 @@ export function familyTreeSVG(s,portraitData=new Map()){
  for(const a of pos.values())for(const id of a.p.parents){const b=pos.get(id);if(b){const x1=b.x+boxW/2,y1=b.y+boxH,x2=a.x+boxW/2,y2=a.y,m=(y1+y2)/2;paths.push('<path d="M'+x1+' '+y1+' V'+m+' H'+x2+' V'+y2+'" fill="none" stroke="#a18b68" stroke-width="2"/>')}}
  const cards=[...pos.values()].map(({p,x,y})=>{
   const d=p.deathYear?'† '+p.deathYear:p.birthYear===null?'Date inconnue':'Né'+(p.sex==='f'?'e':'')+' en '+p.birthYear+' · '+personAge(s,p)+' ans';
-  const label=p.role==='Conjoint'?'Conjoint'+(p.sex==='f'?'e':'')+' de '+s.family.find(q=>q.id===p.partnerId)?.name:p.role;
+  const label=p.role==='Conjoint'?(p.unionEnd?'Ex-conjoint':'Conjoint')+(p.sex==='f'?'e':'')+' de '+s.family.find(q=>q.id===p.partnerId)?.name:p.role;
   const name=p.name.length>23?p.name.slice(0,22)+'…':p.name;
   const data=portraitData.get(p.id),portrait=illustrated&&typeof data==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(data)?'<image x="'+(x+58)+'" y="'+(y+8)+'" width="74" height="74" xlink:href="'+data+'" preserveAspectRatio="xMidYMid meet"/>':'';
   const ty=illustrated?80:0;

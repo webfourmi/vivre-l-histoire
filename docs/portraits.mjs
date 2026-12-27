@@ -22,6 +22,10 @@ export function seriesFor(person,family){
  return person.sex+'-'+(((hash>>>0)+Math.max(index,0))%2?'b':'a');
 }
 export function portraitFor(person,year,family){
+ if(Number.isInteger(person?.loveFace)){
+  year=Math.min(year,person.deathYear??year);
+  person={...person,family:false,face:person.loveFace};
+ }
  if(person?.family===false&&Number.isInteger(person.face)&&person.face>=0&&person.face<3&&['f','m'].includes(person.sex)){
   const age=year-person.birthYear;
   if(!Number.isInteger(year)||!Number.isInteger(age)||age<4)return null;
@@ -41,7 +45,8 @@ export function portraitTimeline(person,year,family){
  const current=portraitFor(person,year,family);
  if(!current)return [];
  if(current.age===null)return [current];
- return ages.filter(a=>a.min<=current.age).map(a=>portraitFor(person,person.birthYear+a.min,family));
+ const stages=Number.isInteger(person.loveFace)?ages.slice(1,5):ages;
+ return stages.filter(a=>a.min<=current.age).map(a=>portraitFor(person,person.birthYear+a.min,family));
 }
 // Embed local assets in the exported SVG: no external image paths.
 export async function collectPortraitData(people,year,loadImage){

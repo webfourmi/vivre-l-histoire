@@ -6,7 +6,7 @@ export function relatives(s,actorId=s.actorId,year=s.year){
  const p=person(s,actorId);
  if(!p?.stats||p.deathYear!==null||year-p.birthYear<6)return [];
  return s.family.filter(q=>q.id!==actorId&&q.deathYear===null&&(q.birthYear===null||year-q.birthYear>=6)&&
-  (p.partnerId===q.id||p.parents.includes(q.id)||q.parents.includes(p.id)||q.parents.some(id=>p.parents.includes(id))));
+  ((p.partnerId===q.id&&q.joinedYear<=year)||(q.partnerId===p.id&&q.unionEnd>=year&&q.joinedYear<=year)||p.parents.includes(q.id)||q.parents.includes(p.id)||q.parents.some(id=>p.parents.includes(id))));
 }
 export function mailState(s){
  const rows=log(s),first=rows[0],last=rows.at(-1),reunion=rows.find(e=>e.action==='retour');

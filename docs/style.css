@@ -209,3 +209,18 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .project-editor button{width:100%;margin-top:6px}
 .catalogue [hidden]{display:none}
 .training-note{font-weight:600;color:var(--green);margin:8px 0}
+
+/* V0.6.4 · Carnet sentimental */
+.romance{padding:14px;border:1px solid var(--line);border-top:3px double var(--sepia);background:var(--light);margin:14px 0;border-radius:8px;overflow-wrap:anywhere}
+.romance>h3{color:var(--sepia);font-size:1.45rem}
+.love-places[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.love-places>summary,.love-places>p{grid-column:1/-1}
+.love-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.love-profile{display:flex;align-items:center;gap:14px}
+.love-profile .family-portrait{width:74px;height:86px;flex-shrink:0;margin:0;object-fit:cover}
+.love-profile strong{font:700 1.15rem Georgia,serif}
+.love-profile p{margin:4px 0}
+.love-score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;font-size:.92rem;margin:6px 0}
+.love-score meter{width:100%;height:18px}
+.romance>button{margin-top:12px}
+@media(max-width:450px){.romance,.love-card,.love-places{padding-inline:9px}.love-profile{gap:9px}.love-profile .family-portrait{width:58px;height:72px}}
