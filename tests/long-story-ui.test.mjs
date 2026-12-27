@@ -29,12 +29,12 @@ test('actual UI: choice hint, deferred record, journal and completed echo',async
  button('Reprendre ma vie').click();
  assert.ok(root.walk().some(n=>n.className==='memory-hint'));
  const annual=()=>root.walk().find(n=>n.className==='choice'&&!n.disabled);
- annual().click();assert.equal(saved().year,1897);assert.equal(saved().longStory.records[0].dueYear,1900);
+ annual().click();button('Passer en 1897').click();assert.equal(saved().year,1897);assert.equal(saved().longStory.records[0].dueYear,1900);
  button('Voir les échos du passé').click();
  assert.ok(root.walk().some(n=>n.textContent==='Mémoire et conséquences (1)'));
  assert.ok(root.walk().some(n=>n.textContent==='Prévu : 1900 · Louise'));assert.ok(root.walk().some(n=>n.textContent.includes('Approfondir la lecture et le calcul')));
  button('Ma vie').click();
- while(saved().year<=1900)annual().click();
+ while(saved().year<=1900){annual().click();root.walk().find(n=>n.className==='advance-year').click()};
  assert.equal(saved().longStory.records[0].outcome.year,1900);
  assert.ok(root.walk().some(n=>n.textContent.includes('Écho de 1896')));
  button('Voir les échos du passé').click();

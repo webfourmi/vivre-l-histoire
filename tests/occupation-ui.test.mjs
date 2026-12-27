@@ -31,6 +31,8 @@ test('reprise volontaire depuis Ma vie, six décisions, cartes et bilan final',a
   assert.equal(saved().year,y);assert.ok(root.walk().some(n=>n.src==='cartes/paris-'+y+'.webp'));
   assert.ok(root.walk().some(n=>n.textContent==='Source historique'));
   root.walk().find(n=>n.className==='choice'&&!n.disabled).click();
+  assert.equal(saved().year,y);
+  button(y===1945?'Terminer le chapitre de 1945':'Passer en '+(y+1)).click();
  }
  assert.equal(saved().journal.length,62);assert.ok(saved().ended);assert.ok(E.validate(saved()));
  button('Découvrir le bilan de la lignée').click();assert.ok(root.walk().some(n=>n.textContent==='Chronologie illustrée de la lignée'));

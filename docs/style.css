@@ -75,3 +75,16 @@
 .mail-panel .row{margin-top:12px;overflow-wrap:anywhere}
 .mail-panel .entry{overflow-wrap:anywhere}
 .mail-panel .mail-reply{background:var(--light);border-left:3px solid var(--sepia);margin:10px 0;padding:12px;font:italic 1.05rem/1.5 Georgia,serif}
+
+.year-guide,.year-confirm{margin:14px 0 20px;padding:14px;background:var(--light);border:1px solid var(--line);border-left:4px solid var(--sepia);border-radius:6px;overflow-wrap:anywhere}
+.year-guide p,.annual-heading p,.year-confirm p{margin:6px 0}
+.year-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:7px;margin:9px 0}
+.year-actions button{text-align:left;font-size:.95rem;padding:8px 10px}
+.year-actions button::after{content:" ›";color:var(--orange)}
+.year-done{color:var(--green);font-size:.95rem}
+.annual-link,.year-confirm button{width:100%;margin-top:7px}
+.annual-heading{margin-top:20px;padding-top:14px;border-top:2px solid var(--sepia)}
+.annual-heading strong,.year-confirm strong{font:700 1.18rem/1.35 Georgia,serif}
+.annual-heading,.year-confirm,.personal-event,.mail-panel{scroll-margin-top:12px}
+.choice[aria-pressed=true]{border:2px solid var(--green);background:#e8eddf}
+.choice[aria-pressed=true] b::before{content:"✓ "}

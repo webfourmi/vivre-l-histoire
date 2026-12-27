@@ -34,5 +34,5 @@ test('actual UI: personal choice writes once, annual decision remains, journal s
  choice.click();assert.equal(saved().sideStory.entries.length,1);
  assert.ok(root.walk().some(n=>n.textContent==='Épisode personnel · enregistré'));
  button('Journal').click();assert.ok(root.walk().some(n=>n.textContent==='Épisodes personnels (1)'));assert.ok(root.walk().some(n=>n.textContent===year+' · '+event.title));
- button('Ma vie').click();annualChoices()[0].click();assert.equal(saved().year,year+1);assert.equal(saved().sideStory.entries.length,1);
+ button('Ma vie').click();annualChoices()[0].click();root.walk().find(n=>n.className==='advance-year').click();assert.equal(saved().year,year+1);assert.equal(saved().sideStory.entries.length,1);
 });

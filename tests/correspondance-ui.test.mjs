@@ -27,7 +27,7 @@ test('correspondance depuis Ma vie, réponse, album et retrouvailles',async()=>{
  const button=t=>{const b=root.walk().find(n=>n.tagName==='button'&&n.textContent===t);assert.ok(b,t);return b};
  const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
  button('Reprendre ma vie').click();assert.equal(saved().ended,true);button('Poursuivre en 1940').click();
- const next=()=>root.walk().find(n=>n.className==='choice'&&!n.disabled).click();
+ const next=()=>{root.walk().find(n=>n.className==='choice'&&!n.disabled).click();root.walk().find(n=>n.className==='advance-year').click()};
  const replies=()=>root.walk().filter(n=>n.className==='mail-reply');
  button('Raconter la séparation').click();
  next();

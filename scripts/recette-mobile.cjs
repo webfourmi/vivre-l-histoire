@@ -25,7 +25,7 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByLabel('Prénom',{exact:true}).fill('Pierre');await page.getByLabel('Nom de famille').fill('Le Gall');await page.getByRole('button',{name:'Commencer',exact:true}).click();
   await page.getByRole('heading',{name:'Pierre Le Gall',exact:true}).waitFor();
   await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);const babySrc=await page.locator('.hero-portrait').getAttribute('src');assert.match(babySrc,/-bebe\.webp$/);
-  for(let y=1884;y<1908;y++){const c=page.locator('button.choice:enabled');await c.first().click();}
+  for(let y=1884;y<1908;y++){const c=page.locator('button.choice:enabled');await c.first().click();await page.locator("button.advance-year").click();}
   assert.match(await page.locator('.hero-portrait').getAttribute('src'),/-adulte\.webp$/);
   await page.getByRole('button',{name:'Études et métier',exact:true}).click();
   assert.equal(await page.locator('.job-card').count(),50);

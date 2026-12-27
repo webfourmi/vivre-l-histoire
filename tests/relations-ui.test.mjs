@@ -36,6 +36,6 @@ test('relation UI: contacts, action, saved outcome, journal and annual choice',a
  assert.ok(root.walk().some(n=>n.textContent==='Interaction enregistrée pour cette année'));assert.equal(root.walk().filter(n=>n.className==='relation-actions').length,0);
  button('Journal').click();assert.ok(root.walk().some(n=>n.textContent==='Relations et rencontres (1)'));assert.ok(root.walk().some(n=>n.textContent.includes(year+' · Louise et '+friend.name)));
  assert.equal(root.walk().find(n=>n.className?.includes('contact-memory')).src,friendCard.walk().find(n=>n.className?.includes('contact-face')).src);
- button('Ma vie').click();const annual=root.walk().find(n=>n.className==='choice'&&!n.disabled);assert.ok(annual);annual.click();assert.equal(saved().year,year+1);
+ button('Ma vie').click();const annual=root.walk().find(n=>n.className==='choice'&&!n.disabled);assert.ok(annual);annual.click();root.walk().find(n=>n.className==='advance-year').click();assert.equal(saved().year,year+1);
  button('Relations').click();assert.ok(root.walk().some(n=>n.className==='relation-actions'));
 });

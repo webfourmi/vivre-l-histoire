@@ -44,3 +44,9 @@ V0.6.0 — après la dernière décision de 1939, ouvrir Ma vie et choisir « Po
 Entre 1940 et 1943, ouvre « Séparation et retrouvailles » dans Ma vie ou Famille. Choisis un proche et lance le récit si tu le souhaites. Un choix par an est disponible pour le duo, en plus de la décision annuelle. À partir de l’année suivante, écris une carte ou une lettre, ou attends. La réponse arrive au tour suivant. Relis les échanges dans le Journal.
 
 Dès 1944, tu peux organiser les retrouvailles ou laisser la séparation se prolonger. Si la famille se retrouve en 1944, elle peut raconter ses souvenirs en 1945. Le courrier échangé devient un souvenir transmissible à la fin du chapitre. Les parties terminées restent inchangées.
+
+### Jouer une année
+
+Dans Ma vie, « Mon année » réunit les raccourcis vers les activités facultatives et indique les actions déjà traitées. Le bouton de décision mène à la scène annuelle. En 1897, pour le personnage de départ, il s’intitule « Choisir mon orientation ». Le raccourci métier affiche uniquement les formations accessibles.
+
+Choisir une réponse ne fait plus avancer le temps. Relis le choix et les activités encore proposées, puis confirme avec « Passer en … ». Les naissances et branches de décès gardent leur propre confirmation. En 1939 et 1945, le bouton standard indique la fin du chapitre. Seules les actions confirmées sont sauvegardées.
