@@ -31,7 +31,9 @@ test('famille : accompagnement et conseil; descendant : aspiration et filtre mé
  const panel=()=>root.walk().find(n=>n.className==='album-cards education-panel'&&n.children[0]?.textContent.startsWith(kid.name+' ·'));
  button('Lire et étudier',panel()).click();assert.equal(saved().education[0].targetId,kid.id);assert.equal(saved().year,state.year);
  let select=panel().walk().find(n=>n.tagName==='select');select.value='Santé';button('Conseiller cette orientation',panel()).click();
- assert.equal(saved().education[1].value,'Santé');button('Suivre '+kid.name).click();button('Mon parcours professionnel').click();
+ assert.equal(saved().education[1].value,'Santé');button('Suivre '+kid.name).click();button('Mon parcours scolaire et professionnel').click();
+ assert.ok(!root.walk().find(n=>n.className==='fold path-history').walk().some(n=>n.textContent.includes('Approfondir la lecture et le calcul')));
+ button('Mes choix scolaires').click();
  const selfPanel=root.walk().find(n=>n.className==='album-cards education-panel');assert.ok(selfPanel);
  select=selfPanel.walk().find(n=>n.tagName==='select');select.value='Artisanat';button('Enregistrer mon aspiration',selfPanel).click();
  assert.equal(saved().education[2].actorId,kid.id);button('Voir les métiers de mon projet').click();assert.equal(root.walk().filter(n=>n.className==='job-card').length,5);

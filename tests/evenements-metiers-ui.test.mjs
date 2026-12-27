@@ -33,10 +33,10 @@ test('offre professionnelle dans Ma vie et Études, choix enregistré, journal c
  await import('../docs/ui.mjs');
  const button=t=>{const b=root.walk().find(n=>n.tagName==='button'&&n.textContent===t);assert.ok(b,t);return b};
  const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
- button('Études et métier').click();assert.ok(root.walk().some(n=>n.textContent===event.title));
- button('Ma vie').click();assert.ok(root.walk().some(n=>n.textContent===event.title));
+ button('Études et métier').click();assert.ok(root.walk().some(n=>n.textContent==='Événement professionnel · '+event.title));
+ button('Ma vie').click();assert.ok(root.walk().some(n=>n.textContent==='Événement professionnel · '+event.title));
  button(event.choices[1].label).click();assert.equal(saved().careerEvents.entries[0].choice,1);
  assert.equal(saved().year,state.year);assert.ok(root.walk().some(n=>n.textContent==='Événement professionnel · enregistré'));
- button('Mon parcours professionnel').click();assert.ok(root.walk().some(n=>n.textContent===event.choices[1].reply));
+ button('Mon parcours scolaire et professionnel').click();assert.ok(root.walk().some(n=>n.textContent===event.choices[1].reply));
  button('Journal').click();assert.ok(root.walk().some(n=>n.textContent==='Événements professionnels (1)'));
 });

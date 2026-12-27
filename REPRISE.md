@@ -132,3 +132,14 @@ Reprise exacte — contrôler sur mobile le défilement vers une décision et sa
 
 Complexité moyenne, Sol moyen recommandé. Accueil adapté à la partie active, aperçu de naissance indépendant, navigation compacte avec menu Plus, fiche et sources dépliables, présentation du récit avec sa carte. Cache v061-20261227-3, sauvegardes inchangées. Rapport TESTS-V061-INTERFACE.txt, 135/135 tests Node réussis. Script de recette mobile adapté, Chromium local absent et aperçu local inaccessible au navigateur distant.
 Reprise exacte — contrôler à 360 et 390 px la barre de navigation, la fiche dépliée, le bouton d’orientation de 1897 et la confirmation de fin d’année. Vérifier la reprise hors ligne. Attendre l’accord pour fusionner la PR n°13 puis contrôler GitHub Pages et le cache de la PWA.
+
+## V0.6.1 publiée — 27 décembre 2026
+
+PR n°13 fusionnée avec accord sur main, commit 477b1d01404a60cbfb03d2e538d32fe6f5618b29. GitHub Pages 52078279053 réussi. TESTS-FUSION-V061.txt, 135/135 tests Node. Suivi de publication de complexité faible, Sol faible recommandé.
+Reprise — partir de ce commit publié. Contrôler à la prochaine recette Android la mise à jour depuis Installation, le menu Plus, l’orientation en 1897 et la reprise hors ligne. Aucune nouvelle version engagée.
+
+## V0.6.2 — Informations repliables et parcours
+
+Complexité moyenne. Sol avec raisonnement moyen recommandé pour l’interface et les tests. Base publiée 477b1d01404a60cbfb03d2e538d32fe6f5618b29. Commandes de dépliage sur Ma vie et Études et métier. Accès direct au parcours, situation et prochaine étape, deux chronologies individuelles, progression et conditions du catalogue. Cache v062-20261227-1. Moteur et format de sauvegarde inchangés.
+TESTS-V062.txt — 136/136 tests Node réussis. Vérifications supplémentaires des raccourcis, de la séparation des générations, de l’interruption et de la reconversion. Interface et cache simulés. Chromium absent.
+Reprise exacte — sur mobile vérifier le dépliage de Ma vie, la décision de 1897, les deux historiques et le filtre des formations accessibles. Attendre la validation de la branche v0.6.2-parcours avant fusion. Après fusion vérifier GitHub Pages et le cache hors connexion.
