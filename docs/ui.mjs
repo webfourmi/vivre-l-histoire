@@ -294,7 +294,7 @@ function dailyLinks(r,history,model){
  const visit=model.rows.find(x=>x.view==='visits');
  tile(districtName(r),visit?'Prévu · '+visit.title:'Explorer les lieux et rencontrer les habitants',()=>go('visits'));
  tile('Mes déplacements',mobility?'Prévu · '+mobility.title:'Marche, transports et voyages',()=>go('travel'));
- tile('Mes loisirs et mes vacances',outing?'Prévu · '+outing.title:'Sorties, fêtes et moments partagés',()=>go('leisure'));
+ tile('Mes loisirs et mes vacances',outing?'Prévu · '+outing.title:'Calendrier des fêtes, bals et marchés',()=>go('leisure'));
  tile('Information et communication',comm?'Prévu · '+comm.title:'Journaux, courrier, téléphone et TSF',()=>go('information'));
  start('Patrimoine et histoire',[]);
  tile('Mes biens et souvenirs','Épargne, patrimoine et objets transmis',()=>go('estate'));
@@ -495,6 +495,7 @@ function districtPage(){
  }
  if(known.size||localStanding(r)!==50)desk.append(neighbourPanel(r,[...known.values()]));
  if(known.size)desk.append(btn('Mes connaissances du '+(city?'quartier':'village')+' · '+known.size,()=>social(known.keys().next().value),'secondary'));
+ if(!r.ended)desk.append(btn('Calendrier des fêtes et marchés',()=>go('leisure')));
  desk.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
  if(!r.ended&&!m.away){
   title(p,'Où aller cette année ?','h3');
@@ -655,7 +656,7 @@ function informationPage(){
   }else if(m.year>=1930){const card=el('article','leisure-item info-item');art(card,5);title(card,'Un poste de TSF au foyer','h3');para(card,'L’achat d’un poste permet de passer de l’écoute chez un voisin à celle à la maison dès l’année suivante.');card.append(btn('Voir le catalogue des commerces',()=>go('shops'),'secondary'));grid.append(card);}
   p.append(grid);
  }else p.append(btn('Retour à ma vie',()=>go('game')));
- if(m.history.length){const log=fold('Carnet de communication · '+m.history.length,true);for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));para(log,o.story);if(o.example)para(log,o.topicLabel+' · Exemple fictif : '+o.example,'muted');}p.append(log);}
+ if(m.history.length){const log=fold('Carnet de communication · '+m.history.length,true);for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));if(o.date)para(log,o.date,'kicker');para(log,o.story);if(o.example)para(log,o.topicLabel+' · Exemple fictif : '+o.example,'muted');}p.append(log);}
  const timeline=fold('L’information au fil des années',true);
  if(!m.milestones.length)para(timeline,'La presse, le courrier et le télégraphe existent déjà.');
  for(const o of m.milestones.slice().reverse()){timeline.append(el('strong','',o.year+' · '+o.title));const row=el('p');link(row,o.source[1],o.source[0]);timeline.append(row);}p.append(timeline);
@@ -758,7 +759,7 @@ function carePage(){
   }
   p.append(grid);
  }else p.append(btn('Retour à ma vie',()=>go('game')));
- if(m.history.length){const log=fold('Carnet de soins · '+m.history.length,true);for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));para(log,o.story)}p.append(log);}
+ if(m.history.length){const log=fold('Carnet de soins · '+m.history.length,true);for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));if(o.date)para(log,o.date,'kicker');para(log,o.story)}p.append(log);}
  const timeline=fold('Les progrès de la santé publique',true);
  if(!m.milestones.length)para(timeline,'Les prochaines découvertes apparaîtront au fil des années.');
  for(const o of m.milestones.slice().reverse()){timeline.append(el('strong','',o.year+' · '+o.title));para(timeline,o.story);const source=el('p');link(source,o.source[1],o.source[0]);timeline.append(source);}
@@ -828,7 +829,8 @@ function leisurePage(){
  const r=current();if(!r)return go('home');
  const m=leisure(r),p=section('Mes loisirs et mes vacances');
  para(p,m.year+' · '+(r.region==='paris'?'Paris':'Village rural'),'kicker');
- if(m.war)para(p,'Les restrictions du temps de guerre limitent les fêtes et les sorties. Les moments partagés à la maison prennent leur place.');
+ if(m.year===1914||m.year===1939)para(p,'La guerre bouleverse les habitudes du foyer au fil de l’année. Les sorties suivent un calendrier simplifié.');
+ else if(m.war)para(p,'Les restrictions du temps de guerre limitent les fêtes et les sorties. Les moments partagés à la maison prennent leur place.');
  else if(m.year>=1936)para(p,'Les réformes de 1936 ouvrent de nouvelles perspectives de congés pour les salariés concernés.');
  else para(p,'Le dimanche, une fête ou quelques jours libres changent le rythme de la maison.');
  const status=el('div','house-status');
@@ -842,19 +844,31 @@ function leisurePage(){
   }catch(err){notice=err.message}render();
  }
  if(m.plan){
-  status.append(el('strong','','Loisir prévu · '+m.plan.title+' · '+m.plan.name));
+  status.append(el('strong','','Loisir prévu · '+(m.plan.date?m.plan.date+' · ':'')+m.plan.title+' · '+m.plan.name));
   status.append(btn('Annuler le loisir',()=>change(null),'secondary'));
  }else if(!r.ended)para(status,'Une activité facultative par an. Les réserves sont débitées après les autres dépenses, si elles suffisent.');
  status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
  if(!r.ended){
   function art(o){const img=el('div','leisure-art');img.style.backgroundPosition=(o.art%3)*50+'% '+Math.floor(o.art/3)*100+'%';img.setAttribute('aria-hidden','true');return img}
-  for(const season of ['Printemps','Été','Automne','Hiver']){
-   const list=m.offers.filter(o=>o.season===season);if(!list.length)continue;
-   const panel=fold(season+' · '+list.length,true,'leisure-season');
-   const row=el('div','leisure-grid');
+  const heading='Fêtes et marchés de '+m.year;
+  const groups=[[heading,m.calendar],...['Printemps','Été','Automne','Hiver'].map(season=>[season,m.offers.filter(o=>!o.date&&o.season===season)])];
+  for(const [sectionName,list] of groups){
+   if(!list.length)continue;
+   const calendar=sectionName===heading;
+   const panel=fold(sectionName+' · '+list.length,true,calendar?'festival-calendar':'leisure-season');
+   if(calendar)para(panel,'Choisis une seule activité parmi le calendrier et les autres loisirs. Se promener au marché ici ne remplace pas les achats du foyer. Les mois des traditions locales sont indicatifs.','muted');
+   const row=el('div',calendar?'festival-list':'leisure-grid');
    for(const o of list){
-    const card=el('article','leisure-item');if(o.art!==null)card.append(art(o));
+    const card=el('article','leisure-item');
+    if(calendar){
+     const ribbon=el('div','festival-date');
+     ribbon.append(el('strong','',o.date),el('span','',o.source?'Repère historique':'Vie locale'));
+     if(o.art!==null)ribbon.append(art(o));
+     card.append(ribbon);
+    }else if(o.art!==null)card.append(art(o));
     title(card,o.title,'h3');para(card,o.story);
+    if(o.id==='montmartre'&&m.year===1934)para(card,'Pour cette première fête, des vignerons d’autres régions ont offert des grappes à Montmartre.','muted');
+    if(o.source){const line=el('p','muted');link(line,o.source[1],o.source[0]);card.append(line)}
     if(o.id==='leave')para(card,'En 1936, la durée dépend du temps passé chez le même employeur. Le jeu simplifie cette condition en vérifiant le revenu professionnel de l’année.','muted');
     para(card,(o.cost?o.cost+' réserves · reste '+Math.max(0,m.reserve-o.cost):'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'house-effect');
     const chosen=m.plan?.id===o.id&&m.plan.actorId===r.actorId;
@@ -867,11 +881,11 @@ function leisurePage(){
  }
  if(m.history.length){
   const log=fold('Souvenirs de loisirs · '+m.history.length,true);
-  for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));para(log,o.story)}
+  for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));if(o.date)para(log,o.date,'kicker');para(log,o.story)}
   p.append(log);
  }
  const notes=fold('Repères historiques et règles');
- para(notes,'Les dates et coûts sont des conventions de jeu. Les congés payés sont proposés à partir de 1936 si le personnage exerce un métier rémunéré, sans simuler précisément les contrats de travail. Les sorties de guerre sont volontairement limitées. Les objets déjà acquis débloquent la bicyclette et la TSF.');
+ para(notes,'Les sources liées aux événements documentent le contexte historique. Les scènes familiales, les coûts en réserves et les effets sont fictifs. Les congés payés sont proposés à partir de 1936 si le personnage exerce un métier rémunéré, sans simuler précisément les contrats de travail. Les sorties de guerre sont volontairement limitées. Les objets déjà acquis débloquent la bicyclette et la TSF.');
  for(const [name,url] of leisureSources){const row=el('p');link(row,url,name);notes.append(row)}
  p.append(notes);
 }
@@ -1161,7 +1175,10 @@ function annualAmbience(r,event){
  put(sc,el('div','kicker','Scène de vie · fiction'),el('h2','',event.title),el('p','',event[r.region]));
  const card=postcardFor(r.year,r.region);
  if(card)spread.append(postcard(card,'scene-card'));
- sc.append(btn('Explorer '+districtName(r).toLowerCase(),()=>go('visits'),'secondary'));spread.append(sc);
+ sc.append(btn('Explorer '+districtName(r).toLowerCase(),()=>go('visits'),'secondary'));
+ const special=leisure(r).calendar.find(o=>o.date.includes(String(r.year))||o.id==='montmartre'&&r.year===1934);
+ if(special)sc.append(btn('Au calendrier · '+special.title,()=>go('leisure'),'festival-shortcut'));
+ spread.append(sc);
  return spread;
 }
 function annualHistory(r){

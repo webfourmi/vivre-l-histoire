@@ -33,6 +33,9 @@ test('les activités des saisons se préparent et se retrouvent dans le carnet',
  assert.ok(offers().some(n=>n.walk().some(x=>x.textContent==='Fête du village')));
  assert.ok(!offers().some(n=>n.walk().some(x=>x.textContent==='Une sortie à la guinguette')));
  const pick=label=>root.walk().find(n=>n['aria-label']?.endsWith(' · '+label)).click();
+ assert.ok(get('fold festival-calendar'));
+ assert.equal(offers().filter(n=>n.walk().some(x=>x.textContent==='Fête du village')).length,1);
+ pick('Le bal du 14 Juillet');assert.equal(saved().leisure.plan.id,'july-ball');
  pick('Promenade du dimanche');
  assert.equal(saved().leisure.plan.id,'walk');
  pick('Une soirée de lecture');

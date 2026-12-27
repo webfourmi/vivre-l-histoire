@@ -410,3 +410,19 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .relation-actions .neighbour-action:disabled{background:#eee5d3;color:var(--ink);opacity:1;border:1px dashed var(--line)}
 .neighbour-panel .annual-metric{min-width:0}
 .neighbour-panel .entry{overflow-wrap:anywhere}
+.festival-calendar{background:#f9f2df}
+.festival-list{display:grid;gap:12px;padding:4px 0}
+.festival-list .leisure-item{display:grid;grid-template-columns:minmax(100px,22%) minmax(0,1fr);column-gap:16px;align-items:start}
+.festival-list .leisure-item>:not(.festival-date){grid-column:2}
+.festival-list .festival-date{grid-column:1;grid-row:1/8;display:flex;flex-direction:column;align-self:stretch;border-right:1px dashed var(--line);padding-right:12px;color:var(--green)}
+.festival-date strong{font:700 1.3rem/1.2 Georgia,serif}
+.festival-date span{font-size:.77rem;color:var(--sepia);margin:5px 0}
+.festival-date .leisure-art{max-width:145px;width:100%;margin:6px 0}
+.festival-list .leisure-item button{justify-self:start;white-space:normal}
+@media(max-width:540px){
+ .festival-list .leisure-item{display:flex}
+ .festival-list .festival-date{display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap;border-right:0;border-bottom:1px dashed var(--line);padding:0 0 6px}
+ .festival-date .leisure-art{width:58px;margin:0 0 0 auto}
+ .festival-list .leisure-item button{width:100%}
+}
+.scene .festival-shortcut{display:block;white-space:normal;max-width:100%;margin-top:8px;overflow-wrap:anywhere}

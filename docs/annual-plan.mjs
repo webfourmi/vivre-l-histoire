@@ -29,7 +29,7 @@ export function annualPlan(s,index){
   const i=s.info?.plan&&information(s).plan;
   if(i)add('information','Information',i.title,i.cost,'Revoir la communication',i.topicLabel);
   const l=s.leisure?.plan&&leisure(s).plan;
-  if(l)add('leisure','Loisirs',l.title,l.cost,'Revoir le loisir');
+  if(l)add('leisure','Loisirs',l.title,l.cost,'Revoir le loisir',l.date??'');
   const w=s.clothes?.plan&&wardrobe(s).plan;
   if(w)add('clothes','Garde-robe',w.title,w.cost,'Revoir la garde-robe');
   const v=s.visits?.plan&&district(s).plan;
