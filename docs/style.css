@@ -372,3 +372,17 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .plan-row button{align-self:flex-start;min-height:44px}
 .year-guide>.annual-link{background:var(--green);color:white;min-height:48px}
 @media(max-width:600px){.daily-grid{grid-template-columns:1fr}}
+
+.money-panel{margin:10px 0;background:#fff9eb;border:1px solid var(--line);border-radius:8px;padding:4px 12px}
+.money-panel summary{cursor:pointer;min-height:44px;align-content:center;color:var(--green);font-weight:650}
+.money-pair,.money-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);align-items:center;gap:12px}
+.money-pair{max-width:530px;margin:6px auto}
+.money-figure{margin:0;text-align:center;min-width:0}
+.money-art{background:url('cartes/monnaie.webp') no-repeat;margin:auto}
+.money-coin{aspect-ratio:1;max-width:150px;background-size:550% 391%;border-radius:8px}
+.money-note{aspect-ratio:2.08;background-size:300% 416%;border-radius:5px}
+.money-figure figcaption{font:600 .93rem Georgia,serif;color:#584129;margin:6px 0;overflow-wrap:anywhere}
+.money-entry{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px 0;border-top:1px solid var(--line);font-size:.9rem}
+.money-entry p,.money-panel>p{margin:6px 0}
+.money-entry .money-coin{max-width:112px}
+@media(max-width:480px){.money-entry{grid-template-columns:1fr}.money-entry .money-note{max-width:300px}.money-pair{gap:6px}.money-panel{padding:4px 8px}}

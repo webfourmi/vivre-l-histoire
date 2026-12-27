@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.8.1, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.8.2, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -150,3 +150,7 @@ Recette : node scripts/audit-v080.mjs contrôle les projections après décision
 ### V0.8.1 — La garde-robe familiale
 
 Ma vie → Maison et budget → La garde-robe familiale. Choisir la personne, préparer ou remplacer une action, vérifier la dépense puis confirmer l’année. Les achats existants sont repris et les vêtements confectionnés restent traçables. [Repères et règles](SOURCES-VETEMENTS.md).
+
+### V0.8.2 — Le porte-monnaie
+
+Les comptes, salaires, achats et souvenirs utilisent le franc français. Le porte-monnaie repliable se déploie les années de découverte. L’album est accessible dans Ma vie, les commerces et le patrimoine. [Sources et échelle de jeu](SOURCES-MONNAIE.md).

@@ -300,3 +300,9 @@ PR nº 28 publiée avec succès. Voir TESTS-FUSION-V080.txt. Reprise sur le cont
 Complexité moyenne, Sol moyen pour les textes et Astra moyen pour la gestion des pièces, la sauvegarde et les tests. Module vetements.mjs, champ facultatif clothes, paiement après loisirs, illustrations du catalogue réutilisées. Sources et règles dans SOURCES-VETEMENTS.md. 224 tests réussis, dont six dédiés aux vêtements, audit des 56 parcours de référence réussi. Cache v081. Rendu Android réel non vérifié.
 
 Reprise : contrôler la PR v0.8.1-vetements et, si possible, la sélection d’un enfant, les reprises et la transmission sur mobile. Après accord, fusion et contrôle Pages. L’usure concerne les pièces de la garde-robe, pas les achats du patrimoine. Les coupons sont évoqués sans compteur.
+
+## V0.8.2 — Le porte-monnaie
+
+Branche basée sur la PR 29 encore ouverte. Complexité moyenne, Sol moyen pour les textes, Astra moyen pour la compatibilité des comptes. Une ancienne unité s’affiche comme 100 F. Les nombres persistés restent inchangés. Conversion des anciennes chaînes à la lecture. Planche WebP originale de 12 illustrations, 13 repères, sources dans SOURCES-MONNAIE.md. Tests : 228 réussites dont quatre dédiées à la monnaie. Cache v082. Rendu Android réel non vérifié.
+
+Reprise : après accord, intégrer la garde-robe puis le porte-monnaie et contrôler la publication Pages. Vérifier visuellement les vignettes sur mobile en 1884, 1898, 1941, 1942 et 1944. Le chantier quartier et village reste en pause.
