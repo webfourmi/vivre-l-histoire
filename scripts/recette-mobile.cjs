@@ -30,7 +30,14 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   assert.ok(await page.locator('.life-profile .stats').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'profile mobile overflow');
   await page.locator('.life-profile summary').click();
-  for(let y=1884;y<1908;y++){const c=page.locator('button.choice:enabled');await c.first().click();await page.locator("button.advance-year").click();}
+  for(let y=1884;y<1908;y++){
+   if(y===1905){
+    await page.getByRole('button',{name:'Faire une rencontre',exact:true}).click();
+    assert.equal(await page.locator('.love-card').count(),4);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'rencontres mobile overflow');
+    await page.getByRole('button',{name:'Retour à ma vie',exact:true}).click();
+   }
+   const c=page.locator('button.choice:enabled');await c.first().click();await page.locator("button.advance-year").click();}
   assert.match(await page.locator('.hero-portrait').getAttribute('src'),/-adulte\.webp$/);
   await page.getByRole('button',{name:'Plus',exact:true}).click();
   await page.getByRole('button',{name:'Études et métier',exact:true}).click();

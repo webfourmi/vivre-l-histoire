@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.6.3, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.6.4, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -70,3 +70,13 @@ Dans **Ma vie**, « Choisir un métier » apparaît uniquement pour un personnag
 Dans **Mon parcours scolaire et professionnel**, le catalogue et la recherche restent dans le secteur du projet. Sans projet, choisis d’abord un secteur. Pour les anciennes parties, le souhait scolaire personnel est utilisé s’il est défini, puis le secteur de la formation ou du métier actuel. Le conseil d’un proche reste une suggestion.
 
 **Changer de parcours professionnel** permet d’explorer un secteur à la fois, y compris le secteur actuel. Tu peux enregistrer un projet sans t’inscrire. Confirmer une nouvelle inscription interrompt une formation inachevée et conserve le métier déjà exercé pendant la reconversion. La limite d’une inscription par an reste applicable.
+
+## V0.6.4 — Vie sentimentale
+
+Dès 21 ans, ouvre **Ma vie → Faire une rencontre** ou **Plus → Relations**. Pour un personnage célibataire, chaque lieu présente une personne fictive avec son portrait, son âge, son métier, son caractère et sa situation. Les lieux et les profils varient avec l’année, la région et le milieu d’origine. Les portraits utilisent les illustrations existantes.
+
+Choisis un lieu ou reste célibataire. Une décision sentimentale par personnage et par an est possible sans avancer l’année. Joue ensuite la décision annuelle dans Ma vie. L’année suivante, retrouve **Vie sentimentale**. Une lettre ou une sortie fait évoluer l’attirance des deux personnages. Une déclaration ou une demande de fiançailles peut être reportée. Le mariage, la rupture et la séparation nécessitent une confirmation.
+
+La première décision sentimentale remplace pour ce personnage les propositions de mariage automatiques du récit. Sans intervention, les anciennes possibilités de mariage sont conservées. Les unions reprennent les conventions du jeu existant, avec un partenaire de sexe opposé. Une séparation ou un veuvage permet de refaire sa vie. Les liens de filiation, l’arbre et les souvenirs sont conservés. Le carnet sentimental se trouve dans Relations.
+
+Les seuils, le rythme et la fin d’une union sont des choix de simulation. Le jeu ne simule ni procédure juridique de divorce ni partage des biens à la séparation.

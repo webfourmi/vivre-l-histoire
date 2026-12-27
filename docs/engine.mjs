@@ -1,3 +1,4 @@
+import {validateLove} from './sentiments.mjs';
 import {mailOptions,mailState,mailText,validateMail} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
 import {wartimeEvent,shortages} from './occupation.mjs';
@@ -69,6 +70,14 @@ export function continue1940(s){
 export function currentEvent(s){
  if(s.ended)return null;
  if(s.chapter1940)return wartimeEvent(s);
+ if([1907,1930,1934].includes(s.year)&&s.love?.some(e=>e.actorId===s.actorId)){
+  const base=s.year===1907?events[s.year-START]:interwarEvent(s);
+  if(base.choices.some(c=>c.familyAction==='partner')){
+   const place=s.region==='paris'?'le quartier':'le village';
+   const text='Dans '+place+', on discute des projets de chacun. Comment veux-tu organiser ton quotidien ?';
+   return {...base,title:'Des projets pour demain',paris:text,village:text,choices:base.choices.filter(c=>c.familyAction!=='partner').map(c=>({...c,reply:c.reply.replace(' sans projet matrimonial','').replace(' sans engagement matrimonial','')}))};
+  }
+ }
  if(s.year>=1919)return interwarEvent(s);
  const e=s.actorId==='p0'?events[s.year-START]:childEvent(s.year,s.age);
  if(!e)return null;
@@ -90,6 +99,8 @@ export function available(state,choice){
  if(!choice)return false;
  const p=activePerson(state),r=choice.requires;
  if(!living(p)||(choice.minAge&&state.age<choice.minAge))return false;
+ if(choice.familyAction==='partner'&&(p.partnerId!==null||state.love?.some(e=>e.actorId===p.id)))return false;
+ if(choice.familyAction==='child'&&!canHaveChild(state,p))return false;
  if(r==='partner'&&!living(partnerOf(state,p)))return false;
  if(r==='child'&&!childrenOf(state,p).some(living))return false;
  if(r==='single'&&(p.partnerId!==null||state.age<21))return false;
@@ -97,7 +108,7 @@ export function available(state,choice){
  if(r==='cash'&&p.cash<(choice.estate?.amount??0))return false;
  if(r==='credit'&&(state.age<21||p.debt>2000))return false;
  if(r==='debt'&&(p.cash===0||p.debt===0))return false;
- if(r==='livingPartner'&&!living(partnerOf(state,p)))return false;
+ if(r==='livingPartner'&&(!living(partnerOf(state,p))||partnerOf(state,p).joinedYear===state.year))return false;
  if(r==='successor'&&!successors(state,p).length)return false;
  if(choice.estate&&state.age<18)return false;
  return Object.entries(choice.min||{}).every(([k,v])=>state.stats[k]>=v);
@@ -329,7 +340,7 @@ function validateV3(s){
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
  if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;
  if(!Number.isInteger(s.year)||s.year<START||s.year>lastYear(s)+1||s.ended!==(s.year===lastYear(s)+1)||!s.stats||!keys.every(k=>bounded(s.stats[k]))||!tracks.includes(s.track))return false;
- if(!Array.isArray(s.family)||s.family.length<3||s.family.length>20)return false;
+ if(!Array.isArray(s.family)||s.family.length<3||s.family.length>20+(s.love?.filter(e=>e.action==='marry').length??0))return false;
  const ids=new Set(s.family.map(f=>f?.id));if(ids.size!==s.family.length||!['p0','p1','p2'].every(k=>ids.has(k)))return false;
  for(const p of s.family){
   if(!p||!str(p.id,100)||!str(p.name,40)||!p.name.trim()||!['f','m'].includes(p.sex)||!['Mère','Père','Fondateur','Conjoint','Enfant'].includes(p.role)||!Array.isArray(p.parents)||new Set(p.parents).size!==p.parents.length||!p.parents.every(k=>ids.has(k)&&k!==p.id)||![null,'mobilise','retour-attendu','demobilise'].includes(p.war)||!Object.hasOwn(careers,p.career)||!money(p.cash)||!money(p.debt))return false;
@@ -338,19 +349,20 @@ function validateV3(s){
   if(p.deathYear!==null&&(![1933,1938].includes(p.deathYear)||p.deathYear>=s.year||p.birthYear===null||p.deathYear<p.birthYear))return false;
   if(p.stats!==null&&(!p.stats||!personal.every(k=>bounded(p.stats[k]))||!tracks.includes(p.track)))return false;
   if(p.stats===null&&p.track!==null)return false;
-  if(p.partnerId!==null){const q=person(s,p.partnerId);if(!q||p.id===q.id||q.partnerId!==p.id||p.sex===q.sex||((p.role==='Conjoint')===(q.role==='Conjoint')))return false}
+  if(p.partnerId!==null){const q=person(s,p.partnerId);if(!q||p.id===q.id||(q.partnerId!==p.id&&!(p.role==='Conjoint'&&Number.isInteger(p.unionEnd)))||p.sex===q.sex||((p.role==='Conjoint')===(q.role==='Conjoint')))return false}
   if(p.id==='p0'&&(p.role!=='Fondateur'||p.birthYear!==START||p.parents.join(',')!=='p1,p2'||!p.stats))return false;
   if(['p1','p2'].includes(p.id)&&(p.role!==(p.id==='p1'?'Mère':'Père')||p.birthYear!==null||p.parents.length||p.stats!==null||p.partnerId!==null||p.deathYear!==null||p.cash||p.debt))return false;
   if(!['p0','p1','p2'].includes(p.id)){
    if(p.role==='Conjoint'){
     const q=person(s,p.partnerId);
-    if(!q?.stats||p.parents.length||p.stats!==null||p.birthYear===null||!Number.isInteger(p.joinedYear)||![1907,1930,1934].includes(p.joinedYear)||p.joinedYear>=s.year||p.joinedYear-p.birthYear<21||p.joinedYear-q.birthYear<21)return false;
+    if(!q?.stats||p.parents.length||p.stats!==null||p.birthYear===null||!Number.isInteger(p.joinedYear)||p.joinedYear>Math.min(s.year,lastYear(s))||p.joinedYear-p.birthYear<21||p.joinedYear-q.birthYear<21)return false;
+    if(!p.id.startsWith('coeur-')&&(![1907,1930,1934].includes(p.joinedYear)||p.joinedYear>=s.year))return false;
     if(p.id==='spouse'&&(q.id!=='p0'||p.joinedYear!==1907||p.birthYear!==1885))return false;
-    if(p.id!=='spouse'&&p.id!=='spouse-'+q.id+'-'+p.joinedYear)return false;
+    if(!p.id.startsWith('coeur-')&&p.id!=='spouse'&&p.id!=='spouse-'+q.id+'-'+p.joinedYear)return false;
    }else if(p.role==='Enfant'){
     if(!p.stats||p.birthYear===null||p.parents.length!==2)return false;
     const par=person(s,p.parents[0]),partner=person(s,p.parents[1]);
-    if(!par?.stats||partner?.role!=='Conjoint'||par.partnerId!==partner.id||partner.joinedYear>=p.birthYear)return false;
+    if(!par?.stats||partner?.role!=='Conjoint'||partner.partnerId!==par.id||partner.joinedYear>=p.birthYear||partner.unionEnd<p.birthYear)return false;
     if(![1909,1912,1933,1936].includes(p.birthYear))return false;
     const expected=par.id==='p0'&&p.birthYear<=1918?'child-'+p.birthYear:'child-'+par.id+'-'+p.birthYear;
     if(p.id!==expected)return false;
@@ -380,7 +392,7 @@ function validateV3(s){
    previous=entry.year;seen.add(event.id);
   }
  }
- if(!validateRelations(s))return false;
+ if(!validateLove(s)||!validateRelations(s))return false;
  if(!Array.isArray(s.pending)||s.pending.length>62||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=lastYear(s)&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
  if(!Array.isArray(s.objects)||s.objects.length>63||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){
