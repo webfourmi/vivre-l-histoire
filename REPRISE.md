@@ -316,3 +316,7 @@ PR 29 puis 30 fusionnées, publication réussie. Voir TESTS-FUSION-V082.txt. Rep
 Branche v0.8.3-cout-de-la-vie. Calculs et compatibilité des archives de complexité haute (Astra moyen recommandé), présentation et recette de complexité moyenne (Sol moyen). Voir SOURCES-ECONOMIE.md pour les approximations.
 230 tests réussis avec node --test (TESTS-V083.txt). Les 56 parcours de node scripts/audit-v080.mjs --historique couvrent 3 472 années jouées (TESTS-PARCOURS-V083.txt). DOM simulé, sans essai physique Android.
 Reprise après validation de la V0.8.3, fusionner la branche dans main, contrôler Pages et le nouveau cache v083, puis vérifier sur mobile le panneau Coût de la vie, la reprise d’une famille et le passage de 1939 à 1940. Le quartier et le village restent en pause.
+
+## Fusion V0.8.3
+
+PR 31 publiée sur main, contrôles dans TESTS-FUSION-V083.txt. Reprise sur téléphone Android, vérifier le cache v083 et le panneau Coût de la vie avant et après le passage à 1940 sur une famille de test. Aucune nouvelle évolution engagée. Vérification de faible complexité, Sol faible recommandé.
