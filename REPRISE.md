@@ -184,3 +184,12 @@ Rapport TESTS-V067.txt · ℹ pass 153. Complexité haute, Astra moyen. Reprendr
 
 Dans Mon foyer, le conjoint peut travailler à temps plein ou partiel, changer de métier ou rester au foyer. Son activité est reconduite. Dès 18 ans, un enfant peut quitter le budget familial ou y revenir. Dès les 55 ans du parent joué, l’enfant adulte peut lui verser 1 unité ou l’héberger. L’aide et la réduction de logement sont des conventions de jeu. Le test d’interface couvre l’ouverture du foyer, les soins, le travail du conjoint et le budget.
 Rapport TESTS-V068.txt · ℹ pass 158. Complexité haute, Astra moyen. Contrôler la publication GitHub Pages et le cache v068 puis vérifier sur Android Ma vie → Mon foyer → activité, budget et enfant. La recette mobile locale n’a pas pu démarrer, exécutable Chromium absent.
+
+## Après fusion V0.6.8
+
+PR nº 17 fusionnée et publication Pages réussie. Voir TESTS-FUSION-V068.txt. Reprise recommandée sur Android, Sol faible. Ouvrir une sauvegarde antérieure, contrôler le pied de page V0.6.8, ouvrir Ma vie → Mon foyer, modifier une activité et le budget, relancer hors ligne et vérifier le maintien des choix avant validation annuelle.
+
+## V0.7.0 — Interface immersive annuelle
+
+Complexité moyenne, Sol moyen. La scène et les repères précèdent la grille des domaines et la décision ; les raccourcis renvoient à des écrans opérationnels. 159 tests réussis, dont la navigation immersive en 1936 et l’avancement unique en 1937. Pas de modification des règles ou du stockage. Cache v070. La recette mobile réelle reste à vérifier (Chromium absent dans l’environnement).
+Point de reprise : vérifier la PR V0.7.0, fusionner après validation et contrôler Pages. Puis, pour la V0.7.1, concevoir un logement persistant avec confort progressif, contraintes liées à la période, au milieu et à la région ; documenter ses règles avant développement et tester les anciennes sauvegardes.
