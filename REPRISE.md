@@ -330,3 +330,7 @@ Accès par la scène de l’année ou Ma vie quotidienne → Sorties et communic
 237 tests réussis (TESTS-V090.txt). 56 parcours 1884–1945 avec visites et indices (TESTS-PARCOURS-V090.txt). Sans visite, sortie de l’audit historique identique à TESTS-PARCOURS-V083.txt. Recette mobile non exécutée, voir TESTS-MOBILE-V090.txt.
 
 Reprise avant publication, exécuter CHROMIUM_PATH=/chemin/vers/chromium node scripts/recette-mobile.cjs sur un environnement avec Chromium, contrôler les deux décors à 360 px et le carnet après rechargement. Après accord, fusionner et vérifier Pages et le cache v090. Les habitants récurrents de la phase 2 restent à valider séparément.
+
+## Fusion V0.9.0
+
+PR 32 publiée sur main. Contrôles dans TESTS-FUSION-V090.txt. Reprise validée sur les habitants récurrents de la phase 2.
