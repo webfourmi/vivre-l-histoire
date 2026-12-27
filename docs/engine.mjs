@@ -1,3 +1,4 @@
+import {annualPayroll,validateProfessional,careerStatus} from './carrieres.mjs';
 import {validateVocations,occupation,jobName} from './metiers.mjs';
 import {registerAnnual,registerPersonal,registerTransmission,resolveLongStory,validateLongStory} from './long-story.mjs';
 import {validateRelations} from './relations.mjs';
@@ -201,7 +202,13 @@ export function choose(state,year,index,childGivenName){
    q.stats[k]=clamp(q.stats[k]+(age<6?3:6));echoes.push(q.name+" apprend un geste ou une notion avec toi, à son niveau.");
   }
  }
- applyEstate(n,p,choice.estate,echoes);
+ const career=careerStatus(n,p.id);
+ if(choice.estate?.kind!=='earn'||!career||career.paused)applyEstate(n,p,choice.estate,echoes);
+ for(const e of annualPayroll(n)){
+  const member=person(n,e.actorId),work=occupation(n,e.actorId).work;
+  echoes.push(member.name+' · Revenu professionnel ('+jobName(work.job,member.sex)+') : +'+formatMoney(e.amount)+'.');
+  if(e.promoted)echoes.push(member.name+' · Promotion : '+e.promoted+' (nouveau revenu lors du prochain tour travaillé).');
+ }
  saveStats(n);
  registerAnnual(n,event,choice);
  echoes.push(...resolveLongStory(n,year,(target,delta)=>{
@@ -341,7 +348,7 @@ function validateV3(s){
    if(!r.objects.every(k=>s.objects.find(o=>o.id===k).transfers.some(t=>t.kind==='heritage'&&t.from===p.id&&t.year===r.year)))return false;
   }
  }
- return validateLongStory(s)&&validateVocations(s);
+ return validateLongStory(s)&&validateVocations(s)&&validateProfessional(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}

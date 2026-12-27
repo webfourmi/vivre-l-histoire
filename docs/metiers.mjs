@@ -83,7 +83,7 @@ export const jobName=(job,sex)=>job.names.split('|')[sex==='f'?1:0]??job.names.s
 export const schoolEnd=y=>y>=1936?14:13;
 export const pathFor=(s,id=s.actorId)=>(s.vocations??[]).filter(e=>e.actorId===id).map(e=>({...e,job:index.get(e.jobId),finish:e.year+index.get(e.jobId).years})).map((e,i,list)=>({...e,interrupted:list[i+1]?.year<e.finish}));
 export function occupation(s,id=s.actorId){
- const year=Math.min(s.year,1939,s.family.find(p=>p.id===id)?.deathYear??1939),path=pathFor(s,id);
+ const year=Math.min(s.year,1939,s.family.find(p=>p.id===id)?.deathYear??1939),path=pathFor(s,id).filter(e=>e.year<=year);
  return {work:path.findLast(e=>!e.interrupted&&e.finish<=year),training:path.at(-1)?.finish>year?path.at(-1):null};
 }
 export function access(s,j){

@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1939. V0.5.5, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1939. V0.5.6, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -28,3 +28,5 @@ V0.5.3 — 30 cartes postales originales, 11 périodes par décor et 8 scènes f
 V0.5.4 — portraits de l’entourage dans Relations et dans les rencontres datées du journal.
 
 V0.5.5 — Études et métier, 50 métiers et reconversions dans un parcours propre à chaque personnage. Voir SOURCES-METIERS.md.
+
+V0.5.6 — revenus annuels par métier, expérience et promotions automatiques, historique des revenus professionnels, maintien des salaires des proches qualifiés et suspension pendant la mobilisation. Revenu ludique en unités fictives ; pas de double comptage avec les revenus génériques.
