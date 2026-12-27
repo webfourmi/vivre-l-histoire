@@ -1,3 +1,4 @@
+import {priceAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
 import {careerStatus} from './carrieres.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -39,14 +40,16 @@ export function shopPeriod(y){
  if(y>=1919)return 'Le catalogue circule de main en main. Chacun a marqué une page à son goût.';
  return 'La boutique présente ses marchandises en vitrine. On s’arrête pour en détailler les prix.';
 }
-function offer(region,year,index){
+function offer(s,year,index){
+ const region=s.region;
  const [id,label,base,stat,gain,story,since=1884]=goods[index],group=Math.floor(index/4);
  const war=year>=1914&&year<=1918;
  const factor=year>=1940?170:year>=1930&&year<1936?115:war?140:100;
  const freight=region==='village'&&(group===3||id==='sewing')?110:100;
  const series=id==='bike'?(year<1905?155:year>=1920?70:100):id==='radio'&&year>=1935?80:100;
- const price=Math.round(base*factor*freight*series/1000000);
- const reserve=Math.max(1,Math.ceil(price/5));
+ const legacy=Math.round(base*factor*freight*series/1000000);
+ const price=indexed(s,year)?priceAt(s,base*freight*series/10000,year):legacy;
+ const reserve=Math.max(1,Math.ceil(legacy/5));
  const missing=(year>=1941&&['boots','coat','scarf','hat','camera','radio','bike'].includes(id))||(war&&['bike','camera'].includes(id));
  return {id,label,index,category:groups[group],shop:(region==='paris'?city:rural)[group],price,reserve,stat,gain,story,since,missing};
 }
@@ -56,9 +59,9 @@ export function market(s){
  const career=s.ended?null:careerStatus(s);
  const salary=career&&!career.paused?career.pay:0;
  const prior=housing(s).plan?.cost??0;
- const stock=goods.map((_,i)=>offer(s.region,year,i)).filter(x=>year>=x.since).map(x=>{
+ const stock=goods.map((_,i)=>offer(s,year,i)).filter(x=>year>=x.since).map(x=>{
   const owned=s.objects.find(o=>o.purchase?.id===x.id);
-  const previous=year>x.since?offer(s.region,year-1,x.index):null;
+  const previous=year>x.since&&year!==s.economyFrom?offer(s,year-1,x.index):null;
   const change=previous&&!previous.missing?x.price-previous.price:null;
   return {...x,change,owner:owned?get(s,owned.ownerId).name:null,weeks:salary?x.price*52/salary:null};
  });
@@ -79,7 +82,7 @@ export function planOrder(s,year,actorId,id,mode){
 export function settleOrder(s,echoes){
  if(!s.order)return;
  const {actorId,id,mode}=s.order,actor=get(s,actorId);
- const item=offer(s.region,s.year,goods.findIndex(x=>x[0]===id));
+ const item=offer(s,s.year,goods.findIndex(x=>x[0]===id));
  delete s.order;
  const personal=mode==='cash';
  if(personal?actor.cash<item.price:s.stats.reserve<item.reserve){
@@ -96,7 +99,7 @@ export function validateMarket(s){
  function check(e,year,actorId){
   const p=get(s,actorId),i=goods.findIndex(x=>x[0]===e?.id);
   if(!p?.stats||p.birthYear>year||p.id!=='p0'&&year-p.birthYear<6||p.deathYear!==null&&p.deathYear<year||i<0||!['cash','reserve'].includes(e.mode)||seen.has(e.id))return null;
-  const x=offer(s.region,year,i);if(year<x.since||x.missing)return null;
+  const x=offer(s,year,i);if(year<x.since||x.missing)return null;
   seen.add(e.id);return x;
  }
  for(const o of s.objects){

@@ -1,6 +1,7 @@
+import {wageAt} from './economie.mjs';
 import {incomeFactors} from './evenements-metiers.mjs';
 import {occupation} from './metiers.mjs';
-// Unités fictives de jeu (centi-unités). Aucun montant en francs historiques.
+// Barème de jeu exprimé en francs de référence de 1914.
 const rates=Object.freeze({
  menuisier:550,forge:600,couture:450,horloger:700,cordonnier:450,
  culture:450,vigne:500,berger:350,maraicher:450,laiterie:400,
@@ -20,7 +21,7 @@ export function grade(experience){
  return {name:'Débutant',percent:100,next:3};
 }
 const paused=(p,year)=>year>=1914&&year<=1918&&p.war!==null;
-const amount=(s,id,work,experience,year=s.year)=>{const f=incomeFactors(s,id,work,year);return Math.round(basePay(work.jobId)*grade(experience).percent*f.business*f.event/1000000)};
+const amount=(s,id,work,experience,year=s.year)=>{const f=incomeFactors(s,id,work,year);return wageAt(s,Math.round(basePay(work.jobId)*grade(experience).percent*f.business*f.event/1000000),year)};
 export function careerStatus(s,id=s.actorId){
  const p=s.family.find(p=>p.id===id),work=occupation(s,id).work;
  if(!p||!work)return null;

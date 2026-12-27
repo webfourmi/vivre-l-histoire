@@ -1,3 +1,4 @@
+import {priceAt,wageAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
 import {foodBudget,foodResidents} from './alimentation.mjs';
 import {housing} from './logement.mjs';
@@ -11,6 +12,7 @@ const member=(s,id)=>s.family.find(p=>p.id===id);
 const living=p=>p&&p.deathYear===null;
 const busy=(s,p)=>s.year>=1914&&s.year<=1918&&p.war!==null;
 const cap=n=>Math.max(0,Math.min(100,n));
+const earnings=(s,n)=>indexed(s)?wageAt(s,n):Math.round(n*period(s.year)/100);
 const period=y=>y>=1940?80:y>=1930&&y<1936?85:y>=1914&&y<=1918?90:100;
 const option=(id,label,pay=0,time=0,fatigue=0)=>({id,label,pay,time,fatigue});
 export function extraJobs(s,p){
@@ -24,7 +26,7 @@ export function extraJobs(s,p){
  if(p.stats.habilete>=12)list.push(option('couture','Retouches à domicile',110,12,5));
  if(rural&&s.year<1940)list.push(option('jardin','Vente du potager',85,9,4));
  if(s.year>=1914)list.push(option('reparation','Raccommodage de linge',75,8,4));
- return list.map(o=>({...o,pay:Math.round(o.pay*period(s.year)/100),blocked:p.stats.energie<o.fatigue+10}));
+ return list.map(o=>({...o,pay:earnings(s,o.pay),blocked:p.stats.energie<o.fatigue+10}));
 }
 export const selected=(s,kind,id)=>s.home?.plans.find(e=>e.kind===kind&&e.id===id)?.value;
 export const rates={off:0,half:50,most:75,all:100,flex:50};
@@ -39,7 +41,7 @@ export function partnerOptions(s,p){
  if(!living(p)||!living(q)||q.role!=='Conjoint'||q.partnerId!==p.id||q.unionEnd)return [];
  const rural=s.region==='village';
  return [option('home','Se consacrer au foyer'),option('part',rural?'Marché à temps partiel':'Boutique à temps partiel',180),option('trade',rural?'Exploitation agricole':'Commerce de quartier',415),option('craft','Atelier de confection',390)]
- .map((o,i)=>({...o,pay:Math.round(o.pay*period(s.year)/100),relief:[16,8,0,0][i],note:['Jusqu’à 16 % de temps libéré','Jusqu’à 8 % de temps libéré','Temps plein','Temps plein'][i]}));
+ .map((o,i)=>({...o,pay:earnings(s,o.pay),relief:[16,8,0,0][i],note:['Jusqu’à 16 % de temps libéré','Jusqu’à 8 % de temps libéré','Temps plein','Temps plein'][i]}));
 }
 function partnerWork(s,p){
  const q=member(s,p.partnerId);
@@ -53,7 +55,7 @@ export function adultOptions(s,c,p,kind){
  const a=parent(s,c),older=living(a)&&s.year-a.birthYear>=55;
  if(kind==='support')return older?[{...option('gift','Aider '+a.name+' · 100 F cette année'),blocked:c.cash<100}]:[];
  const list=[option('stay','Vivre au foyer familial'),option('leave','Prendre son indépendance')];
- if(older)list.push(option('host','Héberger '+a.name+' · logement commun réduit de 30 F'));
+ if(older)list.push(option('host','Héberger '+a.name+' · logement commun réduit de '+formatMoney(priceAt(s,30))));
  return list;
 }
 function settleAdults(s,lines,echoes){
@@ -92,7 +94,7 @@ function expenses(s){
  const house=housing(s);
  const school=people.filter(p=>s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)).length;
  const unexpected=seededRandom(sideSeed(s)+'|foyer|'+s.year)()<.18?90:0;
- return {logement:(s.region==='paris'?120:70)+house.bill-(people.some(p=>p.residence==='host')?30:0),alimentation:foodBudget(s,people.length,house.food).total,école:school*25,imprévu:unexpected};
+ return {logement:priceAt(s,(s.region==='paris'?120:70)+house.bill)-(people.some(p=>p.residence==='host')?priceAt(s,30):0),alimentation:foodBudget(s,people.length,house.food).total,école:priceAt(s,school*25),imprévu:priceAt(s,unexpected)};
 }
 const previous=s=>s.home?.years.findLast(b=>b.budget)?.budget?.balance??0;
 export function forecast(s){
@@ -158,7 +160,7 @@ export function childOptions(s,c,p){
  if(age<0)return [];
  const items=[];
  function add(id,label,pay,time,cost,delta){
-  const o=option(id,label,Math.round(pay*period(s.year)/100),time);
+  const o=option(id,label,earnings(s,pay),time);
   const match=childProfile(s,c).wish===id;
   items.push({...o,cost,delta,note:[cost?(cost>0?'Réserves −'+cost:'Réserves +'+(-cost)):'',match?'Souhait de l’enfant':'',...Object.entries(delta).map(([k,v])=>({savoir:'Instruction',sante:'Santé',liens:'Liens',energie:'Énergie',bienetre:'Bien-être',habilete:'Savoir-faire'}[k])+' '+(v>0?'+':'')+v)].filter(Boolean).join(' · ')});
  }

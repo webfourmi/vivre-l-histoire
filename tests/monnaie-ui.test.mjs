@@ -28,6 +28,9 @@ test('porte-monnaie ouvert à la découverte puis replié',async()=>{
  const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
  const get=cl=>root.walk().find(n=>n.className===cl);
  button('Reprendre ma vie').click();
+ assert.ok(get('fold economy-panel'));
+ button('Activer les indices pour cette famille').click();
+ assert.equal(saved().economyFrom,1898);assert.ok(E.validate(saved()));
  assert.equal(get('fold money-panel').open,true);
  assert.ok(get('money-pair').walk().some(n=>n.textContent.includes('Semeuse')));
  assert.ok(!get('fold money-album').walk().some(n=>n.textContent.includes('Merson')));

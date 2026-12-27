@@ -1,3 +1,4 @@
+import {priceAt,indexed} from './economie.mjs';
 import {careCommitment} from './hygiene.mjs';
 import {lastYear} from './calendrier.mjs';
 import {housing} from './logement.mjs';
@@ -31,10 +32,10 @@ export function foodResidents(s){
 }
 export function foodBudget(s,count,houseFood){
  const children=foodResidents(s).filter(p=>s.year-p.birthYear<14).length;
- const childSaving=Math.min(count,children)*20;
- const base=count*(s.year>=1940?85:65)-childSaving;
- const gardenSaving=Math.min(base,Math.max(0,-houseFood));
- const pantry=s.food?.history.some(e=>e.id==='preserve'&&e.year===s.year-1)?Math.min(10,base-gardenSaving):0;
+ const childSaving=priceAt(s,Math.min(count,children)*20);
+ const base=priceAt(s,count*(!indexed(s)&&s.year>=1940?85:65))-childSaving;
+ const gardenSaving=Math.min(base,Math.max(0,priceAt(s,-houseFood)));
+ const pantry=s.food?.history.some(e=>e.id==='preserve'&&e.year===s.year-1)?Math.min(priceAt(s,10),base-gardenSaving):0;
  return {base,childSaving,gardenSaving,pantrySaving:pantry,total:base-gardenSaving-pantry};
 }
 const menus=[

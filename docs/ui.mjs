@@ -1,3 +1,4 @@
+import {activateEconomy,indices,indexed,priceAt,wageAt,economySources} from './economie.mjs';
 import {currency,moneyText} from './monnaie.mjs';
 import {wardrobe,planClothes} from './vetements.mjs';
 import {annualPlan} from './annual-plan.mjs';
@@ -149,10 +150,10 @@ function reroll(){const x=generateIdentity(sex.value,1884,region.value);first.va
 reroll();
 form.append(btn('Générer une autre identité d’époque',reroll,'secondary'));
 sex.addEventListener('change',reroll);region.addEventListener('change',()=>{reroll();updatePreview();});
-para(form,'Naissance en 1884. Les noms proposés sont des évocations, modifiables librement (40 caractères au total, nom de famille de 24 maximum). Dans l’enfance, certains choix passent par ta famille.','muted');
+para(form,'Naissance en 1884. Les prix et salaires suivent des indices historiques reconstitués. Les noms proposés sont des évocations, modifiables librement (40 caractères au total, nom de famille de 24 maximum). Dans l’enfance, certains choix passent par ta famille.','muted');
 let start=el('button','','Commencer');start.type='submit';form.append(start);
 let error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
-form.addEventListener('submit',e=>{e.preventDefault();try{let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=create(identity.name,sex.value,region.value,wealth.value,identity);notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
+form.addEventListener('submit',e=>{e.preventDefault();try{let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity));notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
 let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · '+lastYear(r):r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
 addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
 a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Quatre chapitres, de 1884 à 1945. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
@@ -302,6 +303,40 @@ function draftFor(r){
  if(d&&d.runId===r.id&&d.actorId===r.actorId&&d.year===r.year&&c&&c.label===d.label&&available(r,c)&&!(c.familyAction==='partner'&&(activePerson(r).partnerId||r.love?.some(x=>x.actorId===r.actorId))))return d;
  pendingDecision=null;return null;
 }
+function economyPanel(r){
+ const year=Math.min(r.year,lastYear(r)),now=indices(year,r.region),prev=indices(year-1,r.region);
+ const active=indexed(r,year),panel=fold('Coût de la vie · '+year+(active?'':' · ancienne partie'),false,'economy-panel');
+ const pct=n=>(n>0?'+':'')+n.toLocaleString('fr-FR',{maximumFractionDigits:1})+' %';
+ const grid=el('div','annual-metrics');
+ for(const [name,key] of [['Prix','price'],['Salaires','wage'],['Pouvoir d’achat','power']]){
+  const item=el('div','annual-metric');
+  put(item,el('span','',name),el('strong','',Math.round(now[key]).toLocaleString('fr-FR')));
+  if(year>1884)item.append(el('span','',pct((now[key]/prev[key]-1)*100)));
+  grid.append(item);
+ }
+ panel.append(grid);
+ para(panel,'Indices reconstitués, base 100 en 1914. Les variations comparent avec l’année précédente. Le pouvoir d’achat compare le salaire de référence au niveau des prix.','muted');
+ const from=Math.max(1884,year-5),then=indices(from,r.region);
+ if(year>1884)para(panel,'Un panier de 100 F en '+from+' coûte environ '+formatMoney(Math.round(100*now.price/then.price))+' en '+year+'.');
+ if(active){
+  const cash=activePerson(r).cash;
+  if(cash)para(panel,'Tes '+formatMoney(cash)+' d’épargne représentent environ '+formatMoney(Math.round(cash*100/now.price))+' aux prix de 1914.');
+  para(panel,'Les prix et revenus suivent les indices depuis '+r.economyFrom+'. Les dettes, économies et points de réserves ne sont pas réévalués automatiquement.','muted');
+ }else if(!r.ended){
+  para(panel,'Cette partie conserve ses tarifs. L’activation est définitive pour cette famille et recalcule dès cette année les prix, revenus et projets en francs. Les soldes et les années passées restent inchangés.');
+  panel.append(btn('Activer les indices pour cette famille',()=>{
+   if(current()!==r)return;
+   const next=activateEconomy(r);
+   if(save(runs.map(x=>x.id===r.id?next:x),r.id)){pendingDecision=null;notice='Indices activés pour '+year+'. Vérifie tes projets avant de confirmer.'}
+   render();
+  }));
+ }else para(panel,'Cette partie a conservé les tarifs de départ.','muted');
+ const notes=fold('D’où viennent ces chiffres ?');
+ para(notes,'Les relevés historiques portent sur des paniers et métiers différents. Les années manquantes sont estimées. Les montants individuels du jeu restent simulés.');
+ if(year>=1939)para(notes,'Depuis 1939, les indices utilisent les relevés d’octobre à Paris ou en province. La province sert de repère pour le village. Les prix officiels ne reflètent pas toutes les pénuries.');
+ for(const [title,url] of economySources){const line=el('p');link(line,url,title);notes.append(line)}
+ panel.append(notes);return panel;
+}
 function moneyPanel(r,expand=false){
  const year=Math.min(r.year,lastYear(r)),m=currency(year);
  const label=m.changes.length&&year!==1884?'Nouveauté dans le porte-monnaie · '+year:'Dans le porte-monnaie · '+year;
@@ -381,7 +416,7 @@ function yearGuide(r,history){
   if(r.age<6)para(box,'Tu choisis pour le foyer. Les adultes s’occupent des achats, des repas et du courrier.','muted');
   box.append(btn(orientation?'Choisir mon orientation':'Voir la décision de '+r.year,()=>jumpTo(decision),'annual-link'));
   para(box,draftFor(r)?'Choix annuel préparé, à confirmer.':'Décision annuelle à choisir.','muted');
-  box.append(annualBudget(model),planList(model),moneyPanel(r,currency(r.year).changes.length>0));
+  box.append(annualBudget(model),planList(model),economyPanel(r),moneyPanel(r,currency(r.year).changes.length>0));
 
   if(training)para(box,'Formation en cours · '+jobName(training.job,r.sex)+' · fin en '+training.finish,'training-note');
   if(list.children.length||done.length){
@@ -683,7 +718,7 @@ function foodPage(){
    const art=el('div','food-art');art.style.backgroundPosition=(o.art%3)*50+'% '+Math.floor(o.art/3)*100+'%';art.setAttribute('aria-hidden','true');card.append(art);
    title(card,o.title,'h3');para(card,o.story);
    para(card,(o.cost?o.cost+' réserves':'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'house-effect');
-   if(o.stock)para(card,'Économie sur le budget alimentaire de l’année suivante : '+formatMoney(10)+' si le budget est actif.','muted');
+   if(o.stock)para(card,'Économie sur le budget alimentaire de l’année suivante : '+formatMoney(priceAt(r,10,r.year+1))+' si le budget est actif.','muted');
    const chosen=m.plan?.id===o.id;
    const button=btn(chosen?'Préparation prévue':o.blocked?'Réserves insuffisantes':m.plan?'Remplacer par cette préparation':'Prévoir cette préparation',()=>change(o.id),'secondary');
    button.disabled=chosen||o.blocked;button.setAttribute('aria-pressed',String(chosen));button.setAttribute('aria-label',button.textContent+' · '+o.title);card.append(button);grid.append(card);
@@ -757,7 +792,7 @@ function shops(){
  if(m.prior)para(summary,'Projet de logement prioritaire · '+m.prior+' points. Il reste '+m.available+' points pour les achats.','muted');
  if(m.salary)para(summary,'Métier principal · '+formatMoney(m.salary)+' par an. Les semaines indiquées comparent le prix à ce revenu avant dépenses.','muted');
  else if(!r.ended)para(summary,'Sans salaire principal cette année, tu peux comparer les prix à ton épargne et aux réserves.','muted');
- p.append(summary,moneyPanel(r));
+ p.append(summary,economyPanel(r),moneyPanel(r));
  const order=el('div','shop-order');order.setAttribute('aria-live','polite');p.append(order);
  const grid=el('div','shop-grid');
  function change(id,mode){
@@ -882,7 +917,7 @@ function dwelling(){
    const tile=el('article','house-project'),chosen=o.id===h.plan?.id;
    title(tile,o.label,'h4');para(tile,o.story);
    para(tile,'−'+o.cost+' réserves · '+labels[o.stat]+' +'+o.gain,'house-effect');
-   if(o.bill||o.food)para(tile,'Budget actif dès l’année suivante · '+(o.food?'alimentation':'logement')+' '+((o.bill??o.food)>0?'+':'')+formatMoney(o.bill??o.food)+'/an','muted');
+   if(o.bill||o.food)para(tile,'Budget actif dès l’année suivante · '+(o.food?'alimentation':'logement')+' '+((o.bill??o.food)>0?'+':'')+formatMoney(priceAt(r,o.bill??o.food,year+1))+'/an','muted');
    if(o.id==='own')para(tile,'Bien familial sans revente ni partage successoral. L’achat met fin aux possibilités de déménagement.','muted');
    if(o.id==='move')para(tile,'Le nouveau logement reste dans le même secteur, avec un équipement équivalent.','muted');
    const blocked=o.locked||r.stats.reserve<o.cost;
@@ -907,7 +942,7 @@ function dwelling(){
 }
 function household(){
  const r=current();if(!r)return go('home');
- const f=activePerson(r),p=section('Mon foyer');
+ const f=activePerson(r),p=section('Mon foyer');p.append(economyPanel(r));
  p.append(btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Les commerces',()=>go('shops'),'path-link'));
  para(p,Math.min(r.year,lastYear(r))+' · '+f.name,'kicker');
  function plan(kind,id,value){
@@ -1329,7 +1364,7 @@ function professions(){
    total++;const label=jobName(j,f.sex),d=el('details','job-card'),summary=el('summary');
    put(summary,el('strong','',label),el('span',ok?'job-ok':'muted',(ok?'Accessible':errors[0])+' · '+yearsText(j.years)));d.append(summary);
    para(d,j.description);para(d,j.sector+' · '+j.course+' · '+j.years+' ans');
-   para(d,'Revenu de départ : '+formatMoney(basePay(j.id))+' / an');
+   para(d,'Revenu de départ : '+formatMoney(wageAt(r,basePay(j.id),year))+' / an');
    const checks=el('ul','job-checks');
    function requirement(label,enough){
     checks.append(el('li',enough?'met':'missing',(enough?'Acquis · ':'À atteindre · ')+label));
@@ -1642,7 +1677,7 @@ function estate(){
  const r=current();if(!r){go('home');return}const actor=activePerson(r),p=section('Patrimoine de '+actor.name),b=estateSummary(r,actor.id);
  para(p,'À partir de 1919, les décisions peuvent faire évoluer l’épargne, les biens et les dettes personnelles. Les montants sont simulés. Une ancienne unité de jeu s’affiche comme 100 F. Les réserves du foyer restent un indice séparé.','muted');
  const grid=el('div','estate-grid');for(const [label,value]of [['Épargne',b.cash],['Biens détenus',b.assetValue],['Dettes',b.debt],['Actif net',b.net]]){const d=el('div','estate-stat');put(d,el('span','muted',label),el('strong','',formatMoney(value)));grid.append(d)}p.append(grid);
- p.append(moneyPanel(r,true));
+ p.append(economyPanel(r),moneyPanel(r,true));
  p.append(btn(r.ended?'Carnet des achats':'Les commerces',()=>go('shops'),'path-link'));
  if(r.year<1919)para(p,'Les investissements patrimoniaux s’ouvrent en 1919. Les achats courants sont déjà disponibles dans les commerces.','muted');
  const a=section('Biens de la lignée');if(!r.assets.length)para(a,'Aucun bien économique enregistré. Les souvenirs du carnet restent disponibles dans Famille.');

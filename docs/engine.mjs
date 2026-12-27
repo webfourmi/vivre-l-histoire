@@ -1,3 +1,4 @@
+import {priceAt,wageAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
 import {settleClothes,validateClothes} from './vetements.mjs';
 import {settleInfo,validateInfo} from './information.mjs';
@@ -78,7 +79,12 @@ export function continue1940(s){
  const n=structuredClone(s);n.chapter1940=true;n.ended=false;return n;
 }
 export function currentEvent(s){
- const event=storyEvent(s);
+ const base=storyEvent(s);
+ const event=base&&indexed(s)?{...base,choices:base.choices.map(c=>{
+  if(!c.estate)return c;
+  const a=c.estate;
+  return {...c,estate:{...a,amount:a.kind==='earn'?wageAt(s,a.amount):priceAt(s,a.amount)}};
+ })}:base;
  if(!event||s.year>=lastYear(s)||!canHaveChild(s,activePerson(s))||event.choices.some(c=>c.familyAction==='child'))return event;
  return {...event,choices:[...event.choices,{label:'Agrandir la famille',reply:'Le foyer se prépare à accueillir un enfant l’année prochaine.',familyAction:'expand',requires:'fertile',delta:{reserve:-6,liens:6,bienetre:4}}]};
 }
@@ -121,7 +127,7 @@ export function available(state,choice){
  if(r==='single'&&(p.partnerId!==null||state.age<21))return false;
  if(r==='fertile'&&!canHaveChild(state,p))return false;
  if(r==='cash'&&p.cash<(choice.estate?.amount??0))return false;
- if(r==='credit'&&(state.age<21||p.debt>2000))return false;
+ if(r==='credit'&&(state.age<21||p.debt>priceAt(state,2000)))return false;
  if(r==='debt'&&(p.cash===0||p.debt===0))return false;
  if(r==='livingPartner'&&(!living(partnerOf(state,p))||partnerOf(state,p).joinedYear===state.year))return false;
  if(r==='successor'&&!successors(state,p).length)return false;
@@ -353,6 +359,7 @@ export function transferObject(s,objectId,toId){
 }
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
+ if(s&&Object.hasOwn(s,'economyFrom')&&(!Number.isInteger(s.economyFrom)||s.economyFrom<1884||s.economyFrom>Math.min(s.year,1945)))return false;
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
  if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;
  if(!Number.isInteger(s.year)||s.year<START||s.year>lastYear(s)+1||s.ended!==(s.year===lastYear(s)+1)||!s.stats||!keys.every(k=>bounded(s.stats[k]))||!tracks.includes(s.track))return false;
