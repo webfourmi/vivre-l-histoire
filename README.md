@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.8.0, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.8.1, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -146,3 +146,7 @@ Après sélection, le jeu simule la décision sur une copie de la partie. Les r�
 Dans Mon foyer → Budget familial, le mode ajustable est facultatif. Après le versement de 50 %, il couvre si possible les charges et le déficit avec le reliquat des revenus adultes de cette année, en respectant les parts individuelles explicites. Les taux fixes restent disponibles. La charge alimentaire annuelle est réduite de 0,20 u par enfant de moins de 14 ans, convention de jeu. Le mode ajustable nécessite la V0.8.0 pour relire une partie enregistrée avec cette option.
 
 Recette : node scripts/audit-v080.mjs contrôle les projections après décision. Pour reproduire le rapport initial, utiliser le script du commit f800806. node scripts/economie-v080.mjs compare quatre métiers avec deux enfants quittant le foyer à 18 ans, sur huit profils et 41 ans de caisse par profil. Les chiffres mesurent les règles de simulation.
+
+### V0.8.1 — La garde-robe familiale
+
+Ma vie → Maison et budget → La garde-robe familiale. Choisir la personne, préparer ou remplacer une action, vérifier la dépense puis confirmer l’année. Les achats existants sont repris et les vêtements confectionnés restent traçables. [Repères et règles](SOURCES-VETEMENTS.md).

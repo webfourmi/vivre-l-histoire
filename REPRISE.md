@@ -294,3 +294,9 @@ Audit intégré par PR 27. Complexité haute, Astra moyen pour prévisions et si
 ## Fusion V0.8.0
 
 PR nº 28 publiée avec succès. Voir TESTS-FUSION-V080.txt. Reprise sur le contrôle mobile de la caisse ajustable et des projets reportés.
+
+## V0.8.1 — La garde-robe familiale
+
+Complexité moyenne, Sol moyen pour les textes et Astra moyen pour la gestion des pièces, la sauvegarde et les tests. Module vetements.mjs, champ facultatif clothes, paiement après loisirs, illustrations du catalogue réutilisées. Sources et règles dans SOURCES-VETEMENTS.md. 224 tests réussis, dont six dédiés aux vêtements, audit des 56 parcours de référence réussi. Cache v081. Rendu Android réel non vérifié.
+
+Reprise : contrôler la PR v0.8.1-vetements et, si possible, la sélection d’un enfant, les reprises et la transmission sur mobile. Après accord, fusion et contrôle Pages. L’usure concerne les pièces de la garde-robe, pas les achats du patrimoine. Les coupons sont évoqués sans compteur.
