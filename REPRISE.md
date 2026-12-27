@@ -193,3 +193,7 @@ PR nº 17 fusionnée et publication Pages réussie. Voir TESTS-FUSION-V068.txt. 
 
 Complexité moyenne, Sol moyen. La scène et les repères précèdent la grille des domaines et la décision ; les raccourcis renvoient à des écrans opérationnels. 159 tests réussis, dont la navigation immersive en 1936 et l’avancement unique en 1937. Pas de modification des règles ou du stockage. Cache v070. La recette mobile réelle reste à vérifier (Chromium absent dans l’environnement).
 Point de reprise : vérifier la PR V0.7.0, fusionner après validation et contrôler Pages. Puis, pour la V0.7.1, concevoir un logement persistant avec confort progressif, contraintes liées à la période, au milieu et à la région ; documenter ses règles avant développement et tester les anciennes sauvegardes.
+
+## Fusion V0.7.0
+
+PR nº 18 fusionnée et publication Pages réussie. Voir TESTS-FUSION-V070.txt. Reprise sur v0.7.1-logement, avec contrôle du budget, des sauvegardes et du cache.
