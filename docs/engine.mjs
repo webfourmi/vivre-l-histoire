@@ -1,3 +1,4 @@
+import {settleOrder,validateMarket} from './commerces.mjs';
 import {settleHousing,validateHousing} from './logement.mjs';
 import {settleHome,validateHome} from './foyer.mjs';
 import {validateLove} from './sentiments.mjs';
@@ -268,7 +269,7 @@ export function choose(state,year,index,childGivenName){
    if(story.waiting)echoes.push(story.a.name+' et '+story.b.name+' vivent encore séparément à la fin du chapitre.');
   }
  }
- settleHome(n,echoes);settleHousing(n,echoes);sync(n);
+ settleHome(n,echoes);settleHousing(n,echoes);settleOrder(n,echoes);sync(n);
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
@@ -405,7 +406,7 @@ function validateV3(s){
  }
  if(!validateLove(s)||!validateRelations(s))return false;
  if(!Array.isArray(s.pending)||s.pending.length>62||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=lastYear(s)&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
- if(!Array.isArray(s.objects)||s.objects.length>63||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
+ if(!Array.isArray(s.objects)||s.objects.length>79||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){
   if(!o||!str(o.id,80)||!Number.isInteger(o.year)||o.year<START||o.year>=s.year||!str(o.label)||!ids.has(o.originId)||!ids.has(o.ownerId)||!Array.isArray(o.transfers)||o.transfers.length>10)return false;
   let owner=o.originId,year=o.year;
@@ -443,7 +444,7 @@ function validateV3(s){
  const archive=s.objects.find(o=>o.id==='courrier-1945'),story=mailState(s);
  if(Boolean(archive)!==Boolean(s.ended&&s.chapter1940&&story.sent.length))return false;
  if(archive&&(archive.year!==1945||archive.originId!==story.a.id||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
- return validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
+ return validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}

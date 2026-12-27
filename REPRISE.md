@@ -207,3 +207,9 @@ Complexité haute, Astra moyen recommandé pour la persistance et le budget. Sol
 ## Fusion V0.7.1
 
 PR nº 19 fusionnée, publication Pages réussie. Voir TESTS-FUSION-V071.txt. Étape suivante autorisée, la V0.7.2 sur les achats et le pouvoir d’achat.
+
+## V0.7.2 — Les commerces et le pouvoir d’achat
+
+Complexité haute, Astra moyen recommandé pour les opérations de fin d’année et les imports. Sol faible pour le contrôle visuel. Le champ facultatif order conserve la commande en cours. Les achats terminés se trouvent dans objects avec la propriété purchase. Le moteur appelle settleOrder après settleHousing, avant les successions. L’image docs/cartes/mercerie.webp présente 16 vignettes dans l’ordre du module commerces.mjs. Test complet dans TESTS-V072.txt, 175 réussites, dont commande, budget, transmission, anciennes parties et cache.
+
+Prochaine reprise sur v0.7.2-commerces. Contrôler si possible l’affichage Android des filtres, des vignettes et du carnet. Préparer une commande, fermer et reprendre, modifier le règlement, valider une année puis vérifier l’objet dans Famille. Après validation, fusionner et vérifier le déploiement Pages du cache v072. La V0.7.3 sur l’alimentation et les repas reste à valider séparément.

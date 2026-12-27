@@ -1,3 +1,4 @@
+import {market,planOrder,shopPeriod,shopSources} from './commerces.mjs';
 import {housing,planHousing,sourcesMaison} from './logement.mjs';
 import {partnerOptions,adultOptions,residence,childProfile,childOptions,shares,forecast,budgetMode,budgetOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
 import {loveState,loveChoice,loveLabels,prospects} from './sentiments.mjs';
@@ -106,7 +107,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -252,6 +253,8 @@ function dailyLinks(r,history){
   grid.append(cell);
  }
  const h=housing(r);
+ const purchase=r.order?market(r).order:null;
+ tile('Les commerces',purchase?'Commande · '+purchase.label:'Catalogue et pouvoir d’achat',()=>go('shops'));
  tile('Mon logement',h.plan?'Projet · '+h.plan.label:h.name,()=>go('dwelling'));
  tile('Mon foyer · enfants, temps et budget',planned?planned+' choix du foyer préparé'+(planned>1?'s':''):'Vie du foyer, revenus et temps disponible',()=>go('household'));
  tile('Mon parcours scolaire et professionnel',jobSummary(r,activePerson(r)),()=>go('jobs'));
@@ -318,6 +321,112 @@ function infoControls(page){
  }
  put(controls,btn('Replier les infos',()=>change(false),'secondary'),btn('Déplier les infos',()=>change(true),'secondary'));
  return controls;
+}
+function orderText(o){
+ return o.payer+' · '+o.label+' · '+(o.mode==='cash'?formatMoney(o.price)+' sur l’épargne':o.reserve+' points de réserves');
+}
+function merchandise(x){
+ const img=el('div','shop-art');
+ img.setAttribute('aria-hidden','true');
+ const col=x.index%4,row=Math.floor(x.index/4);
+ img.style.backgroundPosition=(x.index===13?36.4:col*100/3)+'% '+row*100/3+'%';
+ if(x.index===12)img.style.backgroundSize='371% 371%';
+ if(x.index===13)img.style.backgroundSize='420% 400%';
+ return img;
+}
+function shops(){
+ const r=current();if(!r)return go('home');
+ const m=market(r),p=section(r.ended?'Carnet des achats':'Les commerces'),summary=el('div','shop-summary');
+ const rural=r.region==='village';
+ put(summary,el('div','kicker',(rural?'Au bourg':'Paris')+' · '+m.year),el('h3','',r.name));
+ para(summary,rural?'À la sortie du marché, on consulte aussi le catalogue de vente par correspondance.':'Dans la rue commerçante, les vitrines des grands magasins côtoient les petites boutiques.');
+ if(!r.ended)para(summary,shopPeriod(m.year));
+ para(summary,'Épargne personnelle · '+formatMoney(m.cash)+'   /   Réserves du foyer · '+r.stats.reserve+'/100');
+ if(m.prior)para(summary,'Projet de logement prioritaire · '+m.prior+' points. Il reste '+m.available+' points pour les achats.','muted');
+ if(m.salary)para(summary,'Métier principal · '+formatMoney(m.salary)+' par an. Les semaines indiquées comparent le prix à ce revenu avant dépenses.','muted');
+ else if(!r.ended)para(summary,'Sans salaire principal cette année, tu peux comparer les prix à ton épargne et aux réserves.','muted');
+ p.append(summary);
+ const order=el('div','shop-order');order.setAttribute('aria-live','polite');p.append(order);
+ const grid=el('div','shop-grid');
+ function change(id,mode){
+  if(current()!==r)return;
+  try{
+   const n=planOrder(r,r.year,r.actorId,id,mode);
+   notice='';
+   if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;
+  }catch(err){notice=err.message}
+  render();
+  const status=main.querySelector?.('.shop-order');if(status)jumpTo(status);
+ }
+ if(m.order){
+  order.append(el('strong','','Commande prévue · '+orderText(m.order)));
+  para(order,'Le règlement aura lieu après les autres dépenses. Si les fonds ne suffisent plus, la commande sera annulée sans débit.');
+  order.append(btn('Annuler la commande',()=>change(null),'secondary'));
+ }else if(!r.ended)para(order,'Un achat facultatif par an pour la famille. Choisis l’épargne ou les réserves. Tu peux modifier la commande avant de confirmer l’année.');
+ order.append(btn('Retour à ma vie',()=>go('game')));
+ const receipts=r.objects.filter(o=>o.purchase);
+ if(receipts.length){
+  const log=fold('Carnet des achats · '+receipts.length,r.ended);
+  for(const o of receipts.slice().reverse()){
+   const x=m.stock.find(t=>t.id===o.purchase.id),row=el('div','shop-receipt'),info=el('div');
+   const paid=o.purchase.mode==='cash'?formatMoney(o.purchase.cost):o.purchase.cost+' points de réserves';
+   info.append(el('strong','',o.year+' · '+o.label+' · '+paid));
+   para(info,'Achat de '+r.family.find(t=>t.id===o.originId).name+' · Conservé par '+x.owner,'muted');
+   put(row,merchandise(x),info);log.append(row);
+  }
+  log.append(btn('Voir les souvenirs et les transmettre',()=>go('family'),'secondary'));p.append(log);
+ }
+ if(!r.ended){
+  const filters=el('div','shop-filter');
+  const stores=[...new Set(m.stock.map(x=>x.shop))];
+  const store=field(filters,'Commerce',select([['all','Tous les commerces'],...stores.map(t=>[t,t])]));
+  const funds=field(filters,'Afficher',select([['all','Tout le catalogue'],['either','À ma portée'],['cash','Avec mon épargne'],['reserve','Avec les réserves']]));
+  const count=el('p','muted');count.setAttribute('aria-live','polite');
+  put(p,filters,count,grid);
+  function display(){
+   grid.replaceChildren();
+   const filtered=m.stock.filter(x=>(store.value==='all'||store.value===x.shop)&&
+    (funds.value==='all'||(!x.missing&&!x.owner&&((funds.value!=='cash'&&m.available>=x.reserve)||(funds.value!=='reserve'&&m.cash>=x.price)))));
+   count.textContent=filtered.length?filtered.length+' article'+(filtered.length===1?'':'s')+' · prix en unités de jeu':'Aucun article pour ces critères.';
+   for(const x of filtered){
+    const card=el('article','shop-item');
+    put(card,el('div','shop-place',x.shop),merchandise(x),el('h3','',x.label));
+    if(x.owner){para(card,'Dans la famille · '+x.owner,'house-effect');grid.append(card);continue}
+    if(x.missing){para(card,'En rupture cette année','shop-missing');grid.append(card);continue}
+    card.append(el('strong','shop-price',formatMoney(x.price)));
+    if(x.change)para(card,(x.change>0?'+':'')+formatMoney(x.change)+' depuis '+(m.year-1),'muted');
+    if(x.weeks!==null)para(card,x.weeks<1?'Moins d’une semaine de salaire':(Math.round(x.weeks*10)/10).toLocaleString('fr-FR')+' sem. de salaire','muted');
+    const info=fold('Au quotidien');para(info,x.story);
+    if(x.id==='bike'&&m.year>=1909){
+     para(info,'En 1909, une publicité propose un modèle de course à 125 francs.');
+     link(info,shopSources[2][1],'Voir l’annonce');
+    }
+    card.append(info);
+    para(card,labels[x.stat]+' +'+x.gain,'house-effect');
+    const buttons=el('div','shop-pay');
+    for(const mode of ['cash','reserve']){
+     const cash=mode==='cash',cost=cash?x.price:x.reserve,balance=(cash?m.cash:m.available)-cost;
+     const fmt=n=>cash?formatMoney(n):n+' pts';
+     const selected=m.order?.id===x.id&&m.order.mode===mode&&r.actorId===m.order.actorId;
+     const label=(cash?'Épargne':'Réserves')+' · '+fmt(cost);
+     const b=btn(selected?'Prévu · '+label:label,()=>change(x.id,mode),'secondary');
+     b.disabled=selected||balance<0;b.setAttribute('aria-pressed',String(selected));
+     const note=balance<0?'Il manque '+fmt(-balance):'Reste '+fmt(balance);
+     b.append(el('small','',note));
+     b.setAttribute('aria-label',(selected?'Prévu':m.order?'Remplacer par':'Prévoir')+' · '+x.label+' · '+label+' · '+note);
+     buttons.append(b);
+    }
+    card.append(buttons);grid.append(card);
+   }
+  }
+  store.addEventListener('change',display);funds.addEventListener('change',display);display();
+ }
+ const notes=fold('Prix d’époque et sources');
+ para(notes,'Une annonce de 1909 propose une bicyclette de course à cadre court à 125 francs. Ce prix concerne un modèle précis. Il ne sert pas de taux de conversion.');
+ para(notes,'Les catalogues illustrés permettaient aussi de commander à distance. Dans ce village fictif, certaines marchandises coûtent davantage à cause du transport. Les pénuries touchent notamment les chaussures et les vêtements sous l’Occupation.');
+ para(notes,'Les prix, les stocks et les dates d’arrivée en boutique sont simulés. Le reste affiché part du solde actuel, après le projet de logement pour les réserves. Les salaires à venir et les autres dépenses annuelles peuvent modifier ce solde. Un exemplaire par famille et par article.');
+ for(const [name,url] of shopSources){const row=el('p');link(row,url,name);notes.append(row)}
+ p.append(notes);
 }
 function dwelling(){
  const r=current();if(!r)return go('home');
@@ -387,7 +496,7 @@ function dwelling(){
 function household(){
  const r=current();if(!r)return go('home');
  const f=activePerson(r),p=section('Mon foyer');
- p.append(btn('Mon logement',()=>go('dwelling'),'path-link'));
+ p.append(btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Les commerces',()=>go('shops'),'path-link'));
  para(p,Math.min(r.year,lastYear(r))+' · '+f.name,'kicker');
  function plan(kind,id,value){
   try{
@@ -534,7 +643,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
 const activity=el('div','row compact');
-if(r.ended)profile.append(btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
+if(r.ended)profile.append(btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('family'),'secondary'));profile.append(activity);
@@ -593,6 +702,11 @@ e.choices.forEach((c,i)=>{
 if(selected){
  const summary=el('div','year-confirm');
  put(summary,el('strong','','Ton choix · '+e.choices[selected.index].label),el('p','','La confirmation clôture '+r.year+' pour toute la famille.'));
+ if(r.order){
+  const purchase=market(r).order;
+  para(summary,'Commande · '+orderText(purchase)+' · sous réserve de fonds suffisants.');
+  summary.append(btn('Revoir la commande',()=>go('shops'),'secondary'));
+ }
  const project=housing(r).plan;
  if(project){
   para(summary,'Logement · '+project.label+' · −'+project.cost+' réserves si le solde le permet.');
@@ -1125,7 +1239,8 @@ function estate(){
  const r=current();if(!r){go('home');return}const actor=activePerson(r),p=section('Patrimoine de '+actor.name),b=estateSummary(r,actor.id);
  para(p,'À partir de 1919, les décisions peuvent faire évoluer l’épargne, les biens et les dettes personnelles. Les montants sont des unités de jeu (u), pas des francs historiques. Les réserves du foyer restent un indice séparé.','muted');
  const grid=el('div','estate-grid');for(const [label,value]of [['Épargne',b.cash],['Biens détenus',b.assetValue],['Dettes',b.debt],['Actif net',b.net]]){const d=el('div','estate-stat');put(d,el('span','muted',label),el('strong','',formatMoney(value)));grid.append(d)}p.append(grid);
- if(r.year<1919)para(p,'Les achats et décisions patrimoniales s’ouvrent en 1919. Les revenus de métier peuvent déjà alimenter ton épargne.','muted');
+ p.append(btn(r.ended?'Carnet des achats':'Les commerces',()=>go('shops'),'path-link'));
+ if(r.year<1919)para(p,'Les investissements patrimoniaux s’ouvrent en 1919. Les achats courants sont déjà disponibles dans les commerces.','muted');
  const a=section('Biens de la lignée');if(!r.assets.length)para(a,'Aucun bien économique enregistré. Les souvenirs du carnet restent disponibles dans Famille.');
  for(const asset of r.assets){let d=el('article','entry');put(d,el('h3','',asset.label),el('p','muted',asset.year+' · Valeur de jeu '+formatMoney(asset.value)));for(const [id,share] of Object.entries(asset.shares)){const f=r.family.find(p=>p.id===id);para(d,f.name+(!living(f)?' (succession en attente)':'')+' · '+(share/100).toLocaleString('fr-FR')+' % · '+formatMoney(asset.value*share/10000));}a.append(d)}
  let m=section('Comptes des membres');for(const f of r.family.filter(f=>f.birthYear!==null)){const b=estateSummary(r,f.id),d=el('article','entry');put(d,el('h3','',f.name+(!living(f)?' · décès '+f.deathYear:'')),el('p','muted','Épargne '+formatMoney(b.cash)+' · Biens '+formatMoney(b.assetValue)+' · Dettes '+formatMoney(b.debt)+' · Net '+formatMoney(b.net)));m.append(d)}

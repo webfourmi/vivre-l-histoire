@@ -1,0 +1,108 @@
+import {careerStatus} from './carrieres.mjs';
+import {lastYear} from './calendrier.mjs';
+import {housing} from './logement.mjs';
+
+export const shopSources=[
+ ['Les catalogues illustrés · Bibliothèque Forney et Gallica','https://gallica.bnf.fr/accueil/fr/html/lillustration-des-catalogues-commerciaux'],
+ ['Les étrennes et les jouets · Gallica','https://gallica.bnf.fr/accueil/fr/html/jouets-et-etrennes-des-grands-magasins'],
+ ['Une annonce de 1909 · Persée','https://education.persee.fr/doc/magen_1257-5593_1909_num_77_46_48453?pageId=T170_330'],
+ ['Des premières émissions à la radio · Gallica','https://gallica.bnf.fr/accueil/fr/html/la-telegraphie-sans-fil'],
+ ['Une demande de chaussures · Musée de la Résistance en ligne','https://museedelaresistanceenligne.org/media8283-Fiche-de-demande-pour-une-paire-de-chaussures']
+];
+// Les prix sont en centi-unités de jeu. L’ordre correspond aux vignettes du catalogue.
+const goods=[
+ ['basket','Panier en osier',8,'energie',2,'La poignée tient au creux du coude. Au retour du marché, les œufs voyagent sur un lit de feuilles.'],
+ ['iron','Fer à repasser en fonte',15,'habilete',3,'Un peu de chaleur sur la fonte, un essai sur une chute de tissu. Les plis du col se défroissent.'],
+ ['mill','Moulin à café',24,'bienetre',3,'Il faut coincer la boîte entre les genoux. Une odeur de café se répand à chaque tour de manivelle.'],
+ ['sewing','Machine à coudre',165,'habilete',8,'Une voisine apporte une blouse à reprendre. Le bruit régulier de la machine couvre les conversations.'],
+ ['boots','Bottines en cuir',36,'energie',4,'Les lacets sont raides, le cuir aussi. Les premières flaques se traversent enfin les pieds au sec.'],
+ ['scarf','Écharpe de laine',12,'bienetre',3,'On fait deux fois le tour du cou, puis on rentre les bouts sous le col pour couper le vent.'],
+ ['coat','Manteau de drap',74,'bienetre',6,'Les manches sont un peu longues. Un ourlet discret permettra de les ajuster.'],
+ ['hat','Canotier',18,'liens',3,'Le ruban est assorti à la tenue du dimanche. On essaie le chapeau devant la glace de la boutique.'],
+ ['slate','Ardoise et craie',4,'savoir',2,'Une opération, un coup de chiffon humide, puis une autre. Il reste toujours un peu de craie sur les doigts.'],
+ ['book','Livre illustré',14,'savoir',4,'À la veillée, chacun se rapproche de la table pour suivre l’histoire et regarder les gravures.'],
+ ['top','Toupie de bois',5,'habilete',2,'La ficelle se déroule d’un coup sec. La toupie danse sur une dalle et finit sa course sous un banc.'],
+ ['doll','Poupée de porcelaine',40,'liens',5,'Les chutes de tissu ressortent du panier à couture. Il manque encore deux boutons à la petite robe.'],
+ ['bike','Bicyclette',155,'energie',7,'Le chemin du marché paraît plus court. Pour la première sortie, chacun veut tenir le guidon.',1895],
+ ['watch','Montre à gousset',64,'habilete',4,'Le soir, on remonte la montre. Son tic-tac se fait entendre dès que la maison se tait.'],
+ ['camera','Appareil à soufflet',130,'liens',7,'Toute la famille prend la pose dans la lumière du matin. Il faudra patienter avant de découvrir le cliché.',1900],
+ ['radio','Poste de TSF à piles',148,'savoir',7,'Un grésillement, puis une voix lointaine. Les chaises se rapprochent du poste pour les nouvelles du soir.',1930]
+];
+const groups=['Maison','Vêtements','Enfance','Nouveautés'];
+const city=['Quincaillerie du quartier','Grand magasin','Librairie et jouets','Galerie des inventions'];
+const rural=['Marché du bourg','Marchand de tissus','Échoppe du village','Vente par correspondance'];
+export function shopPeriod(y){
+ if(y>=1940)return 'Les arrivages sont irréguliers. Certains articles manquent en rayon.';
+ if(y>=1930&&y<1936)return 'Les fins de mois sont difficiles. On compare les prix avant de se décider.';
+ if(y>=1914&&y<=1918)return 'Les livraisons se font attendre. On répare ce qui peut encore servir.';
+ if(y>=1919)return 'Le catalogue circule de main en main. Chacun a marqué une page à son goût.';
+ return 'La boutique présente ses marchandises en vitrine. On s’arrête pour en détailler les prix.';
+}
+function offer(region,year,index){
+ const [id,label,base,stat,gain,story,since=1884]=goods[index],group=Math.floor(index/4);
+ const war=year>=1914&&year<=1918;
+ const factor=year>=1940?170:year>=1930&&year<1936?115:war?140:100;
+ const freight=region==='village'&&(group===3||id==='sewing')?110:100;
+ const series=id==='bike'?(year<1905?155:year>=1920?70:100):id==='radio'&&year>=1935?80:100;
+ const price=Math.round(base*factor*freight*series/1000000);
+ const reserve=Math.max(1,Math.ceil(price/5));
+ const missing=(year>=1941&&['boots','coat','scarf','hat','camera','radio','bike'].includes(id))||(war&&['bike','camera'].includes(id));
+ return {id,label,index,category:groups[group],shop:(region==='paris'?city:rural)[group],price,reserve,stat,gain,story,since,missing};
+}
+const get=(s,id)=>s.family.find(p=>p.id===id);
+export function market(s){
+ const year=Math.min(s.year,lastYear(s)),actor=get(s,s.actorId);
+ const career=s.ended?null:careerStatus(s);
+ const salary=career&&!career.paused?career.pay:0;
+ const prior=housing(s).plan?.cost??0;
+ const stock=goods.map((_,i)=>offer(s.region,year,i)).filter(x=>year>=x.since).map(x=>{
+  const owned=s.objects.find(o=>o.purchase?.id===x.id);
+  const previous=year>x.since?offer(s.region,year-1,x.index):null;
+  const change=previous&&!previous.missing?x.price-previous.price:null;
+  return {...x,change,owner:owned?get(s,owned.ownerId).name:null,weeks:salary?x.price*52/salary:null};
+ });
+ const plan=s.order,product=plan&&stock.find(x=>x.id===plan.id);
+ return {stock,year,salary,prior,cash:actor.cash,available:Math.max(0,s.stats.reserve-prior),
+  order:product?{...product,payer:get(s,plan.actorId).name,mode:plan.mode,actorId:plan.actorId}:null};
+}
+export function planOrder(s,year,actorId,id,mode){
+ if(s.ended||s.year!==year||actorId!==s.actorId)throw Error('Cette commande a expiré.');
+ const m=market(s),x=m.stock.find(x=>x.id===id);
+ if(id===null){
+  if(!s.order)throw Error('Aucune commande prévue.');
+ }else if(!x||x.owner||x.missing||!(mode==='cash'?m.cash>=x.price:mode==='reserve'&&m.available>=x.reserve))throw Error('Cet achat est indisponible.');
+ const n=structuredClone(s);
+ if(id===null)delete n.order;else n.order={year,actorId,id,mode};
+ return n;
+}
+export function settleOrder(s,echoes){
+ if(!s.order)return;
+ const {actorId,id,mode}=s.order,actor=get(s,actorId);
+ const item=offer(s.region,s.year,goods.findIndex(x=>x[0]===id));
+ delete s.order;
+ const personal=mode==='cash';
+ if(personal?actor.cash<item.price:s.stats.reserve<item.reserve){
+  echoes.push('Commande annulée · '+item.label+' · fonds insuffisants après les dépenses. Aucun débit.');return;
+ }
+ if(personal)actor.cash-=item.price;else s.stats.reserve-=item.reserve;
+ actor.stats[item.stat]=Math.min(100,actor.stats[item.stat]+item.gain);
+ const cost=personal?item.price:item.reserve;
+ s.objects.push({id:'achat-'+s.year,year:s.year,label:item.label,originId:actorId,ownerId:actorId,transfers:[],purchase:{id,mode,cost}});
+ echoes.push(actor.name+' · '+item.label+' · '+(personal?(cost/100).toLocaleString('fr-FR')+' u':cost+' points de réserves')+'. '+item.story);
+}
+export function validateMarket(s){
+ const seen=new Set();
+ function check(e,year,actorId){
+  const p=get(s,actorId),i=goods.findIndex(x=>x[0]===e?.id);
+  if(!p?.stats||p.birthYear>year||p.id!=='p0'&&year-p.birthYear<6||p.deathYear!==null&&p.deathYear<year||i<0||!['cash','reserve'].includes(e.mode)||seen.has(e.id))return null;
+  const x=offer(s.region,year,i);if(year<x.since||x.missing)return null;
+  seen.add(e.id);return x;
+ }
+ for(const o of s.objects){
+  if(!Object.hasOwn(o,'purchase')){if(o.id.startsWith('achat-'))return false;continue}
+  const x=check(o.purchase,o.year,o.originId);
+  if(!x||o.id!=='achat-'+o.year||o.label!==x.label||o.purchase.cost!==(o.purchase.mode==='cash'?x.price:x.reserve))return false;
+ }
+ if(s.objects.length-seen.size>63)return false;
+ return !Object.hasOwn(s,'order')||!!(!s.ended&&s.order?.year===s.year&&check(s.order,s.year,s.order.actorId));
+}
