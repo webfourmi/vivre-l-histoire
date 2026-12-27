@@ -55,3 +55,17 @@
 .education-panel>button small{display:block;font-weight:400;color:#655c4f;margin-top:3px}
 .education-panel>summary{overflow-wrap:anywhere}
 .education-panel .field{max-width:100%}
+
+/* V0.5.9 — bilan et chronologie illustrée */
+.bilan-head{display:flex;align-items:center;gap:12px;margin:12px 0}
+.bilan-portrait{width:84px;flex-shrink:0}
+.goal-card{background:var(--light);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.goal-card strong{display:block;margin-bottom:6px}
+.goal-card progress{display:block;width:100%;height:12px;accent-color:var(--green)}
+.timeline-entry{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding:12px 0}
+.timeline-entry:not(:has(.timeline-card)){grid-template-columns:1fr}
+.timeline-entry h3{margin:4px 0;overflow-wrap:anywhere}
+.timeline-card{width:100%;aspect-ratio:3/2;object-fit:cover;border:1px solid var(--line);border-radius:4px}
+.timeline-faces{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.timeline-face{width:30px;height:30px;padding:1px}
+@media(max-width:420px){.timeline-entry{grid-template-columns:76px minmax(0,1fr);gap:8px}.timeline-entry h3{font-size:1.04rem}}
