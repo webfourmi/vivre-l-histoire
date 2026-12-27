@@ -44,7 +44,7 @@ export function annualPayroll(s){
 export function validateProfessional(s){
  if(!Object.hasOwn(s,'professional'))return true;
  const h=s.professional;
- if(!h||!Number.isInteger(h.since)||h.since<1884||h.since>=s.year||!Array.isArray(h.entries)||h.entries.length>56*s.family.length)return false;
+ if(!h||!Number.isInteger(h.since)||h.since<1884||h.since>=s.year||!Array.isArray(h.entries)||h.entries.length>62*s.family.length)return false;
  // Rejouer les années créditées, y compris les proches non joués.
  let i=0;const counts=new Map();
  for(let year=h.since;year<s.year;year++)for(const p of s.family){

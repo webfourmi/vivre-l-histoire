@@ -1,3 +1,4 @@
+import {lastYear} from './calendrier.mjs';
 import {personalEventById} from './personal-events.mjs';
 
 // Narrative rules, not historical probabilities or inherited biological skills.
@@ -94,10 +95,10 @@ export function longStoryText(s,r){
  else source=s.objects.find(o=>o.id===r.sourceId)?.label??'Souvenir familial';
  return {title:rule.title,text:rule.text,source,origin:origin.name,target:target.name};
 }
-export function longStoryStatus(r){
+export function longStoryStatus(r,end=1939){
  if(r.outcome?.status==='applied')return 'Réalisé';
  if(r.outcome?.status==='missed')return 'Non réalisé';
- return r.dueYear>1939?'Après ce chapitre':'À venir';
+ return r.dueYear>end?'Après ce chapitre':'À venir';
 }
 export function validateLongStory(s){
  if(!Object.hasOwn(s,'longStory'))return true;
@@ -105,7 +106,7 @@ export function validateLongStory(s){
  if(!story||!Array.isArray(story.records)||story.records.length>204)return false;
  const seen=new Set(),relationSeen=new Set(),transmissionYears=new Set();let previous=1883;
  for(const r of story.records){
-  if(!r||!Number.isInteger(r.sourceYear)||r.sourceYear<1884||r.sourceYear<previous||r.sourceYear>Math.min(s.year,1939))return false;
+  if(!r||!Number.isInteger(r.sourceYear)||r.sourceYear<1884||r.sourceYear<previous||r.sourceYear>Math.min(s.year,lastYear(s)))return false;
   const origin=get(s,r.originId),target=get(s,r.targetId);
   if(!origin?.stats||!target?.stats||origin.birthYear>r.sourceYear||(origin.deathYear!==null&&origin.deathYear<r.sourceYear)||target.birthYear>r.sourceYear||(target.deathYear!==null&&target.deathYear<r.sourceYear))return false;
   let expected=null,due=null;
@@ -130,7 +131,7 @@ export function validateLongStory(s){
   if(!expected||r.ruleId!==expected||!Object.hasOwn(rules,expected))return false;
   const d=rules[expected];due??=r.sourceYear+d.delay;
   if(r.dueYear!==due||seen.has(key(r)))return false;seen.add(key(r));previous=r.sourceYear;
-  if(due>=s.year||due>1939){if(r.outcome!==null)return false;continue}
+  if(due>=s.year||due>lastYear(s)){if(r.outcome!==null)return false;continue}
   const out=r.outcome,missed=target.deathYear!==null&&target.deathYear<due;
   if(!out||out.year!==due||out.status!==(missed?'missed':'applied')||!out.changes||typeof out.changes!=='object'||Array.isArray(out.changes))return false;
   const entries=Object.entries(out.changes);

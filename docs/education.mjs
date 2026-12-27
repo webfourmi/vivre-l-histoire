@@ -1,3 +1,4 @@
+import {lastYear} from './calendrier.mjs';
 import {jobs,occupation} from './metiers.mjs';
 // Actions fictives : valeurs ludiques, pas une reconstitution des pratiques pédagogiques.
 export const aspirations=Object.freeze(['libre',...new Set(jobs.map(j=>j.sector))]);
@@ -43,10 +44,10 @@ export function educationRecordText(s,r){
 }
 export function validateEducation(s){
  if(!Object.hasOwn(s,'education'))return true;
- if(!Array.isArray(s.education)||s.education.length>56*s.family.length*3)return false;
+ if(!Array.isArray(s.education)||s.education.length>62*s.family.length*3)return false;
  const seen=new Set();let year=1883;
  for(const r of s.education){
-  if(!r||!Number.isInteger(r.year)||r.year<year||r.year>Math.min(s.year,1939)||typeof r.actorId!=='string'||typeof r.targetId!=='string')return false;
+  if(!r||!Number.isInteger(r.year)||r.year<year||r.year>Math.min(s.year,lastYear(s))||typeof r.actorId!=='string'||typeof r.targetId!=='string')return false;
   const ctx=educationContext(s,r.actorId,r.targetId,r.year);if(!ctx)return false;
   const key=r.year+':'+r.targetId+':'+r.kind+(r.kind==='goal'?':'+ctx.self:'');
   if(seen.has(key))return false;

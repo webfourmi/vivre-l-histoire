@@ -1,3 +1,4 @@
+import {lastYear} from './calendrier.mjs';
 import {registerRelationship} from './long-story.mjs';
 import {generateIdentity,seededRandom} from './names.mjs';
 import {sideSeed} from './personal-events.mjs';
@@ -63,7 +64,7 @@ function scoreAt(target,year,entries){
  return last.after>target.base?Math.max(target.base,last.after-drift):Math.min(target.base,last.after+drift);
 }
 export function relationTargets(s,actorId=s.actorId){
- const year=Math.min(s.year,1939),p=get(s,actorId);if(!p?.stats)return [];
+ const year=Math.min(s.year,lastYear(s)),p=get(s,actorId);if(!p?.stats)return [];
  const entries=s.relations?.entries??[];
  return [...s.family.map(q=>q.id),...slots.map(x=>x.id)]
  .map(id=>targetAt(s,actorId,id,year)).filter(Boolean)
@@ -86,10 +87,10 @@ export function relationRecordText(s,entry){
 export function validateRelations(s){
  if(!Object.hasOwn(s,'relations'))return true;
  const r=s.relations;
- if(!r||typeof r.seed!=='string'||!r.seed||r.seed.length>300||!Array.isArray(r.entries)||r.entries.length>56)return false;
+ if(!r||typeof r.seed!=='string'||!r.seed||r.seed.length>300||!Array.isArray(r.entries)||r.entries.length>62)return false;
  let previous=1883;const checked=[];
  for(const e of r.entries){
-  if(!e||!Number.isInteger(e.year)||e.year<=previous||e.year>Math.min(s.year,1939))return false;
+  if(!e||!Number.isInteger(e.year)||e.year<=previous||e.year>Math.min(s.year,lastYear(s)))return false;
   const p=get(s,e.actorId),target=targetAt(s,e.actorId,e.targetId,e.year,r.seed),action=actions.get(e.actionId);
   if(!p?.stats||e.year-p.birthYear<6||!target||target.dead||!action)return false;
   const before=scoreAt(target,e.year,checked);

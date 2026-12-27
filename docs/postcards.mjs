@@ -1,6 +1,8 @@
 // Original illustrative reconstructions, not archive photography.
 // The dates are approximate setting dates, not dates of actual photographs.
 const images=[
+ ...['Sous la verrière de la gare','La file devant l’épicerie','Les reprises près de la fenêtre','Le réparateur de bicyclettes','Les drapeaux aux fenêtres','La vitrine à réparer'].map((t,i)=>['paris-'+(1940+i),t+' · Paris, '+(1940+i),t+' dans un quartier parisien.',1940+i,'paris']),
+ ...['De l’eau pour les voyageurs','Le jardin potager','Un manteau à repriser','La roue de la charrette','Le drapeau sur la mairie','Les travaux de toiture'].map((t,i)=>['village-'+(1940+i),t+' · Village, '+(1940+i),t+' dans la campagne française.',1940+i,'village']),
  ['paris-1884','Paris vers 1884','Omnibus à chevaux et promeneurs sur un boulevard parisien.',1884,'paris'],
  ['village-1884','Village vers 1884','Maisons de pierre, marché et habitants dans un bourg rural.',1884,'village'],
  ['paris-1900','Paris vers 1900','Une rue animée à la Belle Époque.',1900,'paris'],
@@ -35,8 +37,8 @@ const images=[
 export const postcards=Object.freeze(images.map(([id,title,alt,year,region])=>Object.freeze({id,title,alt,year,region,src:'cartes/'+id+'.webp'})));
 export const postcardNotice='Illustration originale de fiction, inspirée des cartes postales anciennes.';
 export function postcardFor(year,region){
- if(!Number.isInteger(year)||year<1884||year>1939||!['paris','village'].includes(region))return null;
- const period=year<1889?1884:year<1895?1889:year<1898?1895:year<1904?1900:year<1911?1906:year<1914?1913:year<1919?1916:year<1923?1920:year<1930?1925:year<1938?1935:1938;
+ if(!Number.isInteger(year)||year<1884||year>1945||!['paris','village'].includes(region))return null;
+ const period=year>=1940?year:year<1889?1884:year<1895?1889:year<1898?1895:year<1904?1900:year<1911?1906:year<1914?1913:year<1919?1916:year<1923?1920:year<1930?1925:year<1938?1935:1938;
  return postcards.find(p=>p.year===period&&p.region===region);
 }
 export function postcardAlbum(journal,region){

@@ -1,3 +1,4 @@
+import {lastYear} from './calendrier.mjs';
 import {occupation} from './metiers.mjs';
 import {seededRandom} from './names.mjs';
 import {sideSeed} from './personal-events.mjs';
@@ -58,14 +59,14 @@ export function businessAt(s,id,work,year=s.year){
 }
 export function eventAt(s,id=s.actorId,year=s.year){
  const p=s.family.find(p=>p.id===id);
- if(year<1884||year>1939||!p?.stats||p.deathYear!==null&&p.deathYear<year||p.war!==null&&year>=1914&&year<=1918)return null;
+ if(year<1884||year>lastYear(s)||!p?.stats||p.deathYear!==null&&p.deathYear<year||p.war!==null&&year>=1914&&year<=1918)return null;
  const work=occupation({...s,year},id).work;if(!work)return null;
  const past=records(s).filter(r=>same(r,id,work)&&r.year<year);
  const rng=seededRandom((s.careerEvents?.seed??sideSeed(s))+'|metier-v1|'+id+'|'+work.year+'|'+year);
  if(rng()>=0.48)return null;
  const pool=careerEvents.filter(e=>{
   if(e.sector&&e.sector!==work.job.sector)return false;
-  if(e.id==='entreprise'&&(year>=1939||!independent.has(work.jobId)||year-p.birthYear<21||year-work.finish<3||businessAt(s,id,work,year)))return false;
+  if(e.id==='entreprise'&&(year===1939||year>=1945||!independent.has(work.jobId)||year-p.birthYear<21||year-work.finish<3||businessAt(s,id,work,year)))return false;
   if(e.id==='chomage'&&(work.job.sector==='Administration'||work.job.sector==='Enseignement'))return false;
   return !past.some(r=>r.eventId===e.id&&year-r.year<4);
  });
@@ -87,10 +88,10 @@ export function careerRecordText(r){
 export function validateCareerEvents(s){
  if(!Object.hasOwn(s,'careerEvents'))return true;
  const h=s.careerEvents;
- if(!h||typeof h.seed!=='string'||h.seed!==sideSeed(s)||!Array.isArray(h.entries)||h.entries.length>56*s.family.length)return false;
+ if(!h||typeof h.seed!=='string'||h.seed!==sideSeed(s)||!Array.isArray(h.entries)||h.entries.length>62*s.family.length)return false;
  const seen=new Set();let last=1883;
  for(const r of h.entries){
-  if(!r||typeof r.actorId!=='string'||!Number.isInteger(r.year)||r.year<last||r.year>Math.min(s.year,1939))return false;
+  if(!r||typeof r.actorId!=='string'||!Number.isInteger(r.year)||r.year<last||r.year>Math.min(s.year,lastYear(s)))return false;
   const key=r.actorId+':'+r.year;
   const work=occupation({...s,year:r.year},r.actorId).work,event=eventAt(s,r.actorId,r.year);
   if(seen.has(key)||!work||r.jobId!==work.jobId||r.startYear!==work.year||event?.id!==r.eventId)return false;

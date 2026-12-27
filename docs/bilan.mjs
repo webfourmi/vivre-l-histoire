@@ -1,3 +1,4 @@
+import {lastYear} from './calendrier.mjs';
 import {pathFor,jobName,occupation} from './metiers.mjs';
 import {aspirationOf,educationRecordText} from './education.mjs';
 import {careerRecordText} from './evenements-metiers.mjs';
@@ -7,8 +8,8 @@ import {relationRecordText} from './relations.mjs';
 
 const who=(s,id)=>s.family.find(p=>p.id===id);
 const children=(s,id)=>s.family.filter(p=>p.parents.includes(id));
-const chapterYear=s=>Math.min(s.year,1939);
-const effectiveYear=(s,id)=>Math.min(chapterYear(s),who(s,id)?.deathYear??1939);
+const chapterYear=s=>Math.min(s.year,lastYear(s));
+const effectiveYear=(s,id)=>Math.min(chapterYear(s),who(s,id)?.deathYear??lastYear(s));
 const qualifies=(s,id)=>pathFor(s,id).filter(e=>!e.interrupted&&e.finish<=effectiveYear(s,id));
 const transfers=s=>s.objects.flatMap(o=>o.transfers.map(t=>({...t,objectId:o.id,label:o.label})));
 const education=s=>s.education??[];
@@ -46,7 +47,7 @@ export function setLifeGoal(s,year,actorId,scope,goalId){
 }
 export function validateLifeGoals(s){
  if(!Object.hasOwn(s,'lifeGoals'))return true;
- if(!Array.isArray(s.lifeGoals)||s.lifeGoals.length>112*s.family.length)return false;
+ if(!Array.isArray(s.lifeGoals)||s.lifeGoals.length>124*s.family.length)return false;
  let year=1883;const last=new Map(),seen=new Set();
  for(const r of s.lifeGoals){
   if(!r||!Number.isInteger(r.year)||r.year<year||r.year>chapterYear(s)||typeof r.actorId!=='string'||!['personal','family'].includes(r.scope)||!eligible(s,r.actorId,r.scope,r.goalId,r.year))return false;
@@ -61,7 +62,7 @@ export function goalProgress(s,id=s.actorId){
  return log.flatMap((r,i)=>{
   if(r.goalId===null)return [];
   const g=goalIndex.get(r.goalId),next=log.slice(i+1).find(x=>x.scope===r.scope);
-  const end=Math.min(effectiveYear(s,id),next?next.year:1939),inRange=y=>y>=r.year&&y<=end;
+  const end=Math.min(effectiveYear(s,id),next?next.year:lastYear(s)),inRange=y=>y>=r.year&&y<=end;
   let years=[];
   if(g.id==='qualification')years=qualifies(s,id).map(x=>x.finish);
   if(g.id==='experience')years=paid(s).filter(x=>x.actorId===id&&x.amount>0).map(x=>x.year);
@@ -91,9 +92,10 @@ export function lifeSummary(s,id=s.actorId){
 export const timelineCategories=Object.freeze(['Famille','Parcours','Souvenirs et patrimoine','Objectifs','Épisodes personnels','Relations']);
 export function lineageTimeline(s,actorId='all',category='all'){
  const events=[];
+ for(const j of s.journal)if(j.year>=1940)events.push({id:'war-'+j.year,year:j.year,kind:'Parcours',title:j.title,people:[j.actorId],detail:j.actorName+' · '+j.choice,card:postcardFor(j.year,s.region).src});
  const add=(id,year,kind,title,people,detail='')=>{
   if(!Number.isInteger(year)||year> s.year||year<1884)return;
-  events.push({id,year,kind,title,people:[...new Set(people)],detail,card:postcardFor(year,s.region)?.src??null});
+  events.push({id,year,kind,title,people:[...new Set(people)],detail,card:year>lastYear(s)?null:postcardFor(year,s.region)?.src??null});
  };
  for(const p of s.family){
   const name=p.name;
