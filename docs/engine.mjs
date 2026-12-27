@@ -1,3 +1,4 @@
+import {educationOptions,goalAvailable,aspirations,validateEducation} from './education.mjs';
 import {careerEventFor,careerChoiceAvailable,validateCareerEvents} from './evenements-metiers.mjs';
 import {annualPayroll,validateProfessional,careerStatus} from './carrieres.mjs';
 import {validateVocations,occupation,jobName} from './metiers.mjs';
@@ -236,6 +237,19 @@ export function choose(state,year,index,childGivenName){
  if(nextActor)n.actorId=nextActor.id;
  return sync(n);
 }
+export function supportEducation(state,year,actorId,targetId,action){
+ if(state.year!==year||state.actorId!==actorId)throw Error('Décision éducative périmée.');
+ const option=educationOptions(state,targetId).find(o=>o.id===action&&o.available);
+ if(!option)throw Error('Accompagnement indisponible cette année.');
+ const n=structuredClone(state),target=person(n,targetId),before={...target.stats};
+ n.stats.reserve-=option.cost;applyToPerson(n,target,option.delta);
+ n.education??=[];n.education.push({kind:'support',year,actorId,targetId,action,jobId:option.jobId,cost:option.cost,changes:Object.fromEntries(Object.keys(option.delta).map(k=>[k,target.stats[k]-before[k]]))});
+ return n;
+}
+export function setAspiration(state,year,actorId,targetId,value){
+ if(state.year!==year||state.actorId!==actorId||!aspirations.includes(value)||!goalAvailable(state,targetId))throw Error('Projet indisponible cette année.');
+ const n=structuredClone(state);n.education??=[];n.education.push({kind:'goal',year,actorId,targetId,value});return n;
+}
 export function resolveCareerEvent(state,year,actorId,eventId,choiceIndex){
  const event=careerEventFor(state);
  if(state.year!==year||state.actorId!==actorId||!event||event.id!==eventId)throw Error('Événement professionnel indisponible ou déjà joué.');
@@ -360,7 +374,7 @@ function validateV3(s){
    if(!r.objects.every(k=>s.objects.find(o=>o.id===k).transfers.some(t=>t.kind==='heritage'&&t.from===p.id&&t.year===r.year)))return false;
   }
  }
- return validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s);
+ return validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}
