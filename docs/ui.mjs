@@ -1,3 +1,5 @@
+import {lastYear} from './calendrier.mjs';
+import {shortages} from './occupation.mjs';
 import {goalChoices,canSetLifeGoal,setLifeGoal,lifeSummary,lineageTimeline,timelineCategories} from './bilan.mjs';
 import {educationOptions,goalAvailable,aspirations,aspirationName,aspirationOf,educationRecordText} from './education.mjs';
 import {careerEventFor,careerChoiceAvailable,careerRecordText} from './evenements-metiers.mjs';
@@ -10,7 +12,7 @@ import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from '.
 import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
 import {generateIdentity,generateGiven,makeIdentity,nameSources} from './names.mjs';
 import {news} from './content.mjs';
-import {supportEducation,setAspiration,resolveCareerEvent,create,choose,available,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,personAge,canPlay,switchPerson,canTransfer,transferObject,LAST,careers,living,generationOf,partnerOf,estateSummary,formatMoney,requirementText,successionSource,childIdentity,resolvePersonalEvent} from './engine.mjs';
+import {continue1940,supportEducation,setAspiration,resolveCareerEvent,create,choose,available,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,personAge,canPlay,switchPerson,canTransfer,transferObject,careers,living,generationOf,partnerOf,estateSummary,formatMoney,requirementText,successionSource,childIdentity,resolvePersonalEvent} from './engine.mjs';
 import {initPWA,pwaStatus,installPWA,activateUpdate} from './pwa.mjs';
 import {familyTreeSVG} from './family-svg.mjs';
 const main=document.querySelector('#app'),KEY='vivre-histoire-v01';
@@ -69,7 +71,7 @@ function postcard(card,variant=''){
  put(f,img,caption);return f;
 }
 function gallery(){
- const p=section('Cartes postales');para(p,'Une France imaginaire, inspirée des photographies et cartes postales de 1884 à 1939. Ces scènes sont des reconstitutions, pas des archives.','muted');
+ const p=section('Cartes postales');para(p,'Une France imaginaire, inspirée des photographies et cartes postales de 1884 à 1945. Ces scènes sont des reconstitutions, pas des archives.','muted');
  const options=[['all','Toutes les cartes'],['paris','Paris'],['village','Campagne'],['famille','Souvenirs de famille']];
  const filter=field(p,'Collection',select(options)),g=el('div','postcard-grid');p.append(g);
  function fill(){g.replaceChildren();let cards=postcards.filter(c=>filter.value==='all'||c.region===filter.value).sort((a,b)=>a.year-b.year);for(const card of cards)g.append(postcard(card));}
@@ -96,9 +98,9 @@ para(form,'Naissance en 1884. Les noms proposés sont des évocations, modifiabl
 let start=el('button','','Commencer');start.type='submit';form.append(start);
 let error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
 form.addEventListener('submit',e=>{e.preventDefault();try{let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=create(identity.name,sex.value,region.value,wealth.value,identity);notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
-let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · 1939':r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
+let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · '+lastYear(r):r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
 addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
-a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Trois chapitres, de 1884 à 1939. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
+a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Quatre chapitres, de 1884 à 1945. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
 }
 function careerEventPanel(r){
  const event=careerEventFor(r),record=r.careerEvents?.entries.find(e=>e.year===r.year&&e.actorId===r.actorId);
@@ -131,7 +133,7 @@ function careerEventPanel(r){
  return panel;
 }
 function game(){let r=current();if(!r){go('home');return}
-let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));put(line,el('span','year',r.ended?String(LAST):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line);
+let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));put(line,el('span','year',r.ended?String(lastYear(r)):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line);
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
 const activity=el('div','row compact');activity.append(btn('Mon parcours professionnel',()=>go('jobs'),'secondary'),el('span','tag',jobSummary(r,activePerson(r))));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
@@ -143,7 +145,13 @@ p.append(btn('Mes relations',()=>go('relations'),'secondary'),btn('Mes objectifs
 const memories=r.longStory?.records??[],waiting=memories.filter(x=>!x.outcome);
 if(memories.length){const memory=el('div','memory-summary');put(memory,el('strong','','Échos du passé'),el('p','muted',waiting.length+' conséquence'+(waiting.length!==1?'s':'')+' à venir · '+(memories.length-waiting.length)+' souvenir'+(memories.length-waiting.length!==1?'s':'')+' résolu'+(memories.length-waiting.length!==1?'s':'')));memory.append(btn('Voir les échos du passé',()=>go('journal'),'secondary'));p.append(memory)}
 
-if(r.ended){title(p,'Ton récit de 1884 à 1939 est écrit');para(p,'Les 56 décisions et les souvenirs de la lignée sont conservés. Le prochain chapitre poursuivra le calendrier en 1940. Tu peux encore consulter la famille et transmettre un souvenir.');put(p,el('div','row'));p.lastChild.append(btn('Lire mon album',()=>go('journal')),btn('Voir ma famille',()=>go('family'),'secondary'),btn('Exporter ma vie',()=>download(r),'secondary'));return}
+if(r.ended){
+ title(p,'Ton récit de 1884 à '+lastYear(r)+' est écrit');
+ para(p,'Les '+r.journal.length+' décisions et les souvenirs de ta famille sont conservés.');
+ if(!r.chapter1940){
+  para(p,'Le chapitre suivant retrace six années de vie civile, de l’exode à la reconstruction. Tu retrouveras ta famille, tes biens et ton métier.');
+  p.append(btn('Poursuivre en 1940',()=>{try{const live=current();if(live.id!==r.id)throw Error('Partie modifiée.');const next=continue1940(live);notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))go('game');else render()}catch(e){notice=e.message;render()}}));
+ }else p.append(btn('Découvrir le bilan de la lignée',()=>goBilan(r.actorId)));put(p,el('div','row'));p.lastChild.append(btn('Lire mon album',()=>go('journal')),btn('Voir ma famille',()=>go('family'),'secondary'),btn('Exporter ma vie',()=>download(r),'secondary'));return}
 let e=currentEvent(r),n=news[r.year];if(n){let a=el('aside','historical');put(a,el('div','kicker','Repère historique vérifié'),el('h3','',n.title),el('p','',n.text));link(a,n.url,'Source historique');for(const ref of n.extra||[]){a.append(el('div','source-link'));link(a.lastChild,ref.url,ref.label)}p.append(a)}else{para(p,'Entre les grands événements, le quotidien de ton personnage se poursuit.','muted')}
 const side=personalEventFor(r),record=r.sideStory?.entries.find(x=>x.year===r.year);
 if(side){
@@ -157,6 +165,7 @@ if(side){
  const dif=Object.entries(record.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(panel,dif,'muted');p.append(panel);
 }
 const workEvent=careerEventPanel(r);if(workEvent)p.append(workEvent);
+if(r.chapter1940)para(p,'Pénuries · Les réserves du foyer diminuent de '+shortages[r.year-1940]+' points au maximum avant les effets de ton choix.','muted');
 let sc=el('div','scene');put(sc,el('div','kicker','Ton histoire · fiction'),el('h2','',e.title),el('p','',e[r.region]));p.append(sc);const card=postcardFor(r.year,r.region);if(card)p.append(postcard(card,'scene-card'));
 function playChoice(i,givenName){const live=current();try{const next=choose(live,e.year,i,givenName);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
 e.choices.forEach((c,i)=>{const branch=['death','widow'].includes(c.familyAction);let b=btn('',()=>{if(branch||c.familyAction==='child'){pendingDecision={year:r.year,index:i,type:branch?'branch':'child'};render()}else playChoice(i)},'choice'+(branch?' branch':''));
@@ -226,7 +235,7 @@ function educationPanel(r,f){
 }
 function professions(){
  const r=current();if(!r){go('home');return}
- const f=activePerson(r),year=Math.min(r.year,LAST),path=pathFor(r),{work,training}=occupation(r);
+ const f=activePerson(r),year=Math.min(r.year,lastYear(r)),path=pathFor(r),{work,training}=occupation(r);
  const p=section('Études et métier');
  para(p,year+' · '+f.name+' · '+(year-f.birthYear)+' ans','kicker');
  title(p,jobSummary(r,f),'h3');
@@ -314,7 +323,7 @@ function relationEntry(r,record){
 }
 function relations(){
  const r=current();if(!r){go('home');return}
- const p=section('Les relations de '+r.name),targets=relationTargets(r),year=Math.min(r.year,LAST);
+ const p=section('Les relations de '+r.name),targets=relationTargets(r),year=Math.min(r.year,lastYear(r));
  para(p,year+' · Les affinités sont propres à chaque lien. Elles sont distinctes de ton indice général Relations.','muted');
  const record=r.relations?.entries.find(e=>e.year===r.year);
  if(record){const result=el('aside','last');result.append(el('strong','','Interaction enregistrée pour cette année'),relationEntry(r,record));p.append(result)}
@@ -355,7 +364,7 @@ function memoryPanel(r){
  for(const [heading,items] of groups){
   if(!items.length)continue;title(panel,heading,'h3');
   for(const record of items){
-   const info=longStoryText(r,record),entry=el('article','entry memory-entry'),state=longStoryStatus(record);
+   const info=longStoryText(r,record),entry=el('article','entry memory-entry'),state=longStoryStatus(record,lastYear(r));
    put(entry,el('h3','',info.title),el('span','tag',state),el('p','muted',record.sourceYear+' · '+info.origin+' : '+info.source));
    para(entry,(record.outcome?'Échéance : ':'Prévu : ')+record.dueYear+' · '+info.target);
    if(record.outcome?.status==='applied'){
@@ -478,7 +487,7 @@ function bilan(){
   for(const event of events.slice(0,limit)){
    const row=el('article','timeline-entry'),words=el('div');
    if(event.card){const img=el('img','timeline-card');img.src=event.card;img.alt='Carte postale illustrative de la période';img.loading='lazy';row.append(img)}
-   put(words,el('span','kicker',event.year+(event.year>1939?' · Après le chapitre':'')),el('h3','',event.title),el('span','tag',event.kind));
+   put(words,el('span','kicker',event.year+(event.year>lastYear(r)?' · Après le chapitre':'')),el('h3','',event.title),el('span','tag',event.kind));
    if(event.detail)para(words,event.detail,'muted');
    const known=event.people.map(id=>r.family.find(p=>p.id===id)).filter(p=>p&&p.birthYear!==null&&p.birthYear<=event.year);
    if(known.length){const faces=el('div','timeline-faces');for(const q of known.slice(0,3))faces.append(portraitImage(q,event.year,'timeline-face',r.family));words.append(faces)}

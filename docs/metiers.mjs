@@ -1,3 +1,4 @@
+import {lastYear} from './calendrier.mjs';
 // Les profils chiffrés sont des règles de jeu. Identifiants persistants indépendants des libellés.
 const profiles={
  atelier:['Apprentissage en atelier',13,3,5,12,0],
@@ -83,7 +84,7 @@ export const jobName=(job,sex)=>job.names.split('|')[sex==='f'?1:0]??job.names.s
 export const schoolEnd=y=>y>=1936?14:13;
 export const pathFor=(s,id=s.actorId)=>(s.vocations??[]).filter(e=>e.actorId===id).map(e=>({...e,job:index.get(e.jobId),finish:e.year+index.get(e.jobId).years})).map((e,i,list)=>({...e,interrupted:list[i+1]?.year<e.finish}));
 export function occupation(s,id=s.actorId){
- const year=Math.min(s.year,1939,s.family.find(p=>p.id===id)?.deathYear??1939),path=pathFor(s,id).filter(e=>e.year<=year);
+ const year=Math.min(s.year,lastYear(s),s.family.find(p=>p.id===id)?.deathYear??lastYear(s)),path=pathFor(s,id).filter(e=>e.year<=year);
  return {work:path.findLast(e=>!e.interrupted&&e.finish<=year),training:path.at(-1)?.finish>year?path.at(-1):null};
 }
 export function access(s,j){
@@ -97,7 +98,7 @@ export function access(s,j){
  if(st.savoir<j.knowledge)errors.push('Instruction '+j.knowledge+' requise');
  if(st.habilete<j.skill)errors.push('Savoir-faire '+j.skill+' requis');
  if(st.reserve<need&&st.liens<60)errors.push('Réserves '+need+' ou relations 60 requises');
- if(s.year+j.years>1939&&!s.ended)errors.push('Fin de formation après 1939');
+ if(s.year+j.years>lastYear(s)&&!s.ended)errors.push('Fin de formation après '+lastYear(s));
  const last=pathFor(s).at(-1);
  if(occupation(s).work?.jobId===j.id)errors.push('Métier actuel');
  else if(last?.jobId===j.id)errors.push(last.finish>s.year?'Formation en cours':'Métier actuel');
@@ -111,12 +112,12 @@ export function enroll(s,year,actorId,jobId){
 }
 export function validateVocations(s){
  if(!Object.hasOwn(s,'vocations'))return true;
- if(!Array.isArray(s.vocations)||s.vocations.length>56*s.family.length)return false;
+ if(!Array.isArray(s.vocations)||s.vocations.length>62*s.family.length)return false;
  const seen=new Set(),last=new Map();let year=1883;
  for(const e of s.vocations){
-  if(!e||!Number.isInteger(e.year)||e.year<year||e.year>Math.min(s.year,1939))return false;
+  if(!e||!Number.isInteger(e.year)||e.year<year||e.year>Math.min(s.year,lastYear(s)))return false;
   const j=index.get(e.jobId),p=s.family.find(q=>q.id===e.actorId);
-  if(!j||!p?.stats||e.year-p.birthYear<Math.max(j.age,schoolEnd(e.year))||e.year+j.years>1939||p.deathYear!==null&&p.deathYear<e.year||j.sex&&p.sex!==j.sex)return false;
+  if(!j||!p?.stats||e.year-p.birthYear<Math.max(j.age,schoolEnd(e.year))||e.year+j.years>lastYear(s)||p.deathYear!==null&&p.deathYear<e.year||j.sex&&p.sex!==j.sex)return false;
   if(seen.has(p.id+':'+e.year)||last.get(p.id)===j.id)return false;
   seen.add(p.id+':'+e.year);last.set(p.id,j.id);year=e.year;
  }

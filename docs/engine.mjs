@@ -1,3 +1,5 @@
+import {lastYear} from './calendrier.mjs';
+import {wartimeEvent,shortages} from './occupation.mjs';
 import {validateLifeGoals} from './bilan.mjs';
 import {educationOptions,goalAvailable,aspirations,validateEducation} from './education.mjs';
 import {careerEventFor,careerChoiceAvailable,validateCareerEvents} from './evenements-metiers.mjs';
@@ -59,8 +61,13 @@ export function migrate(s){
  if(!validate(n))throw Error("Migration de sauvegarde impossible");
  return n;
 }
+export function continue1940(s){
+ if(!s.ended||s.year!==1940||s.chapter1940||!validate(s))throw Error('Ce chapitre ne peut pas commencer ici.');
+ const n=structuredClone(s);n.chapter1940=true;n.ended=false;return n;
+}
 export function currentEvent(s){
  if(s.ended)return null;
+ if(s.chapter1940)return wartimeEvent(s);
  if(s.year>=1919)return interwarEvent(s);
  const e=s.actorId==='p0'?events[s.year-START]:childEvent(s.year,s.age);
  if(!e)return null;
@@ -192,6 +199,10 @@ export function choose(state,year,index,childGivenName){
  n.pending=n.pending.filter(q=>q.year>year);
  if(year===1914&&n.family.some(p=>p.war==='mobilise')){apply(n,{reserve:-5});echoes.push('Dans cette trajectoire fictive, la mobilisation d’un proche perturbe les ressources du foyer.')}
  if(year===1919){for(const p of n.family)if(p.war==='retour-attendu'){p.war='demobilise';echoes.push(p.name+' reprend progressivement une vie civile dans ce scénario.');}}
+ if(n.chapter1940){
+  const cost=Math.min(n.stats.reserve,shortages[year-1940]);
+  apply(n,{reserve:-cost});echoes.push('Pénuries · Réserves du foyer −'+cost+'.');
+ }
  apply(n,choice.delta);
  if(choice.later)n.pending.push({...structuredClone(choice.later),actorId:n.actorId});
  if(choice.object)addObject(n,choice.object);
@@ -226,7 +237,7 @@ export function choose(state,year,index,childGivenName){
  if(choice.familyAction==='death'){nextActor=successors(n,p)[0];settleDeath(n,p,echoes);echoes.push('Le récit se poursuit avec '+nextActor.name+'.');}
  n.journal.push({year,title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
  n.year++;
- if(n.year<=LAST)for(const member of n.family){
+ if(n.year<=lastYear(n))for(const member of n.family){
   if(!member.stats||!living(member))continue;
   const job=occupation(n,member.id).work;
   if(job?.finish===n.year)echoes.push(n.year+' · '+member.name+' termine sa formation et exerce le métier suivant — '+jobName(job.job,member.sex)+'.');
@@ -234,7 +245,7 @@ export function choose(state,year,index,childGivenName){
  for(const q of n.family)if(q.stats&&living(q)&&q.career==='enfance'&&personAge(n,q)>=14)q.career='inconnu';
  if(n.year===1914)beginWar(n);
  if(n.year===1919)for(const p of n.family)if(p.war==='mobilise')p.war='retour-attendu';
- n.ended=n.year===END;
+ n.ended=n.year===lastYear(n)+1;
  if(nextActor)n.actorId=nextActor.id;
  return sync(n);
 }
@@ -287,7 +298,8 @@ export function transferObject(s,objectId,toId){
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
- if(!Number.isInteger(s.year)||s.year<START||s.year>END||s.ended!==(s.year===END)||!s.stats||!keys.every(k=>bounded(s.stats[k]))||!tracks.includes(s.track))return false;
+ if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;
+ if(!Number.isInteger(s.year)||s.year<START||s.year>lastYear(s)+1||s.ended!==(s.year===lastYear(s)+1)||!s.stats||!keys.every(k=>bounded(s.stats[k]))||!tracks.includes(s.track))return false;
  if(!Array.isArray(s.family)||s.family.length<3||s.family.length>20)return false;
  const ids=new Set(s.family.map(f=>f?.id));if(ids.size!==s.family.length||!['p0','p1','p2'].every(k=>ids.has(k)))return false;
  for(const p of s.family){
@@ -327,10 +339,10 @@ function validateV3(s){
  if(!Array.isArray(s.journal)||s.journal.length!==s.year-START||!s.journal.every((j,i)=>{const p=person(s,j?.actorId);return j&&p?.stats&&j.year===START+i&&aliveOn(p,j.year)&&(p.id==='p0'||j.year-p.birthYear>=6)&&j.actorName===p.name&&str(j.title)&&str(j.choice)&&str(j.reply)&&Array.isArray(j.echoes)&&j.echoes.every(x=>str(x))&&j.changes&&keys.every(k=>Number.isInteger(j.changes[k])&&Math.abs(j.changes[k])<=100)}))return false;
  if(Object.hasOwn(s,'sideStory')){
   const side=s.sideStory;
-  if(!side||!str(side.seed,300)||!side.seed||!Array.isArray(side.entries)||side.entries.length>56)return false;
+  if(!side||!str(side.seed,300)||!side.seed||!Array.isArray(side.entries)||side.entries.length>62)return false;
   let previous=START-1;const seen=new Set();
   for(const entry of side.entries){
-   if(!entry||!Number.isInteger(entry.year)||entry.year<=previous||entry.year>Math.min(s.year,LAST))return false;
+   if(!entry||!Number.isInteger(entry.year)||entry.year<=previous||entry.year>Math.min(s.year,lastYear(s)))return false;
    const p=person(s,entry.actorId),event=personalEventById(entry.eventId);
    if(!p?.stats||!aliveOn(p,entry.year)||!event||seen.has(event.id)||!fitsYear(event,entry.year-p.birthYear,entry.year,s.region)||(p.id!=='p0'&&entry.year-p.birthYear<6))return false;
    if(entry.choice!==null&&(!Number.isInteger(entry.choice)||!event.choices[entry.choice]))return false;
@@ -340,8 +352,8 @@ function validateV3(s){
   }
  }
  if(!validateRelations(s))return false;
- if(!Array.isArray(s.pending)||s.pending.length>56||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=LAST&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
- if(!Array.isArray(s.objects)||s.objects.length>56||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
+ if(!Array.isArray(s.pending)||s.pending.length>62||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=lastYear(s)&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
+ if(!Array.isArray(s.objects)||s.objects.length>62||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){
   if(!o||!str(o.id,80)||!Number.isInteger(o.year)||o.year<START||o.year>=s.year||!str(o.label)||!ids.has(o.originId)||!ids.has(o.ownerId)||!Array.isArray(o.transfers)||o.transfers.length>10)return false;
   let owner=o.originId,year=o.year;
@@ -353,7 +365,7 @@ function validateV3(s){
   }
   if(owner!==o.ownerId)return false;
  }
- if(!Array.isArray(s.assets)||s.assets.length>56||new Set(s.assets.map(a=>a?.id)).size!==s.assets.length)return false;
+ if(!Array.isArray(s.assets)||s.assets.length>62||new Set(s.assets.map(a=>a?.id)).size!==s.assets.length)return false;
  for(const a of s.assets){
   if(!a||!str(a.id,80)||!str(a.label)||!money(a.value)||!a.value||!Number.isInteger(a.year)||a.year<1919||a.year>=s.year||!a.shares||typeof a.shares!=='object'||Array.isArray(a.shares))return false;
   const entries=Object.entries(a.shares);

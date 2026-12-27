@@ -3,6 +3,24 @@ import {seededRandom} from './names.mjs';
 const c=(label,reply,delta={},min={})=>({label,reply,delta,min});
 const e=(id,title,minAge,maxAge,text,choices,more={})=>({id,title,minAge,maxAge,text,choices,...more});
 const pool=[
+ e('valise-40','Un peu de place',6,80,'Un sac de voyage reste ouvert au milieu de la pièce. Tout ne tiendra pas dedans.',[
+  c('Glisser le petit album entre deux chemises','Le visage de tes proches voyagera avec toi.',{bienetre:3,liens:2}),
+  c('Préférer la boîte à repriser','Du fil et quelques boutons rendront bien des services.',{habilete:3,reserve:2})],{from:1940,to:1940}),
+ e('savon-41','Le dernier morceau de savon',6,80,'Sur le rebord de la cuvette, il ne reste qu’un mince éclat de savon.',[
+  c('Rassembler les petits restes','Un carré de tissu garde les morceaux ensemble.',{habilete:4,reserve:2}),
+  c('Organiser une lessive commune','On se relaie auprès de la bassine.',{liens:4,energie:-2})],{from:1941,to:1941}),
+ e('laine-42','La laine du vieux gilet',6,80,'Un coude troué, une manche trop courte. Sur les genoux de ta voisine, le vieux gilet redevient une pelote.',[
+  c('Tenir l’écheveau','Peu à peu, le fil se démêle. La conversation aussi.',{liens:4,habilete:2}),
+  c('Apprendre à monter les mailles','La première rangée est irrégulière. Tu la gardes pour te souvenir de tes débuts.',{habilete:5})],{from:1942,to:1942}),
+ e('enveloppe-43','Le dos d’une enveloppe',6,80,'Sous la lampe, une enveloppe déjà utilisée offre encore un peu de papier blanc.',[
+  c('Y inscrire une chanson de famille','Tu demandes à un proche de te rappeler les paroles oubliées.',{liens:4,bienetre:2}),
+  c('Faire un croquis de la maison','Tu traces de mémoire le contour des fenêtres.',{habilete:3,bienetre:2})],{from:1943,to:1943}),
+ e('voix-44','La voix du voisin',6,80,'Un voisin revient après des mois d’absence. Sa voix a changé. Il hésite à entrer.',[
+  c('Lui offrir une chaise','Vous restez un moment ensemble, sans presser les mots.',{liens:5}),
+  c('Prévenir ses proches','On vient à sa rencontre depuis le bout de la rue.',{liens:4,energie:-1})],{from:1944,to:1944}),
+ e('ecole-45','Les livres retrouvés',6,80,'Des livres de classe ont été retrouvés dans une malle, certains sans couverture.',[
+  c('Recoudre les cahiers','Tu retrouves les gestes de la reliure.',{habilete:4,savoir:2}),
+  c('Organiser un prêt entre familles','Sur une feuille, tu notes le premier nom et la date de retour.',{liens:4,savoir:2})],{from:1945,to:1945}),
  e('ruban','Un ruban de couleur',4,7,'Un proche rapporte une chute de tissu. Tu veux en faire quelque chose à toi.',[
   c('Fabriquer un petit jouet','Les mains tâtonnent puis réussissent un nœud.',{habilete:4,bienetre:3}),
   c('Offrir le ruban à un autre enfant','Un sourire inattendu récompense ton geste.',{liens:5,bienetre:2})]),
@@ -132,7 +150,7 @@ function fitsContext(s,event,p){
  return true;
 }
 export function personalEventFor(s){
- if(s.ended||s.year<1884||s.year>1939||s.age<4||s.sideStory?.entries.some(r=>r.year===s.year))return null;
+ if(s.ended||s.year<1884||s.year>1945||s.age<4||s.sideStory?.entries.some(r=>r.year===s.year))return null;
  const p=s.family.find(q=>q.id===s.actorId);if(!p?.stats||p.deathYear!==null)return null;
  const seed=sideSeed(s);
  // About two years out of five, independently of reloading and of the active family member.

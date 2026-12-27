@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1939. V0.5.9, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.6.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -36,3 +36,5 @@ V0.5.7 — 14 situations professionnelles facultatives (28 choix), dix secteurs 
 V0.5.8 — éducation de 6 à 20 ans (lecture, pratique, échanges et transmission du métier familial dès 10 ans), projet personnel et conseil parental distincts dès 10 ans, catalogue filtrable par aspiration, suivi familial et journal éducatif.
 
 V0.5.9 — huit objectifs facultatifs, personnels et familiaux, bilan individuel consultable y compris après décès, héritages et transmissions documentés, chronologie illustrée avec filtres et pagination.
+
+V0.6.0 — après la dernière décision de 1939, ouvrir Ma vie et choisir « Poursuivre en 1940 ». Les six années suivantes abordent la vie civile, les pénuries, les métiers, l’entraide et les premières réparations. Le chapitre se termine après la décision de 1945. Les anciennes familles restent au palier précédent jusqu’à leur reprise. Un export JSON préalable permet de garder une copie indépendante à ce stade. Voir SOURCES-1940-1945.md.

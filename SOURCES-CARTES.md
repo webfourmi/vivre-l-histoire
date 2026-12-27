@@ -11,3 +11,6 @@ Ces sources documentent le contexte, non chaque détail des images générées. 
 
 ## V0.5.3 — 27 décembre 2026
 18 illustrations supplémentaires générées pour le jeu avec ImageGen. Trois planches originales de six scènes, découpées et compressées en WebP 612 × 408. Vérification visuelle des 18 vignettes. Les dates, vêtements et décors sont des approximations artistiques. Les familles visibles n’illustrent pas une parenté ou un événement attesté dans la sauvegarde. Les cartes de famille sont associées aux années jouées, indépendamment des décisions du personnage.
+
+## V0.6.0 — 1940 à 1945
+Douze nouvelles illustrations originales générées en deux planches, extraites et compressées en WebP, six par décor. Paris et le village ont une vue distincte par année. Le fichier SOURCES-1940-1945.md précise le périmètre historique. La collection complète compte 42 images pour 2 554 938 octets.
