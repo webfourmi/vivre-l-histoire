@@ -1,0 +1,1 @@
+Recette Playwright préparée dans scripts/recette-mobile.cjs. Lancement impossible localement, exécutable Chromium absent derrière /usr/bin/chromium et aucun chrome-headless-shell Playwright installé. À rejouer avec Chromium. Aucun test sur téléphone physique.

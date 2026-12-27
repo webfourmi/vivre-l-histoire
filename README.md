@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.8.3, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.9.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -154,3 +154,9 @@ Ma vie → Maison et budget → La garde-robe familiale. Choisir la personne, pr
 ### V0.8.2 — Le porte-monnaie
 
 Les comptes, salaires, achats et souvenirs utilisent le franc français. Le porte-monnaie repliable se déploie les années de découverte. L’album est accessible dans Ma vie, les commerces et le patrimoine. [Sources et échelle de jeu](SOURCES-MONNAIE.md).
+
+### V0.9.0 — Mon quartier et mon village
+
+Depuis la scène annuelle, ouvrir « Explorer mon quartier » ou « Explorer mon village ». Déplier un lieu pour lire la rencontre et comparer les effets des deux actions. Une visite gratuite par an pour la famille, modifiable avant la confirmation. Le carnet conserve les visites accomplies. Les scènes sont des fictions illustrées par la collection de cartes postales du jeu.
+
+Recette supplémentaire avec les visites et les indices de prix activés via `node scripts/audit-v080.mjs --historique --visites`.

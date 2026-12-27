@@ -28,7 +28,7 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   assert.ok(await page.locator('.nav-more').isHidden());
   assert.equal(await page.locator('.daily-group').count(),4);
   assert.equal(await page.locator('.daily-group[open]').count(),0);
-  assert.equal(await page.locator('.annual-metric').count(),3);
+  assert.equal(await page.locator('.annual-metric:visible').count(),3);
   await page.getByRole('button',{name:'Déplier les infos',exact:true}).click();
   assert.equal(await page.locator('.daily-group[open]').count(),4);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'annual dashboard mobile overflow');
@@ -37,7 +37,21 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   assert.ok(await page.locator('.life-profile .stats').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'profile mobile overflow');
   await page.locator('.life-profile summary').click();
+  const explore=()=>page.getByRole('button',{name:'Explorer mon quartier'}).click();
+  await explore();
+  assert.equal(await page.locator('.visit-place').count(),10);
+  await page.locator('.visit-place summary').first().click();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'visite mobile');
+  await page.locator('.visit-action').first().click();
+  await explore();await page.getByRole('button',{name:'Annuler la visite'}).click();
+  await explore();await page.locator('.visit-place summary').first().click();await page.locator('.visit-action').first().click();
   for(let y=1884;y<1908;y++){
+   if(y===1900){
+    await explore();
+    assert.equal(await page.locator('.visit-place').count(),11);
+    assert.ok(await page.locator('.visit-log').textContent().then(t=>t.includes('1884 · Boulangerie')));
+    await page.getByRole('button',{name:'Retour à ma vie'}).click();
+   }
    if(y===1905){
     await page.locator('.optional-list summary').click();
     await page.getByRole('button',{name:'Faire une rencontre',exact:true}).click();
@@ -92,6 +106,10 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByLabel('Collection').selectOption('famille');assert.equal(await page.locator('.postcard').count(),8);
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await context.setOffline(true);await page.reload();await page.getByRole('button',{name:'Reprendre ma vie'}).click();
+  await explore();await page.locator('.visit-log > summary').click();
+  assert.ok(await page.getByText(/1884 · Boulangerie/).isVisible());
+  await page.getByRole('button',{name:'Retour à ma vie'}).click();
+  console.log('PASS visites, annulation, métro en 1900, carnet hors ligne.');
   await page.getByRole('button',{name:'Plus',exact:true}).click();
   await page.getByRole('button',{name:'Relations',exact:true}).click();assert.ok(await page.locator('.relation-card').count()>=5);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivre-histoire-v01')).runs[0].relations.entries.length),1);

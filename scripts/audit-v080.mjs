@@ -1,3 +1,4 @@
+import {district,planVisit} from '../docs/quartier.mjs';
 import {activateEconomy} from '../docs/economie.mjs';
 import assert from 'node:assert/strict';
 import * as E from '../docs/engine.mjs';
@@ -36,8 +37,13 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
   const limit=['two','dual','dualMarket'].includes(mode)&&s.family.filter(p=>p.role==='Enfant').length>=2;
   const pool=limit?opts.filter(({c})=>!['child','expand'].includes(c.familyAction)):opts;
   const pick=pool.find(({c})=>['partner','child','expand'].includes(c.familyAction))??pool.find(({c})=>!['death','widow'].includes(c.familyAction))??opts[0];
+  if(process.argv.includes("--visites")&&!district(s).away){
+   const places=district(s).places;
+   s=planVisit(s,y,s.actorId,places[y%places.length].id,y%2);
+  }
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
+  if(s.visits?.plan)assert.equal(forecast.rows.find(r=>r.view==="visits").cancelled,!next.visits.history.some(e=>e.year===y));
   const budget=next.home?.years.find(b=>b.year===y)?.budget??null;
   assert.deepEqual(forecast.budget,budget);assert.equal(forecast.balance,next.stats.reserve);
   if(forecast.budget?.balance!==budget?.balance)miss++;

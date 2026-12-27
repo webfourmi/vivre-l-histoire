@@ -1,3 +1,4 @@
+import {district,districtName,planVisit} from './quartier.mjs';
 import {activateEconomy,indices,indexed,priceAt,wageAt,economySources} from './economie.mjs';
 import {currency,moneyText} from './monnaie.mjs';
 import {wardrobe,planClothes} from './vetements.mjs';
@@ -116,7 +117,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='clothes')wardrobePage();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='visits')districtPage();else if(view==='clothes')wardrobePage();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -288,7 +289,9 @@ function dailyLinks(r,history,model){
  tile('Mon parcours scolaire et professionnel',jobSummary(r,activePerson(r)),()=>go('jobs'));
  tile('Ma famille','Enfants, générations et transmission',()=>go('family'));
  tile('Ma vie sociale','Rencontres, proches et correspondance',()=>go('relations'));
- start('Sorties et communication',['travel','leisure','information']);
+ start('Sorties et communication',['travel','leisure','information','visits']);
+ const visit=model.rows.find(x=>x.view==='visits');
+ tile(districtName(r),visit?'Prévu · '+visit.title:'Explorer les lieux et rencontrer les habitants',()=>go('visits'));
  tile('Mes déplacements',mobility?'Prévu · '+mobility.title:'Marche, transports et voyages',()=>go('travel'));
  tile('Mes loisirs et mes vacances',outing?'Prévu · '+outing.title:'Sorties, fêtes et moments partagés',()=>go('leisure'));
  tile('Information et communication',comm?'Prévu · '+comm.title:'Journaux, courrier, téléphone et TSF',()=>go('information'));
@@ -455,6 +458,64 @@ function merchandise(x){
  if(x.index===12)img.style.backgroundSize='371% 371%';
  if(x.index===13)img.style.backgroundSize='420% 400%';
  return img;
+}
+function districtPage(){
+ const r=current();if(!r)return go('home');
+ const m=district(r),p=section(districtName(r)),city=r.region==='paris',year=m.year;
+ const intro=el('div','house-intro'),desk=el('div','visit-desk');
+ put(intro,postcard(postcardFor(year,r.region),'scene-card'),desk);p.append(intro);
+ para(desk,(city?'Paris':'Village rural')+' · '+year,'kicker');
+ para(desk,m.street,'visit-scene');
+ const seen=new Set(m.history.map(v=>v.id));
+ title(desk,seen.size+(seen.size===1?' lieu découvert':' lieux découverts')+' en famille','h3');
+ function change(id,action){
+  if(current()!==r)return;
+  try{
+   const next=planVisit(r,r.year,r.actorId,id,action);notice='';
+   if(save(runs.map(x=>x.id===r.id?next:x),r.id))return go('game');
+  }catch(err){notice=err.message}
+  render();
+ }
+ if(!r.ended){
+  para(desk,'Une visite facultative par an, gratuite pour le foyer. Elle aura lieu à la fin de l’année. Tu peux la remplacer ou l’annuler.');
+  if(m.away)para(desk,'Pendant la mobilisation, tu peux feuilleter les souvenirs. Pour sortir, choisis un autre membre de la famille disponible.');
+  else if(r.age<12)para(desk,r.age<6?'Les adultes font la visite avec toi et réalisent les actions à ta place.':'Les adultes t’accompagnent et se chargent des gestes difficiles.','muted');
+  if(m.plan)put(desk,el('strong','','Prévu pour '+m.plan.name+' · '+m.plan.place+' · '+m.plan.title),btn('Annuler la visite',()=>change(null),'secondary'));
+ }
+ desk.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
+ if(!r.ended&&!m.away){
+  title(p,'Où aller cette année ?','h3');
+  const grid=el('div','visit-grid');p.append(grid);
+  const items=[];
+  for(const [index,o] of m.places.entries()){
+   const selected=m.plan?.id===o.id;
+   const d=fold(o.title,selected,'visit-place'),head=d.children[0];
+   head.append(el('span','visit-tag',selected?'Prévu':seen.has(o.id)?'Déjà visité':'Nº '+String(index+1).padStart(2,'0')));
+   d.addEventListener('toggle',()=>{if(d.open)for(const other of items)if(other!==d)other.open=false});
+   items.push(d);grid.append(d);
+   para(d,o.scene,'visit-scene');
+   let ref;
+   if(o.id==='metro')ref=['Le métro parisien accueille ses premiers voyageurs le 19 juillet 1900.','https://www.ratp.fr/decouvrir/patrimoine/histoire-metro-parisien','RATP'];
+   if(o.id==='school')ref=[year<1936?'Depuis 1882, l’instruction est obligatoire de 6 à 13 ans.':'En 1936, la scolarité obligatoire est prolongée jusqu’à 14 ans.','https://archives.paris.fr/offre-culturelle/expositions-virtuelles/faire-lecole-a-paris/lecole-au-quotidien','Archives de Paris'];
+   if(o.id==='water')ref=['Au lavoir, le travail du linge donne aussi l’occasion de se retrouver.',careSources[7][1],'Archives du Gard'];
+   if(o.id==='bread'&&year>=1940)ref=['En 1940, les mesures de rationnement changent le quotidien des familles.',foodSources[1][1],'Musée de la Résistance'];
+   if(ref){const note=el('p','muted',ref[0]+' ');link(note,ref[1],ref[2]);d.append(note)}
+   for(const [i,a] of o.actions.entries()){
+    const chosen=selected&&m.plan.action===i&&m.plan.actorId===r.actorId;
+    const b=btn((chosen?'Prévu · ':m.plan?'Remplacer · ':'')+a.title,()=>change(o.id,i),'visit-action');
+    b.disabled=chosen;
+    b.append(el('span','',Object.entries(a.delta).map(([k,v])=>labels[k]+' '+(v>0?'+':'−')+Math.abs(v)).join(' · ')));
+    d.append(b);
+   }
+  }
+  para(p,'Si l’énergie manque au moment du départ, la visite est annulée. Les rencontres sont fictives. Les lieux disponibles et les effets sont des choix de jeu.','muted');
+ }
+ const log=fold('Carnet de visites · '+m.history.length,r.ended,'visit-log');p.append(log);
+ if(!m.history.length)para(log,'Tes premières visites apparaîtront ici après le passage à l’année suivante.');
+ for(const v of m.history.slice().reverse()){
+  const page=fold(v.year+' · '+v.place+' · '+v.name);
+  para(page,v.scene);para(page,v.title,'house-effect');log.append(page);
+ }
 }
 function wardrobePage(){
  const r=current();if(!r)return go('home');
@@ -1067,7 +1128,7 @@ function annualAmbience(r,event){
  put(sc,el('div','kicker','Scène de vie · fiction'),el('h2','',event.title),el('p','',event[r.region]));
  const card=postcardFor(r.year,r.region);
  if(card)spread.append(postcard(card,'scene-card'));
- spread.append(sc);
+ sc.append(btn('Explorer '+districtName(r).toLowerCase(),()=>go('visits'),'secondary'));spread.append(sc);
  return spread;
 }
 function annualHistory(r){
@@ -1092,7 +1153,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
 const activity=el('div','row compact');
-if(r.ended)profile.append(btn('La garde-robe familiale',()=>go('clothes'),'path-link'),btn('Information et communication',()=>go('information'),'path-link'),btn('Mes déplacements',()=>go('travel'),'path-link'),btn('Hygiène et soins',()=>go('care'),'path-link'),btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
+if(r.ended)profile.append(btn(districtName(r),()=>go('visits'),'path-link'),btn('La garde-robe familiale',()=>go('clothes'),'path-link'),btn('Information et communication',()=>go('information'),'path-link'),btn('Mes déplacements',()=>go('travel'),'path-link'),btn('Hygiène et soins',()=>go('care'),'path-link'),btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('family'),'secondary'));profile.append(activity);
