@@ -1,0 +1,33 @@
+import {housing} from './logement.mjs';
+import {market} from './commerces.mjs';
+import {care} from './hygiene.mjs';
+import {food} from './alimentation.mjs';
+import {travel} from './transports.mjs';
+import {information} from './information.mjs';
+import {leisure} from './loisirs.mjs';
+import {plannedHome,forecast,budgetMode} from './foyer.mjs';
+
+// Read-only projection. Household activities and annual effects are not fixed costs.
+export function annualPlan(s){
+ const rows=[];
+ const add=(view,category,title,reserve,edit,detail='',cash=0)=>rows.push({view,category,title,reserve,edit,detail,cash});
+ if(!s.ended){
+  for(const p of plannedHome(s))add('household','Foyer',p.label,0,'Revoir le foyer',p.name+(p.blocked?' · disponibilité à vérifier':'')+' · effets variables');
+  const h=s.dwelling?.plan&&housing(s).plan;
+  if(h)add('dwelling','Logement',h.label,h.cost,'Revoir le projet de logement');
+  const o=s.order&&market(s).order;
+  if(o)add('shops','Commande',o.label,o.mode==='reserve'?o.reserve:0,'Revoir la commande',o.payer,o.mode==='cash'?o.price:0);
+  const c=s.care?.plan&&care(s).plan;
+  if(c)add('care','Hygiène et soins',c.title,c.cost,'Revoir les soins',c.name);
+  const f=s.food?.plan&&food(s).plan;
+  if(f)add('food','Alimentation',f.title,f.cost,'Revoir la préparation');
+  const t=s.travel?.plan&&travel(s).plan;
+  if(t)add('travel','Déplacement',t.title,t.cost,'Revoir le déplacement',t.purposeLabel);
+  const i=s.info?.plan&&information(s).plan;
+  if(i)add('information','Information',i.title,i.cost,'Revoir la communication',i.topicLabel);
+  const l=s.leisure?.plan&&leisure(s).plan;
+  if(l)add('leisure','Loisirs',l.title,l.cost,'Revoir le loisir');
+ }
+ const committed=rows.reduce((n,r)=>n+r.reserve,0),current=s.stats.reserve;
+ return {rows,current,committed,balance:current-committed,budget:!s.ended&&budgetMode(s)!=='off'?forecast(s).budget:null};
+}

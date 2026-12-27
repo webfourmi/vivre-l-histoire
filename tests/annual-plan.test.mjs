@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as E from '../docs/engine.mjs';
+import {annualPlan} from '../docs/annual-plan.mjs';
+import {planHousing,housing} from '../docs/logement.mjs';
+import {planOrder,market} from '../docs/commerces.mjs';
+import {planCare,care} from '../docs/hygiene.mjs';
+import {planFood,food} from '../docs/alimentation.mjs';
+import {planTravel,travel} from '../docs/transports.mjs';
+import {planInfo,information} from '../docs/information.mjs';
+import {planLeisure,leisure} from '../docs/loisirs.mjs';
+import {planHome,forecast} from '../docs/foyer.mjs';
+const create=()=>E.create('Louise','f','paris','aise');
+const step=s=>E.choose(s,s.year,E.currentEvent(s).choices.findIndex(c=>E.available(s,c)));
+test('projection des sept domaines dans l’ordre réel, sans mutation ni débit',()=>{
+ let s=create();s.stats.reserve=100;
+ s=planHousing(s,s.year,housing(s).projects.find(x=>!x.locked).id);
+ s=planOrder(s,s.year,s.actorId,'book','reserve');
+ s=planCare(s,s.year,s.actorId,'doctor',s.actorId);
+ s=planFood(s,s.year,s.actorId,'market');
+ s=planTravel(s,s.year,s.actorId,'tram','visit');
+ s=planInfo(s,s.year,s.actorId,'letter','give');
+ s=planLeisure(s,s.year,s.actorId,'picnic');
+ const before=structuredClone(s),p=annualPlan(s);
+ assert.deepEqual(p.rows.map(r=>r.view),['dwelling','shops','care','food','travel','information','leisure']);
+ assert.equal(p.committed,housing(s).plan.cost+market(s).order.reserve+care(s).plan.cost+food(s).plan.cost+travel(s).plan.cost+information(s).plan.cost+leisure(s).plan.cost);
+ assert.equal(p.balance,100-p.committed);assert.equal(p.budget,null);assert.deepEqual(s,before);
+ s.stats.reserve=1;assert.equal(annualPlan(s).balance,1-p.committed);
+});
+test('épargne personnelle, caisse familiale et réserves restent séparées',()=>{
+ let s=create();while(s.year<1905)s=step(s);
+ s.stats.reserve=100;E.activePerson(s).cash=10000;
+ s=planHome(s,s.year,s.actorId,'budget',s.actorId,'half');
+ s=planOrder(s,s.year,s.actorId,'book','cash');
+ const before=structuredClone(s),p=annualPlan(s);
+ assert.equal(p.rows[0].view,'household');assert.equal(p.rows[1].cash,market(s).order.price);
+ assert.equal(p.committed,0);assert.equal(p.balance,100);assert.deepEqual(p.budget,forecast(s).budget);
+ assert.deepEqual(s,before);
+});
+test('ancienne sauvegarde sans activités prévues',()=>{
+ const s=create();const p=annualPlan(s);assert.deepEqual(p.rows,[]);assert.equal(p.balance,s.stats.reserve);assert.equal(p.budget,null);
+});

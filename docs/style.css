@@ -348,3 +348,27 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .info-art{aspect-ratio:1;background:url('cartes/information.webp') no-repeat;background-size:300% 200%;border-radius:4px;margin-bottom:8px}
 .information-news{background:var(--light);border:1px solid var(--line);border-left:4px solid var(--sepia);border-radius:6px;padding:14px;margin:12px 0}
 .information-news h3,.information-news h4{font-family:Georgia,serif;margin:4px 0 8px}
+
+/* V0.7.9: annual dashboard, compact native disclosures */
+.daily-domains{margin:16px 0}
+.daily-domains h3{margin:0 0 8px}
+.daily-grid{align-items:start;gap:8px;margin:0}
+.daily-group{margin:0!important;min-width:0;background:var(--light);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.daily-group>summary{min-height:44px;align-content:center;font-weight:650;cursor:pointer;overflow-wrap:anywhere}
+.daily-group .daily-tile{border:0;border-top:1px solid var(--line);border-radius:0;padding:7px 0;background:transparent}
+.daily-group .daily-tile .path-link{border:0;padding:4px 0}
+.annual-budget{margin:12px 0;text-align:left;background:#fffaf0;border:1px solid var(--line);border-radius:8px;padding:10px}
+.annual-budget .budget-label{margin:0 0 8px;font-size:.88rem;font-weight:650}
+.annual-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.annual-metric{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 3px;border-radius:6px;background:#f2e6d0}
+.annual-metric strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
+.annual-metric span{font-size:.77rem;overflow-wrap:anywhere}
+.annual-budget .muted{font-size:.79rem;text-align:left}
+.cash-estimate{font-size:.84rem;margin:10px 0 0}
+.annual-plan{margin:8px 0}
+.annual-plan>summary{min-height:44px;align-content:center;cursor:pointer}
+.plan-row{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-top:1px solid var(--line)}
+.plan-row .muted{text-align:left;margin:0}
+.plan-row button{align-self:flex-start;min-height:44px}
+.year-guide>.annual-link{background:var(--green);color:white;min-height:48px}
+@media(max-width:600px){.daily-grid{grid-template-columns:1fr}}

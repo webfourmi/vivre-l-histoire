@@ -16,7 +16,7 @@ class Node {
 
 
 import {postcardFor} from '../docs/postcards.mjs';
-test('une année immersive présente le décor, les repères puis les activités et la décision',async()=>{
+test('une année immersive présente le tableau annuel, le décor, les activités repliables et la décision',async()=>{
  const root=new Node('main'),data=new Map();
  let state=E.create('Louise','f','paris','aise');
  while(state.year<1936)state=E.choose(state,state.year,E.currentEvent(state).choices.findIndex(c=>E.available(state,c)));
@@ -32,12 +32,18 @@ test('une année immersive présente le décor, les repères puis les activités
  button('Reprendre ma vie').click();
  const before=saved();
  const page=get('paper'),order=page.children.map(n=>n.className);
- assert.ok(order.indexOf('story-spread')<order.indexOf('year-guide'));
- assert.ok(order.indexOf('historical')<order.indexOf('year-guide'));
+ assert.ok(order.indexOf('year-guide')<order.indexOf('story-spread'));
+ assert.ok(order.indexOf('historical')<order.indexOf('daily-domains'));
  assert.ok(order.indexOf('annual-heading')<order.indexOf('life-profile'));
  assert.equal(get('story-spread').walk().find(n=>n.tagName==='img').src,postcardFor(1936,'paris').src);
  assert.ok(get('story-spread').walk().some(n=>n.textContent===E.currentEvent(before).title));
- assert.equal(get('daily-grid').children.length,14);
+ const groups=get('daily-grid').children;
+ assert.equal(groups.length,4);
+ assert.ok(groups.every(n=>n.tagName==='details'&&!n.open));
+ assert.equal(get('daily-grid').walk().filter(n=>n.className==='daily-tile').length,14);
+ assert.equal(get('annual-metrics').children.length,3);
+ button('Déplier les infos').click();
+ assert.ok(groups.every(n=>n.open));
  button('Les nouvelles de 1936').click();
  assert.equal(get('historical').open,true);
  for(const label of ['Information et communication','Mes déplacements','Hygiène et soins','À table !','Mes loisirs et mes vacances','Les commerces','Mon logement','Mon foyer · enfants, temps et budget','Mon parcours scolaire et professionnel','Ma famille','Ma vie sociale','Mes biens et souvenirs','Cartes postales de l’époque']){
@@ -50,6 +56,7 @@ test('une année immersive présente le décor, les repères puis les activités
  button('Replier les infos').click();
  assert.ok(get('story-spread')&&get('daily-grid'));
  assert.equal(get('historical').open,false);
+ assert.ok(get('daily-grid').children.every(n=>!n.open));
  button('Voir la décision de 1936').click();
  const choice=root.walk().find(n=>n.className==='choice'&&!n.disabled);
  choice.click();

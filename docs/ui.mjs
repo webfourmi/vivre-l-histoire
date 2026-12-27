@@ -1,3 +1,4 @@
+import {annualPlan} from './annual-plan.mjs';
 import {information,planInfo,infoSources,topics,infoMessage} from './information.mjs';
 import {travel,planTravel,travelSources,purposes,travelEffects} from './transports.mjs';
 import {care,planCare,careSources} from './hygiene.mjs';
@@ -38,7 +39,7 @@ function section(t){let p=el('section','paper');if(t)title(p,t);main.append(p);r
 function para(p,t,cl=''){p.append(el('p',cl,t))}
 function current(){return runs.find(r=>r.id===active)}
 function goBilan(id){bilanId=id;go('bilan')}
-function go(v){view=v;lastOutcome=false;pendingDecision=null;window.scrollTo(0,0);render()}
+function go(v){view=v;lastOutcome=false;if(v==='home')pendingDecision=null;window.scrollTo(0,0);render()}
 function field(form,label,control){let w=el('label','field');put(w,el('span','',label),control);form.append(w);return control}
 function select(items){let s=el('select');for(const [v,t] of items){let o=el('option','',t);o.value=v;s.append(o)}return s}
 function link(p,url,text){let a=el('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}
@@ -249,43 +250,84 @@ function jumpTo(node){
  node.focus?.({preventScroll:true});
  node.scrollIntoView?.({block:'start'});
 }
-function dailyLinks(r,history){
- const grid=el('div','daily-grid');
+function dailyLinks(r,history,model){
+ const domains=el('section','daily-domains'),grid=el('div','daily-grid');
+ title(domains,'Ma vie quotidienne','h3');domains.append(grid);
+ let group;
+ function start(name,views){
+  const count=model.rows.filter(x=>views.includes(x.view)).length;
+  group=fold(name+(count?' · '+count+' prévu'+(count>1?'s':''):'') ,false,'daily-group');
+  grid.append(group);
+ }
+
  const planned=r.home?.plans.filter(x=>x.actorId===r.actorId).length??0;
  function tile(name,description,fn){
   const cell=el('div','daily-tile');
   put(cell,btn(name,fn,'path-link'),el('p','muted',description));
-  grid.append(cell);
+  group.append(cell);
  }
  const h=housing(r);
  const purchase=r.order?market(r).order:null;
  const outing=r.leisure?.plan?leisure(r).plan:null;
  const comm=r.info?.plan?information(r).plan:null;
- tile('Information et communication',comm?'Prévu · '+comm.title:'Journaux, courrier, téléphone et TSF',()=>go('information'));
  const mobility=r.travel?.plan?travel(r).plan:null;
- tile('Mes déplacements',mobility?'Prévu · '+mobility.title:'Marche, transports et voyages',()=>go('travel'));
  const health=r.care?.plan?care(r).plan:null;
- tile('Hygiène et soins',health?'Prévu · '+health.title:'Eau, toilette, lessive et accès aux soins',()=>go('care'));
  const meals=r.food?.plan?food(r).plan:null;
- tile('À table !',meals?'Prévu · '+meals.title:'Repas, marché, potager et provisions',()=>go('food'));
- tile('Mes loisirs et mes vacances',outing?'Prévu · '+outing.title:'Sorties, fêtes et moments partagés',()=>go('leisure'));
- tile('Les commerces',purchase?'Commande · '+purchase.label:'Catalogue et pouvoir d’achat',()=>go('shops'));
+ start('Maison et budget',['dwelling','food','care','shops','household']);
  tile('Mon logement',h.plan?'Projet · '+h.plan.label:h.name,()=>go('dwelling'));
+ tile('À table !',meals?'Prévu · '+meals.title:'Repas, marché, potager et provisions',()=>go('food'));
+ tile('Hygiène et soins',health?'Prévu · '+health.title:'Eau, toilette, lessive et accès aux soins',()=>go('care'));
+ tile('Les commerces',purchase?'Commande · '+purchase.label:'Catalogue et pouvoir d’achat',()=>go('shops'));
  tile('Mon foyer · enfants, temps et budget',planned?planned+' choix du foyer préparé'+(planned>1?'s':''):'Vie du foyer, revenus et temps disponible',()=>go('household'));
+ start('Études, travail et famille',[]);
  tile('Mon parcours scolaire et professionnel',jobSummary(r,activePerson(r)),()=>go('jobs'));
  tile('Ma famille','Enfants, générations et transmission',()=>go('family'));
  tile('Ma vie sociale','Rencontres, proches et correspondance',()=>go('relations'));
+ start('Sorties et communication',['travel','leisure','information']);
+ tile('Mes déplacements',mobility?'Prévu · '+mobility.title:'Marche, transports et voyages',()=>go('travel'));
+ tile('Mes loisirs et mes vacances',outing?'Prévu · '+outing.title:'Sorties, fêtes et moments partagés',()=>go('leisure'));
+ tile('Information et communication',comm?'Prévu · '+comm.title:'Journaux, courrier, téléphone et TSF',()=>go('information'));
+ start('Patrimoine et histoire',[]);
  tile('Mes biens et souvenirs','Épargne, patrimoine et objets transmis',()=>go('estate'));
  tile('Cartes postales de l’époque','Découvrir les scènes illustrées',()=>go('gallery'));
  if(history)tile('Les nouvelles de '+r.year,'Contexte historique et sources',()=>jumpTo(history));
- return grid;
+ return domains;
+}
+function draftFor(r){
+ const d=pendingDecision,c=!r.ended&&currentEvent(r).choices[d?.index];
+ if(d&&d.runId===r.id&&d.actorId===r.actorId&&d.year===r.year&&c&&c.label===d.label&&available(r,c)&&!(c.familyAction==='partner'&&(activePerson(r).partnerId||r.love?.some(x=>x.actorId===r.actorId))))return d;
+ pendingDecision=null;return null;
+}
+function annualBudget(model){
+ const box=el('div','annual-budget'),metrics=el('div','annual-metrics');
+ para(box,'Réserves du foyer · estimation avant le choix annuel','budget-label');
+ for(const [label,value] of [['Disponibles',model.current],['Coûts fixes prévus',model.committed],[model.balance<0?'Manque estimé':'Resteraient',model.balance<0?-model.balance:model.balance]]){
+  put(metrics,put(el('div','annual-metric'),el('strong','',String(value)),el('span','',label)));
+ }
+ box.append(metrics);
+ if(model.budget){
+  const b=model.budget;
+  para(box,'Caisse familiale · solde estimé '+formatMoney(b.balance)+' (apports '+formatMoney(b.total)+' · dépenses '+formatMoney(b.spent)+')','cash-estimate');
+ }
+ para(box,'Estimation hors effets du foyer, pénuries et décision annuelle. Épargne personnelle et caisse familiale distinctes des réserves.','muted');
+ return box;
+}
+function planList(model,expanded=false){
+ const d=fold('Actions prévues · '+model.rows.length,expanded,'annual-plan');
+ if(!model.rows.length)para(d,'Aucune action facultative prévue.','muted');
+ for(const row of model.rows){
+  const cell=el('div','plan-row');
+  put(cell,el('strong','',row.category+' · '+row.title),el('span','muted',[row.detail,row.cash?formatMoney(row.cash)+' sur l’épargne':row.reserve?row.reserve+' réserves':row.view==='household'?'':'Sans coût fixe'].filter(Boolean).join(' · ')),btn(row.edit,()=>go(row.view),'secondary'));
+  d.append(cell);
+ }
+ return d;
 }
 function yearGuide(r,history){
  const box=el('aside','year-guide'),list=el('div','year-actions'),done=[];
  const closing=r.year===lastYear(r),advance=closing?'Terminer le chapitre de '+r.year:'Passer en '+(r.year+1);
  const add=(name,fn)=>list.append(btn(name,fn,'secondary'));
  const open=(name,panel,completed)=>{if(completed)done.push(name);else if(panel)add(name,()=>jumpTo(panel))};
- const decision=el('div','annual-heading');
+ const decision=el('div','annual-heading'),model=annualPlan(r),domains=dailyLinks(r,history,model);
  function fill(){
   const {training,work}=occupation(r),project=careerProject(r);
   const formations=projectJobs(r).filter(j=>!access(r,j).errors.length).length;
@@ -307,12 +349,12 @@ function yearGuide(r,history){
   put(heading,el('div','kicker','Mon année '+r.year),el('span','guide-next',closing?'Fin de chapitre':'→ '+(r.year+1)));
   box.append(heading);
   box.append(btn(orientation?'Choisir mon orientation':'Voir la décision de '+r.year,()=>jumpTo(decision),'annual-link'));
-  para(box,'Tu peux explorer les activités et revenir avant de confirmer l’année.','muted');
-  box.append(dailyLinks(r,history));
+  para(box,draftFor(r)?'Choix annuel préparé, à confirmer.':'Décision annuelle à choisir.','muted');
+  box.append(annualBudget(model),planList(model));
 
   if(training)para(box,'Formation en cours · '+jobName(training.job,r.sex)+' · fin en '+training.finish,'training-note');
   if(list.children.length||done.length){
-   const actions=fold(list.children.length?'Activités facultatives · '+list.children.length+' disponible'+(list.children.length>1?'s':''):'Activités réalisées · '+done.length,!!list.children.length,'optional-list');
+   const actions=fold(list.children.length?'Activités facultatives · '+list.children.length+' disponible'+(list.children.length>1?'s':''):'Activités réalisées · '+done.length,false,'optional-list');
    if(list.children.length)actions.append(list);
    if(done.length)para(actions,'Déjà traité cette année · '+done.join(' · '),'year-done');
    box.append(actions);
@@ -322,17 +364,16 @@ function yearGuide(r,history){
   put(decision,el('div','kicker','Décision annuelle · '+r.year),el('strong','',orientation?'Ton orientation · études, atelier ou foyer':currentEvent(r).title));
   para(decision,'Choisis une réponse. Tu peux la modifier avant de confirmer.','muted');
  }
- return {box,decision,open,fill,advance,list};
+ return {box,domains,model,decision,open,fill,advance,list};
 }
 function infoControls(page){
  const controls=el('div','info-controls');
  function change(open){
-  for(const node of page.children){
-   if(node.tagName.toLowerCase()==='details')node.open=open;
-   if(node.className==='year-guide')for(const child of node.children){
-    if(child.tagName.toLowerCase()==='details')child.open=open;
-   }
+  function walk(node){
+   if(node.tagName?.toLowerCase()==='details')node.open=open;
+   for(const child of node.children??[])walk(child);
   }
+  walk(page);
  }
  put(controls,btn('Replier les infos',()=>change(false),'secondary'),btn('Déplier les infos',()=>change(true),'secondary'));
  return controls;
@@ -386,7 +427,7 @@ function informationPage(){
   status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
   function change(id){
    if(current()!==r)return;
-   try{const n=planInfo(r,r.year,r.actorId,id,subject);notice='';if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;}
+   try{const n=planInfo(r,r.year,r.actorId,id,subject);notice='';save(runs.map(x=>x.id===r.id?n:x),r.id);}
    catch(err){notice=err.message}render();
   }
   const grid=el('div','leisure-grid');
@@ -438,7 +479,7 @@ function travelPage(){
   status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
   function change(id){
    if(current()!==r)return;
-   try{const n=planTravel(r,r.year,r.actorId,id,purpose);notice='';if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;}
+   try{const n=planTravel(r,r.year,r.actorId,id,purpose);notice='';save(runs.map(x=>x.id===r.id?n:x),r.id);}
    catch(err){notice=err.message}render();
   }
   para(p,'Les durées sont des exemples fictifs de trajets locaux ou régionaux, pas des horaires d’époque.','muted');
@@ -494,7 +535,7 @@ function carePage(){
   status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
   function change(id){
    if(current()!==r)return;
-   try{const n=planCare(r,r.year,r.actorId,id,target);notice='';if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;}
+   try{const n=planCare(r,r.year,r.actorId,id,target);notice='';save(runs.map(x=>x.id===r.id?n:x),r.id);}
    catch(err){notice=err.message}render();
   }
   const grid=el('div','leisure-grid');
@@ -546,7 +587,7 @@ function foodPage(){
  const status=el('div','house-status');status.setAttribute('aria-live','polite');
  function change(id){
   if(current()!==r)return;
-  try{const n=planFood(r,r.year,r.actorId,id);notice='';if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;}
+  try{const n=planFood(r,r.year,r.actorId,id);notice='';save(runs.map(x=>x.id===r.id?n:x),r.id);}
   catch(err){notice=err.message}render();
  }
  if(!r.ended){
@@ -589,7 +630,7 @@ function leisurePage(){
   if(current()!==r)return;
   try{
    const n=planLeisure(r,r.year,r.actorId,id);notice='';
-   if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;
+   save(runs.map(x=>x.id===r.id?n:x),r.id);
   }catch(err){notice=err.message}render();
  }
  if(m.plan){
@@ -644,7 +685,7 @@ function shops(){
   try{
    const n=planOrder(r,r.year,r.actorId,id,mode);
    notice='';
-   if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;
+   save(runs.map(x=>x.id===r.id?n:x),r.id);
   }catch(err){notice=err.message}
   render();
   const status=main.querySelector?.('.shop-order');if(status)jumpTo(status);
@@ -739,7 +780,7 @@ function dwelling(){
   try{
    const n=planHousing(r,r.year,id);
    notice='';
-   if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;
+   save(runs.map(x=>x.id===r.id?n:x),r.id);
   }catch(err){notice=err.message}
   render();
   const status=main.querySelector?.('.house-status');if(status)jumpTo(status);
@@ -794,7 +835,7 @@ function household(){
    if(current()!==r)return;
    const opened=Array.from(p.children).filter(x=>x.open&&x.foldKey).map(x=>x.foldKey);
    const n=planHome(r,r.year,r.actorId,kind,id,value);
-   notice='';pendingDecision=null;save(runs.map(x=>x.id===r.id?n:x),r.id);render();
+   notice='';save(runs.map(x=>x.id===r.id?n:x),r.id);render();
    for(const d of main.querySelectorAll?.('details')??[])if(opened.includes(d.foldKey))d.open=true;
   }catch(e){notice=e.message;render()}
  }
@@ -926,10 +967,11 @@ let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
 if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=fold('Bilan de '+j.year+' · '+j.actorName,true,'last');put(d,el('strong','',j.choice),el('p','',j.reply));for(let e of j.echoes)para(d,e);const dif=Object.entries(j.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');p.append(d);}
 const e=r.ended?null:currentEvent(r),history=r.ended?null:annualHistory(r);
-if(e)p.append(annualAmbience(r,e));
-if(history)p.append(history);
 const guide=r.ended?null:yearGuide(r,history),rest=[];
 if(guide)p.append(guide.box);
+if(e)p.append(annualAmbience(r,e));
+if(history)p.append(history);
+if(guide)p.append(guide.domains);
 const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche du personnage');
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
@@ -977,7 +1019,7 @@ if(r.chapter1940){
  para(shortage,'La baisse des réserves du foyer précède les effets de ton choix annuel.');p.append(shortage);
 }
 function playChoice(i,givenName){const live=current();try{if(live!==r||pendingDecision!==selected)return;const next=choose(live,e.year,i,givenName);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
-const selected=pendingDecision?.year===r.year?pendingDecision:null;
+const selected=draftFor(r);
 function cancelDecision(){pendingDecision=null;render();jumpTo(main.querySelector?.('.annual-heading')??main)}
 e.choices.forEach((c,i)=>{
  if(c.familyAction==='partner'&&(activePerson(r).partnerId||r.love?.some(x=>x.actorId===r.actorId))){
@@ -985,7 +1027,7 @@ e.choices.forEach((c,i)=>{
  }
  const branch=['death','widow'].includes(c.familyAction);
  const b=btn('',()=>{
-  pendingDecision={year:r.year,index:i,type:branch?'branch':['child','expand'].includes(c.familyAction)?'child':'annual'};
+  pendingDecision={runId:r.id,actorId:r.actorId,year:r.year,index:i,label:c.label,type:branch?'branch':['child','expand'].includes(c.familyAction)?'child':'annual'};
   render();
  },'choice'+(branch?' branch':''));
  b.setAttribute('aria-pressed',String(selected?.index===i));
@@ -993,51 +1035,14 @@ e.choices.forEach((c,i)=>{
 if(selected){
  const summary=el('div','year-confirm');
  put(summary,el('strong','','Ton choix · '+e.choices[selected.index].label),el('p','','La confirmation clôture '+r.year+' pour toute la famille.'));
- if(r.order){
-  const purchase=market(r).order;
-  para(summary,'Commande · '+orderText(purchase)+' · sous réserve de fonds suffisants.');
-  summary.append(btn('Revoir la commande',()=>go('shops'),'secondary'));
- }
- const comm=information(r).plan;
- if(comm){
-  para(summary,'Information · '+comm.title+(comm.topicLabel?' · '+comm.topicLabel:'')+' · '+(comm.cost?comm.cost+' réserves':'gratuit'));
-  summary.append(btn('Revoir la communication',()=>go('information'),'secondary'));
- }
- const mobility=travel(r).plan;
- if(mobility){
-  para(summary,'Déplacement · '+mobility.title+' · '+mobility.purposeLabel+' · '+(mobility.cost?mobility.cost+' réserves':'gratuit'));
-  summary.append(btn('Revoir le déplacement',()=>go('travel'),'secondary'));
- }
- const health=care(r).plan;
- if(health){
-  para(summary,'Hygiène et soins · '+health.name+' · '+health.title+' · '+(health.cost?health.cost+' réserves':'gratuit'));
-  summary.append(btn('Revoir les soins',()=>go('care'),'secondary'));
- }
- const meal=food(r).plan;
- if(meal){
-  para(summary,'Alimentation · '+meal.title+' · '+(meal.cost?meal.cost+' réserves':'gratuit'));
-  summary.append(btn('Revoir la préparation',()=>go('food'),'secondary'));
- }
- const outing=leisure(r).plan;
- if(outing){
-  para(summary,'Loisirs · '+outing.title+' · '+(outing.cost?outing.cost+' réserves':'gratuit'));
-  summary.append(btn('Revoir le loisir',()=>go('leisure'),'secondary'));
- }
- const project=housing(r).plan;
- if(project){
-  para(summary,'Logement · '+project.label+' · −'+project.cost+' réserves si le solde le permet.');
-  summary.append(btn('Revoir le projet de logement',()=>go('dwelling'),'secondary'));
- }
- if(guide.list.children.length){
-  para(summary,'Encore possible cette année · '+Array.from(guide.list.children,b=>b.textContent).join(' · '),'muted');
-  summary.append(btn('Revoir les activités de '+r.year,()=>jumpTo(guide.list.parentElement??guide.box),'secondary'));
- }
+ summary.append(annualBudget(guide.model),planList(guide.model,true));
+ if(guide.list.children.length)summary.append(btn('Revoir les activités de '+r.year,()=>jumpTo(guide.list.parentElement??guide.box),'secondary'));
  if(selected.type==='annual')put(summary,btn(guide.advance,()=>playChoice(selected.index),'advance-year'),btn('Modifier mon choix',cancelDecision,'secondary'));
  else para(summary,'Après confirmation · '+guide.advance);
  p.append(summary);jumpTo(summary);
 }
 if(selected?.type==='branch'){let a=el('div','branch-confirm');put(a,el('strong','','Confirmer cette branche de récit ?'),el('p','','Il s’agit d’un décès fictif, pas d’un choix de mourir du personnage. Cette branche sera enregistrée dans le carnet.'));let row=el('div','row');put(row,btn('Confirmer la branche',()=>playChoice(selected.index)),btn('Annuler',cancelDecision,'secondary'));a.append(row);p.append(a)}
-if(pendingDecision?.year===r.year&&pendingDecision.type==='child'){
+if(selected?.type==='child'){
  const candidate=childIdentity(r),panel=el('div','branch-confirm'),form=el('form'),given=el('input');
  title(panel,'Choisir le prénom de l’enfant','h3');
  para(panel,(candidate.sex==='f'?'Fille':'Garçon')+' · '+candidate.year+(candidate.surname?' · '+candidate.surname:' · patronyme non renseigné'));
@@ -1046,7 +1051,7 @@ if(pendingDecision?.year===r.year&&pendingDecision.type==='child'){
  const error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
  const row=el('div','row'),confirm=el('button','','Confirmer la naissance');confirm.type='submit';
  put(row,confirm,btn('Annuler',cancelDecision,'secondary'));form.append(row);
- form.addEventListener('submit',event=>{event.preventDefault();const index=pendingDecision.index;try{childIdentity(r,given.value);playChoice(index,given.value)}catch(e){error.textContent=e.message;error.hidden=false}});
+ form.addEventListener('submit',event=>{event.preventDefault();const index=selected.index;try{childIdentity(r,given.value);playChoice(index,given.value)}catch(e){error.textContent=e.message;error.hidden=false}});
  panel.append(form);p.append(panel);given.focus();
 }
 para(p,'Les décisions confirmées sont enregistrées automatiquement.','muted');p.append(...rest);if(r.family.some(f=>f.id!==r.actorId&&canPlay(r,f))){p.append(btn('Changer de personnage dans la famille',()=>go('family'),'secondary'));}}

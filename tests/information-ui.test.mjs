@@ -38,8 +38,14 @@ test('Information : sujet, nouvelles documentées, confirmation et carnet',async
  pick('Envoyer une carte postale');assert.equal(saved().info.plan.topic,'ask');
  button('Retour à ma vie').click();get('choice').click();
  assert.ok(get('year-confirm').walk().some(n=>n.textContent.includes('Prendre des nouvelles')));
- button('Passer en 1885').click();button('Information et communication').click();
+ const oldAdvance=button('Passer en 1885');
+ button('Revoir la communication').click();pick('Écrire une lettre');
+ button('Retour à ma vie').click();
+ assert.ok(get('year-confirm').walk().some(n=>n.textContent.includes('Écrire une lettre')));
+ oldAdvance.click();assert.equal(saved().year,1884);
+ const advance=button('Passer en 1885');advance.click();advance.click();
+ button('Information et communication').click();
  assert.equal(saved().info.plan,null);assert.equal(saved().info.history.length,1);
- assert.ok(root.walk().some(n=>n.textContent.includes('1884 · Louise · Envoyer une carte postale')));
+ assert.ok(root.walk().some(n=>n.textContent.includes('1884 · Louise · Écrire une lettre')));
  assert.ok(E.validate(saved()));
 });

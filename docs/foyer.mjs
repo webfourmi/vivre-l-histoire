@@ -184,6 +184,13 @@ function choices(s,kind,p,actor){
  if(kind==='extra'&&p.id===actor.id)return extraJobs(s,p);
  return [];
 }
+export function plannedHome(s){
+ return (s.home?.plans??[]).map(e=>{
+  const p=member(s,e.id),actor=member(s,e.actorId);
+  const o=p&&actor?choices(s,e.kind,p,actor).find(x=>x.id===e.value):null;
+  return {name:p?.name??'Membre du foyer',label:o?.label??'Activité à revoir',blocked:!o||!!o.blocked};
+ });
+}
 export function planHome(s,year,actorId,kind,id,value){
  const actor=member(s,actorId),p=member(s,id);
  if(s.ended||s.year!==year||actorId!==s.actorId||!living(actor)||!living(p)||!Object.hasOwn(groups,kind))throw Error('Choix périmé.');
