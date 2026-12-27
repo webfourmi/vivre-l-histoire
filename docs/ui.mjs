@@ -1,3 +1,4 @@
+import {wardrobe,planClothes} from './vetements.mjs';
 import {annualPlan} from './annual-plan.mjs';
 import {information,planInfo,infoSources,topics,infoMessage} from './information.mjs';
 import {travel,planTravel,travelSources,purposes,travelEffects} from './transports.mjs';
@@ -113,7 +114,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='clothes')wardrobePage();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -273,7 +274,9 @@ function dailyLinks(r,history,model){
  const mobility=r.travel?.plan?travel(r).plan:null;
  const health=r.care?.plan?care(r).plan:null;
  const meals=r.food?.plan?food(r).plan:null;
- start('Maison et budget',['dwelling','food','care','shops','household']);
+ start('Maison et budget',['dwelling','food','care','shops','household','clothes']);
+ const garment=model.rows.find(x=>x.view==='clothes');
+ tile('La garde-robe familiale',garment?'Prévu · '+garment.title:'Confection, raccommodage et transmission',()=>go('clothes'));
  tile('Mon logement',h.plan?'Projet · '+h.plan.label:h.name,()=>go('dwelling'));
  tile('À table !',meals?'Prévu · '+meals.title:'Repas, marché, potager et provisions',()=>go('food'));
  tile('Hygiène et soins',health?'Prévu · '+health.title:'Eau, toilette, lessive et accès aux soins',()=>go('care'));
@@ -394,6 +397,52 @@ function merchandise(x){
  if(x.index===12)img.style.backgroundSize='371% 371%';
  if(x.index===13)img.style.backgroundSize='420% 400%';
  return img;
+}
+function wardrobePage(){
+ const r=current();if(!r)return go('home');
+ const m=wardrobe(r),p=section('La garde-robe familiale');
+ para(p,m.year+' · '+(r.region==='paris'?'Paris':'Village rural'),'kicker');
+ para(p,m.year>=1941?'À partir de juillet 1941, les achats de vêtements sont soumis aux coupons. On défait les coutures et on retourne les étoffes pour les faire durer.':m.year===1940?'Les tissus se font rares. On conserve les chutes pour les reprises.':m.year>=1914&&m.year<=1918?'Les arrivages se raréfient. La famille ressort les pelotes et les restes de drap.':m.year<1914?'Un catalogue passe de main en main. Un col neuf change toute l’allure d’une blouse.':'Sur la table, un patron de papier côtoie les boutons récupérés sur une vieille veste.');
+ const status=el('div','house-status');p.append(status);
+ function change(o){
+  if(current()!==r)return;
+  try{const n=planClothes(r,r.year,r.actorId,o);notice='';save(runs.map(x=>x.id===r.id?n:x),r.id)}catch(err){notice=err.message}
+  render();
+ }
+ if(!r.ended){
+  para(status,'Une action par an pour la famille · '+m.reserve+' réserves après les autres projets.');
+  if(m.plan)status.append(el('strong','','Prévu · '+m.plan.title),btn('Annuler le projet vestimentaire',()=>change(null),'secondary'));
+  para(status,'Les adultes s’occupent des plus petits. Les vêtements peuvent être repris après trois ans et les pièces confectionnées passer à un cadet.','muted');
+ }
+ status.append(btn('Retour à ma vie',()=>go('game')),btn('Voir les commerces',()=>go('shops'),'secondary'));
+ const picker=field(p,'Pour qui ?',select(m.people.map(f=>[f.id,f.name+' · '+(m.year-f.birthYear)+' ans'])));
+ picker.value=m.plan?.target??r.actorId;
+ const inventory=el('div','house-status'),grid=el('div','leisure-grid');p.append(inventory,grid);
+ function fill(){
+  const id=picker.value;
+  inventory.replaceChildren();grid.replaceChildren();
+  title(inventory,'Dans l’armoire','h3');
+  for(const item of m.items.filter(x=>x.owner===id))para(inventory,item.name+(item.id.startsWith('made-')?' ('+item.id.slice(5)+')':'')+' · '+(item.small?'trop petit':item.worn?'à raccommoder':'bon état'));
+  for(const obj of r.objects.filter(x=>x.ownerId===id&&['coat','boots','hat','scarf'].includes(x.purchase?.id)))para(inventory,obj.label+' · achat de '+obj.year);
+  for(const o of m.offers.filter(o=>o.target===id)){
+   const card=el('article','leisure-item');card.append(merchandise({index:o.art}));
+   title(card,o.title,'h3');para(card,o.story);
+   para(card,(o.cost?o.cost+' réserves':'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'house-effect');
+   const chosen=m.plan?.id===o.id&&m.plan.target===id&&m.plan.piece===o.piece;
+   const b=btn(chosen?'Action prévue':o.blocked?'Réserves insuffisantes':m.plan?'Remplacer le projet':'Prévoir cette action',()=>change(o),'secondary');
+   b.disabled=chosen||o.blocked;b.setAttribute('aria-label',b.textContent+' · '+o.title+' · '+o.story);card.append(b);grid.append(card);
+  }
+ }
+ picker.addEventListener('change',fill);fill();
+ if(m.history.length){
+  const log=fold('Carnet vestimentaire · '+m.history.length,true);
+  for(const e of m.history.slice().reverse())para(log,e.year+' · '+e.title+' · '+(e.cost?e.cost+' réserves':'gratuit'));
+  p.append(log);
+ }
+ const notes=fold('Sources et conventions');
+ para(notes,'Illustrations de catalogue reconstituées. Usure, prix et effets sont des règles de jeu. Les pénuries augmentent le coût de la confection. Les coupons ne sont pas décomptés individuellement.');
+ link(notes,'https://www.chrd.lyon.fr/musee/collections/cartes-de-vetements-et-coupons-dachat','CHRD de Lyon · Cartes de vêtements et coupons d’achat');
+ p.append(notes);
 }
 let infoFocus=null;
 function informationPage(){
@@ -985,7 +1034,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
 const activity=el('div','row compact');
-if(r.ended)profile.append(btn('Information et communication',()=>go('information'),'path-link'),btn('Mes déplacements',()=>go('travel'),'path-link'),btn('Hygiène et soins',()=>go('care'),'path-link'),btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
+if(r.ended)profile.append(btn('La garde-robe familiale',()=>go('clothes'),'path-link'),btn('Information et communication',()=>go('information'),'path-link'),btn('Mes déplacements',()=>go('travel'),'path-link'),btn('Hygiène et soins',()=>go('care'),'path-link'),btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('family'),'secondary'));profile.append(activity);
