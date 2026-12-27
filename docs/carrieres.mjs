@@ -1,3 +1,4 @@
+import {incomeFactors} from './evenements-metiers.mjs';
 import {occupation} from './metiers.mjs';
 // Unités fictives de jeu (centi-unités). Aucun montant en francs historiques.
 const rates=Object.freeze({
@@ -19,13 +20,13 @@ export function grade(experience){
  return {name:'Débutant',percent:100,next:3};
 }
 const paused=(p,year)=>year>=1914&&year<=1918&&p.war!==null;
-const amount=(jobId,experience)=>Math.round(basePay(jobId)*grade(experience).percent/100);
+const amount=(s,id,work,experience,year=s.year)=>{const f=incomeFactors(s,id,work,year);return Math.round(basePay(work.jobId)*grade(experience).percent*f.business*f.event/1000000)};
 export function careerStatus(s,id=s.actorId){
  const p=s.family.find(p=>p.id===id),work=occupation(s,id).work;
  if(!p||!work)return null;
  const records=(s.professional?.entries??[]).filter(e=>e.actorId===id&&e.jobId===work.jobId&&e.startYear===work.year);
- const experience=records.length;
- return {work,experience,grade:grade(experience),pay:amount(work.jobId,experience),paused:paused(p,s.year),records};
+ const experience=records.filter(e=>e.amount>0).length;
+ return {work,experience,grade:grade(experience),pay:amount(s,id,work,experience),factors:incomeFactors(s,id,work),paused:paused(p,s.year),records};
 }
 export function annualPayroll(s){
  s.professional??={since:s.year,entries:[]};
@@ -36,7 +37,7 @@ export function annualPayroll(s){
   if(s.professional.entries.some(e=>e.year===s.year&&e.actorId===p.id))throw Error('Revenu professionnel déjà enregistré.');
   const e={year:s.year,actorId:p.id,jobId:c.work.jobId,startYear:c.work.year,amount:c.pay};
   p.cash+=e.amount;s.professional.entries.push(e);
-  credited.push({...e,promoted:grade(c.experience+1).name!==c.grade.name?grade(c.experience+1).name:null});
+  credited.push({...e,promoted:e.amount>0&&grade(c.experience+1).name!==c.grade.name?grade(c.experience+1).name:null});
  }
  return credited;
 }
@@ -51,8 +52,8 @@ export function validateProfessional(s){
   const work=occupation({...s,year},p.id).work;if(!work)continue;
   const key=p.id+':'+work.year+':'+work.jobId,experience=counts.get(key)??0;
   const e=h.entries[i++];
-  if(!e||e.year!==year||e.actorId!==p.id||e.jobId!==work.jobId||e.startYear!==work.year||e.amount!==amount(work.jobId,experience))return false;
-  counts.set(key,experience+1);
+  if(!e||e.year!==year||e.actorId!==p.id||e.jobId!==work.jobId||e.startYear!==work.year||e.amount!==amount(s,p.id,work,experience,year))return false;
+  counts.set(key,experience+(e.amount>0?1:0));
  }
  return h.entries.length===i;
 }
