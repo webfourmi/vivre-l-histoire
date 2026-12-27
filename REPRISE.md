@@ -127,3 +127,8 @@ Reprise exacte — attendre la validation de la V0.6.1 avant fusion de v0.6.1-co
 
 Complexité moyenne, Sol moyen recommandé. Récapitulatif « Mon année », accès à l’orientation et aux formations accessibles, sélection réversible et validation datée. Les choix facultatifs ne consomment pas le tour. Aucun changement de schéma. Cache v061-20261227-2. TESTS-V061-ANNEE.txt remplace le bilan précédent pour cette révision, 134/134 tests réussis, dont navigation simulée, modification du choix, double validation, fin de chapitre et filtrage des métiers. Chromium absent.
 Reprise exacte — contrôler sur mobile le défilement vers une décision et sa confirmation, les choix de 1897, le prénom en 1908 et les fins de 1939 et 1945. Attendre la validation de la PR n°13 complétée avant fusion, puis vérifier Pages et le renouvellement du cache hors ligne. La suite historique reste à décider.
+
+## V0.6.1 — Interface du carnet, PR n°13
+
+Complexité moyenne, Sol moyen recommandé. Accueil adapté à la partie active, aperçu de naissance indépendant, navigation compacte avec menu Plus, fiche et sources dépliables, présentation du récit avec sa carte. Cache v061-20261227-3, sauvegardes inchangées. Rapport TESTS-V061-INTERFACE.txt, 135/135 tests Node réussis. Script de recette mobile adapté, Chromium local absent et aperçu local inaccessible au navigateur distant.
+Reprise exacte — contrôler à 360 et 390 px la barre de navigation, la fiche dépliée, le bouton d’orientation de 1897 et la confirmation de fin d’année. Vérifier la reprise hors ligne. Attendre l’accord pour fusionner la PR n°13 puis contrôler GitHub Pages et le cache de la PWA.

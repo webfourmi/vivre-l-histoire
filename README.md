@@ -50,3 +50,7 @@ Dès 1944, tu peux organiser les retrouvailles ou laisser la séparation se prol
 Dans Ma vie, « Mon année » réunit les raccourcis vers les activités facultatives et indique les actions déjà traitées. Le bouton de décision mène à la scène annuelle. En 1897, pour le personnage de départ, il s’intitule « Choisir mon orientation ». Le raccourci métier affiche uniquement les formations accessibles.
 
 Choisir une réponse ne fait plus avancer le temps. Relis le choix et les activités encore proposées, puis confirme avec « Passer en … ». Les naissances et branches de décès gardent leur propre confirmation. En 1939 et 1945, le bouton standard indique la fin du chapitre. Seules les actions confirmées sont sauvegardées.
+
+### Retrouver sa partie
+
+L’accueil montre la vie active et une carte postale de la période. « Commencer une nouvelle vie » déplie un formulaire indépendant si une partie existe. Dans le jeu, la barre de navigation donne accès à Accueil, Ma vie, Famille et Journal. « Plus » ouvre les métiers, les relations, le patrimoine, le bilan, les repères, la galerie et l’installation. Dans Ma vie, déplie la fiche du personnage pour voir les indices ou le repère historique pour lire ses sources.

@@ -25,9 +25,9 @@ test('real UI handlers: gallery filters, region preview, period scene, historica
  await import('../docs/ui.mjs');
  const button=t=>{const b=root.walk().find(n=>n.tagName==='button'&&n.textContent===t);assert.ok(b,t);return b};
  const images=()=>root.walk().filter(n=>n.tagName==='img'&&n.src?.startsWith('cartes/'));
- assert.equal(images()[0].src,'cartes/paris-1884.webp');
+ assert.deepEqual(images().map(n=>n.src),['cartes/paris-1920.webp','cartes/paris-1884.webp']);
  const region=root.walk().find(n=>n.tagName==='select'&&n.children.some(q=>q.value==='village'));region.value='village';region.handlers.change();
- assert.equal(images()[0].src,'cartes/village-1884.webp');
+ assert.deepEqual(images().map(n=>n.src),['cartes/paris-1920.webp','cartes/village-1884.webp']);
  button('Cartes postales').click();assert.equal(images().length,42);
  const filter=root.walk().find(n=>n.tagName==='select');filter.value='famille';filter.handlers.change();assert.equal(images().length,8);
  filter.value='village';filter.handlers.change();assert.equal(images().length,17);
