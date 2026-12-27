@@ -1,3 +1,4 @@
+import {careerEventFor,careerChoiceAvailable,validateCareerEvents} from './evenements-metiers.mjs';
 import {annualPayroll,validateProfessional,careerStatus} from './carrieres.mjs';
 import {validateVocations,occupation,jobName} from './metiers.mjs';
 import {registerAnnual,registerPersonal,registerTransmission,resolveLongStory,validateLongStory} from './long-story.mjs';
@@ -206,7 +207,7 @@ export function choose(state,year,index,childGivenName){
  if(choice.estate?.kind!=='earn'||!career||career.paused)applyEstate(n,p,choice.estate,echoes);
  for(const e of annualPayroll(n)){
   const member=person(n,e.actorId),work=occupation(n,e.actorId).work;
-  echoes.push(member.name+' · Revenu professionnel ('+jobName(work.job,member.sex)+') : +'+formatMoney(e.amount)+'.');
+  echoes.push(member.name+' · Revenu professionnel ('+jobName(work.job,member.sex)+') : '+(e.amount?'+'+formatMoney(e.amount):'interruption cette année')+'.');
   if(e.promoted)echoes.push(member.name+' · Promotion : '+e.promoted+' (nouveau revenu lors du prochain tour travaillé).');
  }
  saveStats(n);
@@ -234,6 +235,17 @@ export function choose(state,year,index,childGivenName){
  n.ended=n.year===END;
  if(nextActor)n.actorId=nextActor.id;
  return sync(n);
+}
+export function resolveCareerEvent(state,year,actorId,eventId,choiceIndex){
+ const event=careerEventFor(state);
+ if(state.year!==year||state.actorId!==actorId||!event||event.id!==eventId)throw Error('Événement professionnel indisponible ou déjà joué.');
+ const choice=choiceIndex===null?null:Number.isInteger(choiceIndex)?event.choices[choiceIndex]:undefined;
+ if(choiceIndex!==null&&!careerChoiceAvailable(state,choice))throw Error('Choix professionnel indisponible.');
+ const n=structuredClone(state),p=activePerson(n),before={...n.stats},work=occupation(n).work;
+ n.careerEvents??={seed:sideSeed(state),entries:[]};
+ if(choice){p.cash-=choice.cost;apply(n,choice.delta);saveStats(n)}
+ n.careerEvents.entries.push({year,actorId,eventId,choice:choiceIndex,jobId:work.jobId,startYear:work.year,cost:choice?.cost??0,changes:Object.fromEntries(personal.map(k=>[k,n.stats[k]-before[k]]))});
+ return n;
 }
 export function resolvePersonalEvent(state,year,actorId,eventId,choiceIndex){
  const event=personalEventFor(state);
@@ -348,7 +360,7 @@ function validateV3(s){
    if(!r.objects.every(k=>s.objects.find(o=>o.id===k).transfers.some(t=>t.kind==='heritage'&&t.from===p.id&&t.year===r.year)))return false;
   }
  }
- return validateLongStory(s)&&validateVocations(s)&&validateProfessional(s);
+ return validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}
