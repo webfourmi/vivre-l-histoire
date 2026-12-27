@@ -290,3 +290,7 @@ Reprise après validation des corrections : reproduire le cas 1907, préparer un
 Audit intégré par PR 27. Complexité haute, Astra moyen pour prévisions et simulations, Sol moyen pour les textes. Les anciennes parties conservent leur mode. Les revenus historiques du jeu restent inchangés. Nouvelle option flex et réduction enfant, confirmation calculée par choose sur copie, petite enfance, décisions 1935, mention de l’ancienneté pour les congés. Cache v080.
 
 218 tests réussis, 56 vies et 3 472 décisions sans écart de caisse ou de réserves après sélection. Voir TESTS-V080.txt, TESTS-PARCOURS-V080.txt et TESTS-ECONOMIE-V080.txt. Android réel non vérifié (Chromium absent). Reprise après déploiement : contrôler sur téléphone le mode ajustable, l’avertissement de projet annulé et la confirmation de naissance. Pour une évolution ultérieure, comparer les foyers agricoles en période de mobilisation et les budgets à contribution fixe. Ne pas augmenter uniformément les salaires sur ces seuls scénarios.
+
+## Fusion V0.8.0
+
+PR nº 28 publiée avec succès. Voir TESTS-FUSION-V080.txt. Reprise sur le contrôle mobile de la caisse ajustable et des projets reportés.
