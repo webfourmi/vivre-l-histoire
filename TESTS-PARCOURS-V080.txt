@@ -1,0 +1,72 @@
+┌─────────┬───────────┬───────────┬─────┬──────────────┬──────┬─────┬──────────┬─────────┬───────────┬───────────┬────────┬───────┬──────┬───────┬────────┐
+│ (index) │ region    │ wealth    │ sex │ mode         │ zero │ low │ negative │ refused │ requested │ cancelled │ single │ delta │ miss │ final │ people │
+├─────────┼───────────┼───────────┼─────┼──────────────┼──────┼─────┼──────────┼─────────┼───────────┼───────────┼────────┼───────┼──────┼───────┼────────┤
+│ 0       │ 'paris'   │ 'modeste' │ 'f' │ 'off'        │ 0    │ 2   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 13    │ 15     │
+│ 1       │ 'paris'   │ 'modeste' │ 'f' │ 'half'       │ 22   │ 27  │ 35       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 2       │ 'paris'   │ 'modeste' │ 'f' │ 'all'        │ 6    │ 8   │ 13       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 3       │ 'paris'   │ 'modeste' │ 'f' │ 'market'     │ 26   │ 32  │ 35       │ 31      │ 13        │ 4         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 4       │ 'paris'   │ 'modeste' │ 'f' │ 'two'        │ 16   │ 20  │ 35       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 6      │
+│ 5       │ 'paris'   │ 'modeste' │ 'f' │ 'dual'       │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 73    │ 6      │
+│ 6       │ 'paris'   │ 'modeste' │ 'f' │ 'dualMarket' │ 10   │ 12  │ 0        │ 12      │ 32        │ 1         │ 0      │ 0     │ 0    │ 3     │ 6      │
+│ 7       │ 'paris'   │ 'modeste' │ 'm' │ 'off'        │ 0    │ 2   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 13    │ 15     │
+│ 8       │ 'paris'   │ 'modeste' │ 'm' │ 'half'       │ 22   │ 27  │ 35       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 9       │ 'paris'   │ 'modeste' │ 'm' │ 'all'        │ 16   │ 19  │ 23       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 10      │ 'paris'   │ 'modeste' │ 'm' │ 'market'     │ 26   │ 32  │ 35       │ 31      │ 13        │ 4         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 11      │ 'paris'   │ 'modeste' │ 'm' │ 'two'        │ 16   │ 20  │ 35       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 6      │
+│ 12      │ 'paris'   │ 'modeste' │ 'm' │ 'dual'       │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 73    │ 6      │
+│ 13      │ 'paris'   │ 'modeste' │ 'm' │ 'dualMarket' │ 10   │ 12  │ 0        │ 12      │ 32        │ 1         │ 0      │ 0     │ 0    │ 3     │ 6      │
+│ 14      │ 'paris'   │ 'aise'    │ 'f' │ 'off'        │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 33    │ 15     │
+│ 15      │ 'paris'   │ 'aise'    │ 'f' │ 'half'       │ 18   │ 23  │ 33       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 16      │ 'paris'   │ 'aise'    │ 'f' │ 'all'        │ 3    │ 4   │ 13       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 17      │ 'paris'   │ 'aise'    │ 'f' │ 'market'     │ 23   │ 30  │ 33       │ 29      │ 15        │ 2         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 18      │ 'paris'   │ 'aise'    │ 'f' │ 'two'        │ 6    │ 6   │ 33       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 6      │
+│ 19      │ 'paris'   │ 'aise'    │ 'f' │ 'dual'       │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 81    │ 6      │
+│ 20      │ 'paris'   │ 'aise'    │ 'f' │ 'dualMarket' │ 5    │ 7   │ 0        │ 7       │ 37        │ 0         │ 0      │ 0     │ 0    │ 3     │ 6      │
+│ 21      │ 'paris'   │ 'aise'    │ 'm' │ 'off'        │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 33    │ 15     │
+│ 22      │ 'paris'   │ 'aise'    │ 'm' │ 'half'       │ 19   │ 24  │ 35       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 23      │ 'paris'   │ 'aise'    │ 'm' │ 'all'        │ 11   │ 15  │ 22       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 24      │ 'paris'   │ 'aise'    │ 'm' │ 'market'     │ 24   │ 30  │ 35       │ 29      │ 15        │ 2         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 25      │ 'paris'   │ 'aise'    │ 'm' │ 'two'        │ 8    │ 8   │ 35       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 6      │
+│ 26      │ 'paris'   │ 'aise'    │ 'm' │ 'dual'       │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 81    │ 6      │
+│ 27      │ 'paris'   │ 'aise'    │ 'm' │ 'dualMarket' │ 5    │ 7   │ 0        │ 7       │ 37        │ 0         │ 0      │ 0     │ 0    │ 3     │ 6      │
+│ 28      │ 'village' │ 'modeste' │ 'f' │ 'off'        │ 0    │ 2   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 13    │ 15     │
+│ 29      │ 'village' │ 'modeste' │ 'f' │ 'half'       │ 18   │ 23  │ 28       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 30      │ 'village' │ 'modeste' │ 'f' │ 'all'        │ 4    │ 6   │ 9        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 31      │ 'village' │ 'modeste' │ 'f' │ 'market'     │ 25   │ 32  │ 28       │ 31      │ 13        │ 3         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 32      │ 'village' │ 'modeste' │ 'f' │ 'two'        │ 2    │ 2   │ 20       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 6      │
+│ 33      │ 'village' │ 'modeste' │ 'f' │ 'dual'       │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 73    │ 6      │
+│ 34      │ 'village' │ 'modeste' │ 'f' │ 'dualMarket' │ 10   │ 12  │ 0        │ 12      │ 32        │ 1         │ 0      │ 0     │ 0    │ 3     │ 6      │
+│ 35      │ 'village' │ 'modeste' │ 'm' │ 'off'        │ 0    │ 2   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 13    │ 15     │
+│ 36      │ 'village' │ 'modeste' │ 'm' │ 'half'       │ 20   │ 25  │ 31       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 37      │ 'village' │ 'modeste' │ 'm' │ 'all'        │ 11   │ 16  │ 17       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 38      │ 'village' │ 'modeste' │ 'm' │ 'market'     │ 25   │ 32  │ 31       │ 31      │ 13        │ 3         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 39      │ 'village' │ 'modeste' │ 'm' │ 'two'        │ 9    │ 9   │ 31       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 6      │
+│ 40      │ 'village' │ 'modeste' │ 'm' │ 'dual'       │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 73    │ 6      │
+│ 41      │ 'village' │ 'modeste' │ 'm' │ 'dualMarket' │ 10   │ 12  │ 0        │ 12      │ 32        │ 1         │ 0      │ 0     │ 0    │ 3     │ 6      │
+│ 42      │ 'village' │ 'aise'    │ 'f' │ 'off'        │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 33    │ 15     │
+│ 43      │ 'village' │ 'aise'    │ 'f' │ 'half'       │ 17   │ 21  │ 30       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 44      │ 'village' │ 'aise'    │ 'f' │ 'all'        │ 2    │ 2   │ 9        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 45      │ 'village' │ 'aise'    │ 'f' │ 'market'     │ 22   │ 28  │ 30       │ 27      │ 17        │ 2         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 46      │ 'village' │ 'aise'    │ 'f' │ 'two'        │ 3    │ 3   │ 26       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 6      │
+│ 47      │ 'village' │ 'aise'    │ 'f' │ 'dual'       │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 81    │ 6      │
+│ 48      │ 'village' │ 'aise'    │ 'f' │ 'dualMarket' │ 5    │ 7   │ 0        │ 7       │ 37        │ 0         │ 0      │ 0     │ 0    │ 3     │ 6      │
+│ 49      │ 'village' │ 'aise'    │ 'm' │ 'off'        │ 0    │ 0   │ 0        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 33    │ 15     │
+│ 50      │ 'village' │ 'aise'    │ 'm' │ 'half'       │ 18   │ 23  │ 33       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 51      │ 'village' │ 'aise'    │ 'm' │ 'all'        │ 5    │ 6   │ 17       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 52      │ 'village' │ 'aise'    │ 'm' │ 'market'     │ 23   │ 30  │ 33       │ 29      │ 15        │ 2         │ 0      │ 0     │ 0    │ 0     │ 15     │
+│ 53      │ 'village' │ 'aise'    │ 'm' │ 'two'        │ 5    │ 6   │ 32       │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 0     │ 6      │
+│ 54      │ 'village' │ 'aise'    │ 'm' │ 'dual'       │ 0    │ 0   │ 1        │ 0       │ 0         │ 0         │ 0      │ 0     │ 0    │ 81    │ 6      │
+│ 55      │ 'village' │ 'aise'    │ 'm' │ 'dualMarket' │ 4    │ 8   │ 1        │ 8       │ 36        │ 1         │ 0      │ 0     │ 0    │ 3     │ 6      │
+└─────────┴───────────┴───────────┴─────┴──────────────┴──────┴─────┴──────────┴─────────┴───────────┴───────────┴────────┴───────┴──────┴───────┴────────┘
+off {"zero":0,"low":8,"negative":0,"refused":0,"requested":0,"cancelled":0,"single":0,"delta":0,"miss":0}
+half {"zero":154,"low":193,"negative":260,"refused":0,"requested":0,"cancelled":0,"single":0,"delta":0,"miss":0}
+all {"zero":58,"low":76,"negative":123,"refused":0,"requested":0,"cancelled":0,"single":0,"delta":0,"miss":0}
+market {"zero":194,"low":246,"negative":260,"refused":238,"requested":114,"cancelled":22,"single":0,"delta":0,"miss":0}
+two {"zero":65,"low":74,"negative":247,"refused":0,"requested":0,"cancelled":0,"single":0,"delta":0,"miss":0}
+dual {"zero":0,"low":0,"negative":1,"refused":0,"requested":0,"cancelled":0,"single":0,"delta":0,"miss":0}
+dualMarket {"zero":59,"low":77,"negative":1,"refused":77,"requested":275,"cancelled":5,"single":0,"delta":0,"miss":0}
+1884 [ 'press', 'letter', 'postcard', 'telegram' ]
+Télégramme [
+  'Information · Famille de Louise · Envoyer un télégramme · Prendre des nouvelles · −4 réserves. Les adultes du foyer s’en chargent. Au bureau des postes et télégraphes, chaque mot compte. Le foyer choisit une formulation concise.'
+]
+Différence de savoir-faire 0

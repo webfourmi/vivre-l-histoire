@@ -30,14 +30,16 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
   }
   const opts=E.currentEvent(s).choices.map((c,i)=>({c,i})).filter(({c})=>E.available(s,c));
   assert.ok(opts.length);
-  if(opts.length===1){assert.equal(y,1935);single++;if(results.length===0)console.log('Choix unique',y,opts[0].c.label)}
+  if(opts.length===1)single++;
+  if(y===1935)assert.ok(opts.length>=3);
   const limit=['two','dual','dualMarket'].includes(mode)&&s.family.filter(p=>p.role==='Enfant').length>=2;
   const pool=limit?opts.filter(({c})=>!['child','expand'].includes(c.familyAction)):opts;
   const pick=pool.find(({c})=>['partner','child','expand'].includes(c.familyAction))??pool.find(({c})=>!['death','widow'].includes(c.familyAction))??opts[0];
-  const forecast=annualPlan(s);
+  const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
-  const budget=next.home?.years.at(-1)?.budget;
-  if(forecast.budget&&forecast.budget.balance!==budget.balance){assert.equal(y,1907);miss++;if(results.length===1)console.log('Écart caisse',y,pick.c.label,forecast.budget.balance,budget.balance)}
+  const budget=next.home?.years.find(b=>b.year===y)?.budget??null;
+  assert.deepEqual(forecast.budget,budget);assert.equal(forecast.balance,next.stats.reserve);
+  if(forecast.budget?.balance!==budget?.balance)miss++;
   if(budget?.balance<0)negative++;
   if(s.food?.plan&&!next.food?.history.some(e=>e.year===y))cancelled++;
   if(next.stats.reserve===0)zero++;
@@ -62,3 +64,5 @@ console.log('1884',information(baby).offers.map(x=>x.id));
 const telegram=planInfo(baby,1884,'p0','telegram','ask');
 console.log('Télégramme',E.choose(telegram,1884,0).journal[0].echoes);
 console.log('Différence de savoir-faire',E.choose(telegram,1884,0).stats.habilete-E.choose(baby,1884,0).stats.habilete);
+
+assert.equal(E.choose(telegram,1884,0).stats.habilete,E.choose(baby,1884,0).stats.habilete);

@@ -284,3 +284,9 @@ PR nº 26 fusionnée. Publication Pages réussie. Voir TESTS-FUSION-V079.txt. Re
 Complexité haute, Astra moyen recommandé pour les simulations et le règlement, Sol moyen pour les textes. Audit seul, aucune modification du jeu publié. Voir AUDIT-V080.md, scripts/audit-v080.mjs, TESTS-AUDIT-V080.txt et TESTS-FUSION-V079.txt. Deux exécutions concordantes, 56 parcours, 3 472 tours, 213 tests de référence réussis. Chromium indisponible.
 
 Reprise après validation des corrections : reproduire le cas 1907, préparer une projection de confirmation sans mutation puis traiter le télégramme de 1884 et la décision de 1935. Comparer les métiers avant d’ajuster l’économie. Actualiser les attentes du script, relancer node --test et la recette mobile si disponible. La version installable demeure la V0.7.9.
+
+## V0.8.0 — Réalisme et équilibre
+
+Audit intégré par PR 27. Complexité haute, Astra moyen pour prévisions et simulations, Sol moyen pour les textes. Les anciennes parties conservent leur mode. Les revenus historiques du jeu restent inchangés. Nouvelle option flex et réduction enfant, confirmation calculée par choose sur copie, petite enfance, décisions 1935, mention de l’ancienneté pour les congés. Cache v080.
+
+218 tests réussis, 56 vies et 3 472 décisions sans écart de caisse ou de réserves après sélection. Voir TESTS-V080.txt, TESTS-PARCOURS-V080.txt et TESTS-ECONOMIE-V080.txt. Android réel non vérifié (Chromium absent). Reprise après déploiement : contrôler sur téléphone le mode ajustable, l’avertissement de projet annulé et la confirmation de naissance. Pour une évolution ultérieure, comparer les foyers agricoles en période de mobilisation et les budgets à contribution fixe. Ne pas augmenter uniformément les salaires sur ces seuls scénarios.

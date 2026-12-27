@@ -26,8 +26,8 @@ export function extraJobs(s,p){
  return list.map(o=>({...o,pay:Math.round(o.pay*period(s.year)/100),blocked:p.stats.energie<o.fatigue+10}));
 }
 export const selected=(s,kind,id)=>s.home?.plans.find(e=>e.kind===kind&&e.id===id)?.value;
-export const rates={off:0,half:50,most:75,all:100};
-export const budgetOptions=Object.entries(rates).map(([id,v])=>option(id,v?v+' % des revenus adultes':'Suspendre le budget'));
+export const rates={off:0,half:50,most:75,all:100,flex:50};
+export const budgetOptions=Object.entries(rates).map(([id,v])=>option(id,id==='flex'?'Ajuster aux dépenses · 50 à 100 %':v?v+' % des revenus adultes':'Suspendre le budget'));
 export const budgetMode=s=>s.home?.plans.find(e=>e.kind==='budget')?.value??s.home?.mode??'off';
 const adults=s=>s.family.filter(p=>living(p)&&p.stats&&s.year-p.birthYear>=18);
 const children=(s,p)=>s.family.filter(c=>living(c)&&c.parents.includes(p.id)&&c.birthYear<=s.year&&s.year-c.birthYear<18);
@@ -114,6 +114,19 @@ function account(s,lines,echoes){
   const contribution=Math.min(p.cash,Math.floor(gross*rate/100));
   p.cash-=contribution;
   incomes.push({id:p.id,pay,bonus,contribution});
+ }
+ if(mode==='flex'){
+  // Complete the shortfall proportionally from this year's unallocated adult wages.
+  const eligible=incomes.filter(x=>s.year-member(s,x.id).birthYear>=18&&!selected(s,'share',x.id));
+  const room=x=>Math.min(member(s,x.id).cash,x.pay+x.bonus-x.contribution);
+  let capacity=eligible.reduce((n,x)=>n+room(x),0);
+  let need=Math.min(capacity,Math.max(0,Object.values(bills).reduce((a,b)=>a+b,0)-opening-incomes.reduce((n,x)=>n+x.contribution,0)));
+  for(const x of eligible){
+   if(!need)break;
+   const available=room(x),extra=Math.round(need*available/capacity);
+   member(s,x.id).cash-=extra;x.contribution+=extra;
+   capacity-=available;need-=extra;
+  }
  }
  const total=incomes.reduce((n,x)=>n+x.contribution,0);
  const spent=Object.values(bills).reduce((a,b)=>a+b,0);

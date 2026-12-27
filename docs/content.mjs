@@ -214,6 +214,13 @@ export function interwarEvent(state){
  const year=state.year,age=state.age,base=events[year-1884];
  if(age>=21){
   const choices=[...base.choices];
+  if(year===1935){
+   const rural=state.region==='village',modest=state.wealth==='modeste';
+   choices.push(c(rural?'Réparer ensemble le manche d’un outil':'Remettre une chaise en état avec un voisin',
+    rural?'On ajuste le bois à la main. Le voisin repart avec une astuce pour ses propres outils.':'Une chute de bois, deux pointes et la chaise tient de nouveau. On bavarde sur le palier.',{habilete:4,liens:3}));
+   choices.push(modest?c('Organiser un échange de vêtements','Sur la table, on trie les vêtements devenus trop petits. Une veste retrouve preneur et le foyer économise un achat.',{reserve:3,liens:2}):
+    c('Ouvrir les albums de famille aux proches','Au dos des portraits, on inscrit des noms et des dates avant que la mémoire ne se perde.',{savoir:3,liens:4}));
+  }
   if(year===1933)choices.push(c("Branche de récit : ton conjoint décède","Cette branche fictive raconte un deuil ; les biens du défunt sont traités séparément.",{bienetre:-8,liens:4},{familyAction:"widow",requires:"livingPartner"}));
   if(year===1938)choices.push(c("Branche de récit : ta vie s'achève, la famille continue","Dans cette trajectoire fictive, le personnage décède. Le récit poursuit son cours avec un autre proche jouable.",{liens:3},{familyAction:"death",requires:"successor",minAge:45}));
   return {...base,choices};

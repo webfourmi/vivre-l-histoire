@@ -51,7 +51,10 @@ function allowed(s,o,y,id){
  &&(!o.ordinary||y<1940)&&(!o.restricted||!occupied(y))&&(!o.withoutRadio||!radioOwned(s,y))&&(!o.war||war(y));
 }
 function price(s,o,y){return o.cost+(o.cost>0&&war(y)?1:0)}
-function describe(s,o,y){
+function describe(s,o,y,id=s.actorId){
+ const age=y-person(s,id).birthYear;
+ if(age<6)return {...o,delta:{liens:o.delta.liens??2},story:'Les adultes du foyer s’en chargent. '+o.story,cost:price(s,o,y)};
+ if(age<10)return {...o,story:'Un adulte accompagne tes premiers essais. '+o.story,cost:price(s,o,y)};
  const story=o.id==='press'&&war(y)?'Les nouvelles imprimées sont contrôlées et parfois lacunaires. Les lecteurs ne disposent pas de toute l’information.':o.story;
  return {...o,story,cost:price(s,o,y)};
 }
@@ -63,7 +66,7 @@ function messageFor(o,t){
 }
 export function infoMessage(o,t){return messageFor(o,t)}
 
-function record(s,e){const o=lookup(e.id);return {...describe(s,o,e.year),...e,topicLabel:topic(e.topic)?.label??null,example:messageFor(o,e.topic),name:person(s,e.actorId).name}}
+function record(s,e){const o=lookup(e.id);return {...describe(s,o,e.year,e.actorId),...e,topicLabel:topic(e.topic)?.label??null,example:messageFor(o,e.topic),name:e.year-person(s,e.actorId).birthYear<6?'Famille de '+person(s,e.actorId).name:person(s,e.actorId).name}}
 export function infoCommitment(s){const o=lookup(s.info?.plan?.id);return o?price(s,o,s.year):0}
 export function information(s){
  const year=Math.min(s.year,lastYear(s)),home=housing(s);
@@ -89,9 +92,10 @@ export function settleInfo(s,echoes){
  }
  s.stats.reserve-=cost;
  const p=person(s,e.actorId);
- for(const [k,v] of Object.entries(o.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
+ const action=record(s,e);
+ for(const [k,v] of Object.entries(action.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
  s.info.history.push({...e,cost});
- echoes.push('Information · '+p.name+' · '+o.title+(e.topic?' · '+topic(e.topic).label:'')+' · '+(cost?'−'+cost+' réserves':'gratuit')+'. '+describe(s,o,s.year).story);
+ echoes.push('Information · '+action.name+' · '+o.title+(e.topic?' · '+topic(e.topic).label:'')+' · '+(cost?'−'+cost+' réserves':'gratuit')+'. '+action.story);
 }
 function validSubject(o,e){return o.message?!!topic(e.topic):e.topic===null}
 export function validateInfo(s){
