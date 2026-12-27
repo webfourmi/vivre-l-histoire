@@ -223,3 +223,14 @@ PR nº 20 fusionnée et publiée, voir TESTS-FUSION-V072.txt. V0.7.3 alimentatio
 Complexité moyenne à haute : Sol moyen pour contenu et interface, Astra moyen recommandé pour intégration moteur, sauvegardes et vérification. Le module docs/loisirs.mjs conserve un projet par année et son historique, dans un champ facultatif. Débit après logement et achats, bonus, journal. Les illustrations WebP sont mises en cache. Sources et conventions dans SOURCES-LOISIRS.md. 182 tests réussis, rapport TESTS-V074.txt. Aucun rendu mobile réel faute de Chromium.
 
 Point de reprise : vérifier la PR de v0.7.4-loisirs, tester l’écran Mes loisirs et mes vacances si un téléphone ou Chromium est disponible, fusionner après validation et contrôler la publication Pages et le cache v074. Prochaine évolution possible : reprendre la V0.7.3 sur l’alimentation ou commencer la V0.7.5 selon validation.
+
+## Fusion V0.7.4
+
+PR nº 21 fusionnée et publication GitHub Pages réussie. Voir TESTS-FUSION-V074.txt. Reprise recommandée : V0.7.3 alimentation (repas, potager, budget, rationnement), Sol moyen pour contenu et interface, Astra moyen pour le moteur et les tests. Attendre la validation explicite du lancement. Conserver les parties sauvegardées et vérifier les interactions avec les projets de logement, achats et loisirs.
+
+## V0.7.5 — À table !
+
+L'alimentation proposée initialement en V0.7.3 est réalisée en V0.7.5 pour conserver une numérotation croissante. Complexité moyenne à haute : Sol moyen pour contenu et interface, Astra moyen recommandé pour intégration et vérification.
+Le module docs/alimentation.mjs réutilise la même composition du foyer que foyer.mjs. Les provisions réduisent de 10 centi-unités au plus la ligne alimentation de l'année suivante. La préparation annuelle est facultative, stockée dans food.plan puis food.history ; elle se règle après logement et achats, avant loisirs. Potager et poulailler restent gérés par logement. Repères de rationnement 1917–1918 et 1940–1945. Les anciennes parties ne requièrent pas ce champ. Sources et conventions dans SOURCES-ALIMENTATION.md ; 189 tests réussis, TESTS-V075.txt. Cache v075. Aucun rendu Android réel faute de Chromium.
+
+Point de reprise : vérifier la PR de v0.7.5-alimentation. Tester si possible sur téléphone « À table ! », les 4 menus, l'activation du budget, la préparation des provisions et l'effet l'année suivante. Fusionner seulement après accord, contrôler Pages. Suite possible V0.7.6 : hygiène, santé et soins historiques (contenu documentaire, pas de conseils médicaux), après validation.
