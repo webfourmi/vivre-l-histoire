@@ -244,3 +244,13 @@ PR nº 22 fusionnée et publication GitHub Pages réussie. Voir TESTS-FUSION-V07
 Complexité moyenne à haute : Sol moyen pour contenu historique et interface, Astra moyen recommandé pour intégration et vérification. Le champ facultatif care contient un projet annuel et son historique. Le personnage actif peut sélectionner un membre vivant de la famille disposant de jauges. Les effets sont ludiques et les conditions d'accès simplifiées ; aucune prescription médicale. Le moteur règle le soin après logement et achats, avant alimentation et loisirs. Le raccordement à l'eau est reconnu dès l'année suivante. Chronologie visible au fil de l'époque. Sources dans SOURCES-HYGIENE.md ; 196 tests réussis, TESTS-V076.txt ; cache v076. Rendu Android réel non vérifié (Chromium absent).
 
 Point de reprise : contrôler la PR v0.7.6-hygiene et vérifier si possible sur mobile le sélecteur de personne concernée, les six actions, l'annulation, la confirmation annuelle et le carnet des soins ; fusion après accord et contrôle Pages. Suite possible V0.7.7 : transports et déplacements quotidiens (marche, vélo, train, tramway, autobus, automobile), à valider.
+
+## Fusion V0.7.6
+
+PR nº 23 fusionnée et publication GitHub Pages réussie. Voir TESTS-FUSION-V076.txt. V0.7.7 transports et déplacements autorisée.
+
+## V0.7.7 — Mes déplacements
+
+Complexité moyenne : Sol moyen pour contenu et interface, Astra moyen recommandé pour intégration et vérification. Le champ facultatif travel contient un trajet annuel représentatif avec motif et historique. Neuf moyens de transport selon l'époque et le lieu ; la bicyclette dépend d'un achat préalable. Durées et coûts fictifs ; automobile avec chauffeur, non achat de véhicule. Le moteur règle le déplacement après logement, achats, soins et alimentation, avant loisirs. Les pénuries perturbent les durées et coûts ; aucune voiture avec chauffeur en 1940–1944. Sources et conventions dans SOURCES-TRANSPORTS.md. 203 tests réussis, TESTS-V077.txt ; cache v077. Rendu Android réel non vérifié (Chromium absent).
+
+Point de reprise : vérifier la PR de v0.7.7-transports, tester si possible sur mobile le sélecteur de motif, le catalogue de modes, l'annulation, la confirmation et le carnet. Fusionner seulement après accord, contrôler Pages. Suite possible V0.7.8 : information et communication (journaux, courrier, téléphone, télégraphe, TSF) en réutilisant les systèmes existants de correspondance et de radio, à valider.
