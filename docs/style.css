@@ -49,3 +49,9 @@
 
 .relation-heading{align-items:center}.relation-heading>div{flex:1;min-width:0}.contact-face{width:clamp(58px,18vw,88px);flex:none}.contact-memory{width:64px;float:left;margin:0 12px 6px 0}.contact-entry{display:flow-root;overflow-wrap:anywhere}.relation-heading .relation-score{flex:none}
 .job-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px;align-items:start}.job-card{background:var(--light);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-wrap:anywhere}.job-card summary{cursor:pointer;min-height:44px}.job-card summary span{display:block;font-size:.88rem;margin-top:3px}.job-card p{margin:8px 0}.job-ok{color:#365f40}.job-card button{width:100%;margin-top:5px}.job-card summary:focus-visible{outline:3px solid var(--orange)}nav button{overflow-wrap:anywhere}.field input,.field select{min-width:0}
+
+/* V0.5.8 — choix éducatifs dans des panneaux pleine largeur. */
+.education-panel>button{display:block;width:100%;margin:7px 0;text-align:left;overflow-wrap:anywhere}
+.education-panel>button small{display:block;font-weight:400;color:#655c4f;margin-top:3px}
+.education-panel>summary{overflow-wrap:anywhere}
+.education-panel .field{max-width:100%}
