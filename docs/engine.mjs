@@ -419,7 +419,7 @@ function validateV3(s){
    previous=entry.year;seen.add(event.id);
   }
  }
- if(!validateLove(s)||!validateRelations(s))return false;
+ if(!validateLove(s)||!validateVisits(s)||!validateRelations(s))return false;
  if(!Array.isArray(s.pending)||s.pending.length>62||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=lastYear(s)&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
  if(!Array.isArray(s.objects)||s.objects.length>79||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){
@@ -459,7 +459,7 @@ function validateV3(s){
  const archive=s.objects.find(o=>o.id==='courrier-1945'),story=mailState(s);
  if(Boolean(archive)!==Boolean(s.ended&&s.chapter1940&&story.sent.length))return false;
  if(archive&&(archive.year!==1945||archive.originId!==story.a.id||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
- return validateVisits(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
+ return validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}

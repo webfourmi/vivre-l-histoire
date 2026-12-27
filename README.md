@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.9.0, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.9.1, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -160,3 +160,9 @@ Les comptes, salaires, achats et souvenirs utilisent le franc français. Le port
 Depuis la scène annuelle, ouvrir « Explorer mon quartier » ou « Explorer mon village ». Déplier un lieu pour lire la rencontre et comparer les effets des deux actions. Une visite gratuite par an pour la famille, modifiable avant la confirmation. Le carnet conserve les visites accomplies. Les scènes sont des fictions illustrées par la collection de cartes postales du jeu.
 
 Recette supplémentaire avec les visites et les indices de prix activés via `node scripts/audit-v080.mjs --historique --visites`.
+
+### V0.9.1 — Les habitants
+
+Chaque lieu a un habitant récurrent. Après une visite, ouvrir « Ma vie sociale » l’année suivante pour retrouver son portrait, son métier et la dernière rencontre. Les visites des anciennes parties sont prises en compte. Les liens sont personnels, même dans une famille. Le passage de relais à 65 ans est une convention de jeu. Le carnet conserve les anciennes rencontres à leur date. Les portraits réutilisent les six modèles de l’entourage.
+
+Pour reproduire la simulation de 56 familles avec visites et échanges, lancer `node scripts/audit-v080.mjs --historique --visites --habitants`.

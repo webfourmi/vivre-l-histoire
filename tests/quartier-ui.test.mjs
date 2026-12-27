@@ -38,5 +38,8 @@ test('visite au village, annulation et confirmation annuelle',async()=>{
  button('Revoir la visite').click();button('Retour à ma vie').click();
  button('Passer en 1885').click();button('Mon village').click();
  assert.ok(get('fold visit-log').walk().some(n=>n.textContent.includes('1884 · Église')));
+ assert.ok(get('local-person'));
+ button('Mes connaissances du village · 1').click();
+ assert.ok(root.walk().some(n=>n.textContent.includes('1 visite depuis 1884')));
  assert.ok(E.validate(saved()));
 });

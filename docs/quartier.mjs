@@ -1,3 +1,4 @@
+import {residentAt} from './habitants.mjs';
 import {lastYear} from './calendrier.mjs';
 
 // Each stop offers a quiet observation or a more tiring exchange.
@@ -9,7 +10,7 @@ export const districtName=s=>s.region==='paris'?'Mon quartier':'Mon village';
 function stops(region,y){
  const city=region==='paris',war=y>=1914&&y<=1918,short=y>=1940;
  const water=stop('water',city?(y<1924?'Lavoir du quartier':'Lavoir et bains publics'):'Fontaine et lavoir','Au bord du bassin, une blanchisseuse retourne un drap. « Attrape donc un coin, sinon on y passe la journée ! »','Regarder comment on rince le linge','habilete','Aider à tordre les draps');
- const school=stop('school','École et mairie',war?'Une institutrice rassemble des lettres pour les soldats.':'La classe est sortie. Sur le seuil, le maître déplie une grande carte du département.',war?'Écouter les lettres des familles':'Lire les noms des communes','savoir',war?'Trier le courrier avec la classe':'Aider à accrocher la carte','reputation');
+ const school=stop('school','École et mairie',war?'Un instituteur rassemble des lettres pour les soldats.':'La classe est sortie. Sur le seuil, le maître déplie une grande carte du département.',war?'Écouter les lettres des familles':'Lire les noms des communes','savoir',war?'Trier le courrier avec la classe':'Aider à accrocher la carte','reputation');
  const market=stop('market',city?'Marché couvert':'Place du marché',short?'Le cageot est presque vide. Une voisine propose de partager les derniers poireaux.':'La maraîchère soulève un poids en fonte. « Vous me dites quand les plateaux sont à la même hauteur ? »','Comparer les portions','habilete',short?'Porter la part de la voisine':'Tenir la balance pour la maraîchère');
  const counter=stop('cafe',city?'Café du coin':'Auberge',war?'Une lettre du front circule entre les tables. La patronne cherche quelqu’un pour la lire.':y<1925?'Un habitué lit le journal à voix haute. Le garçon de salle pose sa pile de soucoupes pour écouter.':'Un grésillement sort du poste de radio. La patronne cherche la bonne fréquence.',war?'Écouter les nouvelles du front':y<1925?'Suivre la lecture du journal':'Écouter la TSF','savoir',war?'Lire la lettre aux voisins':y<1925?'Faire circuler les nouvelles':'Aider à régler le poste');
  const church=stop('church','Église et presbytère','Une voisine a posé un panier sous le porche. Elle fait la tournée des maisons où quelqu’un est malade.','Écouter les cloches sous le porche','bienetre','Accompagner la tournée','reputation');
@@ -64,7 +65,7 @@ export function settleVisit(s,echoes){
  if(!v||p.stats.energie<-(v.delta.energie??0)){echoes.push('Visite annulée par manque d’énergie.');return}
  for(const [k,d] of Object.entries(v.delta))p.stats[k]=Math.min(100,p.stats[k]+d);
  s.visits.history.push(e);
- echoes.push(v.place+' · '+v.name+(v.accompanied?' en famille':'')+' · '+v.title+'.');
+ echoes.push(v.place+' · '+residentAt(s,e.id,e.year).name+' accueille '+v.name+(v.accompanied?' en famille':'')+' · '+v.title+'.');
 }
 export function validateVisits(s){
  if(!Object.hasOwn(s,'visits'))return true;
