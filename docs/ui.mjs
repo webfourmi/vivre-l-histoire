@@ -1,3 +1,4 @@
+import {food,planFood,foodSources} from './alimentation.mjs';
 import {leisure,planLeisure,leisureSources} from './loisirs.mjs';
 import {market,planOrder,shopPeriod,shopSources} from './commerces.mjs';
 import {housing,planHousing,sourcesMaison} from './logement.mjs';
@@ -108,7 +109,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -256,6 +257,8 @@ function dailyLinks(r,history){
  const h=housing(r);
  const purchase=r.order?market(r).order:null;
  const outing=r.leisure?.plan?leisure(r).plan:null;
+ const meals=r.food?.plan?food(r).plan:null;
+ tile('À table !',meals?'Prévu · '+meals.title:'Repas, marché, potager et provisions',()=>go('food'));
  tile('Mes loisirs et mes vacances',outing?'Prévu · '+outing.title:'Sorties, fêtes et moments partagés',()=>go('leisure'));
  tile('Les commerces',purchase?'Commande · '+purchase.label:'Catalogue et pouvoir d’achat',()=>go('shops'));
  tile('Mon logement',h.plan?'Projet · '+h.plan.label:h.name,()=>go('dwelling'));
@@ -337,6 +340,61 @@ function merchandise(x){
  if(x.index===13)img.style.backgroundSize='420% 400%';
  return img;
 }
+function foodPage(){
+ const r=current();if(!r)return go('home');
+ const m=food(r),p=section('À table !');
+ para(p,m.year+' · '+(r.region==='paris'?'Paris':'Village rural'),'kicker');
+ const ration=m.ration==='first'?'1917–1918 · Les restrictions et les cartes de pain marquent la vie quotidienne.':m.ration==='second'?'Le rationnement et les difficultés de ravitaillement se prolongent jusque dans l’après-Libération. Les coupons ne remplacent pas le paiement.':m.war?'La guerre perturbe les approvisionnements.':'Le marché, les récoltes et les ressources de la famille rythment les repas.';
+ para(p,ration);
+ const b=el('div','house-status');
+ title(b,'Budget alimentaire du foyer','h3');
+ para(b,'Estimation annuelle (composition actuelle) · '+formatMoney(m.budget.total)+' pour '+m.count+' personne(s) comptabilisée(s).');
+ if(m.budget.gardenSaving)para(b,'Économie liée au potager et/ou poulailler · '+formatMoney(m.budget.gardenSaving));
+ if(m.budget.pantrySaving)para(b,'Provisions de l’année précédente · économie '+formatMoney(m.budget.pantrySaving));
+ para(b,'Cette estimation reprend le budget du foyer, si celui-ci est activé. Les préparations ci-dessous utilisent les réserves, distinctes de ce budget.','muted');
+ const home=btn('Voir le budget du foyer',()=>go('household'),'secondary');b.append(home);
+ if(!r.ended)b.append(btn('Mon logement · potager et poulailler',()=>go('dwelling'),'secondary'));
+ p.append(b);
+ const menu=fold('Une table au fil des saisons',true);
+ para(menu,'Exemples de repas des adultes du foyer, inspirés de l’époque ; ils ne sont ni obligatoires ni des rations exactes.','muted');
+ para(menu,'Au matin · '+m.breakfast);
+ const list=el('div','food-menus');
+ for(const o of m.examples){
+  const card=el('article','food-menu');title(card,o.season,'h3');para(card,'Midi · '+o.noon);para(card,'Soir · '+o.evening);list.append(card);
+ }
+ menu.append(list);p.append(menu);
+ const status=el('div','house-status');status.setAttribute('aria-live','polite');
+ function change(id){
+  if(current()!==r)return;
+  try{const n=planFood(r,r.year,r.actorId,id);notice='';if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;}
+  catch(err){notice=err.message}render();
+ }
+ if(!r.ended){
+  title(status,'Préparer cette année','h3');
+  para(status,'Réserves disponibles · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement et achats':''));
+  if(m.plan){status.append(el('strong','','Préparation prévue · '+m.plan.title),btn('Annuler la préparation',()=>change(null),'secondary'));}
+  else para(status,'Une préparation facultative par an. Les dépenses passent après logement et achats, avant les loisirs.','muted');
+ }
+ status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
+ if(!r.ended){
+  const grid=el('div','leisure-grid');
+  for(const o of m.offers){
+   const card=el('article','leisure-item food-item');
+   const art=el('div','food-art');art.style.backgroundPosition=(o.art%3)*50+'% '+Math.floor(o.art/3)*100+'%';art.setAttribute('aria-hidden','true');card.append(art);
+   title(card,o.title,'h3');para(card,o.story);
+   para(card,(o.cost?o.cost+' réserves':'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'house-effect');
+   if(o.stock)para(card,'Économie sur le budget alimentaire de l’année suivante : '+formatMoney(10)+' si le budget est actif.','muted');
+   const chosen=m.plan?.id===o.id;
+   const button=btn(chosen?'Préparation prévue':o.blocked?'Réserves insuffisantes':m.plan?'Remplacer par cette préparation':'Prévoir cette préparation',()=>change(o.id),'secondary');
+   button.disabled=chosen||o.blocked;button.setAttribute('aria-pressed',String(chosen));button.setAttribute('aria-label',button.textContent+' · '+o.title);card.append(button);grid.append(card);
+  }
+  p.append(grid);
+ }
+ if(m.history.length){const log=fold('Carnet de table · '+m.history.length,true);for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.title));para(log,o.story)}p.append(log);}
+ const notes=fold('Sources et conventions');para(notes,'Les menus illustrent des possibilités, pas des pratiques universelles. Les montants, économies et effets sont des unités fictives de jeu. Aucun procédé de conservation ni ration alimentaire réelle n’est prescrit.');
+ for(const [name,url] of foodSources){const row=el('p');link(row,url,name);notes.append(row)}p.append(notes);
+}
+
 function leisurePage(){
  const r=current();if(!r)return go('home');
  const m=leisure(r),p=section('Mes loisirs et mes vacances');
@@ -346,7 +404,7 @@ function leisurePage(){
  else para(p,'Le dimanche, une fête ou quelques jours libres changent le rythme de la maison.');
  const status=el('div','house-status');
  status.setAttribute('aria-live','polite');
- para(status,'Réserves disponibles pour les loisirs · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement et achats':''));
+ para(status,'Réserves disponibles pour les loisirs · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement, achats et alimentation':''));
  function change(id){
   if(current()!==r)return;
   try{
@@ -696,7 +754,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
 const activity=el('div','row compact');
-if(r.ended)profile.append(btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
+if(r.ended)profile.append(btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('family'),'secondary'));profile.append(activity);
@@ -759,6 +817,11 @@ if(selected){
   const purchase=market(r).order;
   para(summary,'Commande · '+orderText(purchase)+' · sous réserve de fonds suffisants.');
   summary.append(btn('Revoir la commande',()=>go('shops'),'secondary'));
+ }
+ const meal=food(r).plan;
+ if(meal){
+  para(summary,'Alimentation · '+meal.title+' · '+(meal.cost?meal.cost+' réserves':'gratuit'));
+  summary.append(btn('Revoir la préparation',()=>go('food'),'secondary'));
  }
  const outing=leisure(r).plan;
  if(outing){

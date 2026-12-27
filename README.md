@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.7.4, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.7.5, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -118,3 +118,7 @@ Choisis l’épargne ou les réserves pour préparer une commande. Tu peux modif
 ### V0.7.4 — Loisirs, fêtes et vacances
 
 Douze activités saisonnières, selon le lieu, l’année et les biens du foyer. Un projet de loisir modifiable par année, avec budget après les projets de logement et les achats, effets sur les jauges et journal de famille. Les congés payés deviennent accessibles à partir de 1936 sous conditions simplifiées. Six scènes illustrées ; voir [les sources et conventions](SOURCES-LOISIRS.md). Les anciennes sauvegardes restent utilisables. La V0.7.3 (alimentation) est réservée à une mise à jour ultérieure.
+
+### V0.7.5 — À table !
+
+Menus saisonniers de la famille et repères historiques de ravitaillement, estimation du budget alimentaire existant, potager et poulailler liés au logement, six préparations facultatives illustrées, provisions influant sur le budget suivant et carnet de table. Aucun changement de schéma des anciennes sauvegardes. Voir [sources et conventions](SOURCES-ALIMENTATION.md).

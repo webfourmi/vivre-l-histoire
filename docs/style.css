@@ -329,3 +329,10 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .leisure-item button{margin-top:auto;min-height:44px}
 .leisure-item button[aria-pressed=true]{color:var(--light);background:var(--green);opacity:1}
 @media(max-width:500px){.leisure-item{padding:9px}.leisure-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* V0.7.5 · À table ! */
+.food-menus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.food-menu{min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--light)}
+.food-menu h3{margin:0 0 6px;font:700 1.16rem Georgia,serif;color:var(--sepia)}
+.food-menu p{margin:4px 0}
+.food-art{aspect-ratio:1;background:url('cartes/alimentation.webp') no-repeat;background-size:300% 200%;border-radius:4px;margin-bottom:8px}
