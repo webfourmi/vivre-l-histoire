@@ -1,3 +1,4 @@
+import {housing,planHousing,sourcesMaison} from './logement.mjs';
 import {partnerOptions,adultOptions,residence,childProfile,childOptions,shares,forecast,budgetMode,budgetOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
 import {loveState,loveChoice,loveLabels,prospects} from './sentiments.mjs';
 import {relatives,mailState,mailOptions,mailText} from './correspondance.mjs';
@@ -105,7 +106,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -250,6 +251,8 @@ function dailyLinks(r,history){
   put(cell,btn(name,fn,'path-link'),el('p','muted',description));
   grid.append(cell);
  }
+ const h=housing(r);
+ tile('Mon logement',h.plan?'Projet · '+h.plan.label:h.name,()=>go('dwelling'));
  tile('Mon foyer · enfants, temps et budget',planned?planned+' choix du foyer préparé'+(planned>1?'s':''):'Vie du foyer, revenus et temps disponible',()=>go('household'));
  tile('Mon parcours scolaire et professionnel',jobSummary(r,activePerson(r)),()=>go('jobs'));
  tile('Ma famille','Enfants, générations et transmission',()=>go('family'));
@@ -316,9 +319,75 @@ function infoControls(page){
  put(controls,btn('Replier les infos',()=>change(false),'secondary'),btn('Déplier les infos',()=>change(true),'secondary'));
  return controls;
 }
+function dwelling(){
+ const r=current();if(!r)return go('home');
+ const h=housing(r),page=section('Mon logement'),year=Math.min(r.year,lastYear(r));
+ const intro=el('div','house-intro'),photo=el('figure','postcard'),view=el('div','interior '+r.region+' '+r.wealth);
+ view.setAttribute('role','img');
+ view.setAttribute('aria-label',(h.city?'Intérieur parisien':'Maison rurale')+(h.rich?' de famille aisée':' de famille modeste'));
+ put(photo,view,el('figcaption','','Le foyer d’origine · illustration d’ambiance'));
+ const info=el('div','house-description');
+ put(info,el('div','kicker',year+' · '+(h.city?'Paris':'Village rural')),el('h3','',h.name),el('p','house-story',h.story));
+ const list=el('dl','house-features');
+ for(const [name,value] of h.features)put(list,el('dt','',name),el('dd','',value));
+ info.append(list);put(intro,photo,info);page.append(intro);
+ const scenes=fold('Les gestes du quotidien · scènes fictives');
+ for(const story of h.scenes)if(story!==h.story)para(scenes,story);
+ page.append(scenes);
+ function change(id){
+  if(current()!==r)return;
+  try{
+   const n=planHousing(r,r.year,id);
+   notice='';
+   if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;
+  }catch(err){notice=err.message}
+  render();
+  const status=main.querySelector?.('.house-status');if(status)jumpTo(status);
+ }
+ if(!r.ended){
+  const status=el('div','house-status');
+  status.setAttribute('aria-live','polite');
+  title(status,'Projet familial de '+year,'h3');
+  para(status,'Réserves du foyer · '+r.stats.reserve+' sur 100');
+  if(h.plan){
+   status.append(el('strong','',h.plan.label+' · −'+h.plan.cost+' réserves'));
+   para(status,'Tu peux remplacer ce projet avant de confirmer l’année. Si les réserves ne suffisent plus après les autres dépenses, il faudra le reprogrammer.');
+   status.append(btn('Annuler le projet',()=>change(null),'secondary'));
+  }else para(status,'Un projet facultatif pour toute la famille. Les réserves sont débitées à la fin de l’année si elles suffisent.');
+  status.append(btn('Retour à ma vie',()=>go('game')));
+  page.append(status);
+  const projects=el('div','house-projects');
+  for(const o of h.projects){
+   const tile=el('article','house-project'),chosen=o.id===h.plan?.id;
+   title(tile,o.label,'h4');para(tile,o.story);
+   para(tile,'−'+o.cost+' réserves · '+labels[o.stat]+' +'+o.gain,'house-effect');
+   if(o.bill||o.food)para(tile,'Budget actif dès l’année suivante · '+(o.food?'alimentation':'logement')+' '+((o.bill??o.food)>0?'+':'')+formatMoney(o.bill??o.food)+'/an','muted');
+   if(o.id==='own')para(tile,'Bien familial sans revente ni partage successoral. L’achat met fin aux possibilités de déménagement.','muted');
+   if(o.id==='move')para(tile,'Le nouveau logement reste dans le même secteur, avec un équipement équivalent.','muted');
+   const blocked=o.locked||r.stats.reserve<o.cost;
+   const b=btn(chosen?'Projet prévu':o.locked?'Réseau prévu en '+o.since:blocked?'Il manque '+(o.cost-r.stats.reserve)+' réserves':h.plan?'Remplacer par ce projet':'Prévoir ce projet',()=>change(o.id),'secondary');
+   b.setAttribute('aria-label',b.textContent+' · '+o.label);b.setAttribute('aria-pressed',String(chosen));b.disabled=chosen||blocked;
+   tile.append(b);projects.append(tile);
+  }
+  if(h.projects.length)page.append(projects);else para(page,'Le foyer a réalisé tous les projets disponibles.');
+ }else page.append(btn('Retour à ma vie',()=>go('game')));
+ if(h.history.length){
+  const log=fold('Souvenirs du logement · '+h.history.length,true);
+  for(const o of h.history.slice().reverse()){
+   log.append(el('strong','',o.year+' · '+o.label));para(log,o.story);
+  }
+  page.append(log);
+ }
+ const notes=fold('Repères historiques et règles du jeu');
+ para(notes,h.city?'À Paris, les réseaux se développent progressivement. La présence d’une conduite dans la rue ne garantit pas un robinet dans chaque cuisine.':'Dans les campagnes, les communes s’équipent à des rythmes différents. Au village, la fontaine reste aussi un lieu de rencontres.');
+ para(notes,'Les dates de raccordement concernent ce lieu fictif. Le logement reste commun à la lignée, même quand un enfant part. Les coûts et les effets sont des choix de jeu.');
+ for(const [name,url] of sourcesMaison){const row=el('p');link(row,url,name);notes.append(row)}
+ page.append(notes);
+}
 function household(){
  const r=current();if(!r)return go('home');
  const f=activePerson(r),p=section('Mon foyer');
+ p.append(btn('Mon logement',()=>go('dwelling'),'path-link'));
  para(p,Math.min(r.year,lastYear(r))+' · '+f.name,'kicker');
  function plan(kind,id,value){
   try{
@@ -465,7 +534,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
 const activity=el('div','row compact');
-if(r.ended)profile.append(btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
+if(r.ended)profile.append(btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('family'),'secondary'));profile.append(activity);
@@ -524,6 +593,11 @@ e.choices.forEach((c,i)=>{
 if(selected){
  const summary=el('div','year-confirm');
  put(summary,el('strong','','Ton choix · '+e.choices[selected.index].label),el('p','','La confirmation clôture '+r.year+' pour toute la famille.'));
+ const project=housing(r).plan;
+ if(project){
+  para(summary,'Logement · '+project.label+' · −'+project.cost+' réserves si le solde le permet.');
+  summary.append(btn('Revoir le projet de logement',()=>go('dwelling'),'secondary'));
+ }
  if(guide.list.children.length){
   para(summary,'Encore possible cette année · '+Array.from(guide.list.children,b=>b.textContent).join(' · '),'muted');
   summary.append(btn('Revoir les activités de '+r.year,()=>jumpTo(guide.list.parentElement??guide.box),'secondary'));

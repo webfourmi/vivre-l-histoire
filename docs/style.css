@@ -257,3 +257,28 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
  .daily-tile p.muted{font-size:.78rem}
 }
 .year-person .year-occupation{font-size:.84rem;color:var(--green);font-weight:600;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+
+/* V0.7.1 · Mon logement */
+.house-intro{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start;margin:14px 0}
+.house-intro .postcard{width:100%;margin:0;transform:rotate(-.6deg)}
+.interior{aspect-ratio:3/2;background:url('cartes/interieurs.webp') 0 0/201% 201% no-repeat;background-color:#e4d7ba}
+.interior.aise{background-position-x:100%}
+.interior.village{background-position-y:100%}
+.house-description,.house-project{min-width:0;overflow-wrap:anywhere}
+.house-story{font:1.1rem/1.5 Georgia,serif;color:var(--sepia);margin:9px 0}
+.house-features{display:grid;grid-template-columns:auto 1fr;margin:8px 0;font-size:.92rem}
+.house-features :is(dt,dd){margin:0;padding:5px 0;border-bottom:1px solid var(--line)}
+.house-features dt{color:var(--green);font-weight:650;padding-right:14px}
+.house-status{scroll-margin-top:70px;padding:14px;background:#e5eadc;border-left:4px solid var(--green);border-radius:6px;margin:12px 0;overflow-wrap:anywhere}
+.house-status p,.house-project p{margin:6px 0}
+.house-status button{margin:5px 6px 0 0}
+.house-projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px}
+.house-project{display:flex;flex-direction:column;background:var(--light);padding:15px;border:1px solid var(--line);border-radius:8px}
+.house-project h4{font:700 1.15rem/1.3 Georgia,serif;color:var(--sepia);margin:0}
+.house-project .house-effect{color:var(--green);font-weight:650;font-size:.9rem;margin-bottom:12px}
+.house-project button{margin-top:auto}
+.house-project button[aria-pressed=true]{color:var(--light);background:var(--green);opacity:1}
+@media(max-width:680px){
+ .house-intro{grid-template-columns:minmax(0,1fr);gap:14px}
+ .house-status button{width:100%;margin-right:0}
+}

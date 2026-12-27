@@ -1,3 +1,4 @@
+import {housing} from './logement.mjs';
 import {seededRandom} from './names.mjs';
 import {sideSeed} from './personal-events.mjs';
 import {annualPayroll} from './carrieres.mjs';
@@ -86,9 +87,10 @@ export function timeUse(s,p){
 }
 function expenses(s){
  const people=s.family.filter(p=>living(p)&&resident(s,p)&&p.birthYear!==null&&p.birthYear<=s.year);
+ const house=housing(s);
  const school=people.filter(p=>s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)).length;
  const unexpected=seededRandom(sideSeed(s)+'|foyer|'+s.year)()<.18?90:0;
- return {logement:(s.region==='paris'?120:70)-(people.some(p=>p.residence==='host')?30:0),alimentation:people.length*(s.year>=1940?85:65),école:school*25,imprévu:unexpected};
+ return {logement:(s.region==='paris'?120:70)+house.bill-(people.some(p=>p.residence==='host')?30:0),alimentation:Math.max(0,people.length*(s.year>=1940?85:65)+house.food),école:school*25,imprévu:unexpected};
 }
 const previous=s=>s.home?.years.findLast(b=>b.budget)?.budget?.balance??0;
 export function forecast(s){

@@ -193,3 +193,13 @@ PR nº 17 fusionnée et publication Pages réussie. Voir TESTS-FUSION-V068.txt. 
 
 Complexité moyenne, Sol moyen. La scène et les repères précèdent la grille des domaines et la décision ; les raccourcis renvoient à des écrans opérationnels. 159 tests réussis, dont la navigation immersive en 1936 et l’avancement unique en 1937. Pas de modification des règles ou du stockage. Cache v070. La recette mobile réelle reste à vérifier (Chromium absent dans l’environnement).
 Point de reprise : vérifier la PR V0.7.0, fusionner après validation et contrôler Pages. Puis, pour la V0.7.1, concevoir un logement persistant avec confort progressif, contraintes liées à la période, au milieu et à la région ; documenter ses règles avant développement et tester les anciennes sauvegardes.
+
+## Fusion V0.7.0
+
+PR nº 18 fusionnée et publication Pages réussie. Voir TESTS-FUSION-V070.txt. Reprise sur v0.7.1-logement, avec contrôle du budget, des sauvegardes et du cache.
+
+## V0.7.1 — Mon logement
+
+Complexité haute, Astra moyen recommandé pour la persistance et le budget. Sol faible pour le contrôle visuel. Le module docs/logement.mjs rejoue les projets depuis le champ facultatif dwelling. Le débit suit settleHome dans le moteur, puis la synchronisation du personnage. Charges prises en compte dès l’année suivante. La galerie des quatre ambiances est intégrée à la page par feuille d’images WebP. Voir SOURCES-LOGEMENT.md pour les conventions de jeu.
+
+167 tests réussis, rapport TESTS-V071.txt. Vérifier la branche v0.7.1-logement sur téléphone avant la prochaine publication si possible. Comparer les vues Paris et village, le projet annulé, le passage annuel, le journal et la reprise hors connexion. Après validation, fusionner puis vérifier la publication Pages et le cache v071. La suite envisagée est la V0.7.2 sur les commerces et le pouvoir d’achat, à valider séparément.
