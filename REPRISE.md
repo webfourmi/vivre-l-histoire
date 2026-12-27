@@ -306,3 +306,7 @@ Reprise : contrôler la PR v0.8.1-vetements et, si possible, la sélection d’u
 Branche basée sur la PR 29 encore ouverte. Complexité moyenne, Sol moyen pour les textes, Astra moyen pour la compatibilité des comptes. Une ancienne unité s’affiche comme 100 F. Les nombres persistés restent inchangés. Conversion des anciennes chaînes à la lecture. Planche WebP originale de 12 illustrations, 13 repères, sources dans SOURCES-MONNAIE.md. Tests : 228 réussites dont quatre dédiées à la monnaie. Cache v082. Rendu Android réel non vérifié.
 
 Reprise : après accord, intégrer la garde-robe puis le porte-monnaie et contrôler la publication Pages. Vérifier visuellement les vignettes sur mobile en 1884, 1898, 1941, 1942 et 1944. Le chantier quartier et village reste en pause.
+
+## Fusion V0.8.1 et V0.8.2
+
+PR 29 puis 30 fusionnées, publication réussie. Voir TESTS-FUSION-V082.txt. Reprise sur les indices historiques de prix et salaires.
