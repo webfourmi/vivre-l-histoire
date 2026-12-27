@@ -406,3 +406,7 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .local-person .relation-label{margin:4px 0 0}
 .local-quote{border-left:3px solid var(--orange);padding-left:12px;font:italic 1.08rem/1.45 Georgia,serif}
 .relation-card:focus{outline:2px solid var(--orange);outline-offset:2px;scroll-margin-top:84px}
+.neighbour-action span{display:block;font-weight:400;font-size:.86rem;line-height:1.55;margin-top:3px}
+.relation-actions .neighbour-action:disabled{background:#eee5d3;color:var(--ink);opacity:1;border:1px dashed var(--line)}
+.neighbour-panel .annual-metric{min-width:0}
+.neighbour-panel .entry{overflow-wrap:anywhere}

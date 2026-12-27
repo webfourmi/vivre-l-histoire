@@ -22,7 +22,7 @@ import {careerEventFor,careerChoiceAvailable,careerRecordText} from './evenement
 import {basePay,careerStatus} from './carrieres.mjs';
 import {jobs,jobName,schoolEnd,pathFor,occupation,access,enroll} from './metiers.mjs';
 import {annualLongRule,longStoryText,longStoryStatus} from './long-story.mjs';
-import {contactAt,relationTargets,relationActions,relationAvailable,resolveRelation,relationRecordText,affinityLabel} from './relations.mjs';
+import {localOptions,localStanding,contactAt,relationTargets,relationActions,relationAvailable,resolveRelation,relationRecordText,affinityLabel} from './relations.mjs';
 import {personalEventFor,personalChoiceAvailable,personalRecordText} from './personal-events.mjs';
 import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from './portraits.mjs';
 import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
@@ -493,6 +493,7 @@ function districtPage(){
   else if(r.age<12)para(desk,r.age<6?'Les adultes font la visite avec toi et réalisent les actions à ta place.':'Les adultes t’accompagnent et se chargent des gestes difficiles.','muted');
   if(m.plan)put(desk,el('strong','','Prévu pour '+m.plan.name+' · '+m.plan.place+' · '+m.plan.title),btn('Annuler la visite',()=>change(null),'secondary'));
  }
+ if(known.size||localStanding(r)!==50)desk.append(neighbourPanel(r,[...known.values()]));
  if(known.size)desk.append(btn('Mes connaissances du '+(city?'quartier':'village')+' · '+known.size,()=>social(known.keys().next().value),'secondary'));
  desk.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
  if(!r.ended&&!m.away){
@@ -509,7 +510,7 @@ function districtPage(){
    d.append(residentCard(person,year,friend?affinityLabel(friend.score)+' · '+friend.score+'/100':'Première rencontre'));
    if(person.age===64)para(d,'Dernière année à ce poste. Le souvenir de la visite restera dans le carnet.','muted');
    if(friend){
-    const greeting=friend.score<20?'Je ne pensais pas vous revoir ici.':friend.score<40?'On s’est déjà croisés, je crois.':person.greeting;
+    const greeting=friend.score>=80?'Ah, vous voilà ! Je vous reconnaîtrais les yeux fermés.':friend.score<20?'Je ne pensais pas vous revoir ici.':friend.score<40?'On s’est déjà croisés, je crois.':person.greeting;
     para(d,'« '+greeting+' »','local-quote');
     para(d,'Dernière visite en '+friend.visits.at(-1).year+'.','muted');
     d.append(btn('Voir ce lien dans Ma vie sociale',()=>social(person.id),'secondary'));
@@ -1511,12 +1512,36 @@ function professions(){
  p.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
  if(view==='jobs-available')showJobs(project?'yes':'all',!project);
 }
+function neighbourPanel(r,locals){
+ const score=localStanding(r),friends=locals.filter(t=>t.score>=60).length,rivals=locals.filter(t=>t.score<20).length;
+ const box=fold('Réputation locale · '+score+'/100',false,'neighbour-panel');
+ const grid=el('div','annual-metrics');
+ for(const [label,value] of [['Amitiés',friends],['Rivalités',rivals],['Énergie',r.stats.energie]]){
+  const cell=el('div','annual-metric');
+  put(cell,el('span','',label),el('strong','',String(value)));grid.append(cell);
+ }
+ box.append(grid);
+ para(box,'Chaque personnage commence à 50. Les services et les réconciliations améliorent sa réputation auprès des habitants. Une dispute publique lui fait perdre 8 points.');
+ para(box,'Une amitié commence à 60 d’affinité. En dessous de 20, une rivalité s’installe. Tu peux alors proposer de faire la paix.');
+ para(box,'Pour demander de l’aide, il faut '+(score>=60?'45 d’affinité grâce à ta réputation.':'60 d’affinité, ou 45 si ta réputation atteint 60.')+' Un service rendu suffit dès 20 d’affinité. Après une demande, attends trois ans ou rends un nouveau service.');
+ const past=(r.relations?.entries??[]).filter(e=>e.actorId===r.actorId&&e.energyBefore!==undefined);
+ if(past.length){
+  const log=fold('Souvenirs de voisinage · '+past.length);
+  for(const entry of past.reverse())log.append(relationEntry(r,entry));
+  box.append(log);
+ }
+ return box;
+}
 function relationEntry(r,record){
  const info=relationRecordText(r,record),entry=el('article','entry');
  const contact=contactAt(r,record.actorId,record.targetId,record.year);
  if(contact)entry.append(portraitImage(contact,record.year,'contact-memory',r.family));
  entry.className+=' contact-entry';
  put(entry,el('h3','',record.year+' · '+info.actor+' et '+info.target),el('p','',info.label),el('p','muted',info.reply+' · Affinité '+record.before+' → '+record.after));
+ if(record.energyBefore!==undefined){
+  const score=localStanding({...r,relations:{entries:r.relations.entries.filter(e=>e.year<=record.year)}},record.actorId);
+  para(entry,'Énergie '+record.energyBefore+' → '+record.energyAfter+' · Réputation locale '+score+'/100','muted');
+ }
  return entry;
 }
 function lovePanel(r,p){
@@ -1598,6 +1623,7 @@ function relations(){
  else if(r.age<6)para(p,'Tu pourras agir sur tes relations dès l’âge de six ans.','muted');
  else para(p,'Une interaction facultative par foyer et par année. Le calendrier n’avance pas.');
  const localPlaces=targets.some(t=>t.visits)?district(r).history:[];
+ if(localPlaces.length||r.relations?.entries.some(e=>e.actorId===r.actorId&&e.energyBefore!==undefined))p.append(neighbourPanel(r,targets.filter(t=>t.visits)));
  let focusCard=null;
  for(const [family,heading] of [['local',districtName(r)],[true,'Famille proche'],[false,'Entourage']]){
   if(family==='local'&&!targets.some(t=>t.visits))continue;
@@ -1622,6 +1648,21 @@ function relations(){
    if(t.dead)para(card,'Le lien reste dans les souvenirs.','muted');
    else if(!r.ended&&r.age>=6&&!record){
     const details=el('details','relation-actions');details.append(el('summary','','Interagir avec '+t.name));
+    if(t.visits){
+     para(details,'Effet immédiat · une seule interaction cette année pour le foyer.','muted');
+     for(const a of localOptions(r,t)){
+      const b=btn(a.label,()=>{
+       if(current()!==r)return;
+       try{updateFamily(resolveRelation(r,r.year,r.actorId,t.id,a.id))}catch(e){notice=e.message;render()}
+      },'neighbour-action');
+      b.disabled=!relationAvailable(r,t,a);
+      const effects=['Affinité '+t.score+' → '+a.scoreAfter];
+      if(a.energy)effects.push('Énergie '+r.stats.energie+' → '+a.energyAfter);
+      if(a.standing)effects.push('Réputation locale '+localStanding(r)+' → '+a.standingAfter);
+      b.append(el('span','',a.reason||effects.join(' · ')));
+      details.append(b);
+     }
+    }
     for(const action of relationActions){
      const label=action.label+(action.min?' (affinité ≥ '+action.min+')':'');
      const b=btn(label,()=>{try{updateFamily(resolveRelation(current(),r.year,r.actorId,t.id,action.id))}catch(e){notice=e.message;render()}},'secondary');b.disabled=!relationAvailable(r,t,action);details.append(b)
