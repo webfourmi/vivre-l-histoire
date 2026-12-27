@@ -264,3 +264,13 @@ PR nº 24 fusionnée et publication GitHub Pages réussie. Voir TESTS-FUSION-V07
 Complexité moyenne : Sol moyen pour contenu et interface, Astra moyen recommandé pour intégration et vérification. Le champ facultatif info contient une action annuelle et son historique. Trois sujets de messages fictifs pour courrier, télégramme et téléphone. Les nouvelles de content.mjs sont réutilisées avec leurs sources ; la TSF acquise utilise le loisir radio existant, la correspondance 1940–1945 réutilise mailPanel et le récit de séparation. Les dépenses passent après logement, achats, soins, alimentation et déplacements, avant loisirs. Conventions dans SOURCES-INFORMATION.md. 210 tests réussis, TESTS-V078.txt ; cache v078. Rendu Android réel non vérifié (Chromium absent).
 
 Point de reprise : contrôler la PR de v0.7.8-information, vérifier sur téléphone les actions, le choix du sujet, l'accès à la TSF achetée et au récit de guerre, puis fusion après accord et contrôle Pages. Suite recommandée V0.7.9 : regrouper les rubriques du quotidien en domaines clairs sur mobile, synthétiser les actions prévues et le budget de l'année avant confirmation ; conserver les fonctionnalités et les sauvegardes. Attendre validation.
+
+## Fusion V0.7.8
+
+PR nº 25 fusionnée et publication GitHub Pages réussie. Voir TESTS-FUSION-V078.txt. V0.7.9 refonte annuelle autorisée.
+
+## V0.7.9 — Mon année
+
+Complexité moyenne à haute : Sol moyen pour interface, Astra moyen recommandé pour intégration et recettes. Tableau en tête de Ma vie, quatre groupes de vie quotidienne repliables, coûts fixes et solde estimé des réserves, caisse familiale distincte de l’épargne, récapitulatif unique des projets dans le tableau et avant confirmation. Les activités variables du foyer ne sont pas incluses dans les coûts fixes. Le brouillon de décision reste sélectionné durant la navigation et la réédition de projets (session uniquement), revalidé avant affichage. Aucune modification du schéma de sauvegarde ou de l'ordre de règlement. 213 tests réussis, TESTS-V079.txt ; cache v079. Recette Android réelle non vérifiée : Chromium absent.
+
+Point de reprise : contrôler la PR v0.7.9-interface-annuelle, vérifier le rendu sur téléphone (rubriques repliées, retour depuis un projet, confirmation, estimation de réserves et caisse), fusionner après accord et contrôler GitHub Pages. Suite proposée V0.8.0 : audit transversal de jouabilité (Paris/village, jeunesse/adulte, guerre), clarté des effets et équilibrage du budget ; complexité haute, Astra moyen, à valider.

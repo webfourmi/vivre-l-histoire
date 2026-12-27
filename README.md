@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.7.8, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.7.9, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -134,3 +134,7 @@ Neuf moyens de transport illustrés selon le lieu et l’époque. Trois motifs d
 ### V0.7.8 — Information et communication
 
 Une rubrique reliant les nouvelles historiques sourcées à sept actions illustrées : lecture du journal, lettre, carte, télégramme, appel au bureau de poste, écoute de la TSF chez un voisin et lecture critique des nouvelles en temps de guerre. Les sujets de messages sont fictifs. L'écoute du poste acheté et la correspondance de guerre réutilisent les systèmes existants. Carnet de communication et repères historiques. [Sources et conventions](SOURCES-INFORMATION.md).
+
+### V0.7.9 — Mon année
+
+Tableau de bord annuel en tête de page, actions prévues et estimation des réserves avant validation, caisse familiale distincte de l’épargne. Quatre groupes repliables regroupent les activités du quotidien. Le choix annuel reste sélectionné pendant la navigation et la modification des projets, tant qu'il est disponible et que l'année et le personnage n'ont pas changé (brouillon de session, non enregistré). Le moteur de règlement et les sauvegardes restent inchangés.

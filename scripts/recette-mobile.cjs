@@ -26,12 +26,20 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByRole('heading',{name:'Pierre Le Gall',exact:true}).waitFor();
   await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);const babySrc=await page.locator('.hero-portrait').getAttribute('src');assert.match(babySrc,/-bebe\.webp$/);
   assert.ok(await page.locator('.nav-more').isHidden());
+  assert.equal(await page.locator('.daily-group').count(),4);
+  assert.equal(await page.locator('.daily-group[open]').count(),0);
+  assert.equal(await page.locator('.annual-metric').count(),3);
+  await page.getByRole('button',{name:'Déplier les infos',exact:true}).click();
+  assert.equal(await page.locator('.daily-group[open]').count(),4);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'annual dashboard mobile overflow');
+  await page.getByRole('button',{name:'Replier les infos',exact:true}).click();
   await page.locator('.life-profile summary').click();
   assert.ok(await page.locator('.life-profile .stats').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'profile mobile overflow');
   await page.locator('.life-profile summary').click();
   for(let y=1884;y<1908;y++){
    if(y===1905){
+    await page.locator('.optional-list summary').click();
     await page.getByRole('button',{name:'Faire une rencontre',exact:true}).click();
     assert.equal(await page.locator('.love-card').count(),4);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'rencontres mobile overflow');
