@@ -1,0 +1,58 @@
+import {occupation} from './metiers.mjs';
+// Unités fictives de jeu (centi-unités). Aucun montant en francs historiques.
+const rates=Object.freeze({
+ menuisier:550,forge:600,couture:450,horloger:700,cordonnier:450,
+ culture:450,vigne:500,berger:350,maraicher:450,laiterie:400,
+ epicerie:550,librairie:600,ambulant:400,vente:400,comptabilite:700,
+ mine:550,mecanique:650,textile:400,imprimerie:600,broderie:450,
+ medecine:1000,dentiste:900,sage:650,infirmerie:550,pharmacie:850,
+ instituteur:650,professeur:850,precepteur:550,piano:500,dessin:500,
+ poste:550,gendarme:650,mairie:600,telegraphe:650,facteur:500,
+ photo:600,peinture:450,musique:450,ecriture:500,journal:650,
+ peche:450,marin:550,charpente:600,voiles:450,filets:350,
+ domestique:350,cuisine:450,cocher:450,linge:350,coiffure:450
+});
+export const basePay=id=>rates[id];
+export function grade(experience){
+ if(experience>=8)return {name:'Expérimenté',percent:140,next:null};
+ if(experience>=3)return {name:'Confirmé',percent:120,next:8};
+ return {name:'Débutant',percent:100,next:3};
+}
+const paused=(p,year)=>year>=1914&&year<=1918&&p.war!==null;
+const amount=(jobId,experience)=>Math.round(basePay(jobId)*grade(experience).percent/100);
+export function careerStatus(s,id=s.actorId){
+ const p=s.family.find(p=>p.id===id),work=occupation(s,id).work;
+ if(!p||!work)return null;
+ const records=(s.professional?.entries??[]).filter(e=>e.actorId===id&&e.jobId===work.jobId&&e.startYear===work.year);
+ const experience=records.length;
+ return {work,experience,grade:grade(experience),pay:amount(work.jobId,experience),paused:paused(p,s.year),records};
+}
+export function annualPayroll(s){
+ s.professional??={since:s.year,entries:[]};
+ const credited=[];
+ for(const p of s.family){
+  if(!p.stats||p.deathYear!==null||paused(p,s.year))continue;
+  const c=careerStatus(s,p.id);if(!c)continue;
+  if(s.professional.entries.some(e=>e.year===s.year&&e.actorId===p.id))throw Error('Revenu professionnel déjà enregistré.');
+  const e={year:s.year,actorId:p.id,jobId:c.work.jobId,startYear:c.work.year,amount:c.pay};
+  p.cash+=e.amount;s.professional.entries.push(e);
+  credited.push({...e,promoted:grade(c.experience+1).name!==c.grade.name?grade(c.experience+1).name:null});
+ }
+ return credited;
+}
+export function validateProfessional(s){
+ if(!Object.hasOwn(s,'professional'))return true;
+ const h=s.professional;
+ if(!h||!Number.isInteger(h.since)||h.since<1884||h.since>=s.year||!Array.isArray(h.entries)||h.entries.length>56*s.family.length)return false;
+ // Rejouer les années créditées, y compris les proches non joués.
+ let i=0;const counts=new Map();
+ for(let year=h.since;year<s.year;year++)for(const p of s.family){
+  if(!p.stats||p.birthYear>year||p.deathYear!==null&&p.deathYear<year||paused(p,year))continue;
+  const work=occupation({...s,year},p.id).work;if(!work)continue;
+  const key=p.id+':'+work.year+':'+work.jobId,experience=counts.get(key)??0;
+  const e=h.entries[i++];
+  if(!e||e.year!==year||e.actorId!==p.id||e.jobId!==work.jobId||e.startYear!==work.year||e.amount!==amount(work.jobId,experience))return false;
+  counts.set(key,experience+1);
+ }
+ return h.entries.length===i;
+}

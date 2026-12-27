@@ -1,3 +1,4 @@
+import {basePay,careerStatus} from './carrieres.mjs';
 import {jobs,jobName,schoolEnd,pathFor,occupation,access,enroll} from './metiers.mjs';
 import {annualLongRule,longStoryText,longStoryStatus} from './long-story.mjs';
 import {contactAt,relationTargets,relationActions,relationAvailable,resolveRelation,relationRecordText,affinityLabel} from './relations.mjs';
@@ -99,6 +100,7 @@ function game(){let r=current();if(!r){go('home');return}
 let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));put(line,el('span','year',r.ended?String(LAST):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line);
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
 const activity=el('div','row compact');activity.append(btn('Mon parcours professionnel',()=>go('jobs'),'secondary'),el('span','tag',jobSummary(r,activePerson(r))));
+const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));p.append(activity);
 if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=el('div','last');put(d,el('strong','','Conséquence · '+j.year+' · '+j.actorName),el('p','',j.reply));for(let e of j.echoes)para(d,e);const dif=Object.entries(j.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');p.append(d);}
 let g=el('div','stats');for(let [k,label]of Object.entries(labels)){let cell=el('div','stat');put(cell,el('strong','',String(r.stats[k])),el('span','',label));let b=el('div','bar'),i=el('i');i.style.width=r.stats[k]+'%';b.append(i);cell.append(b);g.append(cell)}p.append(g);para(p,'Indices de simulation de 0 à 100. Les réserves sont communes au foyer ; les autres indices sont personnels. Ils ne représentent pas des francs.','muted');
@@ -122,7 +124,7 @@ if(side){
 let sc=el('div','scene');put(sc,el('div','kicker','Ton histoire · fiction'),el('h2','',e.title),el('p','',e[r.region]));p.append(sc);const card=postcardFor(r.year,r.region);if(card)p.append(postcard(card,'scene-card'));
 function playChoice(i,givenName){const live=current();try{const next=choose(live,e.year,i,givenName);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
 e.choices.forEach((c,i)=>{const branch=['death','widow'].includes(c.familyAction);let b=btn('',()=>{if(branch||c.familyAction==='child'){pendingDecision={year:r.year,index:i,type:branch?'branch':'child'};render()}else playChoice(i)},'choice'+(branch?' branch':''));
- put(b,el('b','',String.fromCharCode(65+i)+'.'),document.createTextNode(c.label));let costs=Object.entries(c.min||{}).map(([k,v])=>labels[k]+' : '+v+' minimum');if(c.requires&&requirementText[c.requires])costs.push(requirementText[c.requires]);if(c.minAge)costs.push(c.minAge+' ans minimum');if(c.estate?.amount)costs.push((c.estate.kind==='earn'?'Épargne +':c.estate.kind==='buy'?'Achat ':c.estate.kind==='credit'?'Crédit ':'Remboursement jusqu’à ')+formatMoney(c.estate.amount));if(costs.length)b.append(el('small','',costs.join(' · ')));if(annualLongRule(e.year,e.title,c.label))b.append(el('small','memory-hint','Ce choix aura un écho dans quelques années.'));b.disabled=!available(r,c);p.append(b)});
+ put(b,el('b','',String.fromCharCode(65+i)+'.'),document.createTextNode(c.label));let costs=Object.entries(c.min||{}).map(([k,v])=>labels[k]+' : '+v+' minimum');if(c.requires&&requirementText[c.requires])costs.push(requirementText[c.requires]);if(c.minAge)costs.push(c.minAge+' ans minimum');if(c.estate?.kind==='earn'&&currentCareer&&!currentCareer.paused)costs.push('Revenu du métier inclus');else if(c.estate?.amount)costs.push((c.estate.kind==='earn'?'Épargne +':c.estate.kind==='buy'?'Achat ':c.estate.kind==='credit'?'Crédit ':'Remboursement jusqu’à ')+formatMoney(c.estate.amount));if(costs.length)b.append(el('small','',costs.join(' · ')));if(annualLongRule(e.year,e.title,c.label))b.append(el('small','memory-hint','Ce choix aura un écho dans quelques années.'));b.disabled=!available(r,c);p.append(b)});
 if(pendingDecision?.year===r.year&&pendingDecision.type==='branch'){let a=el('div','branch-confirm');put(a,el('strong','','Confirmer cette branche de récit ?'),el('p','','Il s’agit d’un décès fictif, pas d’un choix de mourir du personnage. Cette branche sera enregistrée dans le carnet.'));let row=el('div','row');put(row,btn('Confirmer la branche',()=>playChoice(pendingDecision.index)),btn('Annuler',()=>{pendingDecision=null;render()},'secondary'));a.append(row);p.append(a)}
 if(pendingDecision?.year===r.year&&pendingDecision.type==='child'){
  const candidate=childIdentity(r),panel=el('div','branch-confirm'),form=el('form'),given=el('input');
@@ -158,6 +160,20 @@ function professions(){
  if(r.actorId==='p0'&&year<=1897)para(p,'En 1897, à 13 ans, la décision annuelle dans « Ma vie » permet de choisir entre études, atelier et foyer. Tu peux ensuite préciser ton métier ici.');
  if(!r.ended&&r.age<schoolEnd(year))para(p,'Tu peux explorer les métiers dès maintenant. Les premières formations ouvrent à '+schoolEnd(Math.max(year,f.birthYear+13))+' ans.');
  if(r.ended)para(p,'Chapitre terminé. Ton parcours reste consultable.');
+ const career=careerStatus(r);
+ if(career){
+  title(p,'Carrière et revenus','h3');
+  para(p,career.grade.name+' · '+career.experience+' an(s) d’expérience dans ce parcours');
+  para(p,r.ended?'Chapitre terminé — aucun revenu futur.':career.paused?'Revenu du métier suspendu pendant la mobilisation.':'Revenu annuel prévu : '+formatMoney(career.pay));
+  if(!r.ended&&career.grade.next!==null)para(p,'Prochaine promotion dans '+(career.grade.next-career.experience)+' année(s) travaillée(s).','muted');
+ }else if(training)para(p,'Le revenu du métier commence avec la première année travaillée après la formation.','muted');
+ const paid=(r.professional?.entries??[]).filter(e=>e.actorId===f.id);
+ if(paid.length){
+  const paylog=el('details','album-cards');paylog.append(el('summary','','Historique des revenus professionnels'));
+  for(const entry of [...paid].reverse())para(paylog,entry.year+' · '+jobName(jobs.find(j=>j.id===entry.jobId),f.sex)+' · +'+formatMoney(entry.amount));
+  p.append(paylog);
+ }
+ para(p,'Les revenus sont des unités fictives de jeu, non des francs historiques. Une rémunération annuelle par personnage qualifié, créditée après le choix annuel, remplace le revenu générique de ce choix. L’expérience commence avec la V0.5.6, sans rétroactivité.','muted');
  const log=el('details','album-cards');log.append(el('summary','','Parcours scolaire et professionnel'));
  const history=r.journal.filter(j=>j.actorId===f.id&&(/étud|école|apprent|leçon|formati|métier|instruction|scolair/i.test(j.choice)||[1897,1902].includes(j.year))).map(j=>[j.year,j.choice]);
  for(const e of path)history.push([e.year,jobName(e.job,f.sex)+' · '+(e.interrupted?'Formation interrompue':e.finish<=year?'En exercice dès '+e.finish:'Fin prévue en '+e.finish)]);
@@ -179,6 +195,7 @@ function professions(){
    total++;const label=jobName(j,f.sex),d=el('details','job-card'),summary=el('summary');
    put(summary,el('strong','',label),el('span',ok?'job-ok':'muted',ok?'Accessible':errors[0]));d.append(summary);
    para(d,j.description);para(d,j.sector+' · '+j.course+' · '+j.years+' ans');
+   para(d,'Revenu de départ : '+formatMoney(basePay(j.id))+' / an');
    const conditions=[age+' ans minimum'];if(j.knowledge)conditions.push('Instruction ≥ '+j.knowledge);if(j.skill)conditions.push('Savoir-faire ≥ '+j.skill);if(need)conditions.push('Réserves ≥ '+need+' ou relations ≥ 60');
    para(d,conditions.join(' · '),'muted');
    if(away)para(d,'Déplacement pour se former, inclus dans le seuil de réserves.','muted');
