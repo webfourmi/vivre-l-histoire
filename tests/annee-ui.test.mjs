@@ -29,6 +29,10 @@ test('orientation, modification du choix et double validation sans saut d’ann�
  button('Reprendre ma vie').click();
  const choices=()=>root.walk().filter(n=>n.className==='choice'&&!n.disabled);
  const before=saved();
+ button('Mon parcours scolaire et professionnel').click();
+ assert.ok(root.walk().some(n=>n.className==='missing'));
+ button('Aller au choix d’orientation').click();
+ assert.deepEqual(saved(),before);
  button('Choisir mon orientation').click();
  assert.ok(choices().length>=2);
  choices()[0].click();

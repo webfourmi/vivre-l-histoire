@@ -35,6 +35,7 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByRole('button',{name:'Plus',exact:true}).click();
   await page.getByRole('button',{name:'Études et métier',exact:true}).click();
   assert.equal(await page.locator('.job-card').count(),50);
+  await page.getByRole('button',{name:'Tous les métiers',exact:true}).click();
   await page.getByLabel('Rechercher un métier').fill('vendeur');
   await page.locator('.job-card summary').click();
   await page.getByRole('button',{name:'Choisir cette formation'}).click();
@@ -42,6 +43,7 @@ const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript
   await page.getByRole('heading',{name:/En formation · Vendeur/}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'jobs mobile overflow');
   await page.getByRole('button',{name:'Ma vie',exact:true}).click();
+  await page.locator('.memory-summary summary').click();
   await page.getByRole('button',{name:'Voir les échos du passé'}).click();
   await page.getByText(/^Mémoire et conséquences \(/).waitFor();
   assert.ok(await page.locator('.memory-entry').count()>0);

@@ -39,7 +39,7 @@ test('Études et métier depuis accueil et Ma vie, filtres, annulation et inscri
  query.value='vente';query.handlers.input();query.value='vendeur';query.handlers.input();assert.equal(cards().length,1);
  button('Choisir cette formation').click();button('Annuler').click();assert.equal(saved().vocations,undefined);
  button('Choisir cette formation').click();button('Confirmer mon choix').click();assert.equal(saved().year,year);assert.equal(saved().vocations[0].jobId,'vente');
- button('Ma vie').click();assert.ok(root.walk().some(n=>n.textContent.includes('Vendeuse')));button('Mon parcours professionnel').click();
+ button('Ma vie').click();assert.ok(root.walk().some(n=>n.textContent.includes('Vendeuse')));button('Mon parcours scolaire et professionnel').click();
  const sector=root.walk().find(n=>n.tagName==='select'&&n.children.some(o=>o.value==='Santé'));sector.value='Santé';sector.handlers.change();assert.equal(cards().length,5);
  assert.ok(root.walk().some(n=>n.textContent.includes('Revenu de départ')));
  // Progression par les véritables contrôles annuels.
@@ -47,8 +47,8 @@ test('Études et métier depuis accueil et Ma vie, filtres, annulation et inscri
  for(let i=0;i<3;i++){const choice=root.walk().find(n=>n.className==='choice'&&!n.disabled);assert.ok(choice);choice.click();root.walk().find(n=>n.className==='advance-year').click()}
  assert.equal(saved().professional.entries.at(-1).amount,400);
  assert.ok(root.walk().some(n=>n.textContent.includes('Revenu professionnel')));
- button('Mon parcours professionnel').click();
- assert.ok(root.walk().some(n=>n.textContent.includes('1 an(s) d’expérience')));
+ button('Mon parcours scolaire et professionnel').click();
+ assert.ok(root.walk().some(n=>n.textContent.includes('1 an d’expérience')));
  assert.ok(root.walk().some(n=>n.textContent.includes('Historique des revenus professionnels')));
 
 });

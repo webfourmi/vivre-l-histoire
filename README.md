@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.6.1, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.6.2, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -54,3 +54,11 @@ Choisir une réponse ne fait plus avancer le temps. Relis le choix et les activi
 ### Retrouver sa partie
 
 L’accueil montre la vie active et une carte postale de la période. « Commencer une nouvelle vie » déplie un formulaire indépendant si une partie existe. Dans le jeu, la barre de navigation donne accès à Accueil, Ma vie, Famille et Journal. « Plus » ouvre les métiers, les relations, le patrimoine, le bilan, les repères, la galerie et l’installation. Dans Ma vie, déplie la fiche du personnage pour voir les indices ou le repère historique pour lire ses sources.
+
+## V0.6.2 — Études, orientation et métier
+
+Dans **Ma vie**, utilise « Replier les infos » pour réduire les rubriques tout en gardant la scène et la décision annuelle à l’écran. Un appui sur un titre rouvre la rubrique. Les raccourcis ouvrent directement les activités facultatives.
+
+**Mon parcours scolaire et professionnel** affiche ta situation et la prochaine étape. L’orientation du récit et le projet personnel expriment des choix. Pour commencer une formation, ouvre le catalogue et confirme une inscription. Les critères indiquent les valeurs actuelles et les seuils nécessaires.
+
+Deux historiques datés distinguent les apprentissages des inscriptions et des débuts de métier. Une reconversion conserve le métier précédent pendant la formation. Une inscription qui remplace une formation en cours en interrompt la progression. Les revenus, règles et sources sont consultables séparément.

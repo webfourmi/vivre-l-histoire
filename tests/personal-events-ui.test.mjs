@@ -27,7 +27,7 @@ test('actual UI: personal choice writes once, annual decision remains, journal s
  const button=t=>{const b=root.walk().find(n=>n.tagName==='button'&&n.textContent===t);assert.ok(b,t);return b};
  const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
  button('Reprendre ma vie').click();
- assert.ok(root.walk().some(n=>n.className==='personal-event'));
+ const episode=root.walk().find(n=>n.className==='fold episode');assert.equal(episode.open,false);button('Épisode personnel').click();assert.equal(episode.open,true);
  const annualChoices=()=>root.walk().filter(n=>n.className==='choice'&&!n.disabled);
  assert.ok(annualChoices().length);
  const choice=button(event.choices[1].label);choice.click();assert.equal(saved().year,year);assert.equal(saved().sideStory.entries.length,1);

@@ -29,7 +29,7 @@ function section(t){let p=el('section','paper');if(t)title(p,t);main.append(p);r
 function para(p,t,cl=''){p.append(el('p',cl,t))}
 function current(){return runs.find(r=>r.id===active)}
 function goBilan(id){bilanId=id;go('bilan')}
-function go(v){view=v;lastOutcome=false;pendingDecision=null;render();window.scrollTo(0,0)}
+function go(v){view=v;lastOutcome=false;pendingDecision=null;window.scrollTo(0,0);render()}
 function field(form,label,control){let w=el('label','field');put(w,el('span','',label),control);form.append(w);return control}
 function select(items){let s=el('select');for(const [v,t] of items){let o=el('option','',t);o.value=v;s.append(o)}return s}
 function link(p,url,text){let a=el('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}
@@ -148,14 +148,14 @@ a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));p
 function careerEventPanel(r){
  const event=careerEventFor(r),record=r.careerEvents?.entries.find(e=>e.year===r.year&&e.actorId===r.actorId);
  if(!event&&!record)return null;
- const panel=el('aside','personal-event');
+ const panel=fold('Événement professionnel · '+(record?careerRecordText(record).title:event.title),!!record||view.startsWith('jobs'),'work-offer');
  if(record){
   const words=careerRecordText(record);
-  put(panel,el('div','kicker','Événement professionnel · enregistré'),el('h3','',words.title),el('p','',words.choice),el('p','',words.reply));
+  put(panel,el('div','kicker','Événement professionnel · enregistré'),el('p','',words.choice),el('p','',words.reply));
   if(words.cost)para(panel,'Investissement : '+formatMoney(words.cost),'muted');
   return panel;
  }
- put(panel,el('div','kicker','Événement professionnel · facultatif'),el('h3','',event.title),el('p','',event.text));
+ put(panel,el('div','kicker','Événement professionnel · facultatif'),el('p','',event.text));
  const resolve=i=>{try{
   const live=current();if(live.id!==r.id)throw Error('Partie modifiée.');
   const next=resolveCareerEvent(live,r.year,r.actorId,event.id,i);
@@ -230,6 +230,10 @@ function mailPanel(r,archive=false){
  }
  return panel;
 }
+function fold(label,open=false,cl=''){
+ const d=el('details','fold'+(cl?' '+cl:''));
+ d.open=open;d.append(el('summary','',label));return d;
+}
 function jumpTo(node){
  if(node.tagName?.toLowerCase()==='details')node.open=true;
  node.tabIndex=-1;
@@ -255,8 +259,12 @@ function yearGuide(r){
   const heading=el('div','guide-title');
   put(heading,el('div','kicker','Mon année '+r.year),el('span','guide-next',closing?'Fin de chapitre':'→ '+(r.year+1)));
   box.append(heading);
-  if(list.children.length)put(box,el('strong','','Au choix, sans avancer le temps'),list);
-  if(done.length)para(box,'Déjà traité cette année · '+done.join(' · '),'year-done');
+  if(list.children.length||done.length){
+   const actions=fold(list.children.length?'Activités facultatives · '+list.children.length+' disponible'+(list.children.length>1?'s':''):'Activités réalisées · '+done.length,!!list.children.length,'optional-list');
+   if(list.children.length)actions.append(list);
+   if(done.length)para(actions,'Déjà traité cette année · '+done.join(' · '),'year-done');
+   box.append(actions);
+  }
 
   box.append(btn(orientation?'Choisir mon orientation':'Voir la décision de '+r.year,()=>jumpTo(decision),'annual-link'));
   para(box,'Le temps avance uniquement après confirmation.','muted');
@@ -265,16 +273,30 @@ function yearGuide(r){
  }
  return {box,decision,open,fill,advance,list};
 }
+function infoControls(page){
+ const controls=el('div','info-controls');
+ function change(open){
+  for(const node of page.children){
+   if(node.tagName.toLowerCase()==='details')node.open=open;
+   if(node.className==='year-guide')for(const child of node.children){
+    if(child.tagName.toLowerCase()==='details')child.open=open;
+   }
+  }
+ }
+ put(controls,btn('Replier les infos',()=>change(false),'secondary'),btn('Déplier les infos',()=>change(true),'secondary'));
+ return controls;
+}
 function game(){let r=current();if(!r){go('home');return}
-let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));put(line,el('span','year',r.ended?String(lastYear(r)):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line);
+let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));put(line,el('span','year',r.ended?String(lastYear(r)):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line,infoControls(p));
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
-if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=el('div','last');put(d,el('strong','','Conséquence · '+j.year+' · '+j.actorName),el('p','',j.reply));for(let e of j.echoes)para(d,e);const dif=Object.entries(j.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');p.append(d);}
+if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=fold('Bilan de '+j.year+' · '+j.actorName,true,'last');put(d,el('strong','',j.choice),el('p','',j.reply));for(let e of j.echoes)para(d,e);const dif=Object.entries(j.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');p.append(d);}
 const guide=r.ended?null:yearGuide(r);
 if(guide)p.append(guide.box);
 const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche du personnage');
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);p.append(profile);
-const activity=el('div','row compact');activity.append(btn('Mon parcours professionnel',()=>go('jobs'),'secondary'));
+const activity=el('div','row compact');
+p.append(btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('family'),'secondary'));profile.append(activity);
@@ -287,7 +309,7 @@ if(guide&&mail){
  guide.open(first?'Correspondance familiale':'Séparation et retrouvailles',mailOptions(r,target).length?mail:null,last?.year===r.year);
 }
 const memories=r.longStory?.records??[],waiting=memories.filter(x=>!x.outcome);
-if(memories.length){const memory=el('div','memory-summary');put(memory,el('strong','','Échos du passé'),el('p','muted',waiting.length+' conséquence'+(waiting.length!==1?'s':'')+' à venir · '+(memories.length-waiting.length)+' souvenir'+(memories.length-waiting.length!==1?'s':'')+' résolu'+(memories.length-waiting.length!==1?'s':'')));memory.append(btn('Voir les échos du passé',()=>go('journal'),'secondary'));p.append(memory)}
+if(memories.length){const memory=fold('Échos du passé · '+waiting.length+' à venir',false,'memory-summary');put(memory,el('p','muted',waiting.length+' conséquence'+(waiting.length!==1?'s':'')+' à venir · '+(memories.length-waiting.length)+' souvenir'+(memories.length-waiting.length!==1?'s':'')+' résolu'+(memories.length-waiting.length!==1?'s':'')));memory.append(btn('Voir les échos du passé',()=>go('journal'),'secondary'));p.append(memory)}
 
 if(r.ended){
  title(p,'Ton récit de 1884 à '+lastYear(r)+' est écrit');
@@ -299,20 +321,23 @@ if(r.ended){
 let e=currentEvent(r),n=news[r.year];if(n){let a=el('details','historical');put(a,el('summary','','Repère historique · '+n.title),el('p','',n.text));link(a,n.url,'Source historique');for(const ref of n.extra||[]){a.append(el('div','source-link'));link(a.lastChild,ref.url,ref.label)}p.append(a)}
 const side=personalEventFor(r),record=r.sideStory?.entries.find(x=>x.year===r.year);
 if(side){
- const panel=el('aside','personal-event');guide.open('Épisode personnel',panel);put(panel,el('div','kicker','Événement personnel · facultatif'),el('h3','',side.title),el('p','',side.text));
+ const panel=fold('Épisode personnel · '+side.title,false,'episode');guide.open('Épisode personnel',panel);panel.append(el('p','',side.text));
  function resolve(index){try{const next=resolvePersonalEvent(current(),r.year,r.actorId,side.id,index);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id))lastOutcome=false;render()}catch(error){notice=error.message;render()}}
  side.choices.forEach((c,i)=>{const b=btn(c.label,()=>resolve(i),'side-choice');b.disabled=!personalChoiceAvailable(r,c);const min=Object.entries(c.min).map(([k,v])=>labels[k]+' : '+v+' minimum');if(min.length)b.append(el('small','',min.join(' · ')));panel.append(b)});
  panel.append(btn('Passer cet événement',()=>resolve(null),'secondary'));para(panel,'Tu peux aussi passer directement à la décision annuelle.','muted');p.append(panel);
 }else if(record){
  guide.open('Épisode personnel',null,true);
- const panel=el('aside','personal-event'),words=personalRecordText(record);
- put(panel,el('div','kicker','Épisode personnel · enregistré'),el('h3','',words.title),el('p','',r.family.find(f=>f.id===record.actorId).name+' · '+words.choice),el('p','',words.reply));
+ const words=personalRecordText(record),panel=fold('Épisode personnel · '+words.title,true,'episode');
+ put(panel,el('div','kicker','Épisode personnel · enregistré'),el('p','',r.family.find(f=>f.id===record.actorId).name+' · '+words.choice),el('p','',words.reply));
  const dif=Object.entries(record.changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(panel,dif,'muted');p.append(panel);
 }
 const workEvent=careerEventPanel(r);if(workEvent)p.append(workEvent);
 guide.open('Événement professionnel',workEvent,workEvent&&!careerEventFor(r));
 guide.fill();p.append(guide.decision);
-if(r.chapter1940)para(p,'Pénuries · Les réserves du foyer diminuent de '+shortages[r.year-1940]+' points au maximum avant les effets de ton choix.','muted');
+if(r.chapter1940){
+ const shortage=fold('Pénuries · jusqu’à −'+shortages[r.year-1940]+' de réserves');
+ para(shortage,'La baisse des réserves du foyer précède les effets de ton choix annuel.');p.append(shortage);
+}
 let sc=el('div','scene');put(sc,el('div','kicker','Ton histoire · fiction'),el('h2','',e.title),el('p','',e[r.region]));const spread=el('div','story-spread');spread.append(sc);
 const card=postcardFor(r.year,r.region);if(card)spread.append(postcard(card,'scene-card'));p.append(spread);
 function playChoice(i,givenName){const live=current();try{if(live!==r||pendingDecision!==selected)return;const next=choose(live,e.year,i,givenName);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
@@ -331,7 +356,7 @@ if(selected){
  put(summary,el('strong','','Ton choix · '+e.choices[selected.index].label),el('p','','La confirmation clôture '+r.year+' pour toute la famille.'));
  if(guide.list.children.length){
   para(summary,'Encore possible cette année · '+Array.from(guide.list.children,b=>b.textContent).join(' · '),'muted');
-  summary.append(btn('Revoir les activités de '+r.year,()=>jumpTo(guide.box),'secondary'));
+  summary.append(btn('Revoir les activités de '+r.year,()=>jumpTo(guide.list.parentElement??guide.box),'secondary'));
  }
  if(selected.type==='annual')put(summary,btn(guide.advance,()=>playChoice(selected.index),'advance-year'),btn('Modifier mon choix',cancelDecision,'secondary'));
  else para(summary,'Après confirmation · '+guide.advance);
@@ -355,10 +380,10 @@ function jobSummary(r,f){
  const {work,training}=occupation(r,f.id);
  if(training)return 'En formation · '+jobName(training.job,f.sex)+' ('+training.finish+')';
  if(work)return 'Métier · '+jobName(work.job,f.sex);
- const age=personAge(r,f);
+ const age=Math.min(r.year,lastYear(r))-f.birthYear;
  if(age<6)return 'Petite enfance';
- if(age<schoolEnd(r.year))return 'Instruction primaire';
- return 'Orientation · '+({etudes:'Études',atelier:'Atelier',foyer:'Foyer',enfance:'À choisir'}[f.track]);
+ if(age<schoolEnd(Math.min(r.year,lastYear(r))))return 'Instruction primaire';
+ return f.track==='enfance'?'Projet à définir':'Orientation · '+trackName(f.track);
 }
 function educationPanel(r,f){
  const own=f.id===r.actorId,age=personAge(r,f),goal=aspirationOf(r,f.id),opts=educationOptions(r,f.id),canGoal=goalAvailable(r,f.id);
@@ -393,53 +418,125 @@ function educationPanel(r,f){
   panel.append(btn(own?'Enregistrer mon aspiration':'Conseiller cette orientation',()=>update(live=>setAspiration(live,r.year,r.actorId,f.id,selection.value)),'secondary'));
   para(panel,own?'Ce projet ne t’inscrit pas à une formation.':'Le conseil ne remplace jamais le projet personnel de l’enfant.','muted');
  }
- if(history.length){
+ if(history.length&&view==='family'){
   const log=el('details','album-cards');log.append(el('summary','','Historique éducatif'));
   for(const e of [...history].reverse())para(log,e.year+' · '+educationRecordText(r,e),'muted');
   panel.append(log);
  }
  return panel;
 }
+function trackName(track){
+ return {etudes:'Études',atelier:'Atelier',foyer:'Foyer',enfance:'Non définie'}[track];
+}
+const yearsText=n=>n+(n===1?' an':' ans');
+function pathHistory(r,f,path,year){
+ const school=[],trade=[];
+ for(const j of r.journal){
+  if(j.actorId!==f.id)continue;
+  const age=j.year-f.birthYear;
+  const event=currentEvent({...r,ended:false,year:j.year,age,chapter1940:j.year>=1940});
+  const choice=event?.choices.find(c=>c.label===j.choice);
+  if(choice?.track||choice?.career){
+   school.push([j.year,'Orientation du récit',j.choice]);
+  }else if(age>=6&&age<schoolEnd(j.year)&&(choice?.delta?.savoir>0||choice?.delta?.habilete>0)){
+   school.push([j.year,'Apprentissage',j.choice]);
+  }
+ }
+ for(const e of r.education??[])if(e.targetId===f.id){
+  school.push([e.year,e.kind==='support'?'Accompagnement':e.actorId===f.id?'Projet personnel':'Conseil familial',educationRecordText(r,e)]);
+ }
+ for(const [i,e] of path.entries()){
+  const name=jobName(e.job,f.sex);
+  trade.push([e.year,'Inscription · '+name,e.job.course+' · '+yearsText(e.job.years)]);
+  if(e.interrupted)trade.push([path[i+1].year,'Formation interrompue · '+name,'Nouvelle inscription avant la fin du cursus.']);
+  else if(e.finish<=year)trade.push([e.finish,'Début du métier · '+name,e.job.sector]);
+ }
+ for(const e of r.careerEvents?.entries??[])if(e.actorId===f.id){
+  const words=careerRecordText(e);
+  trade.push([e.year,words.title,words.choice]);
+ }
+ function timeline(label,entries,empty){
+  const d=fold(label+(entries.length?' · '+entries.length+' étape'+(entries.length===1?'':'s'):''),false,'path-history');
+  if(!entries.length)para(d,empty,'muted');
+  const list=el('ol','path-steps');
+  for(const [date,heading,detail] of entries.sort((a,b)=>a[0]-b[0])){
+   const body=el('div');
+   put(body,el('strong','',heading),el('p','',detail));
+   list.append(put(el('li'),el('time','',String(date)),body));
+  }
+  d.append(list);return d;
+ }
+ return [timeline('Parcours scolaire et orientation',school,'Les apprentissages et les décisions d’orientation de ce personnage apparaîtront ici.'),
+  timeline('Parcours professionnel',trade,'Aucune inscription à une formation professionnelle pour le moment.')];
+}
 function professions(){
  const r=current();if(!r){go('home');return}
  const f=activePerson(r),year=Math.min(r.year,lastYear(r)),path=pathFor(r),{work,training}=occupation(r);
+ const age=year-f.birthYear,career=careerStatus(r),goal=aspirationOf(r,f.id).own;
  const p=section('Études et métier');
- para(p,year+' · '+f.name+' · '+(year-f.birthYear)+' ans','kicker');
- title(p,jobSummary(r,f),'h3');
- if(training&&work)para(p,'Métier conservé pendant la reconversion · '+jobName(work.job,f.sex));
- if(!work&&!training&&f.career!=='inconnu'&&f.career!=='enfance')para(p,'Activité du récit · '+careers[f.career]);
- if(r.age>=13&&(work||training))para(p,'Orientation du récit · '+({etudes:'Études',atelier:'Atelier',foyer:'Foyer',enfance:'À choisir'}[f.track]),'muted');
- if(r.actorId==='p0'&&year<=1897)para(p,'En 1897, à 13 ans, la décision annuelle dans « Ma vie » permet de choisir entre études, atelier et foyer. Tu peux ensuite préciser ton métier ici.');
- if(!r.ended&&r.age<schoolEnd(year))para(p,'Tu peux explorer les métiers dès maintenant. Les premières formations ouvrent à '+schoolEnd(Math.max(year,f.birthYear+13))+' ans.');
- if(r.ended)para(p,'Chapitre terminé. Ton parcours reste consultable.');
- const career=careerStatus(r);
+ para(p,year+' · '+f.name+' · '+yearsText(age),'kicker');
+ const state=el('div','path-state'),future=educationPanel(r,f);
+ const accessible=jobs.filter(j=>!access(r,j).errors.length).length;
+ const summary=training?'En formation · '+jobName(training.job,f.sex):jobSummary(r,f);
+ title(state,summary,'h3');
+ if(training){
+  const progress=el('progress','course-progress');
+  progress.max=training.job.years;progress.value=year-training.year;
+  progress.setAttribute('aria-label','Années de formation terminées');
+  put(state,el('p','',training.job.course+' · '+training.year+' → '+training.finish),progress);
+  para(state,yearsText(training.finish-year)+' avant de commencer le métier. La formation avance à chaque changement d’année.');
+  if(work)para(state,'Métier conservé pendant la reconversion · '+jobName(work.job,f.sex));
+ }
  if(career){
-  title(p,'Carrière et revenus','h3');
-  para(p,career.grade.name+' · '+career.experience+' an(s) d’expérience dans ce parcours');
-  if(career.factors.business>100)para(p,'Activité indépendante · +25 % de revenu de base');
-  if(career.factors.event!==100)para(p,'Événement de cette année · '+career.factors.event+' % du revenu habituel');
-  if(r.careerEvents?.entries.some(e=>e.actorId===f.id&&e.jobId===work.jobId&&e.startYear===work.year&&e.year===r.year&&careerRecordText(e).enterprise))para(p,'Activité indépendante lancée · bonus à partir de l’année prochaine.');
-  para(p,r.ended?'Chapitre terminé — aucun revenu futur.':career.paused?'Revenu du métier suspendu pendant la mobilisation.':'Revenu annuel prévu : '+formatMoney(career.pay));
-  if(!r.ended&&career.grade.next!==null)para(p,'Prochaine promotion dans '+(career.grade.next-career.experience)+' année(s) travaillée(s).','muted');
- }else if(training)para(p,'Le revenu du métier commence avec la première année travaillée après la formation.','muted');
- const future=educationPanel(r,f);if(future)p.append(future);
+  para(state,career.grade.name+' · '+yearsText(career.experience)+' d’expérience');
+  if(!r.ended){
+   para(state,career.paused?'Revenu du métier suspendu pendant la mobilisation.':'Revenu prévu en '+year+' · '+formatMoney(career.pay));
+   if(career.grade.next!==null)para(state,'Prochaine promotion après '+yearsText(career.grade.next-career.experience)+' de travail rémunéré.','muted');
+   else para(state,'Dernier échelon atteint.','muted');
+  }
+ }
+ if(!work&&!training&&!['inconnu','enfance'].includes(f.career))para(state,'Activité du récit · '+careers[f.career]);
+ if(f.track!=='enfance'&&(training||work))para(state,'Orientation du récit · '+trackName(f.track),'muted');
+ if(goal)para(state,'Projet personnel · '+aspirationName(goal.value));
+ p.append(state);
+ const next=el('div','path-next'),actions=el('div','path-actions');
+ next.append(el('strong','',r.ended?'Fin du chapitre':'Prochaine étape'));
+ if(r.ended)para(next,'Tu peux consulter ton parcours et les métiers. Les inscriptions sont closes.');
+ else if(r.actorId==='p0'&&year===1897){
+  para(next,'Choisis entre études, atelier et foyer dans la décision de 1897. Pour apprendre un métier précis, inscris-toi séparément à sa formation.');
+  actions.append(btn('Aller au choix d’orientation',()=>{go('game');const dest=main.querySelector?.('.annual-heading');if(dest)jumpTo(dest)}));
+ }else if(age<6)para(next,'Les apprentissages commencent à 6 ans, en '+(f.birthYear+6)+'.');
+ else if(age<schoolEnd(year)){
+  const threshold=schoolEnd(f.birthYear+13);
+  para(next,r.actorId==='p0'?'En 1897, à 13 ans, tu choisiras ton orientation dans « Ma vie ».':'Les formations peuvent commencer à partir de '+yearsText(threshold)+', selon leurs conditions.');
+ }else if(training)para(next,'Poursuis ta formation depuis « Ma vie ». Une nouvelle inscription interromprait ce cursus.');
+ else if(work)para(next,career.paused?'Ton activité est suspendue pendant la mobilisation.':accessible?'Continue à exercer ton métier ou explore une reconversion. Tu conserves ton métier pendant la nouvelle formation.':'Tu conserves ton métier. Aucune nouvelle formation accessible cette année.');
+ else para(next,accessible?'Choisis une formation pour exercer un métier. Ton inscription laisse la décision annuelle disponible.':'Aucune formation accessible cette année. Ouvre une fiche pour consulter les conditions restantes.');
+ if(future&&!r.ended&&(goalAvailable(r,f.id)||educationOptions(r,f.id).some(o=>o.available))){
+  actions.append(btn('Mes choix scolaires',()=>jumpTo(future),'secondary'));
+ }
+ const panel=fold('Explorer les 50 métiers',false,'catalogue');
+ if(accessible)actions.append(btn('Voir '+accessible+' formation'+(accessible===1?' accessible':'s accessibles'),()=>showJobs('yes')));
+ if(goal&&goal.value!=='libre')actions.append(btn('Voir les métiers de mon projet',()=>showJobs('all',goal.value),'secondary'));
+ actions.append(btn('Tous les métiers',()=>showJobs('all'),'secondary'));
+ next.append(actions);p.append(next);
+ p.append(infoControls(p));
+ if(future)p.append(future);
  const offer=careerEventPanel(r);if(offer)p.append(offer);
+ const [school,professional]=pathHistory(r,f,path,year);
+ put(p,school,professional);
  const paid=(r.professional?.entries??[]).filter(e=>e.actorId===f.id);
- if(paid.length){
-  const paylog=el('details','album-cards');paylog.append(el('summary','','Historique des revenus professionnels'));
+ if(career||paid.length){
+  const paylog=fold('Historique des revenus professionnels');
+  if(career?.factors.business>100)para(paylog,'Activité indépendante · +25 % de revenu de base');
+  if(career&&career.factors.event!==100)para(paylog,'Événement de cette année · '+career.factors.event+' % du revenu habituel');
+  if(!r.ended&&work&&r.careerEvents?.entries.some(e=>e.actorId===f.id&&e.jobId===work.jobId&&e.startYear===work.year&&e.year===r.year&&careerRecordText(e).enterprise))para(paylog,'Activité indépendante lancée · bonus à partir de l’année prochaine.');
+  if(!paid.length)para(paylog,'Aucun revenu professionnel enregistré.');
   for(const entry of [...paid].reverse())para(paylog,entry.year+' · '+jobName(jobs.find(j=>j.id===entry.jobId),f.sex)+' · +'+formatMoney(entry.amount));
   p.append(paylog);
  }
- para(p,'Les revenus sont des unités fictives de jeu, non des francs historiques. Une rémunération annuelle par personnage qualifié, créditée après le choix annuel, remplace le revenu générique. Les événements peuvent modifier cette rémunération. L’expérience est acquise les années rémunérées, sans rétroactivité.','muted');
- const log=el('details','album-cards');log.append(el('summary','','Parcours scolaire et professionnel'));
- const history=r.journal.filter(j=>j.actorId===f.id&&(/étud|école|apprent|leçon|formati|métier|instruction|scolair/i.test(j.choice)||[1897,1902].includes(j.year))).map(j=>[j.year,j.choice]);
- for(const e of path)history.push([e.year,jobName(e.job,f.sex)+' · '+(e.interrupted?'Formation interrompue':e.finish<=year?'En exercice dès '+e.finish:'Fin prévue en '+e.finish)]);
- if(!history.length)para(log,'Aucune décision scolaire ou professionnelle enregistrée.');
- for(const [date,t] of history.sort((a,b)=>b[0]-a[0]))para(log,date+' · '+t);
- p.append(log);
- para(p,'Instruction '+r.stats.savoir+' · Savoir-faire '+r.stats.habilete+' · Réserves '+r.stats.reserve+' · Relations '+r.stats.liens,'muted');
- para(p,'Une inscription par année et par personnage. La formation progresse avec les années du récit et débouche automatiquement sur le métier. Les choix annuels restent indépendants. Les seuils de jeu ne prélèvent aucune réserve.','muted');
- const panel=section('Les 50 métiers'),tools=el('div','grid'),search=el('input'),sector=select([['all','Tous les secteurs'],...[...new Set(jobs.map(j=>j.sector))].map(x=>[x,x])]);
+ p.append(panel);
+ const tools=el('div','grid'),search=el('input'),sector=select([['all','Tous les secteurs'],...[...new Set(jobs.map(j=>j.sector))].map(x=>[x,x])]);
  search.type='search';search.placeholder='Ex. dentiste, facteur…';field(tools,'Rechercher un métier',search);field(tools,'Secteur',sector);panel.append(tools);
  const mode=select([['all','Tous les métiers'],['yes','Formations accessibles'],['no','Conditions à remplir']]);field(panel,'Disponibilité',mode);
  const count=el('p','muted'),grid=el('div','job-grid');count.setAttribute('aria-live','polite');put(panel,count,grid);
@@ -450,13 +547,21 @@ function professions(){
    const {errors,age,need,away}=access(r,j),ok=!errors.length;
    if(sector.value!=='all'&&sector.value!==j.sector||mode.value==='yes'&&!ok||mode.value==='no'&&ok||!normalize(j.names+' '+j.sector).includes(normalize(search.value.trim())))continue;
    total++;const label=jobName(j,f.sex),d=el('details','job-card'),summary=el('summary');
-   put(summary,el('strong','',label),el('span',ok?'job-ok':'muted',ok?'Accessible':errors[0]));d.append(summary);
+   put(summary,el('strong','',label),el('span',ok?'job-ok':'muted',(ok?'Accessible':errors[0])+' · '+yearsText(j.years)));d.append(summary);
    para(d,j.description);para(d,j.sector+' · '+j.course+' · '+j.years+' ans');
    para(d,'Revenu de départ : '+formatMoney(basePay(j.id))+' / an');
-   const conditions=[age+' ans minimum'];if(j.knowledge)conditions.push('Instruction ≥ '+j.knowledge);if(j.skill)conditions.push('Savoir-faire ≥ '+j.skill);if(need)conditions.push('Réserves ≥ '+need+' ou relations ≥ 60');
-   para(d,conditions.join(' · '),'muted');
+   const checks=el('ul','job-checks');
+   function requirement(label,enough){
+    checks.append(el('li',enough?'met':'missing',(enough?'Acquis · ':'À atteindre · ')+label));
+   }
+   requirement('Âge '+yearsText(year-f.birthYear)+' / '+yearsText(age),year-f.birthYear>=age);
+   if(j.knowledge)requirement('Instruction '+r.stats.savoir+' / '+j.knowledge,r.stats.savoir>=j.knowledge);
+   if(j.skill)requirement('Savoir-faire '+r.stats.habilete+' / '+j.skill,r.stats.habilete>=j.skill);
+   if(need)requirement('Réserves '+r.stats.reserve+' / '+need+' ou relations '+r.stats.liens+' / 60',r.stats.reserve>=need||r.stats.liens>=60);
+   d.append(checks);
+   if(ok)para(d,'Début du métier en '+(year+j.years)+' si tu t’inscris cette année.');
    if(away)para(d,'Déplacement pour se former, inclus dans le seuil de réserves.','muted');
-   if(errors.length>1)para(d,errors.slice(1).join(' · '),'muted');
+   for(const reason of errors.slice(1))if(!/^(Âge minimum|Instruction |Savoir-faire |Réserves )/.test(reason))para(d,reason,'muted');
    if(ok){const controls=el('div');d.append(controls);controls.append(btn('Choisir cette formation',()=>{
     const check=el('div','branch-confirm');para(check,label+' · '+year+' → '+(year+j.years)+(training?' · Cette inscription interrompt la formation en cours.':''));
     put(check,btn('Confirmer mon choix',()=>{try{const live=current();if(live.id!==r.id)throw Error('Partie modifiée');const next=enroll(live,r.year,r.actorId,j.id);notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))go('jobs');else render()}catch(err){notice=err.message;render()}}),btn('Annuler',()=>{controls.replaceChildren(start)},'secondary'));controls.replaceChildren(check);
@@ -465,12 +570,14 @@ function professions(){
   }
   count.textContent=total?total+' sur 50':'Aucun résultat. Essaie un autre filtre.';
  }
- if(view==='jobs-available')mode.value='yes';
- search.addEventListener('input',fill);sector.addEventListener('change',fill);mode.addEventListener('change',fill);fill();
- if(view==='jobs-available')jumpTo(panel);
- const goal=aspirationOf(r,f.id).own;
- if(goal&&goal.value!=='libre')tools.append(btn('Voir les métiers de mon projet',()=>{sector.value=goal.value;search.value='';mode.value='all';fill()},'secondary'));
- const refs=section('Repères sur les métiers');
+ function showJobs(filter,area='all'){
+  mode.value=filter;sector.value=area;search.value='';fill();jumpTo(panel);
+ }
+ search.addEventListener('input',fill);sector.addEventListener('change',fill);mode.addEventListener('change',fill);
+ if(view!=='jobs-available')fill();
+ const refs=fold('Règles du jeu et repères historiques');p.append(refs);
+ para(refs,'Une inscription par année et par personnage. Les seuils de réserves ne sont pas des frais. La formation commence à l’inscription et mène automatiquement au métier à la date indiquée.');
+ para(refs,'Les revenus sont exprimés en unités fictives. Chaque année, la rémunération du métier remplace le revenu générique après la décision annuelle. Seules les années rémunérées comptent pour les promotions.');
  para(refs,'Les durées, seuils et déplacements sont des règles de jeu. Les diplômes et recrutements sont simplifiés. Le modèle ne reproduit pas toutes les inégalités d’accès de l’époque.');
  for(const [name,url] of [
  ['Instruction primaire et loi de 1936','https://www.education.gouv.fr/sites/default/files/document/T%C3%A9l%C3%A9charger%20la%20loi%20sur%20l%26%23039%3Binstruction%20primaire%20obligatoire%20du%209%20ao%C3%BBt%201936-239916.pdf'],
@@ -480,7 +587,8 @@ function professions(){
  ['Madeleine Brès, docteure en médecine en 1875','https://catalogue.bnf.fr/ark%3A/12148/cb10521235w'],
  ['Accès des femmes à la gendarmerie','https://www.gendarmerie.interieur.gouv.fr/gendinfo/histoire/1983-2023-40e-anniversaire-de-l-entree-des-femmes-dans-les-corps-des-sous-officiers-et-des-officiers-de-gendarmerie'],
  ['Ouverture du métier de sage-femme aux hommes','https://www.senat.fr/rap/r03-448/r03-448_mono.html']]){const line=el('p');link(line,url,name);refs.append(line)}
- refs.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
+ p.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
+ if(view==='jobs-available')showJobs('yes');
 }
 function relationEntry(r,record){
  const info=relationRecordText(r,record),entry=el('article','entry');
