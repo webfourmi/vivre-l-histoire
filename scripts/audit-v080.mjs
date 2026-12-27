@@ -1,3 +1,6 @@
+import {housing,planHousing} from '../docs/logement.mjs';
+import {livingStandard} from '../docs/mobilite.mjs';
+let moves=0,cancelledMoves=0;
 import {localOptions,relationAvailable,relationTargets,resolveRelation} from '../docs/relations.mjs';
 import {district,planVisit} from '../docs/quartier.mjs';
 import {activateEconomy} from '../docs/economie.mjs';
@@ -63,8 +66,24 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
    const choice=offers.find(o=>o.date.includes(String(y)))??offers[(y+results.length)%offers.length];
    if(choice)s=planLeisure(s,y,s.actorId,choice.id);
   }
+  if(process.argv.includes('--mobilite')){
+   if(y%8===0){
+    const choices=housing(s).projects.filter(o=>o.relocation&&o.cost<=s.stats.reserve);
+    if(choices.length)s=planHousing(s,y,choices[(y/8+results.length)%choices.length].id);
+   }
+   const level=livingStandard(s);
+   assert.ok(level.rows.every(x=>Number.isFinite(x.income/x.expenses)));
+   const activity=leisure(s).offers.find(o=>o.sector&&!o.blocked);
+   if(activity&&y%7===0)s=planLeisure(s,y,s.actorId,activity.id);
+  }
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
+  if(s.dwelling?.plan){
+   const made=next.dwelling.history.find(e=>e.year===y);
+   assert.equal(forecast.rows.find(r=>r.view==='dwelling').cancelled,!made);
+   if(made){moves++;assert.equal(housing(next).sector.id,made.id)}else cancelledMoves++;
+   assert.equal(s.wealth,next.wealth);
+  }
   if(s.leisure?.plan){
    const made=next.leisure.history.find(e=>e.year===y);
    assert.equal(forecast.rows.find(r=>r.view==="leisure").cancelled,!made);
@@ -89,6 +108,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
 }
 console.table(results);
+if(process.argv.includes('--mobilite'))console.log('Déménagements',{moves,cancelledMoves});
 if(process.argv.includes("--fetes"))console.log("Calendrier",festivals);
 if(process.argv.includes("--entraide"))console.log("Voisinage",services);
 for(const mode of ['off','half','all','market','two','dual','dualMarket']){

@@ -17,7 +17,7 @@ export function annualPlan(s,index){
  if(!s.ended){
   for(const p of plannedHome(s))add('household','Foyer',p.label,0,'Revoir le foyer',p.name+(p.blocked?' · disponibilité à vérifier':'')+' · effets variables');
   const h=s.dwelling?.plan&&housing(s).plan;
-  if(h)add('dwelling','Logement',h.label,h.cost,'Revoir le projet de logement');
+  if(h)add('dwelling','Logement',h.label,h.cost,'Revoir le projet de logement',h.relocation?h.rooms+' pièce'+(h.rooms===1?'':'s')+' après déménagement':'');
   const o=s.order&&market(s).order;
   if(o)add('shops','Commande',o.label,o.mode==='reserve'?o.reserve:0,'Revoir la commande',o.payer,o.mode==='cash'?o.price:0);
   const c=s.care?.plan&&care(s).plan;

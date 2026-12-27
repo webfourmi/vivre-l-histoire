@@ -25,35 +25,65 @@ function catalog(s){
   ]
  ];
 }
+// Cost and room offsets are relative to the original lease. Replaying a move
+// replaces the previous offsets rather than stacking them on every return.
+function addresses(city){
+ return [
+  {id:'economy',address:city?'Cour des Ateliers':'Chemin des Prés',cost:5,offset:city?-30:-15,space:-1,
+   story:city?'Le loyer baisse derrière les ateliers. Le matin, le bruit des outils traverse la cour.':'Le chemin est long pour revenir du marché. On laisse les sabots crottés près de la porte.'},
+  {id:'origin',address:city?'Rue du Faubourg':'Rue de la Fontaine',cost:9,offset:0,space:0,
+   story:city?'La famille retrouve les devantures du faubourg et le marchand de journaux du coin.':'À deux pas de la fontaine, les conversations de la place entrent par la fenêtre.'},
+  {id:'comfort',address:city?'Avenue des Tilleuls':'Place de la Mairie',cost:24,offset:city?65:40,space:1,
+   story:city?'Les fenêtres donnent sur les arbres de l’avenue. On peut recevoir sans avoir à replier le lit.':'La nouvelle maison donne sur la place. Une pièce claire sert à la fois de salon et de salle d’étude.'}
+ ];
+}
+export function sectorAt(s,year){
+ const move=s.dwelling?.history.findLast(e=>e.year<year&&['economy','origin','comfort'].includes(e.id));
+ return move?.id??'origin';
+}
+function destination(h,o){
+ const rooms=Math.max(1,h.baseRooms+o.space)+Number(h.items.has('move'));
+ return {...o,relocation:true,label:'Emménager · '+o.address,rooms,bill:o.offset-h.sector.offset};
+}
+function optionsAt(h,list){
+ const choices=list.filter(o=>!h.items.has(o.id)&&!(o.id==='move'&&h.items.has('own')));
+ if(!h.items.has('own'))for(const o of addresses(h.city))if(o.id!==h.sector.id)choices.push(destination(h,o));
+ return choices;
+}
 function initial(s){
  const city=s.region==='paris',rich=s.wealth==='aise';
- return {city,rich,rooms:(city?1:2)+(rich?2:0),items:new Set(rich?['stove','bed','desk']:[]),bill:0,food:0};
+ const baseRooms=(city?1:2)+(rich?2:0);
+ return {city,rich,baseRooms,rooms:baseRooms,sector:addresses(city)[1],items:new Set(rich?['stove','bed','desk']:[]),bill:0,food:0};
 }
 function allowed(h,o,y){
  return !h.items.has(o.id)&&!(o.id==='move'&&h.items.has('own'))&&(!o.since||y>=o.since);
 }
 function equip(h,o){
- h.items.add(o.id);if(o.id==='move')h.rooms++;
+ if(o.relocation){h.rooms=o.rooms;h.sector=o}
+ else{
+  h.items.add(o.id);
+  if(o.id==='move')h.rooms++
+ }
  h.bill+=o.bill??0;h.food+=o.food??0;
 }
 function replay(s){
  const h=initial(s),list=catalog(s),history=[];
  let last=1883;
  for(const entry of s.dwelling?.history??[]){
-  const o=list.find(x=>x.id===entry.id);
+  const o=optionsAt(h,list).find(x=>x.id===entry.id);
   if(!o||!Number.isInteger(entry.year)||entry.year<=last||entry.year>=s.year||!allowed(h,o,entry.year))throw Error('Historique du logement incohérent.');
   equip(h,o);history.push({...o,year:entry.year});last=entry.year;
  }
- return {...h,history,list};
+ return {...h,history,list,options:optionsAt(h,list)};
 }
 export function validateHousing(s){
  if(!Object.hasOwn(s,'dwelling'))return true;
  const d=s.dwelling;
- if(!d||!Array.isArray(d.history)||d.history.length>9)return false;
+ if(!d||!Array.isArray(d.history)||d.history.length>62)return false;
  try{
   const h=replay(s);
   if(d.plan===null)return true;
-  const o=h.list.find(x=>x.id===d.plan?.id);
+  const o=h.options.find(x=>x.id===d.plan?.id);
   return !!o&&!s.ended&&d.plan.year===s.year&&allowed(h,o,s.year);
  }catch{return false}
 }
@@ -76,7 +106,8 @@ export function housing(s){
  ];
  if(has('garden'))scenes.push('Le panier de légumes rentre de la cour. On met de côté les plus beaux haricots pour les semis.');
  if(has('hens'))scenes.push('Un œuf est encore tiède dans le nid. On le glisse dans un bol pour le rapporter à la cuisine.');
- const projects=h.list.filter(o=>!has(o.id)&&!(o.id==='move'&&has('own'))).map(o=>({...o,locked:!allowed(h,o,year)}));
+ const projects=h.options.map(o=>({...o,locked:!allowed(h,o,year)}));
+ if(h.history.some(e=>e.relocation))scenes.unshift(h.sector.story);
  const plan=projects.find(o=>o.id===s.dwelling?.plan?.id);
  return {...h,name,features,scenes,story:scenes[(year-1884)%scenes.length],projects,plan};
 }
@@ -96,6 +127,11 @@ export function settleHousing(s,echoes){
  s.dwelling.plan=null;
  if(s.stats.reserve<o.cost){echoes.push('Logement · '+o.label+' reporté, réserves insuffisantes. Aucun débit. À reprogrammer.');return}
  s.stats.reserve-=o.cost;
+ if(o.relocation){
+  s.dwelling.history.push({id:o.id,year:s.year});
+  echoes.push('Déménagement · '+o.address+' · '+o.rooms+(o.rooms===1?' pièce':' pièces')+' · −'+o.cost+' réserves. '+o.story);
+  return;
+ }
  const actor=s.family.find(p=>p.id===s.actorId);
  actor.stats[o.stat]=Math.min(100,actor.stats[o.stat]+o.gain);
  s.dwelling.history.push({id:o.id,year:s.year});

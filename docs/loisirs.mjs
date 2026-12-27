@@ -5,7 +5,7 @@ import {careCommitment} from './hygiene.mjs';
 import {foodCommitment} from './alimentation.mjs';
 import {lastYear} from './calendrier.mjs';
 import {careerStatus} from './carrieres.mjs';
-import {housing} from './logement.mjs';
+import {housing,sectorAt} from './logement.mjs';
 
 export const leisureSources=[
  ['Les réformes du Front populaire','https://vie-publique.fr/podcast/le-front-populaire'],
@@ -15,6 +15,8 @@ export const leisureSources=[
 ];
 const option=(id,title,season,cost,delta,story,art,extra={})=>({id,title,season,cost,delta,story,art,...extra});
 const usual=[
+ option('sharedTools','La veillée des réparations','Hiver',0,{liens:4,habilete:4},'On se rassemble chez un voisin. Une aiguille passe de main en main, une chaise retrouve son quatrième pied et chacun rapporte son ouvrage.',null,{sector:'economy'}),
+ option('salon','Recevoir les voisins au salon','Automne',3,{liens:5,reputation:3},'Les chaises forment un cercle. Une voisine raconte son apprentissage, puis chacun présente quelqu’un du quartier à la famille.',null,{sector:'comfort'}),
  option('walk','Promenade du dimanche','Printemps',0,{energie:4,bienetre:3},'Les chaussures prennent la poussière des chemins. On s’arrête à l’ombre pour contempler le paysage.',3),
  option('picnic','Pique-nique en famille','Été',3,{liens:5,bienetre:4},'On déballe le pain et le repas sur une nappe. Les enfants inventent un jeu dans l’herbe.',3),
  option('reading','Une soirée de lecture','Hiver',0,{savoir:4,bienetre:2},'Chacun écoute quelques pages lues à haute voix autour de la table.',null),
@@ -35,6 +37,7 @@ const ageAt=(p,y)=>y-p.birthYear;
 const lookup=id=>options.find(o=>o.id===id);
 function available(s,o,y,actor){
  if(!actor?.stats||actor.birthYear>y||actor.deathYear!==null&&actor.deathYear<y||actor.id!=='p0'&&ageAt(actor,y)<6)return false;
+ if(o.sector&&sectorAt(s,y)!==o.sector)return false;
  if(o.when&&!o.when(y,s.region))return false;
  if(o.when&&y>=1914&&y<=1918&&actor.sex==='m'&&1914-actor.birthYear>=20&&1914-actor.birthYear<=40)return false;
  if(o.region&&o.region!==s.region||y<(o.since??1884)||s.region==='village'&&y<(o.ruralSince??1884)||o.peace&&war(y)||ageAt(actor,y)<(o.minAge??0))return false;

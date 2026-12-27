@@ -89,12 +89,16 @@ export function timeUse(s,p){
  const focus=timeOptions(s,p).find(o=>o.id===selected(s,'time',p.id))?.time??0;
  return {main,extra,care,couple,focus,free:100-main-extra-care-couple-focus};
 }
+export function housingCharge(s,bill,year=s.year,host=foodResidents(s).some(p=>p.residence==='host')){
+ const gross=priceAt(s,(s.region==='paris'?120:70)+bill,year);
+ return Math.max(0,gross-(host?priceAt(s,30,year):0));
+}
 function expenses(s){
  const people=foodResidents(s);
  const house=housing(s);
  const school=people.filter(p=>s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)).length;
  const unexpected=seededRandom(sideSeed(s)+'|foyer|'+s.year)()<.18?90:0;
- return {logement:priceAt(s,(s.region==='paris'?120:70)+house.bill)-(people.some(p=>p.residence==='host')?priceAt(s,30):0),alimentation:foodBudget(s,people.length,house.food).total,école:priceAt(s,school*25),imprévu:priceAt(s,unexpected)};
+ return {logement:housingCharge(s,house.bill),alimentation:foodBudget(s,people.length,house.food).total,école:priceAt(s,school*25),imprévu:priceAt(s,unexpected)};
 }
 const previous=s=>s.home?.years.findLast(b=>b.budget)?.budget?.balance??0;
 export function forecast(s){

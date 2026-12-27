@@ -388,3 +388,11 @@ Vue de la rue calculée sans changement de schéma. Les actions d’indice 2 du 
 ## Fusion V0.9.4
 
 PR 36 fusionnée et publiée, voir TESTS-FUSION-V094.txt. Reprise validée sur les déménagements et la mobilité sociale.
+
+## V0.9.5 — Déménagement et niveau de vie
+
+Branche v0.9.5-mobilite sur la fusion 3e8a526b. Le lieu de naissance, les anciens achats et les relations sont conservés. Les propriétaires gardent leur maison. Les déplacements Paris–village et la revente restent hors périmètre.
+
+Vérifications effectuées avec node --test (263/263, TESTS-V095.txt) et node scripts/audit-v080.mjs --historique --visites --entraide --fetes --mobilite (56 parcours, 192 déménagements, 52 annulations, TESTS-PARCOURS-V095.txt). Sans --mobilite, sortie identique à TESTS-PARCOURS-V093.txt. Interface testée en DOM simulé, sans essai Android physique.
+
+Reprise après validation de la PR V0.9.5 — fusionner, contrôler le déploiement Pages et le cache v095, puis vérifier sur Android la comparaison des charges, le remplacement du choix, le passage d’année et la réouverture hors ligne. Recommandations de coût pour la recette mobile (complexité moyenne, Sol moyen) et le contrôle des trajectoires économiques (complexité haute, Astra moyen).

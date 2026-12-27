@@ -435,3 +435,7 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .street-item button{white-space:normal;margin-top:auto}
 .street-panel .path-link{display:block;text-align:left;width:100%;margin:5px 0;white-space:normal}
 @media(max-width:540px){.street-items{grid-template-columns:minmax(0,1fr)}.street-controls button{font-size:.92rem}}
+.standard-years{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px}
+.standard-year{display:grid;gap:4px;padding:10px;background:var(--paper);border-left:3px solid var(--orange);font-variant-numeric:tabular-nums}
+.standard-year span{font-size:.92rem}
+.moving-panel .house-project button{white-space:normal}
