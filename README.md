@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.7.1, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.7.2, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -108,3 +108,9 @@ Dans **Ma vie → Mon logement** ou depuis **Mon foyer**, découvre l’intérie
 Prépare jusqu’à un projet familial par an. Tu peux le remplacer ou l’annuler jusqu’à la décision annuelle. Les réserves sont débitées une seule fois après les autres dépenses, si elles suffisent. Le journal garde le résultat. Si le budget familial est actif, le déménagement, l’achat, le potager ou le poulailler modifient certaines dépenses à compter de l’année suivante.
 
 Le logement est commun à toute la lignée. L’achat est définitif dans ce scénario. Les seuils de raccordement sont fictifs et contextualisés dans [les repères du logement](SOURCES-LOGEMENT.md). Les anciennes parties reçoivent une situation de départ sans dépense rétroactive.
+
+## V0.7.2 — Les commerces
+
+Ouvre **Ma vie → Les commerces** pour consulter les boutiques du quartier ou du bourg. Filtre les articles selon le commerce et les fonds disponibles. Le catalogue indique le prix, les variations depuis l’année précédente et, pour les personnages rémunérés dans leur métier principal, le nombre de semaines de salaire correspondant.
+
+Choisis l’épargne ou les réserves pour préparer une commande. Tu peux modifier ou annuler ce choix avant le passage à l’année suivante. Le logement et les autres dépenses passent en premier. Les achats sont consignés dans le journal et dans le carnet des achats. Dans **Famille → Souvenirs à transmettre**, tu peux offrir ces objets aux enfants. Voir les [repères historiques et conventions de jeu](SOURCES-COMMERCES.md).

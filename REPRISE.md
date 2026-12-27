@@ -203,3 +203,13 @@ PR nº 18 fusionnée et publication Pages réussie. Voir TESTS-FUSION-V070.txt. 
 Complexité haute, Astra moyen recommandé pour la persistance et le budget. Sol faible pour le contrôle visuel. Le module docs/logement.mjs rejoue les projets depuis le champ facultatif dwelling. Le débit suit settleHome dans le moteur, puis la synchronisation du personnage. Charges prises en compte dès l’année suivante. La galerie des quatre ambiances est intégrée à la page par feuille d’images WebP. Voir SOURCES-LOGEMENT.md pour les conventions de jeu.
 
 167 tests réussis, rapport TESTS-V071.txt. Vérifier la branche v0.7.1-logement sur téléphone avant la prochaine publication si possible. Comparer les vues Paris et village, le projet annulé, le passage annuel, le journal et la reprise hors connexion. Après validation, fusionner puis vérifier la publication Pages et le cache v071. La suite envisagée est la V0.7.2 sur les commerces et le pouvoir d’achat, à valider séparément.
+
+## Fusion V0.7.1
+
+PR nº 19 fusionnée, publication Pages réussie. Voir TESTS-FUSION-V071.txt. Étape suivante autorisée, la V0.7.2 sur les achats et le pouvoir d’achat.
+
+## V0.7.2 — Les commerces et le pouvoir d’achat
+
+Complexité haute, Astra moyen recommandé pour les opérations de fin d’année et les imports. Sol faible pour le contrôle visuel. Le champ facultatif order conserve la commande en cours. Les achats terminés se trouvent dans objects avec la propriété purchase. Le moteur appelle settleOrder après settleHousing, avant les successions. L’image docs/cartes/mercerie.webp présente 16 vignettes dans l’ordre du module commerces.mjs. Test complet dans TESTS-V072.txt, 175 réussites, dont commande, budget, transmission, anciennes parties et cache.
+
+Prochaine reprise sur v0.7.2-commerces. Contrôler si possible l’affichage Android des filtres, des vignettes et du carnet. Préparer une commande, fermer et reprendre, modifier le règlement, valider une année puis vérifier l’objet dans Famille. Après validation, fusionner et vérifier le déploiement Pages du cache v072. La V0.7.3 sur l’alimentation et les repas reste à valider séparément.

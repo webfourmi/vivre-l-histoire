@@ -282,3 +282,38 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
  .house-intro{grid-template-columns:minmax(0,1fr);gap:14px}
  .house-status button{width:100%;margin-right:0}
 }
+
+/* V0.7.2 · Le catalogue des commerces */
+.shop-summary{padding:14px 0 8px;border-block:3px double var(--sepia);margin:10px 0}
+.shop-summary p,.shop-order p,.shop-receipt p,.shop-item p{margin:5px 0}
+.shop-summary>h3{overflow-wrap:anywhere}
+.shop-order{scroll-margin-top:68px;background:#e6ebdf;padding:12px 14px;border-radius:6px;overflow-wrap:anywhere}
+.shop-order button{margin:5px 6px 0 0}
+.shop-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.shop-filter .field{min-width:0;margin:0}
+.shop-filter select{min-width:0;width:100%;text-overflow:ellipsis}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+.shop-item{background:#fff9e9;display:flex;flex-direction:column;min-width:0;border:1px solid #c8bda2;padding:12px;border-radius:5px;overflow-wrap:anywhere;text-align:center}
+.shop-item h3{font:700 1.15rem/1.2 Georgia,serif;color:var(--ink);margin:5px 0}
+.shop-place{font:italic 1rem/1.25 Georgia,serif;color:var(--sepia);border-bottom:1px solid var(--line);margin-bottom:8px;padding-bottom:6px}
+.shop-price{font:700 1.25rem Georgia,serif;color:var(--orange)}
+.shop-art{background:url('cartes/mercerie.webp') no-repeat;background-size:400% 400%;aspect-ratio:1;width:min(100%,158px);margin:0 auto}
+.shop-item .fold{background:transparent;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:6px 0 0}
+.shop-item .fold summary{font-size:.92rem;line-height:1.35;min-height:44px}
+.shop-item .house-effect{font-size:.87rem;font-weight:600;color:var(--green);margin:0 0 10px}
+.shop-missing{font-style:italic;color:var(--orange)}
+.shop-pay{margin-top:auto;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.shop-pay button{line-height:1.3;font-size:.94rem;padding:8px 4px;overflow-wrap:anywhere}
+.shop-pay button small{display:block;font-weight:400}
+.shop-pay button[aria-pressed=true]{background:var(--green);color:var(--light);opacity:1}
+.shop-pay button:disabled:not([aria-pressed=true]){color:#645845;border-color:#c8bda2;opacity:1;background:#efe9dc}
+.shop-receipt{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding:10px 0}
+.shop-receipt .shop-art{width:72px;margin:0;flex-shrink:0}
+@media(max-width:500px){
+ .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .shop-item{padding:8px}
+ .shop-item h3{font-size:1.04rem}
+ .shop-place,.shop-item .muted,.shop-pay button,.shop-item .fold summary{font-size:.84rem}
+ .shop-order button{width:100%;margin-right:0}
+}
+@media(max-width:340px){.shop-grid,.shop-filter{grid-template-columns:minmax(0,1fr)}}
