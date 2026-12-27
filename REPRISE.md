@@ -384,3 +384,7 @@ Branche v0.9.4-rues sur 033f782f. Intégration de l’historique des travaux et 
 Vue de la rue calculée sans changement de schéma. Les actions d’indice 2 du lavoir, de l’école et du marché nécessitent respectivement le réseau d’eau, l’électricité et une automobile disponible. Sources et dates de simulation dans docs/rues.mjs et les modules existants.
 
 257 tests réussis dans TESTS-V094.txt. 56 parcours et vérification visuelle des illustrations dans TESTS-PARCOURS-V094.txt. Reprise après accord, fusionner la PR V0.9.4, vérifier Pages et le cache v094. Contrôler à 360 px le sélecteur d’année et les projets à Paris en 1908 et au village en 1928, puis la réouverture hors ligne. La V0.9.5 (déménagement et changement de milieu social) reste à valider.
+
+## Fusion V0.9.4
+
+PR 36 fusionnée et publiée, voir TESTS-FUSION-V094.txt. Reprise validée sur les déménagements et la mobilité sociale.
