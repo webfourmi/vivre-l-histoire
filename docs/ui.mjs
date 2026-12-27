@@ -1,3 +1,4 @@
+import {travel,planTravel,travelSources,purposes,travelEffects} from './transports.mjs';
 import {care,planCare,careSources} from './hygiene.mjs';
 import {food,planFood,foodSources} from './alimentation.mjs';
 import {leisure,planLeisure,leisureSources} from './loisirs.mjs';
@@ -110,7 +111,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -258,6 +259,8 @@ function dailyLinks(r,history){
  const h=housing(r);
  const purchase=r.order?market(r).order:null;
  const outing=r.leisure?.plan?leisure(r).plan:null;
+ const mobility=r.travel?.plan?travel(r).plan:null;
+ tile('Mes déplacements',mobility?'Prévu · '+mobility.title:'Marche, transports et voyages',()=>go('travel'));
  const health=r.care?.plan?care(r).plan:null;
  tile('Hygiène et soins',health?'Prévu · '+health.title:'Eau, toilette, lessive et accès aux soins',()=>go('care'));
  const meals=r.food?.plan?food(r).plan:null;
@@ -343,6 +346,56 @@ function merchandise(x){
  if(x.index===13)img.style.backgroundSize='420% 400%';
  return img;
 }
+let travelFocus=null;
+function travelPage(){
+ const r=current();if(!r)return go('home');
+ const m=travel(r),p=section('Mes déplacements');
+ para(p,m.year+' · '+(r.region==='paris'?'Paris':'Village rural'),'kicker');
+ if(m.fuel)para(p,'Les réquisitions et la pénurie de carburant limitent les déplacements motorisés. Les trajets à pied ou à vélo redeviennent essentiels.');
+ else if(m.war)para(p,'Le conflit perturbe les dessertes et renchérit les déplacements.');
+ else para(p,r.region==='paris'?'Les moyens de transport transforment le quotidien des quartiers parisiens.':'Les chemins du village, le bourg et la gare des environs rythment les déplacements.');
+ if(!r.ended){
+  const purpose=travelFocus?.run===r.id&&travelFocus.year===r.year?travelFocus.id:m.plan?.purpose??'daily';
+  const status=el('div','house-status');status.setAttribute('aria-live','polite');
+  title(status,'Organiser un déplacement','h3');
+  para(status,'Réserves disponibles · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement, achats, soins et alimentation':''));
+  if(m.plan)status.append(el('strong','','Prévu · '+m.plan.title+' · '+m.plan.purposeLabel),btn('Annuler le déplacement',()=>change(null),'secondary'));
+  else para(status,'Un trajet représentatif facultatif dans l’année, après les dépenses essentielles et avant les loisirs.','muted');
+  const label=el('label','','Motif du déplacement');
+  const picker=select(purposes.map(x=>[x.id,x.label]));picker.value=purpose;
+  picker.addEventListener('change',()=>{travelFocus={run:r.id,year:r.year,id:picker.value};render()});label.append(picker);status.append(label);
+  if(!m.bike){para(status,'La bicyclette familiale devient accessible après son achat au catalogue.','muted');status.append(btn('Voir les commerces',()=>go('shops'),'secondary'));}
+  if(r.age<10)para(status,'Pour un jeune enfant, le foyer organise le déplacement accompagné.','muted');
+  status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
+  function change(id){
+   if(current()!==r)return;
+   try{const n=planTravel(r,r.year,r.actorId,id,purpose);notice='';if(save(runs.map(x=>x.id===r.id?n:x),r.id))pendingDecision=null;}
+   catch(err){notice=err.message}render();
+  }
+  para(p,'Les durées sont des exemples fictifs de trajets locaux ou régionaux, pas des horaires d’époque.','muted');
+  const grid=el('div','leisure-grid');
+  for(const o of m.offers){
+   const card=el('article','leisure-item travel-item');
+   const art=el('div','travel-art');art.style.backgroundPosition=(o.art%3)*50+'% '+Math.floor(o.art/3)*50+'%';art.setAttribute('aria-hidden','true');card.append(art);
+   title(card,o.title,'h3');para(card,o.story);
+   para(card,(o.regional?'Trajet régional':'Trajet local')+' · '+o.duration+' min · '+(o.cost?o.cost+' réserves':'Gratuit'),'house-effect');
+   para(card,Object.entries(travelEffects(o,purpose)).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · '),'muted');
+   const chosen=m.plan?.id===o.id&&m.plan.purpose===purpose;
+   const b=btn(chosen?'Déplacement prévu':o.blocked?'Réserves insuffisantes':m.plan?'Remplacer par ce trajet':'Prévoir ce trajet',()=>change(o.id),'secondary');
+   b.disabled=chosen||o.blocked;b.setAttribute('aria-pressed',String(chosen));b.setAttribute('aria-label',b.textContent+' · '+o.title);card.append(b);grid.append(card);
+  }
+  p.append(grid);
+ }else p.append(btn('Retour à ma vie',()=>go('game')));
+ if(m.history.length){const log=fold('Carnet de déplacements · '+m.history.length,true);for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));para(log,o.purposeLabel+' · '+o.story)}p.append(log);}
+ const timeline=fold('Les transports au fil du temps',true);
+ if(!m.milestones.length)para(timeline,'Le train, les voitures hippomobiles et la marche font déjà partie des déplacements.');
+ for(const o of m.milestones.slice().reverse()){timeline.append(el('strong','',o.year+' · '+o.title));const source=el('p');link(source,o.source[1],o.source[0]);timeline.append(source);}
+ p.append(timeline);
+ const notes=fold('Sources et conventions');
+ para(notes,'Les trajets, tarifs et durées sont des conventions ludiques. Les modes apparaissent ou disparaissent progressivement selon le lieu et l’époque ; le dernier tramway parisien circule en 1937, mais le jeu retient 1936 comme dernière année entière de disponibilité. La fin de disponibilité du fiacre en 1913 et les seuils de diffusion villageoise sont des conventions de transition. Le village fictif utilise la gare des environs. Une automobile avec chauffeur ne constitue pas un achat de véhicule.');
+ for(const [name,url] of travelSources){const row=el('p');link(row,url,name);notes.append(row)}p.append(notes);
+}
+
 let careFocus=null;
 function carePage(){
  const r=current();if(!r)return go('home');
@@ -462,7 +515,7 @@ function leisurePage(){
  else para(p,'Le dimanche, une fête ou quelques jours libres changent le rythme de la maison.');
  const status=el('div','house-status');
  status.setAttribute('aria-live','polite');
- para(status,'Réserves disponibles pour les loisirs · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement, achats, soins et alimentation':''));
+ para(status,'Réserves disponibles pour les loisirs · '+m.reserve+' / 100'+(m.committed?' · '+m.committed+' prévues pour logement, achats, soins, alimentation et déplacements':''));
  function change(id){
   if(current()!==r)return;
   try{
@@ -812,7 +865,7 @@ const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche d
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
 const activity=el('div','row compact');
-if(r.ended)profile.append(btn('Hygiène et soins',()=>go('care'),'path-link'),btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
+if(r.ended)profile.append(btn('Mes déplacements',()=>go('travel'),'path-link'),btn('Hygiène et soins',()=>go('care'),'path-link'),btn('À table !',()=>go('food'),'path-link'),btn('Souvenirs de loisirs',()=>go('leisure'),'path-link'),btn('Carnet des achats',()=>go('shops'),'path-link'),btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Mon foyer · enfants, temps et budget',()=>go('household'),'path-link'),btn('Mon parcours scolaire et professionnel',()=>go('jobs'),'path-link'));
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('family'),'secondary'));profile.append(activity);
@@ -875,6 +928,11 @@ if(selected){
   const purchase=market(r).order;
   para(summary,'Commande · '+orderText(purchase)+' · sous réserve de fonds suffisants.');
   summary.append(btn('Revoir la commande',()=>go('shops'),'secondary'));
+ }
+ const mobility=travel(r).plan;
+ if(mobility){
+  para(summary,'Déplacement · '+mobility.title+' · '+mobility.purposeLabel+' · '+(mobility.cost?mobility.cost+' réserves':'gratuit'));
+  summary.append(btn('Revoir le déplacement',()=>go('travel'),'secondary'));
  }
  const health=care(r).plan;
  if(health){
