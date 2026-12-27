@@ -1,3 +1,4 @@
+import {neighbourActions,reputation,localReason,serviceLabel,serviceStory} from './entraide.mjs';
 import {acquaintances} from './habitants.mjs';
 import {lastYear} from './calendrier.mjs';
 import {registerRelationship} from './long-story.mjs';
@@ -15,7 +16,7 @@ export const relationActions=Object.freeze([
  Object.freeze({id:'trust',label:'Confier une préoccupation',reply:'La confiance grandit grâce à cette conversation.',delta:12,min:45}),
  Object.freeze({id:'distance',label:'Prendre ses distances',reply:'Le lien se refroidit ; chacun reprend ses occupations.',delta:-16,min:0})
 ]);
-const actions=new Map(relationActions.map(a=>[a.id,a]));
+const actions=new Map([...relationActions,...neighbourActions].map(a=>[a.id,a]));
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const clamp=n=>Math.max(0,Math.min(100,n));
 export const relationSeed=s=>s.relations?.seed??sideSeed(s);
@@ -87,19 +88,41 @@ export function relationTargets(s,actorId=s.actorId){
  .concat([...acquaintances(s,actorId,year).values()])
  .map(t=>({...t,score:scoreAt(t,year,entries),last:entries.findLast(e=>pairMatches(t,e))??null}));
 }
+export function localStanding(s,actor=s.actorId){
+ return reputation(s.relations?.entries??[],actor);
+}
+export function localOptions(s,t){
+ if(!t.visits)return [];
+ const standing=localStanding(s);
+ return neighbourActions.filter(a=>a.id==='peace'?t.score<20:t.score>=20).map(a=>{
+  const reason=(get(s,s.actorId).war==='mobilise'?'Indisponible pendant la mobilisation.':'')||localReason(s.relations?.entries??[],s.actorId,s.year,t,a,t.score)||
+   (s.stats.energie+a.energy<0?'Énergie insuffisante.':a.energy>0&&s.stats.energie===100?'Ton énergie est déjà au maximum.':'');
+  return {...a,label:serviceLabel(t,a),reason,scoreAfter:clamp(t.score+a.delta),
+   energyAfter:clamp(s.stats.energie+a.energy),standingAfter:clamp(standing+a.standing)};
+ });
+}
 export function relationAvailable(s,target,action){
- return !s.ended&&s.age>=6&&!!target&&!target.dead&&!!action&&target.score>=action.min&&!s.relations?.entries.some(e=>e.year===s.year);
+ return !s.ended&&s.age>=6&&!!target&&!target.dead&&!!action&&target.score>=action.min&&
+  (!action.local||localOptions(s,target).some(o=>o.id===action.id&&!o.reason))&&!s.relations?.entries.some(e=>e.year===s.year);
 }
 export function resolveRelation(s,year,actorId,targetId,actionId){
  const action=actions.get(actionId),target=relationTargets(s).find(t=>t.id===targetId);
  if(s.year!==year||s.actorId!==actorId||!relationAvailable(s,target,action))throw Error('Interaction relationnelle indisponible ou déjà jouée');
  const n=structuredClone(s);n.relations??={seed:relationSeed(s),entries:[]};
- const entry={year,actorId,targetId,actionId,before:target.score,after:clamp(target.score+action.delta)};n.relations.entries.push(entry);registerRelationship(n,entry);
+ const entry={year,actorId,targetId,actionId,before:target.score,after:clamp(target.score+action.delta)};
+ if(action.local){
+  const beforeEnergy=n.stats.energie;
+  n.stats.energie=get(n,actorId).stats.energie=clamp(beforeEnergy+action.energy);
+  entry.energyBefore=beforeEnergy;
+  entry.energyAfter=n.stats.energie;
+ }
+ n.relations.entries.push(entry);registerRelationship(n,entry);
  return n;
 }
 export function relationRecordText(s,entry){
  const target=targetAt(s,entry.actorId,entry.targetId,entry.year),action=actions.get(entry.actionId);
- return {actor:get(s,entry.actorId).name,target:target.name,label:action.label,reply:action.reply};
+ const label=serviceLabel(target,action),reply=action.local?serviceStory(target,entry):action.reply;
+ return {actor:get(s,entry.actorId).name,target:target.name,label,reply};
 }
 export function validateRelations(s){
  if(!Object.hasOwn(s,'relations'))return true;
@@ -112,6 +135,13 @@ export function validateRelations(s){
   if(!p?.stats||e.year-p.birthYear<6||!target||target.dead||!action)return false;
   const before=scoreAt(target,e.year,checked);
   if(e.before!==before||before<action.min||e.after!==clamp(before+action.delta))return false;
+  if(action.local){
+   if(e.year>=1914&&e.year<=1918&&p.sex==='m'&&1914-p.birthYear>=20&&1914-p.birthYear<=40)return false;
+   if(localReason(checked,e.actorId,e.year,target,action,before))return false;
+   if(!Number.isInteger(e.energyBefore)||e.energyBefore<0||e.energyBefore>100||
+     e.energyBefore+action.energy<0||action.energy>0&&e.energyBefore===100||
+     e.energyAfter!==clamp(e.energyBefore+action.energy))return false;
+  }else if(Object.hasOwn(e,'energyBefore')||Object.hasOwn(e,'energyAfter'))return false;
   checked.push(e);previous=e.year;
  }
  return true;

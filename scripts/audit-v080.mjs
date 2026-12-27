@@ -1,4 +1,4 @@
-import {relationTargets,resolveRelation} from '../docs/relations.mjs';
+import {localOptions,relationAvailable,relationTargets,resolveRelation} from '../docs/relations.mjs';
 import {district,planVisit} from '../docs/quartier.mjs';
 import {activateEconomy} from '../docs/economie.mjs';
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ import {annualPlan} from '../docs/annual-plan.mjs';
 import {enroll,access,jobs,schoolEnd} from '../docs/metiers.mjs';
 import {leisure} from '../docs/loisirs.mjs';
 import {travel} from '../docs/transports.mjs';
-const results=[];
+const results=[],services={};
 for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])for(const sex of ['f','m']){
  const base=E.create(sex==='f'?'Louise':'Louis',sex,region,wealth);
  base.id=base.sideStory.seed=base.relations.seed=['audit',region,wealth,sex].join('-');
@@ -46,6 +46,18 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
    const contact=relationTargets(s).find(t=>t.visits);
    if(contact)s=resolveRelation(s,y,s.actorId,contact.id,contact.score>=45?"trust":"news");
   }
+  if(process.argv.includes("--entraide")&&s.age>=6&&!district(s).away){
+   const contacts=relationTargets(s).filter(t=>t.visits);
+   const options=contacts.flatMap(t=>localOptions(s,t).filter(a=>relationAvailable(s,t,a)).map(a=>({a,t})));
+   const desired=["dispute","peace","offer","ask"][y%4];
+   const option=options.find(o=>o.a.id===desired)??options.find(o=>o.a.id==="offer");
+   if(option){
+    const {a,t}=option;
+    s=resolveRelation(s,y,s.actorId,t.id,a.id);
+    services[a.id]=(services[a.id]??0)+1;
+    assert.equal(s.stats.energie,a.energyAfter);
+   }
+  }
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
   if(s.visits?.plan)assert.equal(forecast.rows.find(r=>r.view==="visits").cancelled,!next.visits.history.some(e=>e.year===y));
@@ -67,6 +79,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
 }
 console.table(results);
+if(process.argv.includes("--entraide"))console.log("Voisinage",services);
 for(const mode of ['off','half','all','market','two','dual','dualMarket']){
  const batch=results.filter(r=>r.mode===mode);
  console.log(mode,JSON.stringify(Object.fromEntries(['zero','low','negative','refused','requested','cancelled','single','delta','miss'].map(k=>[k,batch.reduce((a,x)=>a+x[k],0)]))));

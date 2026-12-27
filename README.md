@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.9.1, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.9.2, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -166,3 +166,9 @@ Recette supplémentaire avec les visites et les indices de prix activés via `no
 Chaque lieu a un habitant récurrent. Après une visite, ouvrir « Ma vie sociale » l’année suivante pour retrouver son portrait, son métier et la dernière rencontre. Les visites des anciennes parties sont prises en compte. Les liens sont personnels, même dans une famille. Le passage de relais à 65 ans est une convention de jeu. Le carnet conserve les anciennes rencontres à leur date. Les portraits réutilisent les six modèles de l’entourage.
 
 Pour reproduire la simulation de 56 familles avec visites et échanges, lancer `node scripts/audit-v080.mjs --historique --visites --habitants`.
+
+### V0.9.2 — Les services entre voisins
+
+Après une visite, retrouver la personne dans Ma vie sociale l’année suivante. Dès six ans, « Interagir » permet de rendre un service adapté au lieu, de demander de l’aide, de se disputer et de se réconcilier. L’effet est immédiat et utilise l’interaction annuelle du foyer. Les visites restent facultatives et se déroulent en fin d’année.
+
+La réputation locale de chaque personnage débute à 50 sur 100. Elle est distincte de la réputation générale et de l’affinité avec chaque personne. Le panneau Réputation locale présente les amitiés, les rivalités et les souvenirs. Ces valeurs sont des conventions de jeu.

@@ -348,3 +348,13 @@ Reprise après validation de la PR, fusionner et vérifier GitHub Pages et le ca
 ## Fusion V0.9.1
 
 PR 33 fusionnée et publiée, voir TESTS-FUSION-V091.txt. Reprise validée sur les services de voisinage et rivalités.
+
+## V0.9.2 — Les services entre voisins
+
+Branche v0.9.2-entraide sur fb8eca66. Règles et validation des sauvegardes de complexité haute (Astra moyen recommandé). Interface et tests de complexité moyenne (Sol moyen recommandé).
+
+La réputation locale est calculée à partir des échanges du personnage. Le service coûte 3 points d’énergie, donne 12 points d’affinité et 5 de réputation locale. La demande peut restituer 6 points d’énergie, avec un délai de trois ans ou un nouveau service. Une dispute enlève 22 points d’affinité et 8 de réputation locale. La réconciliation est disponible en dessous de 20 d’affinité. Les valeurs sont plafonnées à 100.
+
+248 tests réussis dans TESTS-V092.txt. Les 56 parcours de node scripts/audit-v080.mjs --historique --visites --entraide ont exercé 942 services, 513 demandes, 756 disputes et 164 réconciliations (TESTS-PARCOURS-V092.txt). Les 56 parcours --historique --visites --habitants donnent un relevé identique à TESTS-PARCOURS-V091.txt. Interface testée sur DOM simulé, sans téléphone physique.
+
+Reprise après accord, fusionner la PR V0.9.2, vérifier Pages et le cache v092. Sur mobile, tester une visite à la ferme puis Ma vie sociale → Interagir → Ramasser les œufs et vérifier la demande d’aide l’année suivante. Contrôler le carnet hors ligne. La V0.9.3 (fêtes et traditions) reste à valider.
