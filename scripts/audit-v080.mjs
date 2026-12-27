@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import * as E from '../docs/engine.mjs';
+import {planHome} from '../docs/foyer.mjs';
+import {planFood,food} from '../docs/alimentation.mjs';
+import {planInfo,information} from '../docs/information.mjs';
+import {annualPlan} from '../docs/annual-plan.mjs';
+import {enroll,access,jobs,schoolEnd} from '../docs/metiers.mjs';
+import {leisure} from '../docs/loisirs.mjs';
+import {travel} from '../docs/transports.mjs';
+const results=[];
+for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])for(const sex of ['f','m']){
+ const base=E.create(sex==='f'?'Louise':'Louis',sex,region,wealth);
+ base.id=base.sideStory.seed=base.relations.seed=['audit',region,wealth,sex].join('-');
+ for(const mode of ['off','half','all','market','two','dual','dualMarket']){
+ let s=structuredClone(base);
+ let zero=0,negative=0,refused=0,requested=0,cancelled=0,single=0,delta=0,miss=0,low=0;
+ for(let y=1884;y<=1945;y++){
+  if(y===1940)s=E.continue1940(s);
+  assert.equal(s.year,y);
+  if(s.age<schoolEnd(y))assert.ok(jobs.every(j=>access(s,j).errors.length));
+  if(y===1898)s=enroll(s,y,s.actorId,'vente');
+  if(y===1902&&mode!=='off')s=planHome(s,y,s.actorId,'budget',s.actorId,mode==='all'?'all':'half');
+  if(y<1936)assert.ok(!leisure(s).offers.some(x=>x.id==='leave'));
+  if(region==='village')assert.ok(!travel(s).offers.some(x=>x.id==='tram'));
+  if(mode.startsWith('dual')&&E.activePerson(s).partnerId&&!E.partnerOf(s,E.activePerson(s)).houseJob)
+   s=planHome(s,y,s.actorId,'spouse',E.activePerson(s).partnerId,'trade');
+  if(['market','dualMarket'].includes(mode)&&y>=1902){
+   if(food(s).offers.some(x=>x.id==='market'&&!x.blocked)){s=planFood(s,y,s.actorId,'market');requested++}
+   else refused++;
+  }
+  const opts=E.currentEvent(s).choices.map((c,i)=>({c,i})).filter(({c})=>E.available(s,c));
+  assert.ok(opts.length);
+  if(opts.length===1){assert.equal(y,1935);single++;if(results.length===0)console.log('Choix unique',y,opts[0].c.label)}
+  const limit=['two','dual','dualMarket'].includes(mode)&&s.family.filter(p=>p.role==='Enfant').length>=2;
+  const pool=limit?opts.filter(({c})=>!['child','expand'].includes(c.familyAction)):opts;
+  const pick=pool.find(({c})=>['partner','child','expand'].includes(c.familyAction))??pool.find(({c})=>!['death','widow'].includes(c.familyAction))??opts[0];
+  const forecast=annualPlan(s);
+  const next=E.choose(s,y,pick.i);
+  const budget=next.home?.years.at(-1)?.budget;
+  if(forecast.budget&&forecast.budget.balance!==budget.balance){assert.equal(y,1907);miss++;if(results.length===1)console.log('Écart caisse',y,pick.c.label,forecast.budget.balance,budget.balance)}
+  if(budget?.balance<0)negative++;
+  if(s.food?.plan&&!next.food?.history.some(e=>e.year===y))cancelled++;
+  if(next.stats.reserve===0)zero++;
+  if(next.stats.reserve<3&&y>=1902)low++;
+  if(next.stats.reserve!==forecast.balance)delta++;
+  assert.ok(E.validate(next),[region,wealth,sex,mode,y].join(' '));
+  assert.equal(next.journal.length,y-1883);
+  s=next;
+ }
+ assert.equal(s.ended,true);
+ assert.ok(E.validate(E.importBackup([],JSON.stringify(E.exportBackup([s])))[0]));
+ results.push({region,wealth,sex,mode,zero,low,negative,refused,requested,cancelled,single,delta,miss,final:s.stats.reserve,people:s.family.length});
+ }
+}
+console.table(results);
+for(const mode of ['off','half','all','market','two','dual','dualMarket']){
+ const batch=results.filter(r=>r.mode===mode);
+ console.log(mode,JSON.stringify(Object.fromEntries(['zero','low','negative','refused','requested','cancelled','single','delta','miss'].map(k=>[k,batch.reduce((a,x)=>a+x[k],0)]))));
+}
+let baby=E.create('Louise','f','paris','modeste');
+console.log('1884',information(baby).offers.map(x=>x.id));
+const telegram=planInfo(baby,1884,'p0','telegram','ask');
+console.log('Télégramme',E.choose(telegram,1884,0).journal[0].echoes);
+console.log('Différence de savoir-faire',E.choose(telegram,1884,0).stats.habilete-E.choose(baby,1884,0).stats.habilete);

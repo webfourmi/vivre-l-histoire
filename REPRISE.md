@@ -278,3 +278,9 @@ Point de reprise : contrôler la PR v0.7.9-interface-annuelle, vérifier le rend
 ## Fusion V0.7.9
 
 PR nº 26 fusionnée. Publication Pages réussie. Voir TESTS-FUSION-V079.txt. Reprise sur l’audit de jouabilité V0.8.0 autorisé, sans changement du jeu.
+
+## Audit V0.8.0 sur V0.7.9
+
+Complexité haute, Astra moyen recommandé pour les simulations et le règlement, Sol moyen pour les textes. Audit seul, aucune modification du jeu publié. Voir AUDIT-V080.md, scripts/audit-v080.mjs, TESTS-AUDIT-V080.txt et TESTS-FUSION-V079.txt. Deux exécutions concordantes, 56 parcours, 3 472 tours, 213 tests de référence réussis. Chromium indisponible.
+
+Reprise après validation des corrections : reproduire le cas 1907, préparer une projection de confirmation sans mutation puis traiter le télégramme de 1884 et la décision de 1935. Comparer les métiers avant d’ajuster l’économie. Actualiser les attentes du script, relancer node --test et la recette mobile si disponible. La version installable demeure la V0.7.9.
