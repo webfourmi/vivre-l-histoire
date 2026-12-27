@@ -1,3 +1,4 @@
+import {residentAt} from './habitants.mjs';
 import {district,districtName,planVisit} from './quartier.mjs';
 import {activateEconomy,indices,indexed,priceAt,wageAt,economySources} from './economie.mjs';
 import {currency,moneyText} from './monnaie.mjs';
@@ -459,6 +460,14 @@ function merchandise(x){
  if(x.index===13)img.style.backgroundSize='420% 400%';
  return img;
 }
+function residentCard(person,year,linkInfo){
+ const row=el('div','local-person'),name=el('div');
+ put(name,el('strong','',person.name),el('span','muted',person.role+' · '+person.age+' ans'));
+ if(linkInfo)name.append(el('span','relation-label',linkInfo));
+ put(row,portraitImage(person,year,'contact-face'),name);
+ return row;
+}
+let localFocus=null;
 function districtPage(){
  const r=current();if(!r)return go('home');
  const m=district(r),p=section(districtName(r)),city=r.region==='paris',year=m.year;
@@ -467,6 +476,8 @@ function districtPage(){
  para(desk,(city?'Paris':'Village rural')+' · '+year,'kicker');
  para(desk,m.street,'visit-scene');
  const seen=new Set(m.history.map(v=>v.id));
+ const known=new Map(relationTargets(r).filter(t=>t.visits).map(t=>[t.id,t]));
+ function social(id){localFocus=id;go('relations')}
  title(desk,seen.size+(seen.size===1?' lieu découvert':' lieux découverts')+' en famille','h3');
  function change(id,action){
   if(current()!==r)return;
@@ -482,6 +493,7 @@ function districtPage(){
   else if(r.age<12)para(desk,r.age<6?'Les adultes font la visite avec toi et réalisent les actions à ta place.':'Les adultes t’accompagnent et se chargent des gestes difficiles.','muted');
   if(m.plan)put(desk,el('strong','','Prévu pour '+m.plan.name+' · '+m.plan.place+' · '+m.plan.title),btn('Annuler la visite',()=>change(null),'secondary'));
  }
+ if(known.size)desk.append(btn('Mes connaissances du '+(city?'quartier':'village')+' · '+known.size,()=>social(known.keys().next().value),'secondary'));
  desk.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
  if(!r.ended&&!m.away){
   title(p,'Où aller cette année ?','h3');
@@ -490,9 +502,24 @@ function districtPage(){
   for(const [index,o] of m.places.entries()){
    const selected=m.plan?.id===o.id;
    const d=fold(o.title,selected,'visit-place'),head=d.children[0];
-   head.append(el('span','visit-tag',selected?'Prévu':seen.has(o.id)?'Déjà visité':'Nº '+String(index+1).padStart(2,'0')));
+   const person=residentAt(r,o.id,year),friend=known.get(person.id);
+   head.append(el('span','visit-tag',selected?'Prévu':friend?person.name.split(' ')[0]:seen.has(o.id)?'Déjà visité':'Nº '+String(index+1).padStart(2,'0')));
    d.addEventListener('toggle',()=>{if(d.open)for(const other of items)if(other!==d)other.open=false});
    items.push(d);grid.append(d);
+   d.append(residentCard(person,year,friend?affinityLabel(friend.score)+' · '+friend.score+'/100':'Première rencontre'));
+   if(person.age===64)para(d,'Dernière année à ce poste. Le souvenir de la visite restera dans le carnet.','muted');
+   if(friend){
+    const greeting=friend.score<20?'Je ne pensais pas vous revoir ici.':friend.score<40?'On s’est déjà croisés, je crois.':person.greeting;
+    para(d,'« '+greeting+' »','local-quote');
+    para(d,'Dernière visite en '+friend.visits.at(-1).year+'.','muted');
+    d.append(btn('Voir ce lien dans Ma vie sociale',()=>social(person.id),'secondary'));
+   }else{
+    const previous=m.history.findLast(v=>v.id===o.id);
+    if(previous){
+     const old=residentAt(r,previous.id,previous.year);
+     para(d,old.id!==person.id?person.name+' a pris la suite de '+old.name+'.':'Ta famille connaît déjà cette personne.','muted');
+    }
+   }
    para(d,o.scene,'visit-scene');
    let ref;
    if(o.id==='metro')ref=['Le métro parisien accueille ses premiers voyageurs le 19 juillet 1900.','https://www.ratp.fr/decouvrir/patrimoine/histoire-metro-parisien','RATP'];
@@ -504,16 +531,21 @@ function districtPage(){
     const chosen=selected&&m.plan.action===i&&m.plan.actorId===r.actorId;
     const b=btn((chosen?'Prévu · ':m.plan?'Remplacer · ':'')+a.title,()=>change(o.id,i),'visit-action');
     b.disabled=chosen;
-    b.append(el('span','',Object.entries(a.delta).map(([k,v])=>labels[k]+' '+(v>0?'+':'−')+Math.abs(v)).join(' · ')));
+    b.append(el('span','',Object.entries(a.delta).map(([k,v])=>labels[k]+' '+(v>0?'+':'−')+Math.abs(v)).join(' · ')+(person.age===64||year===1945?'':' · Affinité +'+(i?10:5))));
     d.append(b);
    }
   }
   para(p,'Si l’énergie manque au moment du départ, la visite est annulée. Les rencontres sont fictives. Les lieux disponibles et les effets sont des choix de jeu.','muted');
  }
+ const guide=fold('Comment retrouver un habitant ?');
+ para(guide,'Une visite réalisée crée un lien personnel à partir de 30 sur 100. Dès l’année suivante, retrouve cette personne dans Ma vie sociale. À partir de six ans, tu peux y échanger des nouvelles. Chaque membre du foyer noue ses propres liens.');
+ para(guide,'Dans le jeu, à 65 ans, la personne quitte son poste et une autre prend la relève. Le carnet garde son nom et son portrait à la date de la visite. Les visages sont partagés entre plusieurs habitants.');
+ p.append(guide);
  const log=fold('Carnet de visites · '+m.history.length,r.ended,'visit-log');p.append(log);
  if(!m.history.length)para(log,'Tes premières visites apparaîtront ici après le passage à l’année suivante.');
  for(const v of m.history.slice().reverse()){
   const page=fold(v.year+' · '+v.place+' · '+v.name);
+  page.append(residentCard(residentAt(r,v.id,v.year),v.year,'Souvenir de '+v.year));
   para(page,v.scene);para(page,v.title,'house-effect');log.append(page);
  }
 }
@@ -1565,8 +1597,11 @@ function relations(){
  else if(r.ended)para(p,'Le chapitre est terminé : tu peux consulter les liens, sans nouvelle interaction.','muted');
  else if(r.age<6)para(p,'Tu pourras agir sur tes relations dès l’âge de six ans.','muted');
  else para(p,'Une interaction facultative par foyer et par année. Le calendrier n’avance pas.');
- for(const [family,heading] of [[true,'Famille proche'],[false,'Entourage']]){
-  title(p,heading,'h3');const list=el('div','relation-grid'),group=targets.filter(t=>t.family===family);
+ const localPlaces=targets.some(t=>t.visits)?district(r).history:[];
+ let focusCard=null;
+ for(const [family,heading] of [['local',districtName(r)],[true,'Famille proche'],[false,'Entourage']]){
+  if(family==='local'&&!targets.some(t=>t.visits))continue;
+  title(p,heading,'h3');const list=el('div','relation-grid'),group=targets.filter(t=>family==='local'?t.visits:!t.visits&&t.family===family);
   if(!group.length)para(p,family?'Aucun proche disponible.':'Les connaissances apparaîtront progressivement à mesure que tu grandiras.','muted');
   for(const t of group){
    const card=el('article','relation-card'),row=el('div','relation-heading'),name=el('div'),level=el('strong','relation-score',String(t.score));
@@ -1575,6 +1610,15 @@ function relations(){
    put(row,name,level);card.append(row);
    const bar=el('div','bar'),fill=el('i');fill.style.width=t.score+'%';bar.append(fill);card.append(bar);
    para(card,affinityLabel(t.score,t.family)+(t.last?' · Dernier échange : '+t.last.year:''),'relation-label');
+   if(t.visits){
+    const total=t.visits.length;
+    const lastVisit=localPlaces.find(v=>v.year===t.visits.at(-1).year);
+    para(card,lastVisit.place+' · '+t.age+' ans · '+total+(total===1?' visite':' visites')+' depuis '+t.visits[0].year,'muted');
+    const memory=fold('Dernière visite · '+lastVisit.year);
+    para(memory,lastVisit.title);para(memory,lastVisit.scene,'muted');
+    card.append(memory);
+    if(localFocus===t.id)focusCard=card;
+   }
    if(t.dead)para(card,'Le lien reste dans les souvenirs.','muted');
    else if(!r.ended&&r.age>=6&&!record){
     const details=el('details','relation-actions');details.append(el('summary','','Interagir avec '+t.name));
@@ -1587,6 +1631,8 @@ function relations(){
    list.append(card)
   }p.append(list);
  }
+ localFocus=null;
+ if(focusCard)jumpTo(focusCard);
  para(p,'Sans échanges, les connaissances extérieures reviennent graduellement vers leur affinité initiale. Les proches conservent leurs liens. Les portraits fictifs de l’entourage utilisent six modèles à quatre âges.','muted');
  p.append(btn('Revenir à ma vie',()=>go('game'),'secondary'),btn('Lire le journal',()=>go('journal'),'secondary'));
 }

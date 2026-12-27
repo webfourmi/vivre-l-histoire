@@ -334,3 +334,13 @@ Reprise avant publication, exécuter CHROMIUM_PATH=/chemin/vers/chromium node sc
 ## Fusion V0.9.0
 
 PR 32 publiée sur main. Contrôles dans TESTS-FUSION-V090.txt. Reprise validée sur les habitants récurrents de la phase 2.
+
+## V0.9.1 — Les habitants
+
+Branche v0.9.1-habitants sur la fusion 12909733. Calcul des relations et compatibilité des archives de complexité haute (Astra moyen recommandé). Interface et recette de complexité moyenne (Sol moyen recommandé).
+
+Chaque poste est identifié par lieu et génération. Les noms utilisent la graine stable de la partie. Les visites réalisées avant l’année affichée alimentent les relations individuelles. Le carnet conserve l’occupant historique. À 65 ans, une nouvelle personne prend la relève sans hériter des affinités. Portraits adultes et matures issus des modèles existants. Aucune réécriture des sauvegardes.
+
+242 tests réussis dans TESTS-V091.txt. 56 parcours de 1884 à 1945 avec visites et 644 interactions dans TESTS-PARCOURS-V091.txt. Sans visite, 56 parcours identiques au relevé historique TESTS-PARCOURS-V083.txt. Interface vérifiée sur DOM simulé, Chromium local indisponible.
+
+Reprise après validation de la PR, fusionner et vérifier GitHub Pages et le cache v091. Sur mobile, revoir la même boulangère dans le quartier puis Ma vie sociale, contrôler son portrait en 1896 et 1897 et le changement de titulaire en 1922. Vérifier la réouverture hors ligne. Phase 3 (entraide et rivalités) à confirmer.

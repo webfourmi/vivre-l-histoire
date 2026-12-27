@@ -399,3 +399,10 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .visit-place .visit-action{display:block;width:100%;margin:7px 0;white-space:normal;text-align:left;overflow-wrap:anywhere}
 .visit-action span{display:block;font-size:.84rem;margin-top:4px;font-weight:400}
 @media(max-width:680px){.visit-grid{grid-template-columns:minmax(0,1fr)}.visit-tag{float:none;display:block;margin:2px 0 0}}
+.local-person{display:flex;align-items:center;gap:12px;margin:12px 0;overflow-wrap:anywhere}
+.local-person div{min-width:0}
+.local-person span,.local-person strong{display:block}
+.local-person strong{font:700 1.16rem Georgia,serif;color:var(--green)}
+.local-person .relation-label{margin:4px 0 0}
+.local-quote{border-left:3px solid var(--orange);padding-left:12px;font:italic 1.08rem/1.45 Georgia,serif}
+.relation-card:focus{outline:2px solid var(--orange);outline-offset:2px;scroll-margin-top:84px}

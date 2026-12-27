@@ -1,3 +1,4 @@
+import {acquaintances} from './habitants.mjs';
 import {lastYear} from './calendrier.mjs';
 import {registerRelationship} from './long-story.mjs';
 import {generateIdentity,seededRandom} from './names.mjs';
@@ -43,6 +44,7 @@ function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
   const base=q.role==='Conjoint'?70:60;
   return {id:q.id,key:[p.id,q.id].sort().join('|'),name:q.name,role,base,family:true,dead:q.deathYear!==null&&q.deathYear<year};
  }
+ if(typeof targetId==='string'&&targetId.startsWith('local:'))return acquaintances(s,actorId,year).get(targetId)??null;
  const slot=slots.find(x=>x.id===targetId);if(!slot||year-p.birthYear<slot.age)return null;
  const rng=seededRandom(seed+'|relations|'+actorId+'|'+slot.id);
  const sex=rng()<.5?'f':'m',birth=Math.max(1800,Math.min(1939,p.birthYear+Math.floor(rng()*5)-2));
@@ -57,6 +59,20 @@ function pairMatches(target,entry){
 }
 function scoreAt(target,year,entries){
  const last=entries.findLast(e=>e.year<=year&&pairMatches(target,e));
+ if(target.visits){
+  // Visits settle after the social action of the same year.
+  let score=last?.after??target.base,since=last?.year??target.visits[0].year;
+  function drift(to){
+   const change=3*Math.floor((to-since)/4);
+   score+=Math.sign(target.base-score)*Math.min(change,Math.abs(target.base-score));
+  }
+  for(const visit of target.visits){
+   if(visit.year<since)continue;
+   drift(visit.year);
+   score=clamp(score+(visit.action===1?10:5));since=visit.year;
+  }
+  drift(year);return score;
+ }
  if(!last)return target.base;
  if(target.family)return last.after;
  // Contact outside the family slowly returns toward its initial familiarity if left unattended.
@@ -68,6 +84,7 @@ export function relationTargets(s,actorId=s.actorId){
  const entries=s.relations?.entries??[];
  return [...s.family.map(q=>q.id),...slots.map(x=>x.id)]
  .filter(id=>!get(s,id)?.unionEnd).map(id=>targetAt(s,actorId,id,year)).filter(Boolean)
+ .concat([...acquaintances(s,actorId,year).values()])
  .map(t=>({...t,score:scoreAt(t,year,entries),last:entries.findLast(e=>pairMatches(t,e))??null}));
 }
 export function relationAvailable(s,target,action){

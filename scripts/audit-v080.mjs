@@ -1,3 +1,4 @@
+import {relationTargets,resolveRelation} from '../docs/relations.mjs';
 import {district,planVisit} from '../docs/quartier.mjs';
 import {activateEconomy} from '../docs/economie.mjs';
 import assert from 'node:assert/strict';
@@ -41,6 +42,10 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
    const places=district(s).places;
    s=planVisit(s,y,s.actorId,places[y%places.length].id,y%2);
   }
+  if(process.argv.includes("--habitants")&&s.age>=6&&y%5===0&&!district(s).away){
+   const contact=relationTargets(s).find(t=>t.visits);
+   if(contact)s=resolveRelation(s,y,s.actorId,contact.id,contact.score>=45?"trust":"news");
+  }
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
   if(s.visits?.plan)assert.equal(forecast.rows.find(r=>r.view==="visits").cancelled,!next.visits.history.some(e=>e.year===y));
@@ -58,7 +63,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
  assert.equal(s.ended,true);
  assert.ok(E.validate(E.importBackup([],JSON.stringify(E.exportBackup([s])))[0]));
- results.push({region,wealth,sex,mode,zero,low,negative,refused,requested,cancelled,single,delta,miss,final:s.stats.reserve,people:s.family.length});
+ results.push({region,wealth,sex,mode,...(process.argv.includes("--habitants")?{contacts:s.relations.entries.length}:{}),zero,low,negative,refused,requested,cancelled,single,delta,miss,final:s.stats.reserve,people:s.family.length});
  }
 }
 console.table(results);
