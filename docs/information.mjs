@@ -46,9 +46,15 @@ const occupied=y=>y>=1940&&y<=1944;
 const war=y=>y>=1914&&y<=1918||occupied(y);
 const radioOwned=(s,y)=>s.objects.some(o=>o.purchase?.id==='radio'&&o.year<y);
 const present=(s,id,y)=>{const p=person(s,id);return !!p?.stats&&Number.isInteger(p.birthYear)&&p.birthYear<=y&&(p.id==='p0'||y-p.birthYear>=6)&&(p.deathYear===null||p.deathYear>=y)};
-function allowed(s,o,y,id){
- return !!o&&present(s,id,y)&&y>=(o.since??1884)&&(s.region!=='village'||y>=(o.ruralSince??1884))
+function coverage(s,o,y){
+ return y>=(o.since??1884)&&(s.region!=='village'||y>=(o.ruralSince??1884))
  &&(!o.ordinary||y<1940)&&(!o.restricted||!occupied(y))&&(!o.withoutRadio||!radioOwned(s,y))&&(!o.war||war(y));
+}
+export function neighbourhoodMedia(s,y){
+ return {phone:coverage(s,lookup('phone'),y),radio:radioOwned(s,y)?'home':coverage(s,lookup('guestRadio'),y)?'neighbour':null};
+}
+function allowed(s,o,y,id){
+ return !!o&&present(s,id,y)&&coverage(s,o,y);
 }
 function price(s,o,y){return o.cost+(o.cost>0&&war(y)?1:0)}
 function describe(s,o,y,id=s.actorId){

@@ -1,3 +1,5 @@
+import {connectionYears} from './logement.mjs';
+import {streetTraffic} from './transports.mjs';
 import {residentAt} from './habitants.mjs';
 import {lastYear} from './calendrier.mjs';
 
@@ -13,6 +15,10 @@ function stops(region,y){
  const school=stop('school','École et mairie',war?'Un instituteur rassemble des lettres pour les soldats.':'La classe est sortie. Sur le seuil, le maître déplie une grande carte du département.',war?'Écouter les lettres des familles':'Lire les noms des communes','savoir',war?'Trier le courrier avec la classe':'Aider à accrocher la carte','reputation');
  const market=stop('market',city?'Marché couvert':'Place du marché',short?'Le cageot est presque vide. Une voisine propose de partager les derniers poireaux.':'La maraîchère soulève un poids en fonte. « Vous me dites quand les plateaux sont à la même hauteur ? »','Comparer les portions','habilete',short?'Porter la part de la voisine':'Tenir la balance pour la maraîchère');
  const counter=stop('cafe',city?'Café du coin':'Auberge',war?'Une lettre du front circule entre les tables. La patronne cherche quelqu’un pour la lire.':y<1925?'Un habitué lit le journal à voix haute. Le garçon de salle pose sa pile de soucoupes pour écouter.':'Un grésillement sort du poste de radio. La patronne cherche la bonne fréquence.',war?'Écouter les nouvelles du front':y<1925?'Suivre la lecture du journal':'Écouter la TSF','savoir',war?'Lire la lettre aux voisins':y<1925?'Faire circuler les nouvelles':'Aider à régler le poste');
+ const networks=connectionYears(region);
+ if(y>=networks.power)school.actions.push({title:'Étudier le circuit de la lampe en classe',delta:{savoir:3,habilete:1,energie:-1},story:'Le maître relie une pile à une petite ampoule. Le fil touche la borne et le filament rougit.'});
+ if(y>=networks.water)water.actions.push({title:'Suivre le trajet de l’eau jusqu’au robinet',delta:{savoir:2,habilete:2,energie:-1},story:'La blanchisseuse montre la tranchée rebouchée et la vanne qui commande toute la rue.'});
+ if(streetTraffic({region},y).includes('auto'))market.actions.push({title:'Organiser une livraison en automobile',delta:{habilete:3,liens:1,energie:-1},story:'À la demande de la maraîchère, on classe les adresses pour ne pas refaire deux fois le même chemin.'});
  const church=stop('church','Église et presbytère','Une voisine a posé un panier sous le porche. Elle fait la tournée des maisons où quelqu’un est malade.','Écouter les cloches sous le porche','bienetre','Accompagner la tournée','reputation');
  if(!city)return [market,
   stop('farm','Ferme',short?'La fermière met de côté les semences de l’an prochain.':'La fermière ouvre le poulailler. Un poussin manque à l’appel et le chat rôde près de la remise.','Observer le travail de la ferme','savoir',short?'Trier les graines à la main':'Chercher le poussin dans le foin','habilete'),
@@ -42,10 +48,10 @@ function street(city,y){
 }
 function describe(s,e){
  const person=s.family.find(p=>p.id===e.actorId),place=stops(s.region,e.year).find(o=>o.id===e.id);
- if(!place||!person?.stats||![0,1].includes(e.action)||person.birthYear>e.year||
+ if(!place||!person?.stats||!Number.isInteger(e.action)||!place.actions[e.action]||person.birthYear>e.year||
   person.deathYear!==null&&person.deathYear<e.year||person.id!=='p0'&&e.year-person.birthYear<6||
   e.year>=1914&&e.year<=1918&&person.sex==='m'&&1914-person.birthYear>=20&&1914-person.birthYear<=40)return null;
- return {...e,...place.actions[e.action],scene:place.scene,place:place.title,name:person.name,accompanied:e.year-person.birthYear<12};
+ return {...e,...place.actions[e.action],scene:place.actions[e.action].story??place.scene,place:place.title,name:person.name,accompanied:e.year-person.birthYear<12};
 }
 export function district(s){
  const year=Math.min(s.year,lastYear(s)),v=s.visits;
@@ -65,7 +71,7 @@ export function settleVisit(s,echoes){
  if(!v||p.stats.energie<-(v.delta.energie??0)){echoes.push('Visite annulée par manque d’énergie.');return}
  for(const [k,d] of Object.entries(v.delta))p.stats[k]=Math.min(100,p.stats[k]+d);
  s.visits.history.push(e);
- echoes.push(v.place+' · '+residentAt(s,e.id,e.year).name+' accueille '+v.name+(v.accompanied?' en famille':'')+' · '+v.title+'.');
+ echoes.push(v.place+' · '+residentAt(s,e.id,e.year).name+' accueille '+v.name+(v.accompanied?' en famille':'')+' · '+v.title+'.'+(v.story?' '+v.story:''));
 }
 export function validateVisits(s){
  if(!Object.hasOwn(s,'visits'))return true;

@@ -44,10 +44,13 @@ const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
 const fuel=y=>y>=1940&&y<=1944;
 const bikeOwned=(s,y)=>s.objects.some(o=>o.purchase?.id==='bike'&&o.year<y);
 const present=(s,id,y)=>{const p=person(s,id);return !!p?.stats&&Number.isInteger(p.birthYear)&&p.birthYear<=y&&(p.id==='p0'||y-p.birthYear>=6)&&(p.deathYear===null||p.deathYear>=y)};
-function available(s,o,y,id){
- return !!o&&present(s,id,y)&&(!o.region||o.region===s.region)&&y>=(o.since??1884)&&y<=(o.until??1945)
+function serves(s,o,y){
+ return (!o.region||o.region===s.region)&&y>=(o.since??1884)&&y<=(o.until??1945)
  &&(s.region!=='village'||y>=(o.ruralSince??1884))&&(!o.fuel||!fuel(y))
- &&(!o.bike||bikeOwned(s,y)&&y-person(s,id).birthYear>=o.minAge);
+}
+export const streetTraffic=(s,y)=>options.filter(o=>!o.bike&&serves(s,o,y)).map(o=>o.id);
+function available(s,o,y,id){
+ return !!o&&present(s,id,y)&&serves(s,o,y)&&(!o.bike||bikeOwned(s,y)&&y-person(s,id).birthYear>=o.minAge);
 }
 function price(s,o,y){return o.cost+(war(y)&&['train','tram','metro','bus','auto'].includes(o.id)?1:0)+(o.id==='auto'&&y===1945?2:0)}
 function describe(s,o,y){

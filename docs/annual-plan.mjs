@@ -33,7 +33,7 @@ export function annualPlan(s,index){
   const w=s.clothes?.plan&&wardrobe(s).plan;
   if(w)add('clothes','Garde-robe',w.title,w.cost,'Revoir la garde-robe');
   const v=s.visits?.plan&&district(s).plan;
-  if(v)add('visits','Visite',v.place+' · '+v.title,0,'Revoir la visite',v.name+(v.delta.energie<0?' · −2 énergie':''));
+  if(v)add('visits','Visite',v.place+' · '+v.title,0,'Revoir la visite',v.name+(v.delta.energie<0?' · −'+Math.abs(v.delta.energie)+' énergie':''));
  }
  const committed=rows.reduce((n,r)=>n+r.reserve,0),current=s.stats.reserve;
  if(index!==undefined){
