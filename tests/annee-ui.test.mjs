@@ -30,6 +30,9 @@ test('orientation, modification du choix et double validation sans saut d’ann�
  const choices=()=>root.walk().filter(n=>n.className==='choice'&&!n.disabled);
  const before=saved();
  button('Mon parcours scolaire et professionnel').click();
+ button('Définir mon projet professionnel').click();
+ const field=root.walk().find(n=>n.className==='project-editor').walk().find(n=>n.tagName==='select');
+ field.value='Santé';field.handlers.change();
  assert.ok(root.walk().some(n=>n.className==='missing'));
  button('Aller au choix d’orientation').click();
  assert.deepEqual(saved(),before);

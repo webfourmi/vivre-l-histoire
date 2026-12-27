@@ -288,7 +288,8 @@ export function supportEducation(state,year,actorId,targetId,action){
 }
 export function setAspiration(state,year,actorId,targetId,value){
  if(state.year!==year||state.actorId!==actorId||!aspirations.includes(value)||!goalAvailable(state,targetId))throw Error('Projet indisponible cette année.');
- const n=structuredClone(state);n.education??=[];n.education.push({kind:'goal',year,actorId,targetId,value});return n;
+ const n=structuredClone(state);if(actorId===targetId)delete activePerson(n).careerSector;
+ n.education??=[];n.education.push({kind:'goal',year,actorId,targetId,value});return n;
 }
 export function resolveCareerEvent(state,year,actorId,eventId,choiceIndex){
  const event=careerEventFor(state);

@@ -43,6 +43,8 @@ export function educationRecordText(s,r){
  return (actor.id===target.id?target.name+' · ':actor.name+' accompagne '+target.name+' · ')+actions[r.action].label+(r.jobId?' ('+jobs.find(j=>j.id===r.jobId).names.split('|')[0]+')':'');
 }
 export function validateEducation(s){
+ for(const p of s.family)if(Object.hasOwn(p,'careerSector')&&
+  (!p.stats||Math.min(s.year,lastYear(s),p.deathYear??Infinity)-p.birthYear<10||!jobs.some(j=>j.sector===p.careerSector)))return false;
  if(!Object.hasOwn(s,'education'))return true;
  if(!Array.isArray(s.education)||s.education.length>62*s.family.length*3)return false;
  const seen=new Set();let year=1883;
@@ -65,4 +67,22 @@ export function validateEducation(s){
   seen.add(key);year=r.year;
  }
  return true;
+}
+
+// Les souhaits scolaires et les conseils familiaux restent dans le journal.
+export function careerProject(s,id=s.actorId){
+ const p=person(s,id),goal=aspirationOf(s,id).own;
+ const {training,work}=occupation(s,id);
+ return p.careerSector??(goal&&goal.value!=='libre'?goal.value:null)??training?.job.sector??work?.job.sector??null;
+}
+export function projectJobs(s){
+ const sector=careerProject(s);
+ return jobs.filter(j=>j.sector===sector);
+}
+export function setCareerProject(s,year,id,sector){
+ if(s.ended||s.actorId!==id||s.year!==year||s.age<10||!jobs.some(j=>j.sector===sector))
+  throw Error('Projet professionnel indisponible.');
+ const n=structuredClone(s);
+ person(n,id).careerSector=sector;
+ return n;
 }
