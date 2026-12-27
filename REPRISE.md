@@ -274,3 +274,7 @@ PR nº 25 fusionnée et publication GitHub Pages réussie. Voir TESTS-FUSION-V07
 Complexité moyenne à haute : Sol moyen pour interface, Astra moyen recommandé pour intégration et recettes. Tableau en tête de Ma vie, quatre groupes de vie quotidienne repliables, coûts fixes et solde estimé des réserves, caisse familiale distincte de l’épargne, récapitulatif unique des projets dans le tableau et avant confirmation. Les activités variables du foyer ne sont pas incluses dans les coûts fixes. Le brouillon de décision reste sélectionné durant la navigation et la réédition de projets (session uniquement), revalidé avant affichage. Aucune modification du schéma de sauvegarde ou de l'ordre de règlement. 213 tests réussis, TESTS-V079.txt ; cache v079. Recette Android réelle non vérifiée : Chromium absent.
 
 Point de reprise : contrôler la PR v0.7.9-interface-annuelle, vérifier le rendu sur téléphone (rubriques repliées, retour depuis un projet, confirmation, estimation de réserves et caisse), fusionner après accord et contrôler GitHub Pages. Suite proposée V0.8.0 : audit transversal de jouabilité (Paris/village, jeunesse/adulte, guerre), clarté des effets et équilibrage du budget ; complexité haute, Astra moyen, à valider.
+
+## Fusion V0.7.9
+
+PR nº 26 fusionnée. Publication Pages réussie. Voir TESTS-FUSION-V079.txt. Reprise sur l’audit de jouabilité V0.8.0 autorisé, sans changement du jeu.
