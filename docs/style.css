@@ -522,3 +522,5 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .annual-metric{min-width:0}.annual-metric strong{max-width:100%;overflow-wrap:anywhere}
 
 .story-context{border-left:3px solid #a48f63;padding:5px 9px;color:var(--sepia);font-size:.87rem;background:#fffaf0}.side-choice{min-height:48px;overflow-wrap:anywhere}
+
+.goal-suggestion{margin:8px 0;padding:10px;border:1px dashed var(--line);border-radius:7px;min-width:0}.goal-suggestion p{font-size:.87rem;margin:5px 0}.goal-suggestion button{min-height:44px;width:100%;margin:3px 0 0;white-space:normal;overflow-wrap:anywhere}

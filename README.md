@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.11.2, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.11.3, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -249,3 +249,7 @@ Les nouvelles familles utilisent ce rythme dès le départ. Une ancienne partie 
 ## V0.11.2 — Les imprévus de la vie quotidienne
 
 Douze nouvelles scènes fictives portent le catalogue à 54 épisodes. Des circonstances déjà rencontrées peuvent favoriser ces scènes : difficultés de budget, fatigue de l'année passée, apprentissage, premiers gages, naissance, enfants, visites, souvenirs, vie au bourg ou en ville. Chaque épisode offre deux réponses et peut être passé. La scène indique son contexte et les effets des réponses. Les années 1940–1945 conservent leurs épisodes datés.
+
+## V0.11.3 — Aspirations et défis de vie
+
+Dix-sept objectifs facultatifs, dont six nouveaux : découvrir trois domaines du quotidien, correspondre sur trois années, apprendre régulièrement, rendre service à deux voisins distincts, couvrir deux années de charges du foyer, aider ses proches à deux moments de la vie. Ma vie propose des envies adaptées à l'âge et à la situation, sans les inscrire automatiquement. Les réalisations distinctes sont comptées depuis l'année de sélection, sans récompenses artificielles ; les projets non exécutés ne comptent pas.

@@ -33,14 +33,20 @@ export const lifeGoals=Object.freeze([
  {id:'accompagner',scope:'family',label:'Accompagner mes enfants',description:'Réaliser trois actions éducatives pour mes enfants.',target:3,minAge:21},
  {id:'transmettre',scope:'family',label:'Transmettre un souvenir',description:'Donner un objet à un enfant de la lignée.',target:1,minAge:21},
  {id:'orientation',scope:'family',label:'Encourager leur autonomie',description:'Voir un enfant déclarer une aspiration personnelle (hors projet libre).',target:1,minAge:21},
- {id:'metier-enfant',scope:'family',label:'Voir un enfant se qualifier',description:'Voir un enfant achever une formation professionnelle.',target:1,minAge:21}
+ {id:'metier-enfant',scope:'family',label:'Voir un enfant se qualifier',description:'Voir un enfant achever une formation professionnelle.',target:1,minAge:21},
+ {id:'quotidien',scope:'personal',label:'Découvrir les gestes du quotidien',description:'Réaliser des activités dans trois domaines distincts : alimentation, habillement, déplacements, communications ou soins.',target:3,minAge:6},
+ {id:'courrier',scope:'personal',label:'Rester en correspondance',description:'Envoyer un courrier, un télégramme ou passer un appel en trois années différentes.',target:3,minAge:6},
+ {id:'apprendre',scope:'personal',label:'Garder le goût d’apprendre',description:'Réaliser une action éducative pour toi-même lors de trois années de ta jeunesse.',target:3,minAge:6,maxAge:18},
+ {id:'entraide',scope:'personal',label:'Devenir un voisin serviable',description:'Rendre service à deux personnes différentes du quartier ou du village.',target:2,minAge:8},
+ {id:'budget',scope:'family',label:'Couvrir les charges du foyer',description:'Vivre deux années où les contributions couvrent les charges annuelles du foyer, même si une dette ancienne subsiste.',target:2,minAge:21},
+ {id:'soutien',scope:'family',label:'Être présent pour mes proches',description:'Réaliser une aide à un proche âgé ou une transmission à un descendant durant deux années distinctes.',target:2,minAge:21}
 ]);
 const goalIndex=new Map(lifeGoals.map(g=>[g.id,g]));
 const history=s=>s.lifeGoals??[];
 function eligible(s,id,scope,goalId,year){
  const p=who(s,id),min=scope==='personal'?6:scope==='family'?21:Infinity;
  if(!p?.stats||p.birthYear===null||p.deathYear!==null&&p.deathYear<year||year-p.birthYear<min)return false;
- const g=goalIndex.get(goalId);return goalId===null||!!g&&g.scope===scope&&year-p.birthYear>=g.minAge;
+ const g=goalIndex.get(goalId);return goalId===null||!!g&&g.scope===scope&&year-p.birthYear>=g.minAge&&year-p.birthYear<=(g.maxAge??Infinity);
 }
 export function goalChoices(s,scope,id=s.actorId){
  return lifeGoals.filter(g=>g.scope===scope&&eligible(s,id,scope,g.id,s.year));
@@ -66,6 +72,28 @@ export function validateLifeGoals(s){
  }
  return true;
 }
+export const everydayDomains=Object.freeze([
+ ['food','Alimentation','food'],['clothes','Habillement','clothes'],['travel','Déplacements','travel'],['info','Communications','information'],['care','Hygiène et soins','care']
+]);
+function everydayRecords(s){return everydayDomains.flatMap(([k,label,route])=>(s[k]?.history??[]).map(e=>({...e,domain:k,label,route})))}
+export function nextEverydayDomain(s,goal){
+ const completed=new Set(everydayRecords(s).filter(e=>e.actorId===goal.actorId&&e.year>=goal.year).map(e=>e.domain));
+ return everydayDomains.find(([k])=>!completed.has(k))??null;
+}
+// Suggestions never set a goal automatically. Avoid recommending completed or
+// unavailable aims. Existing objectives and their histories remain unchanged.
+export function suggestedGoals(s){
+ if(s.ended)return [];
+ const p=who(s,s.actorId),all=goalProgress(s),done=new Set(all.filter(g=>g.status==='Accompli').map(g=>g.goal.id));
+ const personal=s.age<=12?['quotidien','apprendre','quartier','saisons','relations']:s.age<21?['apprendre','qualification','quotidien','courrier','saisons']:['quotidien','entraide','courrier','qualification','saisons','souvenirs'];
+ const family=s.family.some(q=>q.parents.includes(p.id)&&q.deathYear===null)?['accompagner','soutien','budget','fetes','transmettre']:['budget','fetes','soutien'];
+ return [['personal',personal],['family',family]].flatMap(([scope,ids])=>{
+  const current=all.find(g=>g.scope===scope&&g.current);
+  if(current&&current.status==='En cours')return [];
+  const g=ids.map(id=>goalIndex.get(id)).find(g=>!done.has(g.id)&&canSetLifeGoal(s,scope,g.id));
+  return g?[g]:[];
+ });
+}
 export function goalProgress(s,id=s.actorId){
  const log=history(s).filter(e=>e.actorId===id),kids=new Set(children(s,id).map(p=>p.id));
  return log.flatMap((r,i)=>{
@@ -87,6 +115,12 @@ export function goalProgress(s,id=s.actorId){
   if(g.id==='quartier')years=distinct(s.visits?.history??[],'id');
   if(g.id==='saisons')years=distinct((s.leisure?.history??[]).map(e=>({...e,season:seasonForLeisure(e.id)})),'season');
   if(g.id==='fetes')years=distinct(s.familyEvents?.history??[],'kind');
+  if(g.id==='quotidien')years=distinct(everydayRecords(s),'domain');
+  if(g.id==='courrier')years=distinct((s.info?.history??[]).filter(e=>e.topic!==null&&e.topic!==undefined),'year');
+  if(g.id==='apprendre')years=distinct(education(s).filter(e=>e.kind==='support'&&e.targetId===id),'year');
+  if(g.id==='entraide')years=distinct((s.relations?.entries??[]).filter(e=>e.actionId==='offer'),'targetId');
+  if(g.id==='budget')years=distinct((s.home?.years??[]).filter(b=>b.budget&&b.budget.total>=b.budget.spent&&b.budget.spent>0).map(b=>({...b,actorId:s.journal.find(j=>j.year===b.year)?.actorId})),'year');
+  if(g.id==='soutien')years=distinct([...(s.autonomy?.history??[]).filter(e=>e.helperId===id&&e.targetId!==id).map(e=>({...e,actorId:e.helperId})),...(s.lifeStages?.transfers??[])].filter(e=>e.targetId!==id),'year');
   years=years.filter(inRange).sort((a,b)=>a-b);
   return [{...r,goal:g,value:Math.min(years.length,g.target),completedYear:years[g.target-1]??null,current:!next,status:years.length>=g.target?'Accompli':next?'Remplacé':s.ended||who(s,id).deathYear!==null?'Clôturé':'En cours'}];
  });

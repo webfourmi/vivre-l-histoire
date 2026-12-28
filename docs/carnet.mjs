@@ -22,7 +22,7 @@ export function choiceEffects(s,choice){
 export function netEffects(s,changes){
  return Object.entries(changes??{}).filter(([key,value])=>value&&Object.hasOwn(labels,key)&&key!=='reserve').map(([key,value])=>({key,label:labels[key],value}));
 }
-export const goalRoutes={qualification:'jobs',experience:'jobs',relations:'relations',souvenirs:'shops',quartier:'visits',saisons:'seasons',fetes:'family-events',accompagner:'children',transmettre:'family',orientation:'children','metier-enfant':'children'};
+export const goalRoutes={qualification:'jobs',experience:'jobs',relations:'relations',souvenirs:'shops',quartier:'visits',saisons:'seasons',fetes:'family-events',quotidien:'food',courrier:'information',apprendre:'jobs',entraide:'relations',budget:'household',soutien:'life-stages',accompagner:'children',transmettre:'family',orientation:'children','metier-enfant':'children'};
 export function activeGoals(s){return goalProgress(s).filter(g=>g.current);}
 export function lastYearHighlights(s){
  const journal=s.journal.at(-1);if(!journal)return null;

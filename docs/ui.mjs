@@ -26,7 +26,7 @@ import {loveState,loveChoice,loveLabels,prospects} from './sentiments.mjs';
 import {relatives,mailState,mailOptions,mailText} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
 import {shortages} from './occupation.mjs';
-import {goalChoices,canSetLifeGoal,setLifeGoal,lifeSummary,lineageTimeline,timelineCategories} from './bilan.mjs';
+import {goalChoices,canSetLifeGoal,setLifeGoal,lifeSummary,lineageTimeline,timelineCategories,suggestedGoals,nextEverydayDomain} from './bilan.mjs';
 import {careerProject,projectJobs,setCareerProject,educationOptions,goalAvailable,aspirations,aspirationName,aspirationOf,educationRecordText} from './education.mjs';
 import {careerEventFor,careerChoiceAvailable,careerRecordText} from './evenements-metiers.mjs';
 import {basePay,careerStatus} from './carrieres.mjs';
@@ -514,14 +514,18 @@ function yearProgress(r){
 }
 function goalGuide(r){
  const goals=activeGoals(r),f=rememberedFold(r,'year-goals',goals.length?'Mes objectifs · '+goals.filter(g=>g.status==='Accompli').length+'/'+goals.length+' accomplis':'Mes objectifs de vie',goals.some(g=>g.status!=='Accompli'),'year-goals');
- if(!goals.length){para(f,'Choisis une envie de vie : explorer, apprendre, créer des souvenirs ou faire vivre les traditions.','muted');f.append(btn('Choisir un objectif de vie',()=>goBilan(r.actorId),'secondary'));return f}
+ if(!goals.length){para(f,'Choisis une envie de vie : explorer, apprendre, créer des souvenirs ou faire vivre les traditions.','muted');f.append(btn('Choisir un objectif de vie',()=>goBilan(r.actorId),'secondary'))}
  for(const g of goals){
   const b=el('article','year-goal'),meter=el('progress');meter.max=g.goal.target;meter.value=g.value;meter.setAttribute('aria-label',g.goal.label+' : '+g.value+' sur '+g.goal.target);
   put(b,el('strong','',g.goal.label),el('span','goal-count',g.status==='Accompli'?'Accompli · '+g.value+'/'+g.goal.target:g.value+' / '+g.goal.target),meter);
-  if(g.status!=='Accompli'){para(b,g.goal.description,'muted');const target=goalRoutes[g.goal.id];if(target){const action=btn('Poursuivre cet objectif',()=>go(target),'secondary');action.setAttribute('aria-label','Poursuivre cet objectif · '+g.goal.label);b.append(action)}}
+  if(g.status!=='Accompli'){para(b,g.goal.description,'muted');const domain=g.goal.id==='quotidien'?nextEverydayDomain(r,g):null,target=domain?.[2]??goalRoutes[g.goal.id];if(target){const action=btn(domain?'Découvrir : '+domain[1]:'Poursuivre cet objectif',()=>go(target),'secondary');action.setAttribute('aria-label','Poursuivre cet objectif · '+g.goal.label);b.append(action)}}
   f.append(b);
  }
- f.append(btn('Gérer mes objectifs',()=>goBilan(r.actorId),'secondary'));return f;
+ for(const g of suggestedGoals(r)){
+  const card=el('article','goal-suggestion');put(card,el('strong','',g.scope==='family'?'Une envie pour le foyer':'Une envie personnelle'),el('p','',g.description));
+  card.append(btn('Choisir : '+g.label,()=>{try{if(current()===r)updateFamily(setLifeGoal(r,r.year,r.actorId,g.scope,g.id))}catch(e){notice=e.message;render()}},'secondary'));f.append(card);
+ }
+ if(goals.length)f.append(btn('Gérer mes objectifs',()=>goBilan(r.actorId),'secondary'));return f;
 }
 function yearRecap(r){
  const data=lastYearHighlights(r),j=data.journal,box=el('article','year-recap');
