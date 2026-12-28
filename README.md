@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.9.9, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.10.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -211,3 +211,9 @@ Dès six ans, les relations partagent deux quotas annuels indépendants pour le 
 ## V0.9.9 — Fêtes et événements familiaux
 
 Depuis Famille, Ma vie et les saisons, un carnet réunit huit catégories d'occasions : naissance, baptême facultatif, mariage (année de l'union ou suivante), anniversaire de mariage, anniversaire individuel, souvenir d'un proche décédé, étrennes et Noël. Les événements apparaissent selon les liens et dates connus. Choisir une attention gratuite, une petite dépense ou une réunion plus festive en période favorable. Une occasion facultative par foyer et par année, indépendante des relations et loisirs. Le projet peut être modifié ou annulé et est réglé à la fin de l'année après les autres charges ; si les conditions ou fonds manquent, il est annulé sans débit. Souvenirs dans le carnet, le journal et la chronologie de la lignée. Aucune croyance ni date de naissance exacte n'est attribuée par défaut. Sources et conventions dans SOURCES-FAMILLE-FETES.md.
+
+## V0.10.0 — Les grandes étapes de la vie
+
+Depuis Ma vie, Famille et Bilan, la page **Les étapes de ma vie** distingue dix repères d'âge, les étapes effectivement enregistrées et les choix facultatifs (études, formation, qualification, majorité, départ du foyer, mariage et enfants, rythme de travail). Les liens ramènent vers les pages de gestion existantes, sans multiplier les formulaires. Le journal et la chronologie de la lignée gardent désormais les changements de résidence des enfants adultes réellement effectués.
+
+Pour un métier qualifié, le rythme peut être adapté dès 55 ans (mi-temps), et l'activité rémunérée interrompue dès 60 ans, sans pension automatique ; une reprise est possible. L'année en cours permet de revoir ce choix, puis le salaire, le temps de travail et les choix professionnels suivent le rythme retenu. Les parents peuvent aussi transmettre une aide financière prise sur leur épargne personnelle, un geste ou une connaissance à un descendant adulte, une fois par foyer et par an. Les sauvegardes antérieures restent compatibles. Conventions et références : SOURCES-ETAPES-VIE.md.

@@ -450,3 +450,19 @@ Carnet dédié accessible depuis Famille, Ma vie et l'hiver des saisons. Huit ca
 283 tests réussis, TESTS-V099.txt. Audit combiné jusqu'à 1945 : 56 vies, 3472 occasions préparées, 3402 réalisées, 70 reportées sans débit, 3373 réalisées en même temps qu'un loisir. Prévisions réconciliées, toutes les vies validées et réimportées. TESTS-PARCOURS-V099.txt. Le deuil et la séparation sont testés spécifiquement dans les tests unitaires (le mode d'audit complet exclut volontairement les choix de décès et veuvage). UI validée en DOM simulé, pas sur Android physique.
 
 Point de reprise : attendre validation de la PR V0.9.9, fusionner puis vérifier Pages et cache v099. Recette Android : ouvrir Famille depuis Ma vie, événements familiaux, choisir une occasion, remplacer, annuler, vérifier prévision en francs, passer l'année, retrouver le souvenir dans Journal et Bilan ; vérifier une ancienne partie et réouverture hors ligne. Suite suggérée : approfondir la transmission et les grandes étapes de vie des générations (apprentissage, départ du foyer, retraite, aide intergénérationnelle), après validation. Complexité moyenne à élevée ; Sol moyen pour UI et contenu, Sol élevé pour réconciliation historique et tests.
+
+## Fusion V0.9.9
+
+PR 41 fusionnée, 283/283 tests rejoués. Reprise V0.10.0 : étapes de vie et transmission.
+
+Déploiement V0.9.9 vérifié : workflow Pages 52244826455, succès, main 08372882d14f9003061537ae1817255a95125bb5.
+
+## V0.10.0 — Étapes de vie et transmission
+
+Branche v0.10.0-etapes-de-vie, issue du main V0.9.9 fusionné. Complexité moyenne à haute : Sol moyen pour contenu et UI, Sol élevé pour intégration, compatibilité et validation.
+
+Nouvelle page « Les étapes de ma vie » depuis Ma vie, Famille et Bilan. Dix repères distincts entre âge atteint, à venir, facultatif et réellement enregistré ; liens vers les menus existants, sans seconde gestion des études et enfants. Les départs, retours et hébergements des enfants adultes sont désormais consignés après résolution effective de l'année. Aucune date inventée pour les anciennes parties. Rythme du métier qualifié modifiable en cours d'année, puis persistant : 50 % du salaire et temps de métier dès 55 ans, retrait sans pension dès 60 ans et reprise facultative. Pas d'appoint ni nouvel événement professionnel en retrait. Une aide à l'installation (25/50/100 F de référence indexés sur les prix internes, depuis l'argent personnel) ou mentorat d'un descendant de 21 ans ou plus chaque année et par foyer. Pas de débit dans la caisse commune. Conservation du schéma 3, journal optionnel créé lors d'un choix ou changement de résidence. Repères historiques et conventions dans SOURCES-ETAPES-VIE.md.
+
+Tests : 290/290 (TESTS-V0100.txt), dont 7 nouveaux tests de non-régression dédiés, DOM et service worker simulés. Audit combiné jusqu'à 1945 : 56 vies et 3472 années, 56 rythmes réduits, 56 retraits, 28 reprises, 368 changements de résidence, 811 transmissions (695 dons, 58 savoir-faire, 58 connaissances). Prévisions conformes aux résultats des années, toutes les vies validées et réimportées ; TESTS-PARCOURS-V0100.txt. Le test sur smartphone réel reste à effectuer.
+
+Point de reprise : validation de la PR V0.10.0 puis fusion, contrôle du déploiement Pages et cache v0100. Recette Android : ouvrir une partie existante, Ma vie → Les étapes de ma vie, contrôler la différence entre les repères et le journal ; à 55 ans avec un métier qualifié, sélectionner le rythme réduit, vérifier la prévision, annuler ou confirmer en fin d'année ; à 60 ans tester le retrait et la reprise ; faire partir un enfant majeur du foyer, puis lui transférer une somme depuis l'épargne personnelle ; contrôler Bilan, export/import et réouverture hors ligne. Suite proposée à valider : V0.10.1 — approfondir la santé et l'autonomie au fil de l'âge, avec accès aux soins et entraide familiale selon la période, sans inventer des droits historiques. Ne pas démarrer avant validation.

@@ -1,3 +1,4 @@
+import {workMode,recordResidence} from './etapes-vie.mjs';
 import {amountText,funds,adjustFunds,monetary,changeCash,fuelStock} from './ressources.mjs';
 import {priceAt,wageAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
@@ -17,7 +18,7 @@ const earnings=(s,n)=>indexed(s)?wageAt(s,n):Math.round(n*period(s.year)/100);
 const period=y=>y>=1940?80:y>=1930&&y<1936?85:y>=1914&&y<=1918?90:100;
 const option=(id,label,pay=0,time=0,fatigue=0)=>({id,label,pay,time,fatigue});
 export function extraJobs(s,p){
- if(!living(p)||!p.stats||s.year-p.birthYear<18||busy(s,p))return [];
+ if(!living(p)||!p.stats||s.year-p.birthYear<18||busy(s,p)||workMode(s,p.id)==='retired')return [];
  const {training,work}=occupation(s,p.id);
  if(!training&&!work)return [];
  const rural=s.region==='village',list=[];
@@ -71,15 +72,16 @@ function settleAdults(s,lines,echoes){
    }
   }
   if(p.role!=='Enfant')continue;
-  const a=parent(s,p);
+  const a=parent(s,p),previousResidence=p.residence??'stay';
   if(p.residence==='host'&&!living(a))p.residence='stay';
   const move=adultOptions(s,p,p,'residence').find(x=>x.id===selected(s,'residence',p.id));
   if(move){p.residence=move.id;echoes.push(p.name+' · '+move.label+'.')}
+  recordResidence(s,p,previousResidence,p.residence??'stay');
  }
 }
 export function timeUse(s,p){
  const {training,work}=occupation(s,p.id);
- const main=busy(s,p)?90:(work?40:0)+(training?(work?25:38):0);
+ const main=busy(s,p)?90:(work?({full:40,reduced:20,retired:0}[workMode(s,p.id)]):0)+(training?(work?25:38):0);
  const extra=extraJobs(s,p).find(o=>o.id===selected(s,'extra',p.id)&&!o.blocked)?.time??0;
  const relief=partnerWork(s,p)?.relief??0;
  const care=Math.max(0,Math.min(75,children(s,p).reduce((v,c)=>{

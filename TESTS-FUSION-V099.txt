@@ -1,0 +1,13 @@
+PR 41 fusionnée : 08372882d14f9003061537ae1817255a95125bb5
+✔ machine à coudre, formation, restrictions et fin de récit (34.931496ms)
+✔ une brassière trop petite se conserve et une veste usée peut être retournée à partir de 1941 (23.403337ms)
+ℹ tests 283
+ℹ suites 0
+ℹ pass 283
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4683.052611
+
+Déploiement GitHub Pages V0.9.9 : workflow 52244826455, terminé avec succès (main 08372882d14f9003061537ae1817255a95125bb5).

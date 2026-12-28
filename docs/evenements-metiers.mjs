@@ -1,3 +1,4 @@
+import {workMode} from './etapes-vie.mjs';
 import {lastYear} from './calendrier.mjs';
 import {occupation} from './metiers.mjs';
 import {seededRandom} from './names.mjs';
@@ -59,7 +60,7 @@ export function businessAt(s,id,work,year=s.year){
 }
 export function eventAt(s,id=s.actorId,year=s.year){
  const p=s.family.find(p=>p.id===id);
- if(year<1884||year>lastYear(s)||!p?.stats||p.deathYear!==null&&p.deathYear<year||p.war!==null&&year>=1914&&year<=1918)return null;
+ if(workMode(s,id,year)==='retired'||year<1884||year>lastYear(s)||!p?.stats||p.deathYear!==null&&p.deathYear<year||p.war!==null&&year>=1914&&year<=1918)return null;
  const work=occupation({...s,year},id).work;if(!work)return null;
  const past=records(s).filter(r=>same(r,id,work)&&r.year<year);
  const rng=seededRandom((s.careerEvents?.seed??sideSeed(s))+'|metier-v1|'+id+'|'+work.year+'|'+year);
