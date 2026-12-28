@@ -28,6 +28,12 @@ const usual=[
  option('radio','Écouter les nouvelles à la TSF','Hiver',0,{savoir:5,liens:2},'La famille fait silence autour du poste puis commente ce qu’elle vient d’entendre.',null,{object:'radio'}),
  option('holiday','Séjour au bord de la mer','Été',24,{energie:9,bienetre:10,liens:5},'Les valises sont pleines de linge et de chapeaux. Enfin, la mer apparaît derrière les dunes.',4,{peace:true}),
  option('leave','Partir grâce aux congés payés','Été',10,{energie:9,bienetre:10,liens:5},'Les jours libérés permettent de voyager en famille. On garde le souvenir des premières vacances.',4,{since:1936,paid:true,peace:true}),
+ option('season-knit','Veillée de tricot et de raccommodage','Hiver',1,{habilete:4,liens:3},'Les pelotes et les chaussettes à reprendre circulent près du feu. On partage les restes de laine.',null),
+ option('season-sow','Semer avec les jardiniers','Printemps',0,{habilete:4,liens:3},'Le voisin montre comment préparer les sillons. Les petits apportent les étiquettes des semis.',null,{region:'village'}),
+ option('season-window','Entretenir les jardinières','Printemps',1,{habilete:3,bienetre:3},'On remplit des pots de terre et l’on échange quelques plants dans la cour.',null,{region:'paris'}),
+ option('season-river','Une après-midi au bord de l’eau','Été',1,{liens:3,bienetre:4},'On se retrouve à l’ombre au bord de l’eau, avec un livre ou un jeu de cartes.',3,{peace:true}),
+ option('season-harvest','Aider au tri de la récolte','Automne',0,{habilete:4,liens:3},'Au retour des champs, les paniers sont triés et on met de côté les légumes de garde.',null,{region:'village'}),
+ option('season-swap','Échanger les habits avant le froid','Automne',0,{habilete:3,liens:4},'Dans la cour, les familles comparent les vêtements devenus trop petits et proposent des échanges.',null,{region:'paris'}),
  option('winter','Veillée et jeux en famille','Hiver',0,{liens:5,bienetre:3},'On ressort les jeux de table et les histoires transmises par les anciens.',null)
 ];
 const options=[...usual.map(o=>({...o,...localDates[o.id]})),...festivities];

@@ -396,3 +396,15 @@ Branche v0.9.5-mobilite sur la fusion 3e8a526b. Le lieu de naissance, les ancien
 Vérifications effectuées avec node --test (263/263, TESTS-V095.txt) et node scripts/audit-v080.mjs --historique --visites --entraide --fetes --mobilite (56 parcours, 192 déménagements, 52 annulations, TESTS-PARCOURS-V095.txt). Sans --mobilite, sortie identique à TESTS-PARCOURS-V093.txt. Interface testée en DOM simulé, sans essai Android physique.
 
 Reprise après validation de la PR V0.9.5 — fusionner, contrôler le déploiement Pages et le cache v095, puis vérifier sur Android la comparaison des charges, le remplacement du choix, le passage d’année et la réouverture hors ligne. Recommandations de coût pour la recette mobile (complexité moyenne, Sol moyen) et le contrôle des trajectoires économiques (complexité haute, Astra moyen).
+
+## Fusion V0.9.5
+
+PR 37 fusionnée, publication Pages réussie. 263 tests rejoués. Voir TESTS-FUSION-V095.txt.
+
+## V0.9.6 — Les saisons
+
+Branche v0.9.6-saisons sur la fusion 9eab2e7. Vue des quatre saisons, six activités locales nouvelles, accès direct aux menus existants, répartition de la dépense annuelle de logement (chauffage inclus) et alimentation sans augmentation ni double débit. Sources dans SOURCES-SAISONS.md. Aucun changement de format des sauvegardes. Une activité de loisirs par an reste la règle.
+
+268 tests réussis, dont parcours UI simulé, options locales, restrictions et arrondis. 56 vies de 1884 à 1945 avec 3 472 années saisonnières contrôlées et 728 activités saisonnières programmées ; prévisions et soldes concordants, export-réimport validé. Voir TESTS-V096.txt et TESTS-PARCOURS-V096.txt.
+
+Reprise : après accord, fusionner la PR V0.9.6, vérifier le déploiement Pages et le cache v096, puis vérifier sur Android les quatre onglets, les montants, le remplacement d'une activité et la réouverture hors ligne. Suite proposée : fêtes familiales et traditions (anniversaires, mariages, naissances, rites), à valider. Complexité moyenne, Sol moyen pour le développement et les tests ; Astra moyen si audit approfondi des sources historiques.

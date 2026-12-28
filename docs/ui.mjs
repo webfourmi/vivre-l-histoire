@@ -1,3 +1,4 @@
+import {seasons,seasonSources} from './saisons.mjs';
 import {livingStandard,movingCosts} from './mobilite.mjs';
 import {streetView,streetYears,streetReferences} from './rues.mjs';
 import {streetSVG} from './rue-svg.mjs';
@@ -121,7 +122,7 @@ function nav(){
  }else for(const b of Array.from(more.children))n.append(b);
  main.append(n);
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='visits')districtPage();else if(view==='clothes')wardrobePage();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='seasons')seasonsPage();else if(view==='visits')districtPage();else if(view==='clothes')wardrobePage();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -423,6 +424,7 @@ function yearGuide(r,history){
   if(r.age<6)para(box,'Tu choisis pour le foyer. Les adultes s’occupent des achats, des repas et du courrier.','muted');
   box.append(btn(orientation?'Choisir mon orientation':'Voir la décision de '+r.year,()=>jumpTo(decision),'annual-link'));
   para(box,draftFor(r)?'Choix annuel préparé, à confirmer.':'Décision annuelle à choisir.','muted');
+  box.append(btn('Mon année au fil des saisons',()=>go('seasons'),'path-link'));
   box.append(annualBudget(model),planList(model),economyPanel(r),moneyPanel(r,currency(r.year).changes.length>0));
 
   if(training)para(box,'Formation en cours · '+jobName(training.job,r.sex)+' · fin en '+training.finish,'training-note');
@@ -817,6 +819,59 @@ function carePage(){
  const notes=fold('Sources et conventions');
  para(notes,'Les scènes et les jauges sont fictives. Les dates d’accès aux établissements et les tarifs de jeu illustrent une évolution progressive ; ils ne représentent pas les tarifs historiques, le droit individuel aux soins ou un pronostic. Aucune pratique ou prescription médicale n’est proposée.');
  for(const [name,url] of careSources){const row=el('p');link(row,url,name);notes.append(row)}p.append(notes);
+}
+
+let selectedSeason=0;
+function seasonsPage(){
+ const r=current();if(!r||r.ended)return go('game');
+ const m=seasons(r,annualPlan(r).budget?.bills),p=section('Mon année au fil des saisons');
+ para(p,m.year+' · '+(r.region==='paris'?'Paris':'Village rural'),'kicker');
+ p.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
+ const budget=el('div','house-status');
+ title(budget,'Logement et repas · '+formatMoney(m.annual)+' par an','h3');
+ para(budget,m.active?'Répartition indicative du budget annuel existant.':'Caisse commune inactive. Estimation indicative uniquement.');
+ para(budget,'Les dépenses de chauffage sont comprises dans le logement. École et imprévus, hors de ce tableau · '+formatMoney(m.other)+'.','muted');
+ const bars=el('div','season-bars');
+ for(const row of m.rows){
+  const line=el('div','season-bar-row'),label=el('div','season-bar-label');
+  put(label,el('span','',row.name),el('strong','',formatMoney(row.total)));
+  const track=el('div','season-bar-track');
+  for(const [key,val] of [['rent',row.rent],['heat',row.heat],['food',row.food]]){
+   const part=el('span','season-'+key);part.style.width=(m.annual?val/Math.max(...m.rows.map(x=>x.total))*100:0)+'%';track.append(part);
+  }
+  track.setAttribute('aria-hidden','true');put(line,label,track);bars.append(line);
+ }
+ budget.append(bars);para(budget,'Logement (brun) · chauffage (ocre) · repas (vert)','muted');p.append(budget);
+ const tabs=el('div','season-tabs');
+ m.rows.forEach((row,i)=>{const b=btn(row.name,()=>{selectedSeason=i;render()},'secondary');b.setAttribute('aria-pressed',String(i===selectedSeason));tabs.append(b)});
+ p.append(tabs);
+ const row=m.rows[selectedSeason],card=el('article','season-card season-'+selectedSeason);
+ title(card,row.name,'h3');para(card,row.months,'kicker');para(card,row.scene);
+ para(card,'À table · '+row.menu.noon,'house-effect');
+ const charges=el('dl','house-features');
+ for(const [key,val] of [['Logement hors chauffage',row.rent],['Chauffage',row.heat],['Repas',row.food],['Total estimé',row.total]])put(charges,el('dt','',key),el('dd','',formatMoney(val)));
+ card.append(charges,btn(row.action[1],()=>go(row.action[0]),'path-link'));
+ if(selectedSeason===0)card.append(btn('Préparer les habits chauds',()=>go('clothes'),'secondary'));
+ if(selectedSeason===3)card.append(btn('Faire les provisions',()=>go('food'),'secondary'));
+ p.append(card);
+ const activities=fold('Activités de la saison',true,'season-activities');
+ para(activities,m.plan?'Loisir annuel prévu · '+m.plan.title:'Une activité de loisirs facultative pour toute l’année.');
+ function change(id){
+  if(current()!==r)return;
+  try{const n=planLeisure(r,r.year,r.actorId,id);notice='';save(runs.map(x=>x.id===r.id?n:x),r.id)}catch(err){notice=err.message}render();
+ }
+ if(m.plan)activities.append(btn('Annuler le loisir prévu',()=>change(null),'secondary'));
+ for(const o of row.activities){
+  const item=el('article','season-activity');title(item,o.title,'h4');para(item,o.story);
+  para(item,(o.date?o.date+' · ':'')+(o.cost?o.cost+' réserves':'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'muted');
+  const chosen=m.plan?.id===o.id;
+  const b=btn(chosen?'Activité prévue':o.blocked?'Réserves insuffisantes':m.plan?'Remplacer le loisir annuel':'Prévoir cette activité',()=>change(o.id),'secondary');
+  b.disabled=chosen||o.blocked;b.setAttribute('aria-label',b.textContent+' · '+o.title);b.setAttribute('aria-pressed',String(chosen));item.append(b);activities.append(item);
+ }
+ p.append(activities);
+ const notes=fold('Sources et conventions');
+ para(notes,'Scènes fictives. Les parts saisonnières sont des hypothèses de jeu, sans séries historiques par mois. Le total annuel reste identique ; aucun nouveau débit de chauffage ou de repas.');
+ for(const [name,url] of seasonSources){const line=el('p');link(line,url,name);notes.append(line)}p.append(notes);
 }
 
 function foodPage(){

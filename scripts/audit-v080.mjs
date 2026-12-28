@@ -1,3 +1,5 @@
+import {seasons} from '../docs/saisons.mjs';
+let seasonYears=0,seasonPlanned=0;
 import {housing,planHousing} from '../docs/logement.mjs';
 import {livingStandard} from '../docs/mobilite.mjs';
 let moves=0,cancelledMoves=0;
@@ -76,6 +78,18 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
    const activity=leisure(s).offers.find(o=>o.sector&&!o.blocked);
    if(activity&&y%7===0)s=planLeisure(s,y,s.actorId,activity.id);
   }
+  if(process.argv.includes('--saisons')){
+   const bills=annualPlan(s).budget?.bills;
+   const season=seasons(s,bills);
+   assert.equal(season.rows.reduce((n,x)=>n+x.total,0),season.annual);
+   if(bills)assert.equal(season.annual+season.other,Object.values(bills).reduce((a,b)=>a+b,0));
+   assert.ok(season.rows.every(x=>Number.isInteger(x.total)&&x.total>=0));
+   seasonYears++;
+   if(y%5===0){
+    const offers=season.rows.flatMap(x=>x.activities).filter(o=>o.id.startsWith('season-')&&!o.blocked);
+    if(offers.length){s=planLeisure(s,y,s.actorId,offers[(y+results.length)%offers.length].id);seasonPlanned++}
+   }
+  }
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
   if(s.dwelling?.plan){
@@ -108,6 +122,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
 }
 console.table(results);
+if(process.argv.includes('--saisons'))console.log('Saisons',{seasonYears,seasonPlanned});
 if(process.argv.includes('--mobilite'))console.log('Déménagements',{moves,cancelledMoves});
 if(process.argv.includes("--fetes"))console.log("Calendrier",festivals);
 if(process.argv.includes("--entraide"))console.log("Voisinage",services);

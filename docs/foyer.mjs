@@ -93,7 +93,7 @@ export function housingCharge(s,bill,year=s.year,host=foodResidents(s).some(p=>p
  const gross=priceAt(s,(s.region==='paris'?120:70)+bill,year);
  return Math.max(0,gross-(host?priceAt(s,30,year):0));
 }
-function expenses(s){
+export function expenses(s){
  const people=foodResidents(s);
  const house=housing(s);
  const school=people.filter(p=>s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)).length;

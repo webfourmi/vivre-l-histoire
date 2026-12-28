@@ -439,3 +439,8 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .standard-year{display:grid;gap:4px;padding:10px;background:var(--paper);border-left:3px solid var(--orange);font-variant-numeric:tabular-nums}
 .standard-year span{font-size:.92rem}
 .moving-panel .house-project button{white-space:normal}
+
+.season-bar-row{margin:.65rem 0}.season-bar-label{display:flex;justify-content:space-between;gap:.5rem}.season-bar-track{display:flex;height:.65rem;border-radius:.3rem;overflow:hidden;background:#d9d2c440}
+.season-rent{background:#795947}.season-heat{background:#c88a37}.season-food{background:#688157}
+.season-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin:1rem 0}.season-tabs button{font-size:.85rem;padding:.65rem .15rem;min-width:0}.season-tabs button[aria-pressed=true]{background:#76523b;color:#fff}
+.season-card{padding:1rem;border:1px solid #c8b99c;border-radius:.7rem;border-top:5px solid #8a9baa}.season-1{border-top-color:#799365}.season-2{border-top-color:#c49a46}.season-3{border-top-color:#a86f43}.season-activity{padding:.8rem 0;border-bottom:1px solid #c8b99c}.season-activity:last-child{border-bottom:0}
