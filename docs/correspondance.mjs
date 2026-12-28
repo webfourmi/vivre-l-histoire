@@ -4,8 +4,8 @@ const letters=['carte','lettre'];
 const log=s=>s.mail??[];
 export function relatives(s,actorId=s.actorId,year=s.year){
  const p=person(s,actorId);
- if(!p?.stats||p.deathYear!==null||year-p.birthYear<6)return [];
- return s.family.filter(q=>q.id!==actorId&&q.deathYear===null&&(q.birthYear===null||year-q.birthYear>=6)&&
+ if(!p?.stats||p.deathYear!==null&&p.deathYear<year||year-p.birthYear<6)return [];
+ return s.family.filter(q=>q.id!==actorId&&(q.deathYear===null||q.deathYear>=year)&&(q.birthYear===null||year-q.birthYear>=6)&&
   ((p.partnerId===q.id&&q.joinedYear<=year)||(q.partnerId===p.id&&q.unionEnd>=year&&q.joinedYear<=year)||p.parents.includes(q.id)||q.parents.includes(p.id)||q.parents.some(id=>p.parents.includes(id))));
 }
 export function mailState(s){

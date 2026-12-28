@@ -43,7 +43,7 @@ export function annualPlan(s,index){
  if(money)for(const row of rows)row.reserve=priceUnits(s,row.reserve);
  const committed=rows.reduce((n,r)=>n+r.reserve,0),current=money?s.treasury.cash:s.stats.reserve;
  if(index!==undefined){
-  const next=choose(s,s.year,index);
+  const next=choose(s,s.year,index,undefined,undefined,{preview:true});
   const budget=next.home?.years.find(b=>b.year===s.year)?.budget??null;
   const keys={autonomy:'autonomy','family-events':'familyEvents',visits:'visits',dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure',clothes:'clothes'};
   for(const row of rows){
