@@ -466,3 +466,7 @@ Nouvelle page « Les étapes de ma vie » depuis Ma vie, Famille et Bilan. Dix r
 Tests : 290/290 (TESTS-V0100.txt), dont 7 nouveaux tests de non-régression dédiés, DOM et service worker simulés. Audit combiné jusqu'à 1945 : 56 vies et 3472 années, 56 rythmes réduits, 56 retraits, 28 reprises, 368 changements de résidence, 811 transmissions (695 dons, 58 savoir-faire, 58 connaissances). Prévisions conformes aux résultats des années, toutes les vies validées et réimportées ; TESTS-PARCOURS-V0100.txt. Le test sur smartphone réel reste à effectuer.
 
 Point de reprise : validation de la PR V0.10.0 puis fusion, contrôle du déploiement Pages et cache v0100. Recette Android : ouvrir une partie existante, Ma vie → Les étapes de ma vie, contrôler la différence entre les repères et le journal ; à 55 ans avec un métier qualifié, sélectionner le rythme réduit, vérifier la prévision, annuler ou confirmer en fin d'année ; à 60 ans tester le retrait et la reprise ; faire partir un enfant majeur du foyer, puis lui transférer une somme depuis l'épargne personnelle ; contrôler Bilan, export/import et réouverture hors ligne. Suite proposée à valider : V0.10.1 — approfondir la santé et l'autonomie au fil de l'âge, avec accès aux soins et entraide familiale selon la période, sans inventer des droits historiques. Ne pas démarrer avant validation.
+
+## Fusion V0.10.0
+
+PR 42 fusionnée dans main 9e352e33a4a918ad6a6dcf538235c7dfe458d22b. 290 tests rejoués avec succès. Reprise autorisée : V0.10.1 — autonomie, solidarité familiale et accès aux soins.
