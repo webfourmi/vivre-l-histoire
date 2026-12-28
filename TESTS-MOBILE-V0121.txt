@@ -1,0 +1,4 @@
+Commande : CHROMIUM_PATH=/usr/bin/chromium node scripts/recette-mobile-v0121.cjs
+Recette Playwright préparée pour 320, 360, 390 et 430 px, navigation, convalescence, remplacement saisonnier, retour, confirmation et bilan.
+NON EXÉCUTÉE : le lanceur Chromium présent renvoie « exec: /usr/lib/chromium/chromium: not found » (code 127). Le navigateur Playwright embarqué est également absent.
+Aucun résultat visuel ni test sur Android physique ne peut être déclaré réussi.

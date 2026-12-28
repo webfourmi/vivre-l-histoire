@@ -1,3 +1,4 @@
+import {initializeRecovery,settleRecovery,validateRecovery,recoveryPay} from './convalescence.mjs';
 import {riskEvent,riskLabels,validateRisks} from './aleas.mjs';
 import {validateChronicles} from './chroniques.mjs';
 import {balanced,statAfter,dailyRhythm,validateBalance} from './equilibre.mjs';
@@ -267,7 +268,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  if(state.ended||state.year!==year||!Number.isInteger(index))throw Error("Tour déjà joué ou indisponible");
  const event=currentEvent(state),choice=event?.choices[index];if(!available(state,choice))throw Error("Choix indisponible");
  if(successorId!==undefined&&(choice.familyAction!=='death'||!successorCandidates(state).some(q=>q.id===successorId)))throw Error('Ce personnage ne peut pas poursuivre le récit.');
- const n=structuredClone(state),echoes=[],before={...n.stats},p=activePerson(n),actorName=p.name,actorId=p.id;
+ const n=initializeRecovery(structuredClone(state)),echoes=[],before={...n.stats},p=activePerson(n),actorName=p.name,actorId=p.id;
  for(const q of n.pending.filter(q=>q.year===year)){
   applyToPerson(n,person(n,q.actorId),q.delta);echoes.push((q.actorId===n.actorId?'':person(n,q.actorId).name+' : ')+q.text);
  }
@@ -295,8 +296,8 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  const earns=choice.estate?.kind==='earn';
  let narrativePay=0;
  if(!earns||!career||career.paused&&workMode(n,p.id)!=='retired'){
-  if(earns&&balanced(n)&&n.home)narrativePay=choice.estate.amount;
-  else applyEstate(n,p,choice.estate,echoes);
+  if(earns&&balanced(n)&&n.home)narrativePay=recoveryPay(n,p.id,choice.estate.amount);
+  else applyEstate(n,p,earns?{...choice.estate,amount:recoveryPay(n,p.id,choice.estate.amount)}:choice.estate,echoes);
  }
  for(const e of annualPayroll(n)){
   const member=person(n,e.actorId),work=occupation(n,e.actorId).work;
@@ -330,7 +331,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
   }
  }
  for(const e of n.lifeStages?.work??[])if(e.year===year)echoes.push(person(n,e.actorId).name+' · '+({full:'Reprise du rythme habituel',reduced:'Activité réduite à mi-temps (simulation)',retired:'Retrait du travail rémunéré, sans pension automatique'}[e.mode])+'.');
- settleAutonomy(n,echoes);settleHome(n,echoes,narrativePay);dailyRhythm(n,p,echoes);settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);sync(n);
+ settleAutonomy(n,echoes);settleHome(n,echoes,narrativePay);dailyRhythm(n,p,echoes);settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);settleRecovery(n,echoes);sync(n);
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
@@ -493,7 +494,7 @@ function validateV3(s){
    previous=entry.year;seen.add(event.id);
   }
  }
- if(!validateRisks(s)||!validateLove(s)||!validateVisits(s)||!validateRelations(s))return false;
+ if(!validateRisks(s)||!validateRecovery(s)||!validateLove(s)||!validateVisits(s)||!validateRelations(s))return false;
  if(!Array.isArray(s.pending)||s.pending.length>62||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=lastYear(s)&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
  if(!Array.isArray(s.objects)||s.objects.length>79||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){
