@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.9.8, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.9.9, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -207,3 +207,7 @@ L'espace « Mes enfants · éducation et avenir » rassemble activités annuelle
 Le bouton Retour Android/navigateur suit les pages internes, sans revenir aux anciennes données de jeu. Le retour affiché dans l'application utilise le même historique.
 
 Dès six ans, les relations partagent deux quotas annuels indépendants pour le foyer, famille/conjoint et quartier/entourage. Le niveau Relations au premier échange fixe le quota par groupe : 1 sous 60, 2 de 60 à 79, 3 dès 80. Un échange par lien et par an, même en changeant de personnage. Le conjoint propose un moment à deux, les projets communs et l'apaisement d'une tension, dans le quota familial. Les anciens échanges gardent leur historique. Les seuils et effets sont des conventions de jeu.
+
+## V0.9.9 — Fêtes et événements familiaux
+
+Depuis Famille, Ma vie et les saisons, un carnet réunit huit catégories d'occasions : naissance, baptême facultatif, mariage (année de l'union ou suivante), anniversaire de mariage, anniversaire individuel, souvenir d'un proche décédé, étrennes et Noël. Les événements apparaissent selon les liens et dates connus. Choisir une attention gratuite, une petite dépense ou une réunion plus festive en période favorable. Une occasion facultative par foyer et par année, indépendante des relations et loisirs. Le projet peut être modifié ou annulé et est réglé à la fin de l'année après les autres charges ; si les conditions ou fonds manquent, il est annulé sans débit. Souvenirs dans le carnet, le journal et la chronologie de la lignée. Aucune croyance ni date de naissance exacte n'est attribuée par défaut. Sources et conventions dans SOURCES-FAMILLE-FETES.md.

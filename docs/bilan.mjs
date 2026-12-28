@@ -1,3 +1,4 @@
+import {familyEventRecord} from './famille-fetes.mjs';
 import {loveState,loveLabels} from './sentiments.mjs';
 import {mailText} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -99,6 +100,7 @@ export function lineageTimeline(s,actorId='all',category='all'){
   if(!Number.isInteger(year)||year> s.year||year<1884)return;
   events.push({id,year,kind,title,people:[...new Set(people)],detail,card:year>lastYear(s)?null:postcardFor(year,s.region)?.src??null});
  };
+ for(const e of s.familyEvents?.history??[]){const info=familyEventRecord(s,e);if(info)add('family-event-'+e.year,e.year,'Famille',info.title,[e.actorId,...(e.targetId?[e.targetId]:[])],info.label);}
  for(const e of s.mail??[]){
   const words=mailText(s,e);
   add('courrier-'+e.year,e.year,'Famille',words.title,[e.actorId,e.targetId],words.body);

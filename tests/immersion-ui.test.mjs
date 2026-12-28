@@ -40,13 +40,13 @@ test('une année immersive présente le tableau annuel, le décor, les activité
  const groups=get('daily-grid').children;
  assert.equal(groups.length,4);
  assert.ok(groups.every(n=>n.tagName==='details'&&!n.open));
- assert.equal(get('daily-grid').walk().filter(n=>n.className==='daily-tile').length,16);
+ assert.equal(get('daily-grid').walk().filter(n=>n.className==='daily-tile').length,17);
  assert.equal(get('annual-metrics').children.length,3);
  button('Déplier les infos').click();
  assert.ok(groups.every(n=>n.open));
  button('Les nouvelles de 1936').click();
  assert.equal(get('historical').open,true);
- for(const label of ['Mon quartier','La garde-robe familiale','Information et communication','Mes déplacements','Hygiène et soins','À table !','Mes loisirs et mes vacances','Les commerces','Mon logement','Mon foyer · enfants, temps et budget','Mon parcours scolaire et professionnel','Ma famille','Ma vie sociale','Mes biens et souvenirs','Cartes postales de l’époque']){
+ for(const label of ['Mon quartier','La garde-robe familiale','Information et communication','Mes déplacements','Hygiène et soins','À table !','Mes loisirs et mes vacances','Les commerces','Mon logement','Mon foyer · enfants, temps et budget','Mon parcours scolaire et professionnel','Ma famille','Fêtes et événements familiaux','Ma vie sociale','Mes biens et souvenirs','Cartes postales de l’époque']){
   button(label).click();
   assert.ok(!get('daily-grid'),label);
   button('Ma vie').click();

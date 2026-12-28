@@ -1,0 +1,12 @@
+# Événements familiaux – repères documentaires V0.9.9
+
+Consultation le 28/12/2026. Le jeu reste une fiction, France 1884–1945, Paris et bourg rural. Les choix ne sont ni obligatoires ni représentatifs de toutes les familles.
+
+- Bibliothèque nationale de France, [Jouets et étrennes des grands magasins](https://gallica.bnf.fr/accueil/fr/html/jouets-et-etrennes-des-grands-magasins) : catalogues d'époque, notamment de Noël 1908 et 1931. Repère pour les présents de fin d'année, diversité des jouets et écart possible entre publicité et moyens du foyer.
+- Bibliothèque nationale de France, [Noël 1915 : offrir un jouet d'artiste](https://gallica.bnf.fr/accueil/fr/html/noel-1915-offrir-un-jouet-dartiste) : persistance du commerce de jouets malgré la guerre. La restriction des grandes fêtes et l'attention faite à la main sont des choix de conception, non une interdiction historique.
+- Archives de Paris, [Les lieux du repas](https://archives.paris.fr/les-lieux-du-repas) : documents sur des lieux de repas de noces et banquets (1879–1912). Repère pour les réunions de famille, sans estimation documentaire de leur coût.
+- Mucem, [Robe de baptême](https://mucem.org/notice/c/402513/) : tenue confectionnée à Marseille en 1930 à partir d’un voile de mariée et réutilisée par plusieurs enfants. Repère concret pour la transmission du linge.
+- Musée de la Résistance en ligne, [Article Le Petit Dauphinois du 23 septembre 1940](https://www.museedelaresistanceenligne.org/media.php?expo=&media=149) : restrictions sur de nombreux aliments essentiels et difficultés d'approvisionnement.
+- Ministère des Armées, Chemins de mémoire, [La fin des tickets de rationnement en France](https://www.cheminsdememoire.gouv.fr/fr/la-fin-des-tickets-de-rationnement-en-france) : persistance du rationnement après la Libération, fin des tickets en 1949. Justifie la prudence dans les choix de 1945.
+
+Les anniversaires sont au millésime car le jeu ne stocke pas de jour de naissance. Le baptême est une proposition facultative au choix du foyer, sans attribution de religion aux personnages. L'année de naissance et d'union provient exclusivement de la sauvegarde. Les dialogues, prix indexés, effets et dates relatives de célébration sont des hypothèses ludiques. Les images d'illustration sont les cartes originales fictives déjà présentes dans le jeu, pas des archives historiques. Aucun jour de décès, religion ou fête vécue n'est inventé dans l'historique des anciennes vies.
