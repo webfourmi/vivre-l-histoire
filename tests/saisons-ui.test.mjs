@@ -33,10 +33,10 @@ test('explorer les saisons, remplacer un choix et confirmer',async()=>{
  button('Printemps').click();
  const action=id=>root.walk().find(n=>n['aria-label']?.endsWith(' · '+id));
  action('Semer avec les jardiniers').click();
- assert.equal(saved().leisure.plan.id,'season-sow');
+ assert.deepEqual(saved().leisure.plans.map(e=>e.id),['season-sow']);
  button('Automne').click();action('Aider au tri de la récolte').click();
- assert.equal(saved().leisure.plan.id,'season-harvest');
+ assert.deepEqual(saved().leisure.plans.map(e=>e.id),['season-sow','season-harvest']);
  button('Retour à ma vie').click();
  get('choice').click();button('Passer en 1885').click();
- assert.equal(saved().leisure.history[0].id,'season-harvest');assert.ok(E.validate(saved()));
+ assert.deepEqual(saved().leisure.history.map(e=>e.id),['season-sow','season-harvest']);assert.ok(E.validate(saved()));
 });

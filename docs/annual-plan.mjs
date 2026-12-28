@@ -32,8 +32,7 @@ export function annualPlan(s,index){
   if(t)add('travel','Déplacement',t.title,t.cost,'Revoir le déplacement',t.purposeLabel);
   const i=s.info?.plan&&information(s).plan;
   if(i)add('information','Information',i.title,i.cost,'Revoir la communication',i.topicLabel);
-  const l=s.leisure?.plan&&leisure(s).plan;
-  if(l)add('leisure','Loisirs',l.title,l.cost,'Revoir le loisir',l.date??'');
+  for(const l of s.leisure?leisure(s).plans:[]){add('leisure','Loisirs · '+l.season,l.title,l.cost,'Revoir '+l.season.toLowerCase(),l.date??'');Object.assign(rows.at(-1),{activityId:l.id,season:l.season,actorId:l.actorId});}
   const w=s.clothes?.plan&&wardrobe(s).plan;
   if(w)add('clothes','Garde-robe',w.title,w.cost,'Revoir la garde-robe');
   const v=s.visits?.plan&&district(s).plan;
@@ -49,7 +48,7 @@ export function annualPlan(s,index){
   const keys={autonomy:'autonomy','family-events':'familyEvents',visits:'visits',dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure',clothes:'clothes'};
   for(const row of rows){
    if(['household','children'].includes(row.view))continue;
-   row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year);
+   row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year&&(row.view!=='leisure'||e.id===row.activityId&&e.actorId===row.actorId));
   }
   return {rows,current,money,committed:rows.reduce((n,r)=>n+(r.cancelled?0:r.reserve),0),balance:money?next.treasury.cash:next.stats.reserve,budget,projected:true};
  }

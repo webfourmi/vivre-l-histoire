@@ -28,10 +28,10 @@ test('loisirs locaux, saisonniers et restrictions de guerre',()=>{
 test('les loisirs sont remplaçables et gratuits ou payants une seule fois après confirmation',()=>{
  const s=create(),a=plan(s,'picnic');
  assert.equal(a.stats.reserve,s.stats.reserve);assert.equal(s.leisure,undefined);
- assert.equal(plan(a,null).leisure.plan,null);
- const n=step(restore(plan(a,'walk'))),base=step(s);
+ assert.deepEqual(plan(a,null).leisure.plans,[]);
+ const n=step(restore(plan(plan(a,null),'walk'))),base=step(s);
  assert.equal(n.stats.reserve,base.stats.reserve);assert.equal(n.stats.energie,Math.min(100,base.stats.energie+4));
- assert.equal(n.leisure.history.length,1);assert.equal(n.leisure.plan,null);
+ assert.equal(n.leisure.history.length,1);assert.deepEqual(n.leisure.plans,[]);
  assert.equal(step(n).leisure.history.length,1);
  const b=step(a);assert.equal(b.stats.reserve,base.stats.reserve-3);
 });
@@ -62,7 +62,7 @@ test('les congés payés sont proposés dès 1936 aux personnages rémunérés d
 test('imports et fins de chapitre',()=>{
  let s=step(plan(create(),'reading'));
  const bad=structuredClone(s);bad.leisure.history[0].cost=9;assert.equal(E.validate(bad),false);
- const p=plan(s,'walk');p.leisure.plan.year--;assert.equal(E.validate(p),false);
+ const p=plan(s,'walk');p.leisure.plans[0].year--;assert.equal(E.validate(p),false);
  s=until(s,1940);assert.throws(()=>plan(s,'walk'));
  s=until(E.continue1940(restore(s)),1946);assert.ok(E.validate(restore(s)));
  assert.equal(s.leisure.history.length,1);assert.throws(()=>plan(s,'walk'));

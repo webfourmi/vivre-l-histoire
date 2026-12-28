@@ -28,7 +28,7 @@ test('convertir une partie, consulter le tableau et acheter un lot',async()=>{
  const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
  const get=cl=>root.walk().find(n=>n.className===cl);
  button('Reprendre ma vie').click();
- button('Passer à l’économie en francs').click();
+ button('Gérer les ressources').click();
  const convert=root.walk().find(n=>n.tagName==='button'&&n.textContent.startsWith('Convertir '));assert.ok(convert);convert.click();
  const balance=saved().treasury.cash;
  assert.ok(root.walk().some(n=>n.textContent==='Caisse familiale'));
@@ -39,5 +39,5 @@ test('convertir une partie, consulter le tableau et acheter un lot',async()=>{
  const stock=saved().treasury.fuel.cost;
  button('Retour à ma vie').click();get('choice').click();button('Passer en 1885').click();
  assert.ok(E.validate(saved()));assert.equal(saved().treasury.fuel.cost,stock);
- assert.ok(root.walk().some(n=>n.textContent==='Aucun lot'));
+ assert.ok(!root.walk().some(n=>n.className==='resource-panel'));button('Gérer les ressources').click();assert.ok(root.walk().some(n=>n.textContent==='Aucun lot'));
 });

@@ -35,6 +35,6 @@ export function seasons(s,bills=expenses(s)){
   heat:heating[i],rent:rent[i],food:foodCosts[i],total:heating[i]+rent[i]+foodCosts[i],
   menu:meals.examples.find(m=>m.season===name),
   activities:outings.offers.filter(o=>o.season===name).sort((a,b)=>Number(b.id.startsWith('season-'))-Number(a.id.startsWith('season-'))),
-  action:actions[i]}));
- return {year,rows,active:budgetMode(s)!=='off',annual:bills.logement+bills.alimentation,other:Object.entries(bills).filter(([k])=>!['logement','alimentation'].includes(k)).reduce((n,[,v])=>n+v,0),plan:outings.plan,shortage,war};
+  plan:outings.plans.find(p=>p.season===name)??null,action:actions[i]}));
+ return {year,rows,active:budgetMode(s)!=='off',annual:bills.logement+bills.alimentation,other:Object.entries(bills).filter(([k])=>!['logement','alimentation'].includes(k)).reduce((n,[,v])=>n+v,0),plans:outings.plans,plannedCost:outings.plannedCost,shortage,war};
 }

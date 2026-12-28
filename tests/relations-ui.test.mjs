@@ -26,7 +26,7 @@ test('relation UI: contacts, action, saved outcome, journal and annual choice',a
  await import('../docs/ui.mjs');
  const button=t=>{const b=root.walk().find(n=>n.tagName==='button'&&n.textContent===t);assert.ok(b,t);return b};
  const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
- button('Reprendre ma vie').click();button('Relations').click();
+ button('Reprendre ma vie').click();button('Vie sociale').click();
  assert.ok(root.walk().some(n=>n.textContent===friend.name));
  const cards=root.walk().filter(n=>n.className==='relation-card');assert.equal(cards.length,5);
  const faces=root.walk().filter(n=>n.className?.includes('contact-face'));assert.equal(faces.length,5);assert.equal(faces.filter(n=>n.src.startsWith('entourage/')).length,3);
@@ -41,5 +41,5 @@ test('relation UI: contacts, action, saved outcome, journal and annual choice',a
  button('Journal').click();assert.ok(root.walk().some(n=>n.textContent==='Relations et rencontres (1)'));assert.ok(root.walk().some(n=>n.textContent.includes(year+' · Louise et '+friend.name)));
  assert.equal(root.walk().find(n=>n.className?.includes('contact-memory')).src,friendCard.walk().find(n=>n.className?.includes('contact-face')).src);
  button('Ma vie').click();const annual=root.walk().find(n=>n.className==='choice'&&!n.disabled);assert.ok(annual);annual.click();root.walk().find(n=>n.className==='advance-year').click();assert.equal(saved().year,year+1);
- button('Relations').click();assert.ok(root.walk().some(n=>n.className==='relation-actions'));
+ button('Vie sociale').click();assert.ok(root.walk().some(n=>n.className==='relation-actions'));
 });

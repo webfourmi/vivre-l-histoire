@@ -35,13 +35,13 @@ test('les activités des saisons se préparent et se retrouvent dans le carnet',
  const pick=label=>root.walk().find(n=>n['aria-label']?.endsWith(' · '+label)).click();
  assert.ok(get('fold festival-calendar'));
  assert.equal(offers().filter(n=>n.walk().some(x=>x.textContent==='Fête du village')).length,1);
- pick('Le bal du 14 Juillet');assert.equal(saved().leisure.plan.id,'july-ball');
+ pick('Le bal du 14 Juillet');assert.deepEqual(saved().leisure.plans.map(e=>e.id),['july-ball']);
  pick('Promenade du dimanche');
- assert.equal(saved().leisure.plan.id,'walk');
+ assert.deepEqual(saved().leisure.plans.map(e=>e.id),['walk','july-ball']);
  pick('Une soirée de lecture');
- assert.equal(saved().leisure.plan.id,'reading');
- button('Annuler le loisir').click();
- assert.equal(saved().leisure.plan,null);
+ assert.deepEqual(saved().leisure.plans.map(e=>e.id),['reading','walk','july-ball']);
+ for(const season of ['Hiver','Printemps','Été'])button('Annuler le loisir · '+season).click();
+ assert.deepEqual(saved().leisure.plans,[]);
  pick('Pique-nique en famille');
  assert.equal(saved().year,1884);assert.equal(saved().stats.reserve,state.stats.reserve);
  button('Retour à ma vie').click();

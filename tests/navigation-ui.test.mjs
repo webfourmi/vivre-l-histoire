@@ -42,11 +42,11 @@ test('navigation réduite, fiche et retour à la même année',async()=>{
  assert.equal(button('Plus')['aria-expanded'],'true');
  button('Plus').click();
  assert.equal(more().hidden,true);
- button('Plus').click();button('Relations').click();
- assert.equal(button('Relations')['aria-current'],'page');
+ button('Plus').click();button('Vie sociale').click();
+ assert.equal(button('Vie sociale')['aria-current'],'page');
  assert.equal(more().hidden,true);
  history.back();assert.equal(button('Ma vie')['aria-current'],'page');
- history.forward();assert.equal(button('Relations')['aria-current'],'page');
+ history.forward();assert.equal(button('Vie sociale')['aria-current'],'page');
  button('‹ Retour').click();assert.equal(button('Ma vie')['aria-current'],'page');
  const annual=root.walk().find(n=>n.className==='choice'&&!n.disabled);annual.click();
  assert.ok(root.walk().find(n=>n.className==='advance-year'));

@@ -38,7 +38,7 @@ test('rencontre, lettres, fiançailles, mariage et séparation depuis Ma vie',as
   button('Retour à ma vie').click();
   root.walk().filter(n=>n.className==='choice'&&!n.disabled).at(-1).click();
   root.walk().find(n=>n.className==='advance-year').click();
-  button('Vie sentimentale').click();
+  button('Vie sociale').click();
  };
  for(const a of ['letter','date','letter','declare','engage']){
   advance();button(loveLabels[a]).click();

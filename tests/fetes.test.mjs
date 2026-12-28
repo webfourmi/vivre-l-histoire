@@ -33,12 +33,12 @@ test('calendrier chronologique et régional sans doublons de 1884 à 1945',()=>{
 test('un loisir au choix, indépendant de la visite, un seul débit au bilan',()=>{
  const s=planVisit(create('village'),1884,'p0','farm',0),n=plan(plan(s,'walk'),'july-ball');
  assert.equal(n.stats.reserve,s.stats.reserve);
- assert.equal(plan(n,null).leisure.plan,null);
+ assert.deepEqual(planLeisure(n,n.year,n.actorId,null,'Été').leisure.plans.map(e=>e.id),['walk']);
  const p=annualPlan(n,pick(n));
- assert.equal(p.rows.find(o=>o.view==='leisure').detail,'14 juillet');
+ assert.equal(p.rows.find(o=>o.view==='leisure'&&o.season==='Été').detail,'14 juillet');
  const done=step(n);
  assert.equal(done.stats.reserve,step(s).stats.reserve-3);
- assert.equal(done.leisure.history.length,1);assert.equal(done.visits.history.length,1);
+ assert.equal(done.leisure.history.length,2);assert.equal(done.visits.history.length,1);
  assert.equal(done.stats.reserve,p.balance);
  assert.ok(done.journal[0].echoes.some(t=>t.includes('14 juillet')));
  assert.ok(E.validate(done));
