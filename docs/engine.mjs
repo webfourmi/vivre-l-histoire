@@ -114,7 +114,7 @@ function storyEvent(s){
  return e;
 }
 export function canPlay(s,p){return living(p)&&!!p.stats&&p.birthYear!==null&&(p.id==='p0'||personAge(s,p)>=6)}
-function successors(s,p){return s.family.filter(x=>x.id!==p.id&&canPlay(s,x)).sort((a,b)=>(b.parents.includes(p.id)?1:0)-(a.parents.includes(p.id)?1:0)||a.birthYear-b.birthYear||a.id.localeCompare(b.id))}
+export function successorCandidates(s,p=activePerson(s)){return s.family.filter(x=>x.id!==p.id&&canPlay(s,x)).sort((a,b)=>(b.parents.includes(p.id)?1:0)-(a.parents.includes(p.id)?1:0)||a.birthYear-b.birthYear||a.id.localeCompare(b.id))}
 function canHaveChild(s,p){
  const spouse=partnerOf(s,p);
  if(!living(spouse)||spouse.joinedYear>=s.year||childrenOf(s,p).some(c=>c.birthYear===s.year))return false;
@@ -135,7 +135,7 @@ export function available(state,choice){
  if(r==='credit'&&(state.age<21||p.debt>priceAt(state,2000)))return false;
  if(r==='debt'&&(p.cash===0||p.debt===0))return false;
  if(r==='livingPartner'&&(!living(partnerOf(state,p))||partnerOf(state,p).joinedYear===state.year))return false;
- if(r==='successor'&&!successors(state,p).length)return false;
+ if(r==='successor'&&!successorCandidates(state,p).length)return false;
  if(choice.estate&&state.age<18)return false;
  return Object.entries(choice.min||{}).every(([k,v])=>(k==='reserve'?funds(state):state.stats[k])>=v);
 }
@@ -199,12 +199,13 @@ function applyEstate(s,p,action,echoes){
  }else if(kind==='repay'){const v=Math.min(amount,p.cash,p.debt);p.cash-=v;p.debt-=v;echoes.push('Dette remboursée : '+formatMoney(v)+'.')}
 }
 export const successionSource="https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006070721/LEGISCTA000006150133/1938-02-18";
-function settleDeath(s,p,echoes){
- if(!living(p))throw Error('Décès déjà enregistré');
+// Same rules for a read-only estimate and the eventual succession. The estate is
+// independent of the person selected as the next playable character.
+export function successionEstimate(s,key=s.actorId){
+ const p=person(s,key);
+ if(!living(p)||p.birthYear===null)return null;
  const before=estateSummary(s,p.id),all=childrenOf(s,p),heirs=all.filter(living),spouse=partnerOf(s,p);
- p.deathYear=s.year;
- const inheritedObjects=s.objects.filter(o=>o.ownerId===p.id);
- const record={id:'succ-'+p.id,personId:p.id,year:s.year,status:'pending',reason:'',cash:before.cash,debt:before.debt,holdings:before.holdings.map(h=>({assetId:h.id,share:h.share})),objects:inheritedObjects.map(o=>o.id),heirs:[],paidDebt:0};
+ const record={id:'succ-'+p.id,personId:p.id,year:s.year,status:'pending',reason:'',cash:before.cash,debt:before.debt,holdings:before.holdings.map(h=>({assetId:h.id,share:h.share})),objects:s.objects.filter(o=>o.ownerId===p.id).map(o=>o.id),heirs:[],paidDebt:0};
  // Une succession simple exclusivement : descendants directs issus du mariage,
  // tous vivants ; aucun conjoint, testament ou représentant ; actif liquide suffisant.
  if(living(spouse))record.reason='Conjoint survivant : droits et régime matrimonial à documenter.';
@@ -212,24 +213,56 @@ function settleDeath(s,p,echoes){
  else if(p.debt>p.cash)record.reason='Liquidités insuffisantes pour régler les dettes ; aucune dette personnelle n’est attribuée automatiquement.';
  else if((p.cash-p.debt)%heirs.length!==0||before.holdings.some(h=>h.share%heirs.length!==0))record.reason='Partage exact non réalisable dans les unités du jeu.';
  else{
-  const net=p.cash-p.debt,part=net/heirs.length;
   record.status='settled';record.reason='Partage simplifié par parts égales entre enfants directs (article 745).';record.paidDebt=p.debt;
+  record.heirs=heirs.map(h=>({personId:h.id,cash:(p.cash-p.debt)/heirs.length}));
+ }
+ return record;
+}
+function settleDeath(s,p,echoes,successorId){
+ const record=successionEstimate(s,p.id);
+ if(!record)throw Error('Décès déjà enregistré ou personne inconnue');
+ if(successorId!==undefined)record.successorId=successorId;
+ p.deathYear=s.year;
+ if(record.status==='settled'){
   p.cash=0;p.debt=0;
-  for(const h of heirs){h.cash+=part;record.heirs.push({personId:h.id,cash:part})}
+  for(const h of record.heirs)person(s,h.personId).cash+=h.cash;
   for(const a of s.assets.filter(a=>Object.hasOwn(a.shares,p.id))){
-   const share=a.shares[p.id]/heirs.length;delete a.shares[p.id];
-   for(const h of heirs)a.shares[h.id]=(a.shares[h.id]||0)+share;
+   const share=a.shares[p.id]/record.heirs.length;delete a.shares[p.id];
+   for(const h of record.heirs)a.shares[h.personId]=(a.shares[h.personId]||0)+share;
   }
   // Les souvenirs sans valeur comptable sont attribués dans un accord familial fictif.
-  inheritedObjects.forEach((o,i)=>{const h=heirs[i%heirs.length];const transfer={year:s.year,from:p.id,to:h.id,kind:'heritage'};o.transfers.push(transfer);o.ownerId=h.id;registerTransmission(s,o,transfer)});
+  record.objects.forEach((id,i)=>{const o=s.objects.find(o=>o.id===id),to=record.heirs[i%record.heirs.length].personId;const transfer={year:s.year,from:p.id,to,kind:'heritage'};o.transfers.push(transfer);o.ownerId=to;registerTransmission(s,o,transfer)});
  }
  s.successions.push(record);
  s.pending=s.pending.filter(x=>x.actorId!==p.id);
  echoes.push(p.name+' décède dans cette branche fictive. '+record.reason);
 }
-export function choose(state,year,index,childGivenName){
+// Details use the original recorded share and historical object transfer, not
+// the recipient's current ownership (which may change later).
+export function successionDetails(s,record,{estimate=false}={}){
+ const holdings=record.holdings.map(h=>{const a=s.assets.find(a=>a.id===h.assetId);return {...h,label:a.label,value:a.value*h.share/10000}});
+ const assetValue=holdings.reduce((sum,h)=>sum+h.value,0);
+ const heirs=record.heirs.map(h=>({...h,name:person(s,h.personId).name,assetValue:assetValue/record.heirs.length,net:h.cash+assetValue/record.heirs.length,holdings:holdings.map(a=>({...a,share:a.share/record.heirs.length,value:a.value/record.heirs.length}))}));
+ const objects=record.objects.map((id,i)=>{
+  const o=s.objects.find(o=>o.id===id);
+  const to=record.status!=='settled'?null:estimate?record.heirs[i%record.heirs.length].personId:o.transfers.find(t=>t.kind==='heritage'&&t.from===record.personId&&t.year===record.year)?.to??null;
+  return {id,label:o.label,to,name:to?person(s,to).name:null};
+ });
+ return {record,holdings,assetValue,net:record.cash+assetValue-record.debt,heirs,objects};
+}
+// Exact preview of an annual branch, after all already planned economic and
+// family actions. choose clones its input; no turn, money or story is saved.
+export function successionPreview(s,index,successorId){
+ const c=currentEvent(s)?.choices[index];
+ if(!available(s,c)||!['death','widow'].includes(c.familyAction))return null;
+ const next=choose(s,s.year,index,undefined,successorId);
+ const key=c.familyAction==='death'?s.actorId:partnerOf(s).id;
+ return successionDetails(next,next.successions.find(r=>r.personId===key));
+}
+export function choose(state,year,index,childGivenName,successorId){
  if(state.ended||state.year!==year||!Number.isInteger(index))throw Error("Tour déjà joué ou indisponible");
  const event=currentEvent(state),choice=event?.choices[index];if(!available(state,choice))throw Error("Choix indisponible");
+ if(successorId!==undefined&&(choice.familyAction!=='death'||!successorCandidates(state).some(q=>q.id===successorId)))throw Error('Ce personnage ne peut pas poursuivre le récit.');
  const n=structuredClone(state),echoes=[],before={...n.stats},p=activePerson(n),actorName=p.name,actorId=p.id;
  for(const q of n.pending.filter(q=>q.year===year)){
   applyToPerson(n,person(n,q.actorId),q.delta);echoes.push((q.actorId===n.actorId?'':person(n,q.actorId).name+' : ')+q.text);
@@ -292,7 +325,7 @@ export function choose(state,year,index,childGivenName){
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
- if(choice.familyAction==='death'){nextActor=successors(n,p)[0];settleDeath(n,p,echoes);echoes.push('Le récit se poursuit avec '+nextActor.name+'.');}
+ if(choice.familyAction==='death'){nextActor=successorCandidates(n,p).find(q=>q.id===successorId)??successorCandidates(n,p)[0];settleDeath(n,p,echoes,nextActor.id);echoes.push('Le récit se poursuit avec '+nextActor.name+'.');}
  if(fuelStock(n))echoes.push('Combustible · le lot de '+fuelStock(n).kind+' a servi pendant l’année.');
  if(monetary(n))echoes.push('Caisse familiale · variation annuelle '+formatMoney(n.treasury.cash-state.treasury.cash)+' · solde '+formatMoney(n.treasury.cash)+'.');
  n.journal.push({year,title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
@@ -451,6 +484,12 @@ function validateV3(s){
  for(const r of s.successions){
   const p=person(s,r?.personId);
   if(!p||r.id!=='succ-'+p.id||p.deathYear!==r.year||!['settled','pending'].includes(r.status)||!str(r.reason)||!money(r.cash)||!money(r.debt)||!money(r.paidDebt)||!Array.isArray(r.holdings)||!Array.isArray(r.objects)||!Array.isArray(r.heirs))return false;
+  // Legacy successions have no recorded handover. New ones must refer to a
+  // playable survivor at the year of death, not a future child or the deceased.
+  if(Object.hasOwn(r,'successorId')){
+   const q=person(s,r.successorId),j=s.journal[r.year-START];
+   if(!q?.stats||q.id===p.id||q.birthYear===null||q.birthYear>r.year-6||(q.deathYear!==null&&q.deathYear<=r.year)||j?.actorId!==p.id||r.year!==1938||!j.echoes.includes('Le récit se poursuit avec '+q.name+'.'))return false;
+  }
   if(new Set(r.holdings.map(h=>h?.assetId)).size!==r.holdings.length||!r.holdings.every(h=>h&&s.assets.some(a=>a.id===h.assetId)&&Number.isInteger(h.share)&&h.share>0&&h.share<=10000))return false;
   if(new Set(r.objects).size!==r.objects.length||!r.objects.every(k=>s.objects.some(o=>o.id===k)))return false;
   if(r.status==='pending'){

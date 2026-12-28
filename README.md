@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.10.2, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.10.3, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -227,3 +227,9 @@ Accessible depuis Hygiène et soins, Famille, Mon foyer et Les étapes de ma vie
 Un loisir facultatif par saison (hiver, printemps, été, automne), partagé par toute la famille même après un changement de personnage. La page saisonnière affiche les quatre statuts et permet de remplacer ou annuler un choix sans toucher aux autres. Le catalogue des loisirs utilise les mêmes projets, y compris les fêtes locales. Le coût cumulé déduit les engagements des autres saisons, et la garde-robe tient compte de ce cumul. À la confirmation annuelle, chaque loisir est vérifié puis réglé dans l'ordre des saisons ; un projet reporté ne produit ni effet ni débit. Les anciennes sauvegardes avec un projet unique restent lisibles et convertissent ce projet au nouveau format uniquement lors d'une action ou du passage de l'année.
 
 Ma vie : bouton décision annuelle, caisse et projets, bouton Gérer les ressources (tableau détaillé uniquement sur cette page), saisons, Actions prévues, Activités facultatives et informations complémentaires. Chaque projet saisonnier possède sa ligne de prévision actualisée et un accès direct à sa saison. Les menus repliables gardent leur ouverture lors des mises à jour de la même année. Les actions immédiates mettent à jour les statuts ; le brouillon de la décision annuelle valide reste conservé. Vie sociale remplace l'intitulé Vie sentimentale : conjoint et rencontres regroupés dans un même menu, enfants, famille et quartier dans trois autres. Les quotas relationnels et les règles de rencontre ne changent pas.
+
+## V0.10.3 — Patrimoine, succession et continuité de la lignée
+
+Dans Patrimoine, l'aperçu de transmission pour un adulte indique les avoirs, dettes, parts de biens et souvenirs, puis les parts simplifiées envisageables ou la raison du dossier non couvert. Consulter l'aperçu ne change rien au jeu. Les branches de récit de veuvage (1933) et de décès fictif (1938) restent entièrement facultatives. Leur confirmation montre la succession après les revenus et projets de l'année. En 1938, on sélectionne explicitement l'autre proche jouable qui poursuivra l'histoire, sans que ce choix modifie l'héritage. Les dons de son vivant et le changement de personnage utilisent toujours les pages existantes.
+
+Les dossiers historiques présentent les montants au partage, la répartition des parts et souvenirs, le statut, et le personnage de continuation lorsqu'il a été enregistré. Liens vers le bilan du défunt et héritages reçus dans le bilan des bénéficiaires. L'ancien schéma 3 et les anciennes successions restent compatibles. Le droit simulé reste volontairement limité, sans liquidation complexe ni partage approximatif ; détails et référence dans SOURCES-SUCCESSIONS.md.
