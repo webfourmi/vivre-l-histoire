@@ -526,3 +526,17 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .goal-suggestion{margin:8px 0;padding:10px;border:1px dashed var(--line);border-radius:7px;min-width:0}.goal-suggestion p{font-size:.87rem;margin:5px 0}.goal-suggestion button{min-height:44px;width:100%;margin:3px 0 0;white-space:normal;overflow-wrap:anywhere}
 
 .chronicle-panel{background:#fffaf0;border:1px solid var(--line);border-left:4px solid #87936e;padding:12px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}.chronicle-panel h3{margin:5px 0}.chronicle-head{display:flex;gap:12px;align-items:center;margin:8px 0}.chronicle-head .contact-face{width:58px;height:68px;object-fit:cover}.chronicle-panel .side-choice{display:block;width:100%;margin:7px 0;text-align:left;white-space:normal}.chronicle-log{background:#f9f4e7}
+
+/* V0.12 : repères de mortalité, lisibles sur petits écrans. */
+.risk-panel{margin:12px 0}
+.risk-mode{padding:10px 0;border-bottom:1px solid var(--line,#d4c8ae)}
+.risk-members{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.risk-member{padding:12px;border:1px solid #d5c9b0;border-radius:10px;background:#faf5e9;min-width:0}
+.risk-member-header,.risk-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.risk-member-header{padding-bottom:8px;border-bottom:1px solid #dfd4bd}
+.risk-stat{padding-top:8px;font-size:.9rem}
+.risk-stat strong{font-variant-numeric:tabular-nums}
+.risk-bar{height:7px;border-radius:10px;background:#e5dac4;overflow:hidden;margin:6px 0}
+.risk-bar i{display:block;height:100%;border-radius:10px;background:#a26045}
+.risk-member p{margin:7px 0 0;font-size:.85rem}
+.game-logo{object-fit:cover;padding:0;border-radius:10px;display:block;flex-shrink:0}

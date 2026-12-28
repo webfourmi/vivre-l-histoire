@@ -1,3 +1,4 @@
+import {historicalFace} from './portraits-historiques.mjs';
 import {generateIdentity,seededRandom} from './names.mjs';
 import {sideSeed} from './personal-events.mjs';
 
@@ -34,7 +35,7 @@ export function residentAt(s,place,year){
  const rng=seededRandom(sideSeed(s)+'|'+s.region+'|'+id);
  const name=generateIdentity(sex,birthYear,s.region,rng).name;
  const role=place==='cafe'&&s.region==='village'?'Aubergiste':job;
- return {id,place,name,sex,birthYear,age:year-birthYear,face:(model+generation)%3,role,greeting,family:false};
+ return {id,place,name,sex,birthYear,age:year-birthYear,face:historicalFace(s.region,Math.max(place==='metro'?1900:1884,birthYear+25),sideSeed(s)+'|'+id+'|'+model),role,greeting,family:false};
 }
 export function acquaintances(s,actorId,year){
  const contacts=new Map();

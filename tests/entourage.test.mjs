@@ -8,7 +8,7 @@ function advance(s,year){
  while(s.year<year)s=E.choose(s,s.year,E.currentEvent(s).choices.findIndex(c=>E.available(s,c)));
  return s;
 }
-test('distinct contact faces per actor and all 24 files reachable across saves',async()=>{
+test('distinct contact faces per actor and all 40 files reachable across saves',async()=>{
  const paths=new Set(),s=advance(E.create('Rose','f','paris','aise'),1905);
  for(let i=0;i<80;i++){
   s.relations.seed='contact-'+i;
@@ -21,9 +21,9 @@ test('distinct contact faces per actor and all 24 files reachable across saves',
    assert.equal(series.size,1)
   }
  }
- assert.equal(paths.size,24);let bytes=0;
+ assert.equal(paths.size,40);let bytes=0;
  for(const path of paths){const file=await fs.readFile(new URL('../docs/'+path,import.meta.url));assert.equal(file.subarray(8,12).toString(),'WEBP');bytes+=file.length}
- assert.ok(bytes<500000);
+ assert.ok(bytes<900000);
 });
 test('journal uses past portrait, current face ages, old saves and reimport keep identity',()=>{
  let s=advance(E.create('Rose','f','village','aise'),1890);delete s.relations;delete s.sideStory;

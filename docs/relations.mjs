@@ -1,3 +1,4 @@
+import {historicalPalette} from './portraits-historiques.mjs';
 import {neighbourActions,reputation,localReason,serviceLabel,serviceStory} from './entraide.mjs';
 import {acquaintances} from './habitants.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -58,8 +59,9 @@ function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
  const sex=rng()<.5?'f':'m',birth=Math.max(1800,Math.min(1939,p.birthYear+Math.floor(rng()*5)-2));
  const identity=generateIdentity(sex,birth,s.region,rng);
  // Separate stream keeps all existing identities and names unchanged.
- const offset=Math.floor(seededRandom(seed+'|faces|'+actorId)()*3);
- const face=(offset+slots.indexOf(slot))%3;
+ const palette=historicalPalette(s.region,Math.max(1884,p.birthYear+6),seed+'|faces|'+actorId);
+ const offset=Math.floor(seededRandom(seed+'|faces|'+actorId)()*palette.length);
+ const face=palette[(offset+slots.indexOf(slot))%palette.length];
  return {id:slot.id,sex,birthYear:birth,face,key:actorId+'|'+slot.id,name:identity.name,role:slot.id==='npc:friend'?(year-p.birthYear<14?'Camarade':'Connaissance d’enfance'):slot.role,base:slot.base,family:false,dead:false};
 }
 function pairMatches(target,entry){

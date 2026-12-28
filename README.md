@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.11.4, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.12.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -257,3 +257,9 @@ Dix-sept objectifs facultatifs, dont six nouveaux : découvrir trois domaines du
 ## V0.11.4 — Les histoires des rencontres
 
 Des connaissances déjà rencontrées peuvent proposer trois récits originaux en trois chapitres : un carnet d'enfance, les visages du quartier, une habitude de voisinage. Une invitation apparaît dans les activités facultatives de Ma vie et s'ouvre dans Vie sociale. Les deux réponses façonnent la suite (au moins deux ans entre épisodes). Le récit est facultatif, un chapitre par année et par famille au maximum, sans coût ni hausse artificielle d'affinité, et sans diminuer les quotas familiaux ou de quartier. Les choix sont conservés dans le journal et la chronologie de la lignée. Si un habitant quitte sa place selon les règles du jeu, le souvenir demeure et un nouveau fil est possible. Toutes les scènes sont des fictions éditoriales et non des témoignages d'archives.
+
+## V0.12.0 — Aléas de vie et portraits historiques
+
+Nouvelle icône carte postale (montre à gousset, Paris et village), déclinée en PNG 192/512 et favicon SVG. Ma vie > « Santé, accidents et risques de l’époque » : affichage repliable par membre, repères INED par année, âge et sexe ; choix du mode avec ou sans décès aléatoires. Maladies, accidents du quotidien et du travail, épreuves des périodes de crise. Après confirmation, un tirage au maximum par année, conséquences sur les indices, récit dans le bilan annuel et le Journal. Prévision explicite hors aléas ; aucune dépense surprise. Le mode décès protège la lignée lorsqu’aucun successeur jouable n’est disponible. Les anciennes parties restent intactes jusqu’à activation ; les successions aléatoires conservent le patrimoine en attente, sans partage juridique supposé.
+
+La banque de portraits de l'entourage passe de 24 à 40 portraits, dix séries distinctes. Sélection contextualisée selon le lieu et l’époque d’introduction, sans prétendre à des taux ethniques historiques ; la nationalité n’est pas déduite des visages. Les anciens mariages et rencontres sentimentales conservent leur portrait ; certains portraits d’habitants peuvent changer une fois à la mise à jour. Voir SOURCES-ALEAS.md pour les données et limites.

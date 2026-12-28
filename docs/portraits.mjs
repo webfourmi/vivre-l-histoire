@@ -26,7 +26,7 @@ export function portraitFor(person,year,family){
   year=Math.min(year,person.deathYear??year);
   person={...person,family:false,face:person.loveFace};
  }
- if(person?.family===false&&Number.isInteger(person.face)&&person.face>=0&&person.face<3&&['f','m'].includes(person.sex)){
+ if(person?.family===false&&Number.isInteger(person.face)&&person.face>=0&&person.face<5&&['f','m'].includes(person.sex)){
   const age=year-person.birthYear;
   if(!Number.isInteger(year)||!Number.isInteger(age)||age<4)return null;
   const stage=ages.slice(1,5).findLast(a=>age>=a.min),series=person.sex+'-'+person.face;

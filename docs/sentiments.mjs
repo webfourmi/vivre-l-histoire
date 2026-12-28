@@ -1,3 +1,4 @@
+import {historicalFace} from './portraits-historiques.mjs';
 // Fiction familiale. La cadence, les seuils et les lieux sont des conventions de jeu.
 import {seededRandom,generateIdentity} from './names.mjs';
 import {sideSeed} from './personal-events.mjs';
@@ -26,7 +27,9 @@ function candidate(s,p,e){
  const trade=pick(rng,pool).split('|')[sex==='f'?1:0];
  const character=pick(rng,['Un peu timide, passion de lecture','Esprit vif, goût de la danse','Grande patience, passion du jardin','Tempérament indépendant, goût des voyages']);
  const situation=pick(rng,['Célibataire, vit chez ses parents','Célibataire, vit de son travail',sex==='f'?'Veuve, vit avec sa sœur':'Veuf, vit avec sa sœur']);
- return {...identity,id:'coeur-'+p.id+'-'+e.year,sex,birthYear,trade,character,situation,face:Math.floor(rng()*3),family:false,preference:rng()<.5?'date':'letter',interest:25+Math.floor(rng()*26)};
+ const oldFace=Math.floor(rng()*3);
+ const face=e.portraitVersion===2?historicalFace(s.region,e.year,sideSeed(s)+'|coeur|'+p.id+'|'+e.year+'|'+e.place):oldFace;
+ return {...identity,id:'coeur-'+p.id+'-'+e.year,sex,birthYear,trade,character,situation,face,family:false,preference:rng()<.5?'date':'letter',interest:25+Math.floor(rng()*26)};
 }
 const unionAt=(s,id,y)=>s.family.find(q=>q.role==='Conjoint'&&q.partnerId===id&&q.joinedYear<=y&&(q.unionEnd??Infinity)>=y&&(q.deathYear??Infinity)>=y);
 const rows=(s,id)=>(s.love??[]).filter(e=>e.actorId===id);
@@ -106,7 +109,7 @@ export function loveChoice(s,year,id,action,place){
  const n=structuredClone(s),p=get(n,id),entry={year,actorId:id,action};
  if(action==='meet'){
   if(!venues(n).some(v=>v[0]===place))throw Error('Lieu indisponible.');
-  entry.place=place;
+  entry.place=place;entry.portraitVersion=2;
  }
  if(action==='separate'){
   get(n,p.partnerId).unionEnd=year;p.partnerId=null;
@@ -126,6 +129,7 @@ export function validateLove(s){
  let year=1883;const seen=new Set();
  for(const e of s.love??[]){
   const p=get(s,e?.actorId);
+  if(Object.hasOwn(e,'portraitVersion')&&(e.action!=='meet'||e.portraitVersion!==2))return false;
   if(!p?.stats||!Number.isInteger(e.year)||e.year<year||e.year>Math.min(s.year,lastYear(s))||seen.has(p.id+':'+e.year))return false;
   seen.add(p.id+':'+e.year);year=e.year;
  }
@@ -151,5 +155,5 @@ export function validateLove(s){
 export function prospects(s){
  const p=get(s,s.actorId);
  if(!loveState(s).actions.includes('meet'))return [];
- return venues(s).map(([place,label])=>({place,label,contact:candidate(s,p,{year:s.year,place})}));
+ return venues(s).map(([place,label])=>({place,label,contact:candidate(s,p,{year:s.year,place,portraitVersion:2})}));
 }
