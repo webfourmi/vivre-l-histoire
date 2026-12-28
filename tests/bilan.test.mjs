@@ -8,8 +8,8 @@ function play(s,prefer=()=>false){const choices=E.currentEvent(s).choices;const 
 function advance(s,year){while(s.year<year)s=play(s,c=>['partner','child'].includes(c.familyAction));return s}
 const set=(s,scope,goal)=>setLifeGoal(s,s.year,s.actorId,scope,goal);
 function adult(){let s=advance(E.create('Louise','f','paris','aise'),1906);for(const k of ['savoir','habilete','liens'])s.stats[k]=E.activePerson(s).stats[k]=80;return s}
-test('huit objectifs, conditions âge et acteurs, ajout non rétroactif sans tour ni bonus',()=>{
- let s=E.create('Louise','f','paris','aise');assert.equal(lifeGoals.length,8);assert.equal(goalChoices(s,'personal').length,0);assert.throws(()=>set(s,'personal','relations'));
+test('onze objectifs, conditions âge et acteurs, ajout non rétroactif sans tour ni bonus',()=>{
+ let s=E.create('Louise','f','paris','aise');assert.equal(lifeGoals.length,11);assert.equal(goalChoices(s,'personal').length,0);assert.throws(()=>set(s,'personal','relations'));
  s=advance(s,1890);assert.ok(canSetLifeGoal(s,'personal','relations'));assert.equal(goalChoices(s,'family').length,0);
  const old=structuredClone(s),n=set(s,'personal','relations');assert.deepEqual(s,old);assert.equal(n.year,s.year);assert.deepEqual(n.stats,s.stats);
  assert.throws(()=>set(n,'personal','souvenirs'));assert.throws(()=>set(n,'family','accompagner'));assert.throws(()=>setLifeGoal(n,n.year-1,n.actorId,'personal','souvenirs'));assert.throws(()=>setLifeGoal(n,n.year,'p1','personal','souvenirs'));

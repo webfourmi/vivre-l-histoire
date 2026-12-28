@@ -50,7 +50,8 @@ export function annualPlan(s,index){
    if(['household','children'].includes(row.view))continue;
    row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year&&(row.view!=='leisure'||e.id===row.activityId&&e.actorId===row.actorId));
   }
-  return {rows,current,money,committed:rows.reduce((n,r)=>n+(r.cancelled?0:r.reserve),0),balance:money?next.treasury.cash:next.stats.reserve,budget,projected:true};
+  return {rows,current,money,committed:rows.reduce((n,r)=>n+(r.cancelled?0:r.reserve),0),balance:money?next.treasury.cash:next.stats.reserve,budget,projected:true,
+   changes:next.journal.at(-1).changes,actorId:s.actorId};
  }
  return {rows,current,money,committed,balance:current-committed,budget:!s.ended&&budgetMode(s)!=='off'?forecast(s).budget:null};
 }
