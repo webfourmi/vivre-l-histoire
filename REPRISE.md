@@ -436,3 +436,7 @@ Un seul espace enfant depuis le foyer et la famille ; prévision annuelle renvoi
 276 tests réussis, TESTS-V098.txt. Audit historique complet avec visites, entraide, fêtes, mobilité, saisons, ressources et relations : 56 vies, 3472 années saisonnières, 3136 années avec les deux types d'interaction, 8400 actions familiales dont 2128 actions de couple, 6971 actions extérieures supplémentaires (services locaux comptés séparément). Prévisions conformes, réimports réussis. TESTS-PARCOURS-V098.txt. Le bouton Retour a été testé en DOM simulé, pas sur appareil Android physique.
 
 Point de reprise : attendre validation de la PR V0.9.8, fusionner puis vérifier Pages et cache v098. Recette Android : choisir une action annuelle, ouvrir Famille puis Mes enfants, retour système deux fois, vérifier le brouillon puis une action famille et une action quartier auprès d'une personne visitée ; vérifier le compteur, les actions du conjoint, les choix éducatifs et la réouverture hors ligne. Suite proposée : fêtes et traditions familiales, à valider. Complexité moyenne, Sol moyen pour interface et navigation ; élevée pour validation des quotas historiques, Sol élevé pour tests.
+
+## Fusion V0.9.8
+
+PR 40 fusionnée. 276 tests validés avant publication. Reprise V0.9.9 : événements familiaux.
