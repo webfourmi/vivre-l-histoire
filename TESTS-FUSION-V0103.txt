@@ -1,0 +1,6 @@
+V0.10.3 — Vérification de fusion PR 45
+Main : d9bf2256b206c3cdf77ec68d64ff458f05baaf98
+GitHub Pages : workflow 52282201005, succès
+Cache : vivre-histoire-github-shell-v0103-20261228-1
+Tests et audit effectués avant fusion sur arbre identique : TESTS-V0103.txt, TESTS-PARCOURS-V0103.txt
+310/310 tests ; 56 vies ; 84 successions ; 56 changements de personnage ; 0 écart de prévision.
