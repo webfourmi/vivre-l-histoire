@@ -36,7 +36,7 @@ import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from '.
 import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
 import {generateIdentity,generateGiven,makeIdentity,nameSources} from './names.mjs';
 import {news} from './content.mjs';
-import {chooseMail,continue1940,supportEducation,setAspiration,resolveCareerEvent,create,choose,available,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,childrenOf,personAge,canPlay,switchPerson,canTransfer,transferObject,careers,living,generationOf,partnerOf,estateSummary,formatMoney,requirementText,successionSource,childIdentity,resolvePersonalEvent} from './engine.mjs';
+import {chooseMail,continue1940,supportEducation,setAspiration,resolveCareerEvent,create,choose,available,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,childrenOf,personAge,canPlay,switchPerson,canTransfer,transferObject,careers,living,generationOf,partnerOf,estateSummary,successionEstimate,successionDetails,successionPreview,successorCandidates,formatMoney,requirementText,successionSource,childIdentity,resolvePersonalEvent} from './engine.mjs';
 import {initPWA,pwaStatus,installPWA,activateUpdate} from './pwa.mjs';
 import {familyTreeSVG} from './family-svg.mjs';
 const main=document.querySelector('#app'),KEY='vivre-histoire-v01';
@@ -1172,7 +1172,7 @@ function lifeStagesPage(){
  }
  t.append(btn('Transmettre des objets et souvenirs',()=>go('family'),'path-link'),btn('Aider les parents ou gérer le départ des enfants',()=>go('children'),'path-link'));
  if(f.role==='Enfant')t.append(btn('Mon logement et mes parents',()=>go('household'),'secondary'));
- p.append(t);
+ p.append(t,btn('Patrimoine, héritage et succession',()=>go('estate'),'path-link'));
  const archive=lifeStagesLog(r,true);if(archive)p.append(archive);
  const notes=fold('Repères historiques et conventions');
  para(notes,'La scolarité obligatoire est prolongée en 1936. La majorité civile reste à 21 ans durant cette période ; le départ du foyer dès 18 ans est une convention de jeu. Les conditions de retraite historiques varient, et la réduction d’activité proposée ici est une simplification. Les dons sont des transferts fictifs d’épargne, sans simulation du droit fiscal ou successoral.');
@@ -1678,7 +1678,7 @@ function annualHistory(r){
 function game(){let r=current();if(!r){go('home');return}
 let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));if(!r.ended)who.append(el('p','year-occupation',jobSummary(r,activePerson(r))));put(line,el('span','year',r.ended?String(lastYear(r)):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line,infoControls(p));
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
-if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=fold('Bilan de '+j.year+' · '+j.actorName,true,'last');put(d,el('strong','',j.choice),el('p','',j.reply));for(let e of j.echoes)para(d,moneyText(e));const dif=Object.entries(j.changes).filter(([k,v])=>v&&!(k==='reserve'&&monetary(r))).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');p.append(d);}
+if(lastOutcome&&r.journal.length){let j=r.journal.at(-1),d=fold('Bilan de '+j.year+' · '+j.actorName,true,'last');put(d,el('strong','',j.choice),el('p','',j.reply));for(let e of j.echoes)para(d,moneyText(e));const dif=Object.entries(j.changes).filter(([k,v])=>v&&!(k==='reserve'&&monetary(r))).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(dif)para(d,dif,'muted');const transition=r.successions.find(x=>x.year===j.year&&x.personId===j.actorId);if(transition){d.append(btn('Consulter le bilan de '+j.actorName,()=>goBilan(j.actorId),'secondary'),btn('Voir la succession',()=>go('estate'),'secondary'));}p.append(d);}
 const livingNow=livingStandard(r);
 if(livingNow.current!==livingNow.previous)p.append(btn('Niveau de vie · '+livingNow.previous+' → '+livingNow.current,()=>go('dwelling'),'secondary'));
 const e=r.ended?null:currentEvent(r),history=r.ended?null:annualHistory(r);
@@ -1733,7 +1733,7 @@ if(r.chapter1940){
  const shortage=fold('Pénuries · jusqu’à −'+amountText(r,shortages[r.year-1940]));
  para(shortage,'La baisse des ressources du foyer précède les effets de ton choix annuel.');p.append(shortage);
 }
-function playChoice(i,givenName){const live=current();try{if(live!==r||pendingDecision!==selected)return;const next=choose(live,e.year,i,givenName);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
+function playChoice(i,givenName,successorId){const live=current();try{if(live!==r||pendingDecision!==selected)return;const next=choose(live,e.year,i,givenName,successorId);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
 const selected=draftFor(r);
 function cancelDecision(){pendingDecision=null;render();jumpTo(main.querySelector?.('.annual-heading')??main)}
 e.choices.forEach((c,i)=>{
@@ -1757,7 +1757,26 @@ if(selected){
  else para(summary,'Après confirmation · '+guide.advance);
  p.append(summary);jumpTo(summary);
 }
-if(selected?.type==='branch'){let a=el('div','branch-confirm');put(a,el('strong','','Confirmer cette branche de récit ?'),el('p','','Il s’agit d’un décès fictif, pas d’un choix de mourir du personnage. Cette branche sera enregistrée dans le carnet.'));let row=el('div','row');put(row,btn('Confirmer la branche',()=>playChoice(selected.index)),btn('Annuler',cancelDecision,'secondary'));a.append(row);p.append(a)}
+if(selected?.type==='branch'){
+ const a=el('div','branch-confirm'),death=e.choices[selected.index].familyAction==='death';
+ put(a,el('strong','','Confirmer cette branche de récit ?'),el('p','','Il s’agit d’un décès fictif, pas d’un choix de mourir du personnage. Rien ne sera enregistré avant confirmation.'));
+ if(death){
+  const candidates=successorCandidates(r);
+  if(!candidates.some(q=>q.id===selected.successorId))selected.successorId=candidates[0].id;
+  const picker=select(candidates.map(q=>[q.id,q.name+' · '+personAge(r,q)+' ans · '+(q.parents.includes(r.actorId)?'Enfant':'Génération '+generationOf(r,q))]));
+  picker.value=selected.successorId;field(a,'Avec qui poursuivre en '+(r.year+1)+' ?',picker);
+  const info=el('p','muted');
+  function describe(){selected.successorId=picker.value;const f=candidates.find(q=>q.id===picker.value);info.textContent=f?jobSummary(r,f)+' · '+formatMoney(f.cash)+' d’épargne actuelle. Le personnage choisi ne reçoit pas davantage d’héritage.':''}
+  picker.addEventListener('change',describe);describe();a.append(info);
+ }
+ const preview=successionPreview(r,selected.index,death?selected.successorId:undefined);
+ if(preview){
+  title(a,'Prévision de la succession de '+r.family.find(q=>q.id===preview.record.personId).name,'h3');
+  para(a,'Estimation après les choix et activités prévus cette année. Reviens ici si tu modifies une action.','muted');
+  a.append(successionCard(r,preview,{preview:true}));
+ }
+ const row=el('div','row');put(row,btn('Confirmer la branche',()=>playChoice(selected.index,undefined,death?selected.successorId:undefined)),btn('Annuler',cancelDecision,'secondary'));a.append(row);p.append(a);
+}
 if(selected?.type==='child'){
  const candidate=childIdentity(r),panel=el('div','branch-confirm'),form=el('form'),given=el('input');
  title(panel,'Choisir le prénom de l’enfant','h3');
@@ -2317,7 +2336,17 @@ function bilan(){
  }
  const items=[['Souvenirs acquis',data.objectsCreated.length],['Souvenirs détenus',data.objectsHeld.length],['Dons effectués',data.given.length],['Souvenirs reçus',data.received.length],['Héritages reçus',data.inherited.length],['Accompagnements éducatifs',data.supported.length],['Transmissions du métier familial',data.mentored.length]];
  for(const [label,value] of items)if(f.stats||value)para(legacy,label+' : '+value);
- if(data.succession)para(legacy,'Succession : '+(data.succession.status==='settled'?'partage effectué':'en attente de règlement')+' · Liquidités constatées '+formatMoney(data.succession.cash)+'.');
+ if(data.succession){
+  para(legacy,'Succession : '+(data.succession.status==='settled'?'partage effectué':'en attente de règlement')+' · Liquidités constatées '+formatMoney(data.succession.cash)+'.');
+  if(data.succession.successorId)para(legacy,'Le récit s’est poursuivi avec '+r.family.find(q=>q.id===data.succession.successorId).name+'.');
+ }
+ const inheritances=r.successions.filter(x=>x.heirs.some(h=>h.personId===f.id));
+ if(inheritances.length){
+  const d=fold('Héritages patrimoniaux reçus · '+inheritances.length,false,'inheritances');
+  for(const record of inheritances){const h=successionDetails(r,record).heirs.find(q=>q.personId===f.id);para(d,record.year+' · '+r.family.find(q=>q.id===record.personId).name+' : '+formatMoney(h.cash)+' en argent et '+formatMoney(h.assetValue)+' en parts de biens.');}
+  para(d,'Montants au moment du partage, pas le solde actuel.','muted');legacy.append(d);
+ }
+ if(data.succession||inheritances.length)legacy.append(btn('Voir les successions',()=>go('estate'),'secondary'));
  if(data.given.length||data.received.length){
   const d=el('details','album-cards');d.append(el('summary','','Souvenirs transmis ou reçus'));
   for(const t of [...data.given,...data.received].sort((a,b)=>b.year-a.year))para(d,t.year+' · '+t.label+' · '+r.family.find(p=>p.id===t.from).name+' → '+r.family.find(p=>p.id===t.to).name);
@@ -2344,20 +2373,64 @@ function bilan(){
  }
  person.addEventListener('change',()=>draw(true));kind.addEventListener('change',()=>draw(true));draw();
 }
+// A single renderer for future estimates, annual projections and recorded estates.
+function successionCard(r,data,{preview=false}={}){
+ const {record,assetValue,net,heirs,objects}=data,settled=record.status==='settled',d=el('div','succession-card');
+ d.append(el('span','tag '+(settled?'settled':'pending'),preview?(settled?'Partage simple possible':'Partage non simulé'):(settled?'Partage effectué':'En attente de règlement')));
+ para(d,record.reason);
+ const grid=el('div','estate-grid');
+ for(const [label,value]of [['Liquidités',record.cash],['Parts de biens',assetValue],['Dettes',record.debt],['Actif net',net]]){const box=el('div','estate-stat');put(box,el('span','muted',label),el('strong','',formatMoney(value)));grid.append(box)}d.append(grid);
+ if(settled){
+  para(d,(preview?'Dettes à régler : ':'Dettes réglées : ')+formatMoney(record.paidDebt)+' · '+heirs.length+' part'+(heirs.length===1?'':'s')+' égale'+(heirs.length===1?'':'s')+'.');
+  for(const h of heirs){
+   const f=r.family.find(q=>q.id===h.personId),item=el('article','succession-heir'),words=el('div');
+   put(words,el('strong','',h.name),el('span','muted',formatMoney(h.cash)+' en argent · '+formatMoney(h.assetValue)+' en parts de biens'),el('span','',formatMoney(h.net)+' au total'));
+   put(item,portraitImage(f,record.year,'succession-portrait',r.family),words);d.append(item);
+  }
+  if(data.holdings.length){
+   const detail=fold('Détail des parts de biens',false,'succession-holdings');
+   for(const a of data.holdings){title(detail,a.label,'h4');para(detail,formatMoney(a.value)+' dans la succession · '+(a.share/100).toLocaleString('fr-FR')+' % du bien','muted');for(const h of heirs){const share=h.holdings.find(x=>x.assetId===a.assetId);para(detail,h.name+' : '+(share.share/100).toLocaleString('fr-FR')+' % du bien · '+formatMoney(share.value));}}
+   d.append(detail);
+  }
+  if(objects.length){const detail=fold('Souvenirs '+(preview?'à répartir':'transmis')+' · '+objects.length,false,'succession-objects');for(const o of objects)para(detail,o.label+' → '+(o.name??'Destinataire non renseigné'));para(detail,'Répartition fictive des objets sans valeur comptable.','muted');d.append(detail)}
+ }else{
+  para(d,preview?'Aucun transfert ne serait simulé : les avoirs, dettes et souvenirs resteraient au compte de la personne.':'Aucun transfert automatique : les avoirs, dettes et souvenirs restent au compte du défunt dans le jeu.','muted');
+  if(objects.length||data.holdings.length){const detail=fold('Biens et souvenirs non répartis',false,'succession-pending');for(const h of data.holdings)para(detail,h.label+' · '+formatMoney(h.value));for(const o of objects)para(detail,o.label);d.append(detail)}
+ }
+ if(!preview&&record.successorId)para(d,'Le récit s’est poursuivi avec '+r.family.find(q=>q.id===record.successorId).name+'.');
+ return d;
+}
 function estate(){
  const r=current();if(!r){go('home');return}const actor=activePerson(r),p=section('Patrimoine de '+actor.name),b=estateSummary(r,actor.id);
- para(p,'À partir de 1919, les décisions peuvent faire évoluer l’épargne, les biens et les dettes personnelles. Les montants sont simulés. Une ancienne unité de jeu s’affiche comme 100 F. Les réserves du foyer restent un indice séparé.','muted');
+ para(p,'À partir de 1919, les décisions peuvent faire évoluer l’épargne, les biens et les dettes personnelles. Les montants sont simulés. L’épargne, les biens et les dettes sont personnels : la caisse familiale est distincte.','muted');
  const grid=el('div','estate-grid');for(const [label,value]of [['Épargne',b.cash],['Biens détenus',b.assetValue],['Dettes',b.debt],['Actif net',b.net]]){const d=el('div','estate-stat');put(d,el('span','muted',label),el('strong','',formatMoney(value)));grid.append(d)}p.append(grid);
  p.append(economyPanel(r),moneyPanel(r,true));
  p.append(btn(r.ended?'Carnet des achats':'Les commerces',()=>go('shops'),'path-link'));
  if(r.year<1919)para(p,'Les investissements patrimoniaux s’ouvrent en 1919. Les achats courants sont déjà disponibles dans les commerces.','muted');
+ if(!r.ended&&r.age>=21){
+  const t=rememberedFold(r,'estate-prepare','Préparer la transmission',r.age>=45,'succession-prepare');
+  para(t,'Un aperçu à partir du patrimoine actuel, sans provoquer de décès ni attribuer d’héritage. Les futurs revenus, dépenses et naissances peuvent le modifier.','muted');
+  const estimate=successionEstimate(r);t.append(successionCard(r,successionDetails(r,estimate,{estimate:true}),{preview:true}));
+  t.append(btn('Transmettre de mon vivant',()=>go('life-stages'),'path-link'),btn('Donner un souvenir',()=>go('family'),'secondary'));
+  p.append(t);
+ }
+ if(!r.ended){
+  const next=rememberedFold(r,'estate-generation','Poursuivre avec une autre génération',false,'succession-generation'),candidates=successorCandidates(r);
+  para(next,'Tu peux changer de personnage de ton vivant dans Famille, sans faire avancer le calendrier ni déplacer les biens. Le personnage suivi et les bénéficiaires d’un héritage sont deux choix distincts.','muted');
+  if(candidates.length){for(const q of candidates)para(next,q.name+' · '+personAge(r,q)+' ans · Génération '+generationOf(r,q));next.append(btn('Choisir un personnage dans Famille',()=>go('family'),'path-link'))}
+  else para(next,'Aucun autre proche jouable actuellement.','muted');
+  p.append(next);
+ }
  const a=section('Biens de la lignée');if(!r.assets.length)para(a,'Aucun bien économique enregistré. Les souvenirs du carnet restent disponibles dans Famille.');
  for(const asset of r.assets){let d=el('article','entry');put(d,el('h3','',asset.label),el('p','muted',asset.year+' · Valeur de jeu '+formatMoney(asset.value)));for(const [id,share] of Object.entries(asset.shares)){const f=r.family.find(p=>p.id===id);para(d,f.name+(!living(f)?' (succession en attente)':'')+' · '+(share/100).toLocaleString('fr-FR')+' % · '+formatMoney(asset.value*share/10000));}a.append(d)}
  let m=section('Comptes des membres');for(const f of r.family.filter(f=>f.birthYear!==null)){const b=estateSummary(r,f.id),d=el('article','entry');put(d,el('h3','',f.name+(!living(f)?' · décès '+f.deathYear:'')),el('p','muted','Épargne '+formatMoney(b.cash)+' · Biens '+formatMoney(b.assetValue)+' · Dettes '+formatMoney(b.debt)+' · Net '+formatMoney(b.net)));m.append(d)}
- let z=section('Successions');if(!r.successions.length)para(z,'Aucune succession enregistrée.');
- for(const record of r.successions){const f=r.family.find(q=>q.id===record.personId),d=el('article','entry');put(d,el('h3','',record.year+' · '+f.name),el('span','tag '+(record.status==='settled'?'settled':'pending'),record.status==='settled'?'Partage effectué':'En attente de règlement'),el('p','',record.reason),el('p','muted','Liquidités '+formatMoney(record.cash)+' · Dettes '+formatMoney(record.debt)+' · '+record.holdings.length+' bien(s) · '+record.objects.length+' souvenir(s)'));
- if(record.status==='settled'){para(d,'Dettes réglées : '+formatMoney(record.paidDebt),'muted');for(const h of record.heirs)para(d,r.family.find(q=>q.id===h.personId).name+' : '+formatMoney(h.cash)+' en liquidités et part égale des biens.');link(d,successionSource,'Code civil, article 745 (version 1938)')}z.append(d)}
- para(z,'Le partage automatique ne concerne que le cas simplifié des enfants directs vivants, sans conjoint survivant, sans testament, et avec des dettes réglables. Les cas complexes restent non répartis. Les règles matrimoniales et les autres droits ne sont pas simulés comme exacts.','muted');
+ let z=section('Successions enregistrées');if(!r.successions.length)para(z,'Aucune succession enregistrée.');
+ for(const record of [...r.successions].reverse()){
+  const f=r.family.find(q=>q.id===record.personId),d=rememberedFold(r,'estate-'+record.id,record.year+' · '+f.name+' · '+(record.status==='settled'?'Partage effectué':'En attente'),record===r.successions.at(-1),'succession-record');
+  d.append(successionCard(r,successionDetails(r,record)),btn('Bilan de '+f.name,()=>goBilan(f.id),'secondary'));z.append(d);
+ }
+ para(z,'Le partage automatique ne concerne que le cas simplifié des enfants directs vivants, sans conjoint survivant, sans testament, et avec des dettes réglables. Les cas complexes restent non répartis. Le jeu ne simule pas les droits matrimoniaux, les frais, impôts ni toutes les règles successorales.','muted');
+ link(z,successionSource,'Code civil, article 745 (version 1938)');
 }
 function settings(){
  const p=section('Installer Vivre l’Histoire'),status=pwaStatus();

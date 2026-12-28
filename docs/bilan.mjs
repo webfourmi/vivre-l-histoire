@@ -149,7 +149,7 @@ export function lineageTimeline(s,actorId='all',category='all'){
   const original=s.journal.find(j=>j.year===a.year)?.actorId;
   add('asset-'+a.id,a.year,'Souvenirs et patrimoine','Acquisition : '+a.label,original?[original]:[]);
  }
- for(const r of s.successions)add('succession-'+r.personId,r.year,'Souvenirs et patrimoine','Succession de '+who(s,r.personId).name,[r.personId,...r.heirs.map(h=>h.personId)],r.status==='settled'?'Partage effectué':'En attente de règlement');
+ for(const r of s.successions)add('succession-'+r.personId,r.year,'Souvenirs et patrimoine','Succession de '+who(s,r.personId).name,[r.personId,...r.heirs.map(h=>h.personId),...(r.successorId?[r.successorId]:[])],(r.status==='settled'?'Partage effectué':'En attente de règlement')+(r.successorId?' · Récit poursuivi avec '+who(s,r.successorId).name:''));
  for(const r of s.sideStory?.entries??[])if(r.choice!==null){const t=personalRecordText(r);add('personal-'+r.actorId+'-'+r.year,r.year,'Épisodes personnels',t.title,[r.actorId],who(s,r.actorId).name+' · '+t.choice)}
  return events.filter(e=>(actorId==='all'||e.people.includes(actorId))&&(category==='all'||category===e.kind)).sort((a,b)=>b.year-a.year||a.id.localeCompare(b.id));
 }

@@ -457,3 +457,11 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 .season-plan-summary{padding:12px;border:1px solid var(--line,#d4c3a6);border-radius:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.season-plan-summary h3,.season-plan-summary p{grid-column:1/-1;margin:0}.season-plan-summary button{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0}.social-group{margin:12px 0}.social-group .relation-grid{margin-top:8px}.social-group .romance{margin:8px 0;border:none;padding:0;box-shadow:none}
 .season-plan-summary button small{display:block;font-weight:400;font-size:.8rem;margin-top:3px}
+
+/* V0.10.3: inheritance summaries, kept readable on narrow screens. */
+.succession-card{display:grid;gap:.55rem;min-width:0}
+.succession-card .tag{justify-self:start}
+.succession-heir{display:flex;align-items:center;gap:.7rem;padding:.65rem;border:1px solid var(--line,#d6c6ad);border-radius:.7rem;min-width:0}
+.succession-heir>div{display:grid;gap:.2rem;min-width:0;overflow-wrap:anywhere}
+.succession-portrait{width:3.4rem;height:4.2rem;object-fit:cover;border-radius:.45rem;flex:none}
+.succession-record,.succession-prepare,.succession-generation{margin:.65rem 0}

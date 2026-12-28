@@ -1,5 +1,6 @@
 import {autonomy,planAutonomy} from '../docs/autonomie.mjs';
 import {care,planCare} from '../docs/hygiene.mjs';
+let successions=0,settledEstates=0,pendingEstates=0,handovers=0;
 let seasonChoices=0,seasonDone=0,seasonCanceled=0,fourComplete=0;
 let aidPlanned=0,aidSettled=0,aidCanceled=0,carePlanned=0,careSettled=0,aidWithCare=0;const aidKinds={};
 import {familyEvents,planFamilyEvent} from '../docs/famille-fetes.mjs';
@@ -53,7 +54,8 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
   if(y===1935)assert.ok(opts.length>=3);
   const limit=['two','dual','dualMarket'].includes(mode)&&s.family.filter(p=>p.role==='Enfant').length>=2;
   const pool=limit?opts.filter(({c})=>!['child','expand'].includes(c.familyAction)):opts;
-  const pick=pool.find(({c})=>['partner','child','expand'].includes(c.familyAction))??pool.find(({c})=>!['death','widow'].includes(c.familyAction))??opts[0];
+  const branch=process.argv.includes('--succession')&&(y===1938?'death':y===1933&&results.length%2===0?'widow':null);
+  const pick=(branch?opts.find(({c})=>c.familyAction===branch):undefined)??pool.find(({c})=>['partner','child','expand'].includes(c.familyAction))??pool.find(({c})=>!['death','widow'].includes(c.familyAction))??opts[0];
   if(process.argv.includes("--visites")&&!district(s).away){
    const places=district(s).places;
    s=planVisit(s,y,s.actorId,places[y%places.length].id,y%2);
@@ -156,7 +158,17 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
   if(process.argv.includes('--four-seasons'))assert.equal(leisurePlans(s).length,4);
   assert.equal(E.currentEvent(s).choices[pick.i]?.label,pick.c.label);
   const forecast=annualPlan(s,pick.i);
-  const next=E.choose(s,y,pick.i);
+  const heir=pick.c.familyAction==='death'?E.successorCandidates(s).at(-1)?.id:undefined;
+  const before=JSON.stringify(s);
+  const preview=E.successionPreview(s,pick.i,heir);
+  assert.equal(JSON.stringify(s),before);
+  const next=E.choose(s,y,pick.i,undefined,heir);
+  if(preview){
+   const record=next.successions.find(r=>r.personId===preview.record.personId);
+   assert.deepEqual(E.successionDetails(next,record),preview);
+   successions++;if(record.status==='settled')settledEstates++;else pendingEstates++;
+   if(heir){assert.equal(next.actorId,heir);assert.equal(record.successorId,heir);handovers++;}
+  }
   if(process.argv.includes('--life-stages')){
    residences+=(next.lifeStages?.moves.filter(e=>e.year===y).length??0);
    if(workMode(s)==='retired')assert.ok(!next.professional?.entries.some(e=>e.year===y&&e.actorId===s.actorId));
@@ -210,6 +222,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
 }
 console.table(results);
+if(process.argv.includes('--succession'))console.log('Successions',{successions,settledEstates,pendingEstates,handovers});
 if(process.argv.includes('--four-seasons'))console.log('Quatre saisons',{seasonChoices,seasonDone,seasonCanceled,fourComplete});
 if(process.argv.includes('--autonomy'))console.log('Autonomie',{aidPlanned,aidSettled,aidCanceled,aidKinds,carePlanned,careSettled,aidWithCare});
 if(process.argv.includes('--life-stages'))console.log('Étapes de vie',{reduced,retired,resumed,residences,transfers});
