@@ -1,3 +1,5 @@
+import {chronicleText} from './chroniques.mjs';
+import {effectiveGain} from './equilibre.mjs';
 import {labels} from './engine.mjs';
 import {monetary,priceUnits} from './ressources.mjs';
 import {leisure} from './loisirs.mjs';
@@ -14,14 +16,14 @@ export function calendarProgress(s){
 export function choiceEffects(s,choice){
  const money=monetary(s);
  return Object.entries(choice.delta??{}).filter(([k,v])=>v&&Object.hasOwn(labels,k)).map(([key,v])=>({
-  key,label:key==='reserve'&&money?'Caisse familiale':labels[key],value:key==='reserve'&&money?priceUnits(s,v):v,
+  key,label:key==='reserve'&&money?'Caisse familiale':labels[key],value:key==='reserve'&&money?priceUnits(s,v):effectiveGain(s,key,s.stats[key],v),
   money:key==='reserve'&&money,atLimit:v>0&&!(key==='reserve'&&money)&&s.stats[key]===100
  }));
 }
 export function netEffects(s,changes){
  return Object.entries(changes??{}).filter(([key,value])=>value&&Object.hasOwn(labels,key)&&key!=='reserve').map(([key,value])=>({key,label:labels[key],value}));
 }
-export const goalRoutes={qualification:'jobs',experience:'jobs',relations:'relations',souvenirs:'shops',quartier:'visits',saisons:'seasons',fetes:'family-events',accompagner:'children',transmettre:'family',orientation:'children','metier-enfant':'children'};
+export const goalRoutes={qualification:'jobs',experience:'jobs',relations:'relations',souvenirs:'shops',quartier:'visits',saisons:'seasons',fetes:'family-events',quotidien:'food',courrier:'information',apprendre:'jobs',entraide:'relations',budget:'household',soutien:'life-stages',accompagner:'children',transmettre:'family',orientation:'children','metier-enfant':'children'};
 export function activeGoals(s){return goalProgress(s).filter(g=>g.current);}
 export function lastYearHighlights(s){
  const journal=s.journal.at(-1);if(!journal)return null;
@@ -31,6 +33,7 @@ export function lastYearHighlights(s){
  for(const p of s.family.filter(p=>p.joinedYear===year))items.push({type:'Union',text:p.name});
  for(const p of s.family.filter(p=>p.stats))for(const qualification of pathFor(s,p.id).filter(e=>!e.interrupted&&e.finish===year+1&&p.deathYear===null))items.push({type:'Qualification',text:p.name+' · '+jobName(qualification.job,p.sex)});
  for(const g of goalProgress(s,journal.actorId).filter(x=>x.completedYear===year||x.completedYear===year+1&&['qualification','metier-enfant'].includes(x.goal.id)))items.push({type:'Objectif accompli',text:g.goal.label});
+ for(const e of (s.chronicles??[]).filter(e=>e.year===year)){const c=chronicleText(s,e);items.push({type:'Rencontre',text:c.title+' · '+c.name});}
  for(const o of s.objects.filter(o=>o.year===year))items.push({type:'Souvenir',text:o.label});
  for(const l of leisure(s).history.filter(x=>x.year===year))items.push({type:l.season,text:l.title});
  for(const e of (s.familyEvents?.history??[]).filter(x=>x.year===year)){const v=familyEventRecord(s,e);if(v)items.push({type:'Famille',text:v.title});}

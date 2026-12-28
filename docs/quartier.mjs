@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {connectionYears} from './logement.mjs';
 import {streetTraffic} from './transports.mjs';
 import {residentAt} from './habitants.mjs';
@@ -69,7 +70,7 @@ export function settleVisit(s,echoes){
  const v=describe(s,e),p=s.family.find(x=>x.id===e.actorId);
  s.visits.plan=null;
  if(!v||p.stats.energie<-(v.delta.energie??0)){echoes.push('Visite annulée par manque d’énergie.');return}
- for(const [k,d] of Object.entries(v.delta))p.stats[k]=Math.min(100,p.stats[k]+d);
+ for(const [k,d] of Object.entries(v.delta))p.stats[k]=statAfter(s,k,p.stats[k],d);
  s.visits.history.push(e);
  echoes.push(v.place+' · '+residentAt(s,e.id,e.year).name+' accueille '+v.name+(v.accompanied?' en famille':'')+' · '+v.title+'.'+(v.story?' '+v.story:''));
 }

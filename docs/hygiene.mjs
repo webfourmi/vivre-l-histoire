@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {autonomySources} from './autonomie.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -77,7 +78,7 @@ export function settleCare(s,echoes){
  }
  adjustFunds(s,-(cost));
  const p=get(s,e.targetId);
- for(const [k,v] of Object.entries(describe(s,o,s.year).delta))p.stats[k]=Math.min(100,p.stats[k]+v);
+ for(const [k,v] of Object.entries(describe(s,o,s.year).delta))p.stats[k]=statAfter(s,k,p.stats[k],v);
  s.care.history.push({...e,cost});
  echoes.push('Soins · '+p.name+' · '+o.title+' · '+(cost?'−'+amountText(s,cost):'gratuit')+'. '+describe(s,o,s.year).story);
 }

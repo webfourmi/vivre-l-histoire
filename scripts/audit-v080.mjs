@@ -1,3 +1,8 @@
+import {enableBalance} from '../docs/equilibre.mjs';
+import {personalEventFor,personalChoiceAvailable} from '../docs/personal-events.mjs';
+import {suggestedGoals,setLifeGoal,goalProgress} from '../docs/bilan.mjs';
+import {chronicleOffer,resolveChronicle} from '../docs/chroniques.mjs';
+let narrativeEpisodes=0,contextualEpisodes=0,storyChapters=0,storiesFinished=0,goalsChosen=0,goalsFinished=0;
 import {autonomy,planAutonomy} from '../docs/autonomie.mjs';
 import {care,planCare} from '../docs/hygiene.mjs';
 let successions=0,settledEstates=0,pendingEstates=0,handovers=0;
@@ -32,7 +37,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  const base=E.create(sex==='f'?'Louise':'Louis',sex,region,wealth);
  base.id=base.sideStory.seed=base.relations.seed=['audit',region,wealth,sex].join('-');
  for(const mode of ['off','half','all','market','two','dual','dualMarket']){
- let s=structuredClone(base);if(process.argv.includes("--historique"))s=activateEconomy(s);if(process.argv.includes("--ressources"))s=activateTreasury(s);
+ let s=structuredClone(base);if(process.argv.includes("--historique"))s=activateEconomy(s);if(process.argv.includes("--ressources"))s=activateTreasury(s);if(process.argv.includes("--ludique"))s=enableBalance(s);
  let zero=0,negative=0,refused=0,requested=0,cancelled=0,single=0,delta=0,miss=0,low=0;
  for(let y=1884;y<=1945;y++){
   if(y===1940)s=E.continue1940(s);
@@ -47,6 +52,13 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
   if(['market','dualMarket'].includes(mode)&&y>=1902){
    if(food(s).offers.some(x=>x.id==='market'&&!x.blocked)){s=planFood(s,y,s.actorId,'market');requested++}
    else refused++;
+  }
+  if(process.argv.includes('--ludique')){
+   for(const g of suggestedGoals(s)){s=setLifeGoal(s,y,s.actorId,g.scope,g.id);goalsChosen++}
+   const event=personalEventFor(s);
+   if(event){const i=event.choices.findIndex(c=>personalChoiceAvailable(s,c));s=E.resolvePersonalEvent(s,y,s.actorId,event.id,i<0?null:i);narrativeEpisodes++;if(event.trigger)contextualEpisodes++}
+   const story=chronicleOffer(s);
+   if(story){const q=relationQuota(s);s=resolveChronicle(s,y,s.actorId,story.targetId,story.kind,story.stage,(y+results.length)%2);assert.deepEqual(q,relationQuota(s));storyChapters++;if(story.stage===2)storiesFinished++}
   }
   const opts=E.currentEvent(s).choices.map((c,i)=>({c,i})).filter(({c})=>E.available(s,c));
   assert.ok(opts.length);
@@ -204,7 +216,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
   }
   if(s.visits?.plan)assert.equal(forecast.rows.find(r=>r.view==="visits").cancelled,!next.visits.history.some(e=>e.year===y));
   const budget=next.home?.years.find(b=>b.year===y)?.budget??null;
-  assert.deepEqual(forecast.budget,budget);assert.equal(forecast.balance,monetary(next)?next.treasury.cash:next.stats.reserve);
+  assert.deepEqual(forecast.budget,budget);assert.equal(forecast.balance,monetary(next)?next.treasury.cash:next.stats.reserve);assert.deepEqual(forecast.changes,next.journal.at(-1).changes);
   if(monetary(next)){assert.ok(Number.isSafeInteger(next.treasury.cash));assert.ok(!fuelStock(next));if(next.objects.some(o=>o.year===y&&o.purchase?.mode==='reserve'))commonOrders++}
   if(forecast.budget?.balance!==budget?.balance)miss++;
   if(budget?.balance<0)negative++;
@@ -216,12 +228,13 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
   assert.equal(next.journal.length,y-1883);
   s=next;
  }
- assert.equal(s.ended,true);
+ assert.equal(s.ended,true);if(process.argv.includes("--ludique"))goalsFinished+=s.family.filter(p=>p.stats).flatMap(p=>goalProgress(s,p.id)).filter(g=>g.status==="Accompli").length;
  assert.ok(E.validate(E.importBackup([],JSON.stringify(E.exportBackup([s])))[0]));
  results.push({region,wealth,sex,mode,...(process.argv.includes("--habitants")?{contacts:s.relations.entries.length}:{}),zero,low,negative,refused,requested,cancelled,single,delta,miss,final:monetary(s)?s.treasury.cash:s.stats.reserve,people:s.family.length});
  }
 }
 console.table(results);
+if(process.argv.includes("--ludique"))console.log("Ludique",{narrativeEpisodes,contextualEpisodes,storyChapters,storiesFinished,goalsChosen,goalsFinished});
 if(process.argv.includes('--succession'))console.log('Successions',{successions,settledEstates,pendingEstates,handovers});
 if(process.argv.includes('--four-seasons'))console.log('Quatre saisons',{seasonChoices,seasonDone,seasonCanceled,fourComplete});
 if(process.argv.includes('--autonomy'))console.log('Autonomie',{aidPlanned,aidSettled,aidCanceled,aidKinds,carePlanned,careSettled,aidWithCare});

@@ -1,3 +1,4 @@
+import {balanced,statAfter} from './equilibre.mjs';
 import {assistanceTime,settleAutonomy} from './autonomie.mjs';
 import {workMode,recordResidence} from './etapes-vie.mjs';
 import {amountText,funds,adjustFunds,monetary,changeCash,fuelStock} from './ressources.mjs';
@@ -21,7 +22,14 @@ const option=(id,label,pay=0,time=0,fatigue=0)=>({id,label,pay,time,fatigue});
 export function extraJobs(s,p){
  if(!living(p)||!p.stats||s.year-p.birthYear<18||busy(s,p)||workMode(s,p.id)==='retired')return [];
  const {training,work}=occupation(s,p.id);
- if(!training&&!work)return [];
+ if(!training&&!work){
+  if(!balanced(s)||s.year-p.birthYear>=65)return [];
+  const rural=s.region==='village';
+  // Fictional unqualified annual work, not a historically certified salary.
+  return [option('journees',rural?'Journées de travail agricole':'Journées de travail pour les commerces',450,40,9),
+   option('services',rural?'Services et petits travaux au bourg':'Services et petits travaux du quartier',260,24,5)]
+   .map(o=>({...o,regular:true,pay:earnings(s,o.pay),blocked:p.stats.energie<o.fatigue+10}));
+ }
  const rural=s.region==='village',list=[];
  if(work&&!training&&p.stats.savoir>=35)list.push(option('cours','Second métier · leçons particulières',220,22,10));
  if(work&&!training&&p.stats.habilete>=20)list.push(option('atelier','Second métier · entretien d’un atelier',210,24,12));
@@ -113,13 +121,13 @@ export function forecast(s){
  settleAutonomy(n,[]);
  return settleHome(n,[]);
 }
-function account(s,lines,echoes){
+function account(s,lines,echoes,narrativePay=0){
  const mode=budgetMode(s);if(!monetary(s)||mode!=='off'||s.home.mode!==undefined||s.home.plans.some(e=>e.kind==='budget'))s.home.mode=mode;
  if(mode==='off')return null;
  const bills=expenses(s),opening=monetary(s)?s.treasury.cash:previous(s);
  const incomes=[];
  for(const p of s.family.filter(p=>living(p)&&resident(s,p)&&((p.stats&&(s.year-p.birthYear>=18||youth(s,p)))||p.houseJob))){
-  const pay=lines.find(l=>l.id===p.id&&l.kind==='spouse')?.amount??s.professional?.entries.find(e=>e.actorId===p.id&&e.year===s.year)?.amount??0;
+  const pay=lines.find(l=>l.id===p.id&&l.kind==='spouse')?.amount??s.professional?.entries.find(e=>e.actorId===p.id&&e.year===s.year)?.amount??(p.id===s.actorId?narrativePay:0);
   const bonus=lines.filter(l=>l.id===p.id&&['extra','child'].includes(l.kind)).reduce((n,l)=>n+l.amount,0);
   const gross=pay+bonus;
   const share=selected(s,'share',p.id);
@@ -197,7 +205,7 @@ export const shares=[option('keep','Garder son revenu'),option('half','Verser la
 function youth(s,p){
  return p.role==='Enfant'&&s.year-p.birthYear>=schoolEnd(s.year);
 }
-const groups={spouse:['home','part','trade','craft'],residence:['stay','leave','host'],support:['gift'],child:childIds,share:shares.map(o=>o.id),budget:Object.keys(rates),time:priorities.map(o=>o.id),extra:['cours','atelier','saison','courses','couture','jardin','reparation']};
+const groups={spouse:['home','part','trade','craft'],residence:['stay','leave','host'],support:['gift'],child:childIds,share:shares.map(o=>o.id),budget:Object.keys(rates),time:priorities.map(o=>o.id),extra:['cours','atelier','saison','courses','couture','jardin','reparation','journees','services']};
 function choices(s,kind,p,actor){
  if(kind==='spouse'&&actor.partnerId===p.id)return partnerOptions(s,actor);
  if(kind==='residence'||kind==='support')return adultOptions(s,p,actor,kind);
@@ -228,7 +236,7 @@ export function planHome(s,year,actorId,kind,id,value){
  if(value!==null)n.home.plans.push({year,actorId,kind,id,value});
  return n;
 }
-export function settleHome(s,echoes){
+export function settleHome(s,echoes,narrativePay=0){
  if(!s.home)return;
  const lines=[];
  settleAdults(s,lines,echoes);
@@ -248,7 +256,7 @@ export function settleHome(s,echoes){
    if(o.cost>funds(s)){echoes.push(p.name+' · réserves insuffisantes pour '+o.label+'.');continue}
    adjustFunds(s,-o.cost);
    const profile=childProfile(s,p);
-   for(const [k,v] of Object.entries(o.delta))p.stats[k]=cap(p.stats[k]+v+(profile.skill===k?2:0));
+   for(const [k,v] of Object.entries(o.delta))p.stats[k]=statAfter(s,k,p.stats[k],v+(profile.skill===k?2:0));
    if(profile.wish===o.id){p.stats.bienetre=cap(p.stats.bienetre+4);p.stats.liens=cap(p.stats.liens+3)}
    if(o.id==='student'&&profile.wish==='study'){p.stats.bienetre=cap(p.stats.bienetre-4);p.stats.liens=cap(p.stats.liens-2)}
    p.cash+=o.pay;lines.push({id:p.id,kind:e.kind,label:o.label,amount:o.pay});
@@ -265,7 +273,13 @@ export function settleHome(s,echoes){
    echoes.push(p.name+' · '+o.label+' +'+formatMoney(o.pay)+', énergie −'+o.fatigue+'.');
   }
  }
- const budget=account(s,lines,echoes);
+ if(narrativePay){
+  const actor=member(s,s.actorId);
+  const casual=lines.some(l=>l.id===actor.id&&l.kind==='extra'&&extraJobs(s,actor).some(o=>o.regular&&o.label===l.label));
+  if(casual){narrativePay=0;echoes.push('Le revenu courant réalisé remplace le revenu générique de cette décision.')}
+  else{actor.cash+=narrativePay;echoes.push('Revenu du récit : +'+formatMoney(narrativePay)+'.')}
+ }
+ const budget=account(s,lines,echoes,narrativePay);
  for(const [p,t] of loads)if(t.free<0&&(budget||s.home.plans.some(e=>e.actorId===p.id)||t.elder)){
   p.stats.energie=cap(p.stats.energie+t.free);p.stats.bienetre=cap(p.stats.bienetre-4);p.stats.liens=cap(p.stats.liens-3);
   echoes.push(p.name+' · surcharge, énergie −'+(-t.free)+', bien-être −4, liens −3.');
@@ -288,6 +302,7 @@ export function validateHome(s){
  for(const e of h.plans){
   const p=member(s,e.id),a=member(s,e.actorId),key=e.kind==='budget'?'budget':e.kind+'|'+e.id;
   if(s.ended||!living(p)||!living(a)||!a.stats||e.year!==s.year||seen.has(key)||!Object.hasOwn(groups,e.kind)||!groups[e.kind].includes(e.value))return false;
+  if(e.kind==='extra'&&['journees','services'].includes(e.value)&&!balanced(s,e.year))return false;
   if(['extra','time','budget'].includes(e.kind)&&(p!==a||s.year-p.birthYear<18))return false;
   if(['child','share'].includes(e.kind)&&(!p.stats||!p.parents.includes(a.id)||p.birthYear>s.year))return false;
   if(e.kind==='spouse'&&(p.role!=='Conjoint'||p.partnerId!==a.id))return false;

@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {festivities,localDates} from './fetes.mjs';
 import {infoCommitment} from './information.mjs';
@@ -106,7 +107,7 @@ export function settleLeisure(s,echoes){
    echoes.push('Loisirs · '+o.season+' · '+o.title+' reporté, fonds ou conditions insuffisants. Aucun débit.');continue;
   }
   adjustFunds(s,-o.cost);
-  for(const [k,v]of Object.entries(o.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
+  for(const [k,v]of Object.entries(o.delta))p.stats[k]=statAfter(s,k,p.stats[k],v);
   s.leisure.history.push({...e,cost:o.cost});
   echoes.push(p.name+' · '+o.season+' · '+(o.date?o.date+' · ':'')+o.title+' · '+(o.cost?'−'+amountText(s,o.cost):'gratuit')+'. '+o.story);
  }

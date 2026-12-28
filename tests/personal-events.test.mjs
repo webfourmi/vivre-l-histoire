@@ -11,8 +11,8 @@ function findOffer(s,predicate=()=>true){
  throw Error('Offer not found');
 }
 const resolve=(s,e,i)=>E.resolvePersonalEvent(s,s.year,s.actorId,e.id,i);
-test('catalogue: 42 unique events, bounded choices, region and date gates',()=>{
- assert.equal(personalEvents.length,42);assert.equal(new Set(personalEvents.map(e=>e.id)).size,42);
+test('catalogue: 54 unique events, bounded choices, region and date gates',()=>{
+ assert.equal(personalEvents.length,54);assert.equal(new Set(personalEvents.map(e=>e.id)).size,54);
  for(const e of personalEvents){assert.ok(e.title&&e.text);assert.equal(e.choices.length,2);for(const c of e.choices){assert.ok(c.label&&c.reply);for(const [k,v] of Object.entries(c.delta)){assert.ok(k in E.labels);assert.ok(Number.isInteger(v)&&Math.abs(v)<=6)}for(const [k,v] of Object.entries(c.min)){assert.ok(k in E.labels);assert.ok(v>=0&&v<=100)}}}
  const radio=personalEvents.find(e=>e.id==='radio');assert.equal(fitsYear(radio,30,1924,'paris'),false);assert.equal(fitsYear(radio,30,1925,'paris'),true);
  assert.equal(offer(at(1887)),null);

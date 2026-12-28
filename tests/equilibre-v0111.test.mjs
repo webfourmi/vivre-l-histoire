@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as E from '../docs/engine.mjs';
+import {enableBalance,balanced,statAfter,budgetDiagnosis} from '../docs/equilibre.mjs';
+import {activateTreasury} from '../docs/ressources.mjs';
+import {extraJobs,planHome} from '../docs/foyer.mjs';
+import {annualPlan} from '../docs/annual-plan.mjs';
+import {leisure,planLeisure} from '../docs/loisirs.mjs';
+const go=(s,y)=>{while(s.year<y)s=E.choose(s,s.year,E.currentEvent(s).choices.findIndex(c=>E.available(s,c)));return s};
+const turn=(s,i)=>E.choose(s,s.year,i??E.currentEvent(s).choices.findIndex(c=>E.available(s,c)));
+const update=(s,k,v)=>{s.stats[k]=E.activePerson(s).stats[k]=v;return s};
+const adult=()=>go(activateTreasury(E.create('Louise','f','paris','aise')),1920);
+test('activation prospective, sauvegarde inchangée et progrès décroissants sans perte des acquis',()=>{
+ const s=adult(),t=enableBalance(s);assert.deepEqual({...t,balanceFrom:undefined},{...s,balanceFrom:undefined});
+ assert.ok(!balanced(s)&&balanced(t));assert.throws(()=>enableBalance(t));
+ assert.equal(statAfter(t,'savoir',95,8),97);assert.equal(statAfter(t,'savoir',35,8),43);
+ assert.equal(statAfter(t,'energie',70,8),78);
+ assert.equal(statAfter(t,'savoir',95,-4),91);assert.ok(E.validate(t));
+ const broken={...t,balanceFrom:s.year+1};assert.equal(E.validate(broken),false);
+ assert.deepEqual(E.importBackup([],JSON.stringify(E.exportBackup([t])))[0].journal,s.journal);
+});
+test('efforts du quotidien, loisirs et prévision exacte sur une copie',()=>{
+ let s=enableBalance(go(E.create('Louise','f','village','aise'),1890));
+ update(s,'energie',70);update(s,'bienetre',60);
+ const o=leisure(s).offers.find(o=>!o.blocked&&o.cost===0);
+ s=planLeisure(s,s.year,s.actorId,o.id);const copy=structuredClone(s);
+ const i=E.currentEvent(s).choices.findIndex(c=>E.available(s,c)),f=annualPlan(s,i),n=turn(s,i);
+ assert.deepEqual(s,copy);assert.deepEqual(f.changes,n.journal.at(-1).changes);
+ assert.ok(n.journal.at(-1).echoes.some(e=>e.startsWith('Rythme quotidien')));assert.ok(E.validate(n));
+});
+test('travail courant, sans double revenu générique et avec versement au budget réel',()=>{
+ let s=enableBalance(adult());update(s,'energie',85);
+ assert.ok(extraJobs(s,E.activePerson(s)).some(o=>o.id==='journees'));
+ const index=E.currentEvent(s).choices.findIndex(c=>c.estate?.kind==='earn'&&E.available(s,c));assert.ok(index>=0);
+ const generic=turn(s,index),genericPay=E.currentEvent(s).choices[index].estate.amount;
+ assert.equal(generic.home.years.at(-1).budget.incomes.find(x=>x.id===s.actorId).pay,genericPay);
+ s=planHome(s,s.year,s.actorId,'extra',s.actorId,'journees');
+ const o=extraJobs(s,E.activePerson(s)).find(o=>o.id==='journees'),proj=annualPlan(s,index),n=turn(s,index);
+ const b=n.home.years.at(-1).budget,x=b.incomes.find(x=>x.id===s.actorId);
+ assert.equal(x.pay,0);assert.equal(x.bonus,o.pay);assert.equal(E.activePerson(n).cash,E.activePerson(s).cash+o.pay-x.contribution);
+ assert.deepEqual(proj.budget,b);assert.equal(proj.balance,n.treasury.cash);assert.deepEqual(proj.changes,n.journal.at(-1).changes);
+ assert.ok(E.validate(n));assert.equal(n.home.plans.length,0);assert.deepEqual(budgetDiagnosis(proj).flow,b.total-b.spent);
+});

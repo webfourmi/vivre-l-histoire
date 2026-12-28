@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 import {housing} from './logement.mjs';
@@ -85,7 +86,7 @@ export function settleTravel(s,echoes){
  }
  adjustFunds(s,-(cost));
  const p=person(s,e.actorId);
- for(const [k,v] of Object.entries(deltaFor(o,e.purpose)))p.stats[k]=Math.max(0,Math.min(100,p.stats[k]+v));
+ for(const [k,v] of Object.entries(deltaFor(o,e.purpose)))p.stats[k]=statAfter(s,k,p.stats[k],v);
  s.travel.history.push({...e,cost});
  echoes.push('Transport · '+p.name+' · '+o.title+' · '+goal(e.purpose).label+' · '+(cost?'−'+amountText(s,cost):'gratuit')+'. '+describe(s,o,s.year).story+' '+goal(e.purpose).story);
 }

@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 import {occupation} from './metiers.mjs';
@@ -100,7 +101,7 @@ export function settleClothes(s,echoes){
  }
  adjustFunds(s,-(o.cost));
  const p=person(s,e.target);
- for(const [k,v] of Object.entries(o.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
+ for(const [k,v] of Object.entries(o.delta))p.stats[k]=statAfter(s,k,p.stats[k],v);
  s.clothes.history.push({...e,cost:o.cost});
  echoes.push('Garde-robe · '+o.title+' · '+(o.cost?'−'+amountText(s,o.cost):'gratuit')+'.');
 }
