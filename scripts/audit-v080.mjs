@@ -1,3 +1,6 @@
+import {autonomy,planAutonomy} from '../docs/autonomie.mjs';
+import {care,planCare} from '../docs/hygiene.mjs';
+let aidPlanned=0,aidSettled=0,aidCanceled=0,carePlanned=0,careSettled=0,aidWithCare=0;const aidKinds={};
 import {familyEvents,planFamilyEvent} from '../docs/famille-fetes.mjs';
 let familyPlanned=0,familySettled=0,familyCanceled=0,familyWithLeisure=0;const familyKinds={};
 import {activateTreasury,monetary,funds,buyFuel,fuelPrice,fuelStock} from '../docs/ressources.mjs';
@@ -138,12 +141,28 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
     assert.ok(E.validate(s));
    }
   }
+  if(process.argv.includes('--autonomy')&&y>=1939){
+   const model=autonomy(s),opts=model.offers.filter(o=>!o.blocked);
+   const preferred=opts.filter(o=>o.id===['tasks','room','papers','organize'][(y+results.length)%4]);
+   const pool=preferred.length?preferred:opts;
+   if(pool.length){const a=pool[(y+results.length)%pool.length];s=planAutonomy(s,y,s.actorId,a.id,a.helperId,a.targetId);aidPlanned++}
+   const m=care(s),o=m.offers.find(o=>o.id==='doctor-home'&&!o.blocked)??m.offers.find(o=>o.id==='medical-info'&&!o.blocked);
+   if(o){s=planCare(s,y,s.actorId,o.id,s.actorId);carePlanned++}
+  }
   assert.equal(E.currentEvent(s).choices[pick.i]?.label,pick.c.label);
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
   if(process.argv.includes('--life-stages')){
    residences+=(next.lifeStages?.moves.filter(e=>e.year===y).length??0);
    if(workMode(s)==='retired')assert.ok(!next.professional?.entries.some(e=>e.year===y&&e.actorId===s.actorId));
+  }
+  if(process.argv.includes('--autonomy')&&s.autonomy?.plan){
+   const record=next.autonomy.history.find(e=>e.year===y);
+   assert.equal(forecast.rows.find(r=>r.view==='autonomy').cancelled,!record);
+   if(record){aidSettled++;aidKinds[record.id]=(aidKinds[record.id]??0)+1;assert.equal(record.helperId,s.autonomy.plan.helperId);assert.equal(record.targetId,s.autonomy.plan.targetId);if(next.care?.history.some(e=>e.year===y))aidWithCare++}else aidCanceled++;
+  }
+  if(process.argv.includes('--autonomy')&&s.care?.plan){
+   const made=next.care.history.some(e=>e.year===y);assert.equal(forecast.rows.find(r=>r.view==='care').cancelled,!made);if(made)careSettled++;
   }
   if(s.familyEvents?.plan){
    const made=next.familyEvents.history.find(e=>e.year===y);
@@ -184,6 +203,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
 }
 console.table(results);
+if(process.argv.includes('--autonomy'))console.log('Autonomie',{aidPlanned,aidSettled,aidCanceled,aidKinds,carePlanned,careSettled,aidWithCare});
 if(process.argv.includes('--life-stages'))console.log('Étapes de vie',{reduced,retired,resumed,residences,transfers});
 if(process.argv.includes('--family-events'))console.log('Événements familiaux',{familyPlanned,familySettled,familyCanceled,familyWithLeisure,familyKinds});
 if(process.argv.includes('--social'))console.log('Relations',{familyActions,localActions,coupleActions,bothYears});

@@ -1,3 +1,4 @@
+import {autonomy} from './autonomie.mjs';
 import {familyEvents} from './famille-fetes.mjs';
 import {monetary,priceUnits} from './ressources.mjs';
 import {district} from './quartier.mjs';
@@ -22,6 +23,7 @@ export function annualPlan(s,index){
   if(h)add('dwelling','Logement',h.label,h.cost,'Revoir le projet de logement',h.relocation?h.rooms+' pièce'+(h.rooms===1?'':'s')+' après déménagement':'');
   const o=s.order&&market(s).order;
   if(o)add('shops','Commande',o.label,o.mode==='reserve'?o.reserve:0,'Revoir la commande',o.payer,o.mode==='cash'?o.price:0);
+  const a=s.autonomy?.plan&&autonomy(s).plan;if(a)add('autonomy','Autonomie',a.label,0,'Revoir l’aide',a.helper+' → '+a.target+' · '+a.time+' % du temps');
   const c=s.care?.plan&&care(s).plan;
   if(c)add('care','Hygiène et soins',c.title,c.cost,'Revoir les soins',c.name);
   const f=s.food?.plan&&food(s).plan;
@@ -44,7 +46,7 @@ export function annualPlan(s,index){
  if(index!==undefined){
   const next=choose(s,s.year,index);
   const budget=next.home?.years.find(b=>b.year===s.year)?.budget??null;
-  const keys={'family-events':'familyEvents',visits:'visits',dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure',clothes:'clothes'};
+  const keys={autonomy:'autonomy','family-events':'familyEvents',visits:'visits',dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure',clothes:'clothes'};
   for(const row of rows){
    if(['household','children'].includes(row.view))continue;
    row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year);

@@ -1,3 +1,4 @@
+import {autonomy} from './autonomie.mjs';
 import {workLabels,residenceLabels,transmissionText} from './etapes-vie.mjs';
 import {familyEventRecord} from './famille-fetes.mjs';
 import {loveState,loveLabels} from './sentiments.mjs';
@@ -101,6 +102,7 @@ export function lineageTimeline(s,actorId='all',category='all'){
   if(!Number.isInteger(year)||year> s.year||year<1884)return;
   events.push({id,year,kind,title,people:[...new Set(people)],detail,card:year>lastYear(s)?null:postcardFor(year,s.region)?.src??null});
  };
+ for(const e of autonomy(s).history)add('autonomie-'+e.year,e.year,'Famille',e.label,[e.helperId,e.targetId],e.helper+' → '+e.target);
  for(const e of s.lifeStages?.work??[])add('pace-'+e.actorId+'-'+e.year,e.year,'Parcours',workLabels[e.mode]+' · '+who(s,e.actorId).name,[e.actorId]);
  for(const e of s.lifeStages?.moves??[])add('residence-'+e.actorId+'-'+e.year,e.year,'Famille',residenceLabels[e.to]+' · '+who(s,e.actorId).name,[e.actorId,...who(s,e.actorId).parents]);
  for(const e of s.lifeStages?.transfers??[]){const info=transmissionText(s,e);add('transmission-'+e.year,e.year,'Souvenirs et patrimoine',info.title,[e.actorId,e.targetId],info.from+' → '+info.to+(info.amount!==null?' · '+info.amount+' F':' · +'+info.gain));}

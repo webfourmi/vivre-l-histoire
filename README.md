@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.10.0, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.10.1, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -217,3 +217,7 @@ Depuis Famille, Ma vie et les saisons, un carnet réunit huit catégories d'occa
 Depuis Ma vie, Famille et Bilan, la page **Les étapes de ma vie** distingue dix repères d'âge, les étapes effectivement enregistrées et les choix facultatifs (études, formation, qualification, majorité, départ du foyer, mariage et enfants, rythme de travail). Les liens ramènent vers les pages de gestion existantes, sans multiplier les formulaires. Le journal et la chronologie de la lignée gardent désormais les changements de résidence des enfants adultes réellement effectués.
 
 Pour un métier qualifié, le rythme peut être adapté dès 55 ans (mi-temps), et l'activité rémunérée interrompue dès 60 ans, sans pension automatique ; une reprise est possible. L'année en cours permet de revoir ce choix, puis le salaire, le temps de travail et les choix professionnels suivent le rythme retenu. Les parents peuvent aussi transmettre une aide financière prise sur leur épargne personnelle, un geste ou une connaissance à un descendant adulte, une fois par foyer et par an. Les sauvegardes antérieures restent compatibles. Conventions et références : SOURCES-ETAPES-VIE.md.
+
+## V0.10.1 — Autonomie et aide aux proches
+
+Accessible depuis Hygiène et soins, Famille, Mon foyer et Les étapes de ma vie. L'espace montre les personnes de 55 ans ou plus dont l'âge est connu, leur santé et leur énergie si ces jauges existent. Il distingue les besoins possibles, sans déclin obligatoire ni diagnostic. Un adulte peut prévoir une aide pratique par foyer et année (relai des tâches, organisation de la pièce, démarches à la commune) ; un aîné peut aussi réorganiser ses propres tâches. Le coût en temps est affiché dans le budget de temps, et l'effort en énergie de l'aidant est réel. Aucun prélèvement d'argent. Les projets sont modifiables et annulables jusqu'à la validation annuelle ; un report pour indisponibilité n'impute ni temps ni fatigue. Les aides réussies sont consignées dans Journal et Bilan. Les soins restent indépendants, avec deux choix supplémentaires : visite du médecin à domicile et renseignements sur l'assistance médicale à partir de 1893. Les sources et conventions sont détaillées dans SOURCES-AUTONOMIE.md.
