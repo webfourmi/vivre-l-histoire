@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.10.1, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.10.2, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -221,3 +221,9 @@ Pour un métier qualifié, le rythme peut être adapté dès 55 ans (mi-temps), 
 ## V0.10.1 — Autonomie et aide aux proches
 
 Accessible depuis Hygiène et soins, Famille, Mon foyer et Les étapes de ma vie. L'espace montre les personnes de 55 ans ou plus dont l'âge est connu, leur santé et leur énergie si ces jauges existent. Il distingue les besoins possibles, sans déclin obligatoire ni diagnostic. Un adulte peut prévoir une aide pratique par foyer et année (relai des tâches, organisation de la pièce, démarches à la commune) ; un aîné peut aussi réorganiser ses propres tâches. Le coût en temps est affiché dans le budget de temps, et l'effort en énergie de l'aidant est réel. Aucun prélèvement d'argent. Les projets sont modifiables et annulables jusqu'à la validation annuelle ; un report pour indisponibilité n'impute ni temps ni fatigue. Les aides réussies sont consignées dans Journal et Bilan. Les soins restent indépendants, avec deux choix supplémentaires : visite du médecin à domicile et renseignements sur l'assistance médicale à partir de 1893. Les sources et conventions sont détaillées dans SOURCES-AUTONOMIE.md.
+
+## V0.10.2 — Quatre saisons et interface simplifiée
+
+Un loisir facultatif par saison (hiver, printemps, été, automne), partagé par toute la famille même après un changement de personnage. La page saisonnière affiche les quatre statuts et permet de remplacer ou annuler un choix sans toucher aux autres. Le catalogue des loisirs utilise les mêmes projets, y compris les fêtes locales. Le coût cumulé déduit les engagements des autres saisons, et la garde-robe tient compte de ce cumul. À la confirmation annuelle, chaque loisir est vérifié puis réglé dans l'ordre des saisons ; un projet reporté ne produit ni effet ni débit. Les anciennes sauvegardes avec un projet unique restent lisibles et convertissent ce projet au nouveau format uniquement lors d'une action ou du passage de l'année.
+
+Ma vie : bouton décision annuelle, caisse et projets, bouton Gérer les ressources (tableau détaillé uniquement sur cette page), saisons, Actions prévues, Activités facultatives et informations complémentaires. Chaque projet saisonnier possède sa ligne de prévision actualisée et un accès direct à sa saison. Les menus repliables gardent leur ouverture lors des mises à jour de la même année. Les actions immédiates mettent à jour les statuts ; le brouillon de la décision annuelle valide reste conservé. Vie sociale remplace l'intitulé Vie sentimentale : conjoint et rencontres regroupés dans un même menu, enfants, famille et quartier dans trois autres. Les quotas relationnels et les règles de rencontre ne changent pas.

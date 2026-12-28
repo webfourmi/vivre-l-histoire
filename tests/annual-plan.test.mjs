@@ -23,7 +23,7 @@ test('projection des sept domaines dans l’ordre réel, sans mutation ni débit
  s=planLeisure(s,s.year,s.actorId,'picnic');
  const before=structuredClone(s),p=annualPlan(s);
  assert.deepEqual(p.rows.map(r=>r.view),['dwelling','shops','care','food','travel','information','leisure']);
- assert.equal(p.committed,housing(s).plan.cost+market(s).order.reserve+care(s).plan.cost+food(s).plan.cost+travel(s).plan.cost+information(s).plan.cost+leisure(s).plan.cost);
+ assert.equal(p.committed,housing(s).plan.cost+market(s).order.reserve+care(s).plan.cost+food(s).plan.cost+travel(s).plan.cost+information(s).plan.cost+leisure(s).plannedCost);
  assert.equal(p.balance,100-p.committed);assert.equal(p.budget,null);assert.deepEqual(s,before);
  s.stats.reserve=1;assert.equal(annualPlan(s).balance,1-p.committed);
 });

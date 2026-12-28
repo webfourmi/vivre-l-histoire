@@ -39,12 +39,13 @@ test('les choix locaux et les restrictions changent avec la date',()=>{
   s=until(s,1943);m=seasons(s);assert.ok(m.shortage);assert.match(m.rows[0].scene,/combustible manque/);
  }
 });
-test('préparer puis remplacer une activité, sauvegarder et passer l’année une seule fois',()=>{
+test('préparer deux saisons, remplacer seulement l’hiver et sauvegarder',()=>{
  let s=E.create('Louise','f','village','aise');
  s=planLeisure(s,s.year,s.actorId,'season-knit');
  s=planLeisure(s,s.year,s.actorId,'season-harvest');
+ s=planLeisure(s,s.year,s.actorId,'reading');
  const loaded=E.importBackup([],JSON.stringify(E.exportBackup([s])))[0];
- assert.equal(seasons(loaded).plan.id,'season-harvest');
- const t=next(loaded);assert.ok(E.validate(t));assert.equal(t.leisure.history.length,1);assert.equal(t.leisure.history[0].id,'season-harvest');
- assert.equal(t.leisure.plan,null);
+ assert.deepEqual(seasons(loaded).plans.map(e=>e.id),['reading','season-harvest']);
+ const t=next(loaded);assert.ok(E.validate(t));assert.deepEqual(t.leisure.history.map(e=>e.id),['reading','season-harvest']);
+ assert.deepEqual(t.leisure.plans,[]);
 });

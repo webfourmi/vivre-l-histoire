@@ -63,7 +63,7 @@ export function wardrobe(s){
  const people=s.family.filter(p=>present(p,year)),offers=[];
  const job=occupation(s),sector=(job.training??job.work)?.job.sector;
  const clothes=sector==='Agriculture'?'Un tablier solide protège des ronces et de la terre.':sector==='Santé'?'On reprend les coutures de la blouse avant la prochaine lessive.':sector==='Artisanat'||sector==='Industrie'?'On double les coudes de la veste d’atelier.':'On recoud les boutons et on renforce les poches.';
- const l=leisure(s),reserve=Math.max(0,l.reserve-(l.plan?.cost??0));
+ const l=leisure(s),reserve=Math.max(0,l.reserve-l.plannedCost);
  function add(p,id,story,item){
   const e={year,id,target:p.id,actorId:s.actorId,piece:item?.id??null};
   if(!eligible(s,e,items))return;

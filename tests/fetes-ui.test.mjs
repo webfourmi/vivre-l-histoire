@@ -33,7 +33,7 @@ test('accès au défilé de 1919 depuis la scène annuelle',async()=>{
  assert.ok(get('fold festival-calendar'));
  const card=root.walk().find(n=>n['aria-label']?.endsWith(' · Le défilé de la Victoire'));
  assert.ok(!card.disabled);card.click();
- assert.equal(saved().leisure.plan.id,'parade-19');
+ assert.equal(saved().leisure.plans[0].id,'parade-19');
  button('Retour à ma vie').click();
  assert.ok(root.walk().some(n=>n.textContent.includes('14 juillet 1919')));
 });

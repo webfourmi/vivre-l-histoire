@@ -32,6 +32,7 @@ const usual=[
  option('season-knit','Veillée de tricot et de raccommodage','Hiver',1,{habilete:4,liens:3},'Les pelotes et les chaussettes à reprendre circulent près du feu. On partage les restes de laine.',null),
  option('season-sow','Semer avec les jardiniers','Printemps',0,{habilete:4,liens:3},'Le voisin montre comment préparer les sillons. Les petits apportent les étiquettes des semis.',null,{region:'village'}),
  option('season-window','Entretenir les jardinières','Printemps',1,{habilete:3,bienetre:3},'On remplit des pots de terre et l’on échange quelques plants dans la cour.',null,{region:'paris'}),
+ option('season-shade','Prendre un moment à l’ombre','Été',0,{bienetre:3,energie:2},'La famille fait une pause à l’ombre, dans la cour ou près de la maison, sans dépense supplémentaire.',null),
  option('season-river','Une après-midi au bord de l’eau','Été',1,{liens:3,bienetre:4},'On se retrouve à l’ombre au bord de l’eau, avec un livre ou un jeu de cartes.',3,{peace:true}),
  option('season-harvest','Aider au tri de la récolte','Automne',0,{habilete:4,liens:3},'Au retour des champs, les paniers sont triés et on met de côté les légumes de garde.',null,{region:'village'}),
  option('season-swap','Échanger les habits avant le froid','Automne',0,{habilete:3,liens:4},'Dans la cour, les familles comparent les vêtements devenus trop petits et proposent des échanges.',null,{region:'paris'}),
@@ -42,14 +43,17 @@ const get=(s,id)=>s.family.find(p=>p.id===id);
 const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
 const ageAt=(p,y)=>y-p.birthYear;
 const lookup=id=>options.find(o=>o.id===id);
-function available(s,o,y,actor){
+export const leisureSeasons=['Hiver','Printemps','Été','Automne'];
+const seasonIndex=e=>leisureSeasons.indexOf(lookup(e.id)?.season);
+export const leisurePlans=s=>[...(s.leisure?.plans??(s.leisure?.plan?[s.leisure.plan]:[]))].sort((a,b)=>seasonIndex(a)-seasonIndex(b));
+function available(s,o,y,actor,draft=false){
  if(!actor?.stats||actor.birthYear>y||actor.deathYear!==null&&actor.deathYear<y||actor.id!=='p0'&&ageAt(actor,y)<6)return false;
  if(o.sector&&sectorAt(s,y)!==o.sector)return false;
  if(o.when&&!o.when(y,s.region))return false;
  if(o.when&&y>=1914&&y<=1918&&actor.sex==='m'&&1914-actor.birthYear>=20&&1914-actor.birthYear<=40)return false;
  if(o.region&&o.region!==s.region||y<(o.since??1884)||s.region==='village'&&y<(o.ruralSince??1884)||o.peace&&war(y)||ageAt(actor,y)<(o.minAge??0))return false;
  if(o.object&&!s.objects.some(x=>x.purchase?.id===o.object&&x.year<y))return false;
- if(o.paid){
+ if(o.paid&&!draft){
   // The game has no detailed employment contracts. Qualified wage earners
   // with a recorded salary in this year are the eligibility proxy.
   if(y!==s.year)return !!s.professional?.entries.some(e=>e.actorId===actor.id&&e.year===y&&e.amount>0);
@@ -62,45 +66,71 @@ export function leisure(s){
  const committed=infoCommitment(s)+travelCommitment(s)+careCommitment(s)+foodCommitment(s)+(housing(s).plan?.cost??0)+(s.order?.mode==='reserve'?(getPrice(s,s.order.id)??0):0);
  const reserve=Math.max(0,funds(s)-committed);
  const history=(s.leisure?.history??[]).map(e=>({...lookup(e.id),...e,name:get(s,e.actorId).name}));
- const planned=s.leisure?.plan;
- const plan=planned?{...lookup(planned.id),...planned,name:get(s,planned.actorId).name}:null;
- const offers=options.filter(o=>available(s,o,y,actor)).map(o=>({...o,blocked:reserve<o.cost}));
+ const plans=leisurePlans(s).map(e=>({...lookup(e.id),...e,name:get(s,e.actorId).name}));
+ const plannedCost=plans.reduce((sum,e)=>sum+e.cost,0);
+ const offers=options.filter(o=>available(s,o,y,actor)).map(o=>{
+  const room=Math.max(0,reserve-plannedCost+(plans.find(p=>p.season===o.season)?.cost??0));
+  return {...o,blocked:room<o.cost,room};
+ });
  const calendar=offers.filter(o=>o.date).sort((a,b)=>a.month-b.month);
- return {year:y,reserve,committed,offers,calendar,history,plan,war:war(y)};
+ return {year:y,reserve,committed,remaining:Math.max(0,reserve-plannedCost),plannedCost,offers,calendar,history,plans,war:war(y)};
 }
 // Cost of a reserved order is read from the same catalogue used by the shop.
 import {market} from './commerces.mjs';
 function getPrice(s,id){return market(s).stock.find(o=>o.id===id)?.reserve}
-export function planLeisure(s,year,actorId,id){
+export function planLeisure(s,year,actorId,id,season){
  if(s.ended||s.year!==year||actorId!==s.actorId)throw Error('Choix périmé.');
  const m=leisure(s);
- if(id===null?!m.plan:!m.offers.some(o=>o.id===id&&!o.blocked))throw Error('Loisir indisponible.');
- const n=structuredClone(s);n.leisure??={plan:null,history:[]};
- n.leisure.plan=id===null?null:{id,actorId,year};
- return n;
+ if(id===null){
+  season??=m.plans.length===1?m.plans[0].season:null;
+  if(!m.plans.some(p=>p.season===season))throw Error('Choisis la saison à annuler.');
+ }else{
+  const o=m.offers.find(o=>o.id===id&&!o.blocked);
+  if(!o||season!==undefined&&season!==o.season)throw Error('Loisir indisponible.');
+  season=o.season;
+ }
+ const n=structuredClone(s);n.leisure??={history:[]};
+ const plans=leisurePlans(n).filter(e=>lookup(e.id).season!==season);
+ if(id!==null)plans.push({id,actorId,year});
+ delete n.leisure.plan;n.leisure.plans=plans.sort((a,b)=>seasonIndex(a)-seasonIndex(b));return n;
 }
 export function settleLeisure(s,echoes){
- if(!s.leisure?.plan)return;
- const e=s.leisure.plan,o=lookup(e.id),p=get(s,e.actorId);
- s.leisure.plan=null;
- if(!available(s,o,s.year,p)||funds(s)<o.cost){
-  echoes.push('Loisirs · '+o.title+' reporté, fonds ou conditions insuffisants. Aucun débit.');return;
+ if(!s.leisure)return;
+ const plans=leisurePlans(s);
+ if(!plans.length)return;
+ delete s.leisure.plan;s.leisure.plans=[];
+ for(const e of plans){
+  const o=lookup(e.id),p=get(s,e.actorId);
+  if(!available(s,o,s.year,p)||funds(s)<o.cost){
+   echoes.push('Loisirs · '+o.season+' · '+o.title+' reporté, fonds ou conditions insuffisants. Aucun débit.');continue;
+  }
+  adjustFunds(s,-o.cost);
+  for(const [k,v]of Object.entries(o.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
+  s.leisure.history.push({...e,cost:o.cost});
+  echoes.push(p.name+' · '+o.season+' · '+(o.date?o.date+' · ':'')+o.title+' · '+(o.cost?'−'+amountText(s,o.cost):'gratuit')+'. '+o.story);
  }
- adjustFunds(s,-(o.cost));
- for(const [k,v]of Object.entries(o.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
- s.leisure.history.push({...e,cost:o.cost});
- echoes.push(p.name+' · '+(o.date?o.date+' · ':'')+o.title+' · '+(o.cost?'−'+amountText(s,o.cost):'gratuit')+'. '+o.story);
 }
 export function validateLeisure(s){
  if(!Object.hasOwn(s,'leisure'))return true;
  const h=s.leisure;
- if(!h||!Array.isArray(h.history)||h.history.length>62)return false;
- let last=1883;
+ if(!h||!Array.isArray(h.history)||h.history.length>248)return false;
+ let last=1883,previous=-1;
  for(const e of h.history){
-  const o=lookup(e.id);
-  if(!o||!Number.isInteger(e.year)||e.year<=last||e.year>=s.year||e.cost!==o.cost||!available(s,o,e.year,get(s,e.actorId)))return false;
-  last=e.year;
+  const o=lookup(e?.id);
+  if(!o||!Number.isInteger(e.year)||e.year<last||e.year>=s.year||e.year>lastYear(s)||e.cost!==o.cost||!available(s,o,e.year,get(s,e.actorId)))return false;
+  const i=seasonIndex(e);
+  if(e.year===last&&i<=previous)return false;
+  last=e.year;previous=i;
  }
- const e=h.plan;
- return e===null||!!(!s.ended&&e?.year===s.year&&lookup(e.id)&&available(s,lookup(e.id),s.year,get(s,e.actorId)));
+ // Legacy single plan remains valid without rewriting the imported save.
+ if(Object.hasOwn(h,'plans')&&(Object.hasOwn(h,'plan')||!Array.isArray(h.plans)))return false;
+ if(!Object.hasOwn(h,'plans')&&!Object.hasOwn(h,'plan'))return false;
+ const plans=h.plans??(h.plan===null?[]:[h.plan]);
+ if(plans.length>4||s.ended&&plans.length)return false;
+ let i=-1;
+ for(const e of plans){
+  if(!e||e.year!==s.year||!lookup(e.id)||!available(s,lookup(e.id),s.year,get(s,e.actorId),true)||get(s,e.actorId)?.deathYear!==null||seasonIndex(e)<=i)return false;
+  i=seasonIndex(e);
+ }
+ return true;
 }

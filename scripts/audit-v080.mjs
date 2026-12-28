@@ -1,5 +1,6 @@
 import {autonomy,planAutonomy} from '../docs/autonomie.mjs';
 import {care,planCare} from '../docs/hygiene.mjs';
+let seasonChoices=0,seasonDone=0,seasonCanceled=0,fourComplete=0;
 let aidPlanned=0,aidSettled=0,aidCanceled=0,carePlanned=0,careSettled=0,aidWithCare=0;const aidKinds={};
 import {familyEvents,planFamilyEvent} from '../docs/famille-fetes.mjs';
 let familyPlanned=0,familySettled=0,familyCanceled=0,familyWithLeisure=0;const familyKinds={};
@@ -23,7 +24,7 @@ import {planFood,food} from '../docs/alimentation.mjs';
 import {planInfo,information} from '../docs/information.mjs';
 import {annualPlan} from '../docs/annual-plan.mjs';
 import {enroll,access,jobs,schoolEnd} from '../docs/metiers.mjs';
-import {leisure,planLeisure} from '../docs/loisirs.mjs';
+import {leisure,planLeisure,leisurePlans} from '../docs/loisirs.mjs';
 import {travel} from '../docs/transports.mjs';
 const results=[],services={},festivals={};let familyActions=0,localActions=0,coupleActions=0,bothYears=0;
 for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])for(const sex of ['f','m']){
@@ -149,6 +150,10 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
    const m=care(s),o=m.offers.find(o=>o.id==='doctor-home'&&!o.blocked)??m.offers.find(o=>o.id==='medical-info'&&!o.blocked);
    if(o){s=planCare(s,y,s.actorId,o.id,s.actorId);carePlanned++}
   }
+  if(process.argv.includes('--four-seasons'))for(const season of ['Hiver','Printemps','Été','Automne']){
+   const m=leisure(s);if(!m.plans.some(p=>p.season===season)){const choices=m.offers.filter(o=>o.season===season&&!o.blocked);if(choices.length)s=planLeisure(s,y,s.actorId,choices[(y+results.length)%choices.length].id);}
+  }
+  if(process.argv.includes('--four-seasons'))assert.equal(leisurePlans(s).length,4);
   assert.equal(E.currentEvent(s).choices[pick.i]?.label,pick.c.label);
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
@@ -178,10 +183,12 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
    if(made){moves++;assert.equal(housing(next).sector.id,made.id)}else cancelledMoves++;
    assert.equal(s.wealth,next.wealth);
   }
-  if(s.leisure?.plan){
-   const made=next.leisure.history.find(e=>e.year===y);
-   assert.equal(forecast.rows.find(r=>r.view==="leisure").cancelled,!made);
-   if(made)festivals[made.id]=(festivals[made.id]??0)+1;
+  if(process.argv.includes('--four-seasons')&&next.leisure?.history.filter(e=>e.year===y).length===4)fourComplete++;
+  for(const plan of leisurePlans(s)){
+   seasonChoices++;
+   const made=next.leisure.history.find(e=>e.year===y&&e.id===plan.id&&e.actorId===plan.actorId);
+   assert.equal(forecast.rows.find(r=>r.view==="leisure"&&r.activityId===plan.id).cancelled,!made);
+   if(made){seasonDone++;festivals[made.id]=(festivals[made.id]??0)+1;}else seasonCanceled++;
   }
   if(s.visits?.plan)assert.equal(forecast.rows.find(r=>r.view==="visits").cancelled,!next.visits.history.some(e=>e.year===y));
   const budget=next.home?.years.find(b=>b.year===y)?.budget??null;
@@ -203,6 +210,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
 }
 console.table(results);
+if(process.argv.includes('--four-seasons'))console.log('Quatre saisons',{seasonChoices,seasonDone,seasonCanceled,fourComplete});
 if(process.argv.includes('--autonomy'))console.log('Autonomie',{aidPlanned,aidSettled,aidCanceled,aidKinds,carePlanned,careSettled,aidWithCare});
 if(process.argv.includes('--life-stages'))console.log('Étapes de vie',{reduced,retired,resumed,residences,transfers});
 if(process.argv.includes('--family-events'))console.log('Événements familiaux',{familyPlanned,familySettled,familyCanceled,familyWithLeisure,familyKinds});
