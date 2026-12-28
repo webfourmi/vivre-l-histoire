@@ -27,7 +27,12 @@ test('famille : accompagnement et conseil; descendant : aspiration et filtre mé
  await import('../docs/ui.mjs');
  const button=(t,scope=root)=>{const b=scope.walk().find(n=>n.tagName==='button'&&n.textContent===t);assert.ok(b,t);return b};
  const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
- button('Reprendre ma vie').click();button('Éducation des enfants').click();
+ button('Reprendre ma vie').click();button('Famille').click();
+ assert.equal(root.walk().filter(n=>n.className==='album-cards education-panel').length,0);
+ button('Mes enfants · éducation et avenir').click();
+ assert.ok(root.walk().some(n=>n.textContent==='Activité annuelle'));
+ button('Mon foyer').click();assert.equal(root.walk().filter(n=>n.className==='album-cards education-panel').length,0);
+ button('Mes enfants · éducation et avenir').click();
  const panel=()=>root.walk().find(n=>n.className==='album-cards education-panel'&&n.children[0]?.textContent.startsWith(kid.name+' ·'));
  button('Lire et étudier',panel()).click();assert.equal(saved().education[0].targetId,kid.id);assert.equal(saved().year,state.year);
  let select=panel().walk().find(n=>n.tagName==='select');select.value='Santé';button('Conseiller cette orientation',panel()).click();

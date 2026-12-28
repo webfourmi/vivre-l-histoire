@@ -16,7 +16,7 @@ export function annualPlan(s,index){
  const rows=[];
  const add=(view,category,title,reserve,edit,detail='',cash=0)=>rows.push({view,category,title,reserve,edit,detail,cash});
  if(!s.ended){
-  for(const p of plannedHome(s))add('household','Foyer',p.label,0,'Revoir le foyer',p.name+(p.blocked?' · disponibilité à vérifier':'')+' · effets variables');
+  for(const p of plannedHome(s))add(p.child?'children':'household',p.child?'Enfants':'Foyer',p.label,0,p.child?'Revoir les enfants':'Revoir le foyer',p.name+(p.blocked?' · disponibilité à vérifier':'')+' · effets variables');
   const h=s.dwelling?.plan&&housing(s).plan;
   if(h)add('dwelling','Logement',h.label,h.cost,'Revoir le projet de logement',h.relocation?h.rooms+' pièce'+(h.rooms===1?'':'s')+' après déménagement':'');
   const o=s.order&&market(s).order;
@@ -44,7 +44,7 @@ export function annualPlan(s,index){
   const budget=next.home?.years.find(b=>b.year===s.year)?.budget??null;
   const keys={visits:'visits',dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure',clothes:'clothes'};
   for(const row of rows){
-   if(row.view==='household')continue;
+   if(['household','children'].includes(row.view))continue;
    row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year);
   }
   return {rows,current,money,committed:rows.reduce((n,r)=>n+(r.cancelled?0:r.reserve),0),balance:money?next.treasury.cash:next.stats.reserve,budget,projected:true};

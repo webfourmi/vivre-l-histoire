@@ -21,7 +21,9 @@ test('navigation réduite, fiche et retour à la même année',async()=>{
  data.set('vivre-histoire-v01',JSON.stringify({runs:[state],active:state.id}));
  globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
  globalThis.document={querySelector:q=>root,createElement:t=>new Node(t),addEventListener(){},createTextNode:t=>Object.assign(new Node('#text'),{textContent:t})};
- globalThis.window={addEventListener(){},scrollTo(){}};
+ const stack=[null],listeners={};let cursor=0;
+ const history={get state(){return stack[cursor]},replaceState(s){stack[cursor]=structuredClone(s)},pushState(s){stack.splice(++cursor);stack.push(structuredClone(s))},back(){if(cursor){cursor--;listeners.popstate({state:this.state})}},forward(){if(cursor<stack.length-1){cursor++;listeners.popstate({state:this.state})}}};
+ globalThis.window={history,addEventListener(n,f){listeners[n]=f},scrollTo(){}};
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:false}});
  await import('../docs/ui.mjs');
  const button=t=>{const b=root.walk().find(n=>n.tagName==='button'&&n.textContent===t);assert.ok(b,t);return b};
@@ -43,6 +45,13 @@ test('navigation réduite, fiche et retour à la même année',async()=>{
  button('Plus').click();button('Relations').click();
  assert.equal(button('Relations')['aria-current'],'page');
  assert.equal(more().hidden,true);
- button('Ma vie').click();
+ history.back();assert.equal(button('Ma vie')['aria-current'],'page');
+ history.forward();assert.equal(button('Relations')['aria-current'],'page');
+ button('‹ Retour').click();assert.equal(button('Ma vie')['aria-current'],'page');
+ const annual=root.walk().find(n=>n.className==='choice'&&!n.disabled);annual.click();
+ assert.ok(root.walk().find(n=>n.className==='advance-year'));
+ button('Famille').click();button('Mes enfants · éducation et avenir').click();
+ history.back();assert.ok(root.walk().some(n=>n.textContent==='Carnet de famille'));
+ history.back();assert.ok(root.walk().find(n=>n.className==='advance-year'));
  assert.deepEqual(saved(),before);
 });

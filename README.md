@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.9.7, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.9.8, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -169,7 +169,7 @@ Pour reproduire la simulation de 56 familles avec visites et échanges, lancer `
 
 ### V0.9.2 — Les services entre voisins
 
-Après une visite, retrouver la personne dans Ma vie sociale l’année suivante. Dès six ans, « Interagir » permet de rendre un service adapté au lieu, de demander de l’aide, de se disputer et de se réconcilier. L’effet est immédiat et utilise l’interaction annuelle du foyer. Les visites restent facultatives et se déroulent en fin d’année.
+Après une visite, retrouver la personne dans Ma vie sociale l’année suivante. Dès six ans, « Interagir » permet de rendre un service adapté au lieu, de demander de l’aide, de se disputer et de se réconcilier. L’effet est immédiat et utilise une action du quota annuel du quartier. Les visites restent facultatives et se déroulent en fin d’année.
 
 La réputation locale de chaque personnage débute à 50 sur 100. Elle est distincte de la réputation générale et de l’affinité avec chaque personne. Le panneau Réputation locale présente les amitiés, les rivalités et les souvenirs. Ces valeurs sont des conventions de jeu.
 
@@ -198,3 +198,12 @@ Dans « Mon année », ouvrir « Mon année au fil des saisons ». Les quatre on
 ## V0.9.7 — Mes ressources
 
 Les nouvelles vies commencent en francs. Les anciennes disposent du bouton **Passer à l’économie en francs** dans Mon année. Avant conversion, le jeu affiche le montant converti et le solde de la caisse repris. Les projets sont ensuite réglés par la caisse ; les achats du catalogue peuvent être payés soit avec elle, soit avec l'épargne personnelle, au même prix. Les soldes ne sont pas plafonnés à 100. Le tableau de bord illustré donne accès aux finances, aux provisions, à un lot de combustible disponible, au potager/poulailler et aux tenues. Les dépenses annuelles de logement déduisent le combustible déjà payé. La page Mes ressources permet aussi aux adultes de verser une partie de leur épargne à la caisse et de consulter les derniers mouvements. Barèmes et limites dans SOURCES-RESSOURCES.md.
+
+
+## V0.9.8 — Famille, relations et navigation
+
+L'espace « Mes enfants · éducation et avenir » rassemble activités annuelles, accompagnement scolaire ponctuel, orientation, revenus et départ du foyer. Il est accessible depuis le foyer, la famille et la vie quotidienne. Les deux mécanismes éducatifs existants restent distincts et les sauvegardes anciennes sont conservées.
+
+Le bouton Retour Android/navigateur suit les pages internes, sans revenir aux anciennes données de jeu. Le retour affiché dans l'application utilise le même historique.
+
+Dès six ans, les relations partagent deux quotas annuels indépendants pour le foyer, famille/conjoint et quartier/entourage. Le niveau Relations au premier échange fixe le quota par groupe : 1 sous 60, 2 de 60 à 79, 3 dès 80. Un échange par lien et par an, même en changeant de personnage. Le conjoint propose un moment à deux, les projets communs et l'apaisement d'une tension, dans le quota familial. Les anciens échanges gardent leur historique. Les seuils et effets sont des conventions de jeu.

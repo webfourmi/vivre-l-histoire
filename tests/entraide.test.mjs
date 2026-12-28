@@ -58,3 +58,9 @@ test('la réputation et les services restent personnels après un changement de 
  assert.equal(localStanding(n),50);assert.equal(localStanding(n,'p0'),55);
  assert.ok(E.validate(n));
 });
+
+test('une action familiale et une aide dans le quartier la même année',()=>{
+ let s=base();s.stats.liens=E.activePerson(s).stats.liens=40;
+ s=resolveRelation(s,s.year,s.actorId,'p1','news');s=play(s,'offer');
+ assert.equal(s.relations.entries.length,2);assert.equal(localStanding(s),55);assert.ok(E.validate(s));
+});
