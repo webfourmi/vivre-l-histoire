@@ -1,3 +1,4 @@
+import {funds,adjustFunds,monetary,amountText,validateTreasury,fuelStock} from './ressources.mjs';
 import {settleVisit,validateVisits} from './quartier.mjs';
 import {priceAt,wageAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
@@ -133,13 +134,13 @@ export function available(state,choice){
  if(r==='livingPartner'&&(!living(partnerOf(state,p))||partnerOf(state,p).joinedYear===state.year))return false;
  if(r==='successor'&&!successors(state,p).length)return false;
  if(choice.estate&&state.age<18)return false;
- return Object.entries(choice.min||{}).every(([k,v])=>state.stats[k]>=v);
+ return Object.entries(choice.min||{}).every(([k,v])=>(k==='reserve'?funds(state):state.stats[k])>=v);
 }
 export const requirementText={partner:"Nécessite un conjoint",child:"Nécessite un enfant vivant",single:"Majeur (21 ans), sans mariage précédent",fertile:"Couple marié de 21 ans ou plus ; un an après le mariage, sans naissance cette année",cash:"Épargne personnelle suffisante",credit:"21 ans minimum, crédit limité",debt:"Dette et liquidités disponibles",livingPartner:"Nécessite un conjoint vivant",successor:"45 ans minimum, autre proche jouable"};
-function apply(state,delta){for(const [k,v] of Object.entries(delta))if(keys.includes(k))state.stats[k]=clamp(state.stats[k]+v)}
+function apply(state,delta){for(const [k,v] of Object.entries(delta))if(k==='reserve')adjustFunds(state,v);else if(keys.includes(k))state.stats[k]=clamp(state.stats[k]+v)}
 function applyToPerson(state,p,delta){
  if(!p?.stats||!living(p))return;
- for(const [k,v] of Object.entries(delta)){if(k==='reserve')state.stats.reserve=clamp(state.stats.reserve+v);else if(personal.includes(k))p.stats[k]=clamp(p.stats[k]+v)}
+ for(const [k,v] of Object.entries(delta)){if(k==='reserve')adjustFunds(state,v);else if(personal.includes(k))p.stats[k]=clamp(p.stats[k]+v)}
  if(p.id===state.actorId)sync(state);
 }
 function addObject(s,label){s.objects.push({id:'o-'+s.year+'-'+s.objects.length,year:s.year,label,originId:s.actorId,ownerId:s.actorId,transfers:[]})}
@@ -234,8 +235,8 @@ export function choose(state,year,index,childGivenName){
  if(year===1914&&n.family.some(p=>p.war==='mobilise')){apply(n,{reserve:-5});echoes.push('Dans cette trajectoire fictive, la mobilisation d’un proche perturbe les ressources du foyer.')}
  if(year===1919){for(const p of n.family)if(p.war==='retour-attendu'){p.war='demobilise';echoes.push(p.name+' reprend progressivement une vie civile dans ce scénario.');}}
  if(n.chapter1940){
-  const cost=Math.min(n.stats.reserve,shortages[year-1940]);
-  apply(n,{reserve:-cost});echoes.push('Pénuries · Réserves du foyer −'+cost+'.');
+  const cost=Math.min(Math.floor(funds(n)),shortages[year-1940]);
+  apply(n,{reserve:-cost});echoes.push('Pénuries · Foyer −'+amountText(n,cost)+'.');
  }
  apply(n,choice.delta);
  if(choice.later)n.pending.push({...structuredClone(choice.later),actorId:n.actorId});
@@ -288,6 +289,8 @@ export function choose(state,year,index,childGivenName){
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
  if(choice.familyAction==='death'){nextActor=successors(n,p)[0];settleDeath(n,p,echoes);echoes.push('Le récit se poursuit avec '+nextActor.name+'.');}
+ if(fuelStock(n))echoes.push('Combustible · le lot de '+fuelStock(n).kind+' a servi pendant l’année.');
+ if(monetary(n))echoes.push('Caisse familiale · variation annuelle '+formatMoney(n.treasury.cash-state.treasury.cash)+' · solde '+formatMoney(n.treasury.cash)+'.');
  n.journal.push({year,title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
  n.year++;
  if(n.year<=lastYear(n))for(const member of n.family){
@@ -316,7 +319,7 @@ export function supportEducation(state,year,actorId,targetId,action){
  const option=educationOptions(state,targetId).find(o=>o.id===action&&o.available);
  if(!option)throw Error('Accompagnement indisponible cette année.');
  const n=structuredClone(state),target=person(n,targetId),before={...target.stats};
- n.stats.reserve-=option.cost;applyToPerson(n,target,option.delta);
+ adjustFunds(n,-option.cost);applyToPerson(n,target,option.delta);
  n.education??=[];n.education.push({kind:'support',year,actorId,targetId,action,jobId:option.jobId,cost:option.cost,changes:Object.fromEntries(Object.keys(option.delta).map(k=>[k,target.stats[k]-before[k]]))});
  return n;
 }
@@ -360,6 +363,7 @@ export function transferObject(s,objectId,toId){
 }
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
+ if(s&&!validateTreasury(s))return false;
  if(s&&Object.hasOwn(s,'economyFrom')&&(!Number.isInteger(s.economyFrom)||s.economyFrom<1884||s.economyFrom>Math.min(s.year,1945)))return false;
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
  if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;

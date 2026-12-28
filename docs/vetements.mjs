@@ -1,3 +1,4 @@
+import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 import {occupation} from './metiers.mjs';
 import {leisure} from './loisirs.mjs';
@@ -94,14 +95,14 @@ export function settleClothes(s,echoes){
  const e=s.clothes?.plan;if(!e)return;
  s.clothes.plan=null;
  const o=describe(s,e);
- if(o.cost>s.stats.reserve||!eligible(s,e,replay(s,s.year,s.clothes.history))){
+ if(o.cost>funds(s)||!eligible(s,e,replay(s,s.year,s.clothes.history))){
   echoes.push(o.title+' · reporté sans débit.');return;
  }
- s.stats.reserve-=o.cost;
+ adjustFunds(s,-(o.cost));
  const p=person(s,e.target);
  for(const [k,v] of Object.entries(o.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
  s.clothes.history.push({...e,cost:o.cost});
- echoes.push('Garde-robe · '+o.title+' · '+(o.cost?'−'+o.cost+' réserves':'gratuit')+'.');
+ echoes.push('Garde-robe · '+o.title+' · '+(o.cost?'−'+amountText(s,o.cost):'gratuit')+'.');
 }
 export function validateClothes(s){
  if(!Object.hasOwn(s,'clothes'))return true;

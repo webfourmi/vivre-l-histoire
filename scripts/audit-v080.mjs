@@ -1,3 +1,6 @@
+import {activateTreasury,monetary,funds,buyFuel,fuelPrice,fuelStock} from '../docs/ressources.mjs';
+import {market,planOrder} from '../docs/commerces.mjs';
+let fuelLots=0,commonOrders=0;
 import {seasons} from '../docs/saisons.mjs';
 let seasonYears=0,seasonPlanned=0;
 import {housing,planHousing} from '../docs/logement.mjs';
@@ -20,14 +23,14 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  const base=E.create(sex==='f'?'Louise':'Louis',sex,region,wealth);
  base.id=base.sideStory.seed=base.relations.seed=['audit',region,wealth,sex].join('-');
  for(const mode of ['off','half','all','market','two','dual','dualMarket']){
- let s=structuredClone(base);if(process.argv.includes("--historique"))s=activateEconomy(s);
+ let s=structuredClone(base);if(process.argv.includes("--historique"))s=activateEconomy(s);if(process.argv.includes("--ressources"))s=activateTreasury(s);
  let zero=0,negative=0,refused=0,requested=0,cancelled=0,single=0,delta=0,miss=0,low=0;
  for(let y=1884;y<=1945;y++){
   if(y===1940)s=E.continue1940(s);
   assert.equal(s.year,y);
   if(s.age<schoolEnd(y))assert.ok(jobs.every(j=>access(s,j).errors.length));
   if(y===1898)s=enroll(s,y,s.actorId,'vente');
-  if(y===1902&&mode!=='off')s=planHome(s,y,s.actorId,'budget',s.actorId,mode==='all'?'all':'half');
+  if(y===1902&&(mode!=='off'||monetary(s)))s=planHome(s,y,s.actorId,'budget',s.actorId,mode==='off'?'off':mode==='all'?'all':'half');
   if(y<1936)assert.ok(!leisure(s).offers.some(x=>x.id==='leave'));
   if(region==='village')assert.ok(!travel(s).offers.some(x=>x.id==='tram'));
   if(mode.startsWith('dual')&&E.activePerson(s).partnerId&&!E.partnerOf(s,E.activePerson(s)).houseJob)
@@ -70,7 +73,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
   }
   if(process.argv.includes('--mobilite')){
    if(y%8===0){
-    const choices=housing(s).projects.filter(o=>o.relocation&&o.cost<=s.stats.reserve);
+    const choices=housing(s).projects.filter(o=>o.relocation&&o.cost<=funds(s));
     if(choices.length)s=planHousing(s,y,choices[(y/8+results.length)%choices.length].id);
    }
    const level=livingStandard(s);
@@ -90,6 +93,10 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
     if(offers.length){s=planLeisure(s,y,s.actorId,offers[(y+results.length)%offers.length].id);seasonPlanned++}
    }
   }
+  if(monetary(s)){
+   if(y%9===0&&s.treasury.cash>=fuelPrice(s)){s=buyFuel(s);assert.ok(fuelStock(s));fuelLots++}
+   if(y%8===0){const m=market(s),o=m.stock.find(x=>!x.owner&&!x.missing&&m.available>=x.reserve);if(o)s=planOrder(s,y,s.actorId,o.id,'reserve')}
+  }
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
   if(s.dwelling?.plan){
@@ -105,23 +112,25 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
   }
   if(s.visits?.plan)assert.equal(forecast.rows.find(r=>r.view==="visits").cancelled,!next.visits.history.some(e=>e.year===y));
   const budget=next.home?.years.find(b=>b.year===y)?.budget??null;
-  assert.deepEqual(forecast.budget,budget);assert.equal(forecast.balance,next.stats.reserve);
+  assert.deepEqual(forecast.budget,budget);assert.equal(forecast.balance,monetary(next)?next.treasury.cash:next.stats.reserve);
+  if(monetary(next)){assert.ok(Number.isSafeInteger(next.treasury.cash));assert.ok(!fuelStock(next));if(next.objects.some(o=>o.year===y&&o.purchase?.mode==='reserve'))commonOrders++}
   if(forecast.budget?.balance!==budget?.balance)miss++;
   if(budget?.balance<0)negative++;
   if(s.food?.plan&&!next.food?.history.some(e=>e.year===y))cancelled++;
-  if(next.stats.reserve===0)zero++;
-  if(next.stats.reserve<3&&y>=1902)low++;
-  if(next.stats.reserve!==forecast.balance)delta++;
+  if(funds(next)===0)zero++;
+  if(funds(next)<3&&y>=1902)low++;
+  if((monetary(next)?next.treasury.cash:next.stats.reserve)!==forecast.balance)delta++;
   assert.ok(E.validate(next),[region,wealth,sex,mode,y].join(' '));
   assert.equal(next.journal.length,y-1883);
   s=next;
  }
  assert.equal(s.ended,true);
  assert.ok(E.validate(E.importBackup([],JSON.stringify(E.exportBackup([s])))[0]));
- results.push({region,wealth,sex,mode,...(process.argv.includes("--habitants")?{contacts:s.relations.entries.length}:{}),zero,low,negative,refused,requested,cancelled,single,delta,miss,final:s.stats.reserve,people:s.family.length});
+ results.push({region,wealth,sex,mode,...(process.argv.includes("--habitants")?{contacts:s.relations.entries.length}:{}),zero,low,negative,refused,requested,cancelled,single,delta,miss,final:monetary(s)?s.treasury.cash:s.stats.reserve,people:s.family.length});
  }
 }
 console.table(results);
+if(process.argv.includes('--ressources'))console.log('Ressources',{fuelLots,commonOrders});
 if(process.argv.includes('--saisons'))console.log('Saisons',{seasonYears,seasonPlanned});
 if(process.argv.includes('--mobilite'))console.log('Déménagements',{moves,cancelledMoves});
 if(process.argv.includes("--fetes"))console.log("Calendrier",festivals);

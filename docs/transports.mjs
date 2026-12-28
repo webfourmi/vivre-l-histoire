@@ -1,3 +1,4 @@
+import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 import {housing} from './logement.mjs';
 import {market} from './commerces.mjs';
@@ -62,7 +63,7 @@ export function travelCommitment(s){const o=lookup(s.travel?.plan?.id);return o?
 export function travel(s){
  const year=Math.min(s.year,lastYear(s)),home=housing(s);
  const committed=careCommitment(s)+foodCommitment(s)+(home.plan?.cost??0)+(s.order?.mode==='reserve'?(market(s).order?.reserve??0):0);
- const reserve=Math.max(0,s.stats.reserve-committed),plan=s.travel?.plan;
+ const reserve=Math.max(0,funds(s)-committed),plan=s.travel?.plan;
  const offers=options.filter(o=>available(s,o,year,s.actorId)).map(o=>({...describe(s,o,year),blocked:price(s,o,year)>reserve}));
  return {year,war:war(year),fuel:fuel(year),bike:bikeOwned(s,year),reserve,committed,offers,
   plan:plan?{...describe(s,lookup(plan.id),year),...plan,purposeLabel:goal(plan.purpose).label,name:person(s,plan.actorId).name}:null,
@@ -79,14 +80,14 @@ export function planTravel(s,year,actorId,id,purpose='daily'){
 export function settleTravel(s,echoes){
  if(!s.travel?.plan)return;
  const e=s.travel.plan,o=lookup(e.id),cost=price(s,o,s.year);s.travel.plan=null;
- if(!available(s,o,s.year,e.actorId)||s.stats.reserve<cost){
+ if(!available(s,o,s.year,e.actorId)||funds(s)<cost){
   echoes.push('Transport · '+o.title+' reporté, aucun débit.');return;
  }
- s.stats.reserve-=cost;
+ adjustFunds(s,-(cost));
  const p=person(s,e.actorId);
  for(const [k,v] of Object.entries(deltaFor(o,e.purpose)))p.stats[k]=Math.max(0,Math.min(100,p.stats[k]+v));
  s.travel.history.push({...e,cost});
- echoes.push('Transport · '+p.name+' · '+o.title+' · '+goal(e.purpose).label+' · '+(cost?'−'+cost+' réserves':'gratuit')+'. '+describe(s,o,s.year).story+' '+goal(e.purpose).story);
+ echoes.push('Transport · '+p.name+' · '+o.title+' · '+goal(e.purpose).label+' · '+(cost?'−'+amountText(s,cost):'gratuit')+'. '+describe(s,o,s.year).story+' '+goal(e.purpose).story);
 }
 export function validateTravel(s){
  if(!Object.hasOwn(s,'travel'))return true;

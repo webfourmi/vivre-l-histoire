@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.9.6, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.9.7, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -194,3 +194,7 @@ Dans **Mon foyer**, le niveau de vie suit la moyenne des rapports annuels entre 
 ## V0.9.6 — La vie au fil des saisons
 
 Dans « Mon année », ouvrir « Mon année au fil des saisons ». Les quatre onglets donnent accès aux scènes, menus, coûts estimés et loisirs de la saison. Préparer ou remplacer le loisir annuel directement depuis cette page. Des liens permettent de gérer le chauffage, les vêtements et les provisions. La répartition en francs du logement et de l'alimentation est indicative, elle conserve le total annuel sans débit supplémentaire. Caisse commune inactive : les chiffres restent des estimations. Les sources et hypothèses sont détaillées dans SOURCES-SAISONS.md.
+
+## V0.9.7 — Mes ressources
+
+Les nouvelles vies commencent en francs. Les anciennes disposent du bouton **Passer à l’économie en francs** dans Mon année. Avant conversion, le jeu affiche le montant converti et le solde de la caisse repris. Les projets sont ensuite réglés par la caisse ; les achats du catalogue peuvent être payés soit avec elle, soit avec l'épargne personnelle, au même prix. Les soldes ne sont pas plafonnés à 100. Le tableau de bord illustré donne accès aux finances, aux provisions, à un lot de combustible disponible, au potager/poulailler et aux tenues. Les dépenses annuelles de logement déduisent le combustible déjà payé. La page Mes ressources permet aussi aux adultes de verser une partie de leur épargne à la caisse et de consulter les derniers mouvements. Barèmes et limites dans SOURCES-RESSOURCES.md.

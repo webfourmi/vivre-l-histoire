@@ -1,3 +1,4 @@
+import {funds} from './ressources.mjs';
 import {seededRandom} from './names.mjs';
 // All characters and incidents are fictional. No historical dates are altered.
 const c=(label,reply,delta={},min={})=>({label,reply,delta,min});
@@ -160,7 +161,7 @@ export function personalEventFor(s){
  if(!choices.length)return null;
  return choices[Math.floor(seededRandom(seed+'|scene|'+s.year+'|'+p.id)()*choices.length)];
 }
-export function personalChoiceAvailable(s,choice){return !!choice&&Object.entries(choice.min).every(([k,v])=>s.stats[k]>=v);}
+export function personalChoiceAvailable(s,choice){return !!choice&&Object.entries(choice.min).every(([k,v])=>(k==='reserve'?funds(s):s.stats[k])>=v);}
 export function personalRecordText(record){
  const e=personalEventById(record.eventId);if(!e)return null;
  const c=record.choice===null?null:e.choices[record.choice];

@@ -412,3 +412,13 @@ Reprise : après accord, fusionner la PR V0.9.6, vérifier le déploiement Pages
 ## Fusion V0.9.6
 
 PR 38 fusionnée et publiée, voir TESTS-FUSION-V096.txt. Les 268 tests ont été rejoués. Prochain point de reprise : clarifier le modèle ressources/épargne/caisse familiale avec le joueur avant toute modification économique ; V0.9.7 (traditions) après validation.
+
+## V0.9.7 — Réforme des ressources
+
+Branche v0.9.7-ressources sur la fusion 51ef0e34. Conversion volontaire et non répétable des anciennes réserves (5 F de référence par point, indexés), reprise du solde de budget précédent, nouvelles parties en francs, liquidités personnelles inchangées. Les points anciens restent dans le format de sauvegarde pour valider l'historique mais ne servent plus aux paiements et seuils financiers des parties converties. Caisse et achats réconciliés par un journal de flux, déficit reporté, versement d'épargne, combustible payé à l'avance déduit des charges. Tableau illustré avec produits et équipements réellement présents. Les dépenses des parents pendant l'enfance restent narratives. Prix et quantités de lots sont des conventions. Note historique SOURCES-RESSOURCES.md.
+
+Tests : 273/273, TESTS-V097.txt. Audit combiné sur 56 vies jusqu'à 1945, 3472 années saisonnières, 179 lots de combustible achetés, 239 commandes communes réalisées, toutes les prévisions concordantes et sauvegardes réimportées, TESTS-PARCOURS-V097.txt. Les déficits sont fréquents dans certaines configurations (notamment taux de contribution 50 %) ; ils persistent volontairement. UI testée en DOM simulé, aucun test Android physique.
+
+Point de reprise après validation : fusionner et vérifier GitHub Pages et cache v097. Recette Android : une ancienne partie et une nouvelle, conversion, comparaison caisse/épargne, achat identique aux deux tarifs, achat de combustible, versement, passage d'année et réouverture hors ligne. Observer les difficultés des foyers en déficit et, si nécessaire, équilibrer la simulation des revenus et charges. Phase suivante proposée : traditions familiales, à valider. Complexité élevée, Astra moyen pour audit économique ; Sol moyen pour interface et test mobile.
+
+Le parcours de référence de la V0.9.6, rejoué sans conversion, produit exactement le même rapport (comparaison octet par octet).

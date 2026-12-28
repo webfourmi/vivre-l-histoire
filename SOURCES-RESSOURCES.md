@@ -1,0 +1,11 @@
+# Ressources et caisse familiale
+
+La V0.9.7 réutilise les indices et sources documentés dans SOURCES-ECONOMIE.md, ainsi que les repères sur le logement, l'alimentation, le vêtement, les restrictions de guerre et la monnaie. Les illustrations proviennent des planches originales du jeu (monnaie, alimentation, intérieurs, mercerie). Elles évoquent l'époque et ne sont pas des archives authentiques.
+
+## Convention de conversion
+
+Le coût de référence d'un ancien point de réserve est fixé à 5 francs aux prix de 1914, indexé par année et arrondi au franc entier. Ce barème est un choix de simulation, sans prétention de correspondance historique exacte. Le tarif affiché des objets du catalogue est identique avec la caisse et l'épargne. Pour les anciennes parties, l'utilisateur confirme une seule fois la conversion. Le solde antérieur de la caisse (y compris un éventuel déficit) est ajouté au montant des anciennes réserves converties. Aucun solde personnel ni objet n'est modifié. Les nouvelles parties démarrent en francs. Les indices s'activent en cas de conversion d'une ancienne partie non indexée. Le journal ancien reste consultable.
+
+Le chauffage est un poste inclus dans les dépenses du logement. L'achat facultatif d'un lot (bois au village, charbon à Paris, convention locale) est une avance de chauffage, déduite des charges de logement de la même année à concurrence de celles-ci. La consommation est matérialisée à la fin de l'année. Les prix de référence sont de 10 et 15 francs, indexés. Les lots sont des quantités de simulation, sans masse réelle prescrite. Les bocaux, le potager, le poulailler et l'armoire utilisent les projets et inventaires existants.
+
+Le déficit de la caisse reste visible et reporté ; aucune pénalité en points n'est appliquée à une partie convertie. Le journal des flux réconcilie la caisse à partir du solde initial. Les adultes peuvent y verser depuis leur épargne. Le régime en francs utilise par défaut le budget ajustable à partir de la majorité de jeu (18 ans) si aucun réglage antérieur n'existe. Un budget suspendu conserve les dépenses ordinaires indicatives et règle toujours les achats facultatifs. Pendant l'enfance, la prise en charge parentale reste un élément narratif du jeu. Le modèle ne simule pas encore les salaires individuels des parents du fondateur ni un stock de nourriture par kilogrammes.

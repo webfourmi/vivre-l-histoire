@@ -1,3 +1,4 @@
+import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {festivities,localDates} from './fetes.mjs';
 import {infoCommitment} from './information.mjs';
 import {travelCommitment} from './transports.mjs';
@@ -59,7 +60,7 @@ function available(s,o,y,actor){
 export function leisure(s){
  const y=Math.min(s.year,lastYear(s)),actor=get(s,s.actorId);
  const committed=infoCommitment(s)+travelCommitment(s)+careCommitment(s)+foodCommitment(s)+(housing(s).plan?.cost??0)+(s.order?.mode==='reserve'?(getPrice(s,s.order.id)??0):0);
- const reserve=Math.max(0,s.stats.reserve-committed);
+ const reserve=Math.max(0,funds(s)-committed);
  const history=(s.leisure?.history??[]).map(e=>({...lookup(e.id),...e,name:get(s,e.actorId).name}));
  const planned=s.leisure?.plan;
  const plan=planned?{...lookup(planned.id),...planned,name:get(s,planned.actorId).name}:null;
@@ -82,13 +83,13 @@ export function settleLeisure(s,echoes){
  if(!s.leisure?.plan)return;
  const e=s.leisure.plan,o=lookup(e.id),p=get(s,e.actorId);
  s.leisure.plan=null;
- if(!available(s,o,s.year,p)||s.stats.reserve<o.cost){
+ if(!available(s,o,s.year,p)||funds(s)<o.cost){
   echoes.push('Loisirs · '+o.title+' reporté, fonds ou conditions insuffisants. Aucun débit.');return;
  }
- s.stats.reserve-=o.cost;
+ adjustFunds(s,-(o.cost));
  for(const [k,v]of Object.entries(o.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
  s.leisure.history.push({...e,cost:o.cost});
- echoes.push(p.name+' · '+(o.date?o.date+' · ':'')+o.title+' · '+(o.cost?'−'+o.cost+' réserves':'gratuit')+'. '+o.story);
+ echoes.push(p.name+' · '+(o.date?o.date+' · ':'')+o.title+' · '+(o.cost?'−'+amountText(s,o.cost):'gratuit')+'. '+o.story);
 }
 export function validateLeisure(s){
  if(!Object.hasOwn(s,'leisure'))return true;

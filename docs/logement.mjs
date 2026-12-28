@@ -1,3 +1,4 @@
+import {funds,adjustFunds,amountText} from './ressources.mjs';
 // Le logement familial est dérivé des projets réalisés, y compris après un changement de personnage.
 import {lastYear} from './calendrier.mjs';
 
@@ -114,7 +115,7 @@ export function housing(s){
 export function planHousing(s,year,id){
  if(s.ended||s.year!==year||!validateHousing(s))throw Error('Le calendrier a changé.');
  const h=housing(s),o=h.projects.find(x=>x.id===id);
- if(id===null?!h.plan:!o||o.locked||s.stats.reserve<o.cost)throw Error('Projet indisponible.');
+ if(id===null?!h.plan:!o||o.locked||funds(s)<o.cost)throw Error('Projet indisponible.');
  const n=structuredClone(s);
  n.dwelling??={history:[],plan:null};
  n.dwelling.plan=id===null?null:{id,year};
@@ -125,15 +126,15 @@ export function settleHousing(s,echoes){
  const o=housing(s).plan;
  if(!o||o.locked||s.dwelling.plan.year!==s.year)throw Error('Projet de logement invalide.');
  s.dwelling.plan=null;
- if(s.stats.reserve<o.cost){echoes.push('Logement · '+o.label+' reporté, réserves insuffisantes. Aucun débit. À reprogrammer.');return}
- s.stats.reserve-=o.cost;
+ if(funds(s)<o.cost){echoes.push('Logement · '+o.label+' reporté, réserves insuffisantes. Aucun débit. À reprogrammer.');return}
+ adjustFunds(s,-(o.cost));
  if(o.relocation){
   s.dwelling.history.push({id:o.id,year:s.year});
-  echoes.push('Déménagement · '+o.address+' · '+o.rooms+(o.rooms===1?' pièce':' pièces')+' · −'+o.cost+' réserves. '+o.story);
+  echoes.push('Déménagement · '+o.address+' · '+o.rooms+(o.rooms===1?' pièce':' pièces')+' · −'+amountText(s,o.cost)+'. '+o.story);
   return;
  }
  const actor=s.family.find(p=>p.id===s.actorId);
  actor.stats[o.stat]=Math.min(100,actor.stats[o.stat]+o.gain);
  s.dwelling.history.push({id:o.id,year:s.year});
- echoes.push('Logement · '+o.label+' (−'+o.cost+' réserves). '+o.story);
+ echoes.push('Logement · '+o.label+' (−'+amountText(s,o.cost)+'). '+o.story);
 }

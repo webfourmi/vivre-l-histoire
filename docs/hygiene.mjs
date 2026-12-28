@@ -1,3 +1,4 @@
+import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 import {housing} from './logement.mjs';
 import {market} from './commerces.mjs';
@@ -43,7 +44,7 @@ export function careCommitment(s){const o=lookup(s.care?.plan?.id);return o?pric
 export function care(s){
  const year=Math.min(s.year,lastYear(s)),home=housing(s);
  const committed=(home.plan?.cost??0)+(s.order?.mode==='reserve'?(market(s).order?.reserve??0):0);
- const reserve=Math.max(0,s.stats.reserve-committed);
+ const reserve=Math.max(0,funds(s)-committed);
  const targets=s.family.filter(p=>p.stats&&p.birthYear<=year&&p.deathYear===null).map(p=>({id:p.id,name:p.name,age:year-p.birthYear,health:p.stats.sante,wellbeing:p.stats.bienetre}));
  const plan=s.care?.plan;
  return {year,war:war(year),reserve,committed,targets,
@@ -65,14 +66,14 @@ export function settleCare(s,echoes){
  if(!s.care?.plan)return;
  const e=s.care.plan,o=lookup(e.id),cost=price(s,o,s.year);
  s.care.plan=null;
- if(!allowed(s,o,s.year)||!present(s,e.targetId,s.year)||s.stats.reserve<cost){
+ if(!allowed(s,o,s.year)||!present(s,e.targetId,s.year)||funds(s)<cost){
   echoes.push('Soins · '+o.title+' reporté, aucun débit.');return;
  }
- s.stats.reserve-=cost;
+ adjustFunds(s,-(cost));
  const p=get(s,e.targetId);
  for(const [k,v] of Object.entries(describe(s,o,s.year).delta))p.stats[k]=Math.min(100,p.stats[k]+v);
  s.care.history.push({...e,cost});
- echoes.push('Soins · '+p.name+' · '+o.title+' · '+(cost?'−'+cost+' réserves':'gratuit')+'. '+describe(s,o,s.year).story);
+ echoes.push('Soins · '+p.name+' · '+o.title+' · '+(cost?'−'+amountText(s,cost):'gratuit')+'. '+describe(s,o,s.year).story);
 }
 export function validateCare(s){
  if(!Object.hasOwn(s,'care'))return true;
