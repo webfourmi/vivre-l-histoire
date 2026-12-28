@@ -1,3 +1,4 @@
+import {autonomy,planAutonomy,autonomySources} from './autonomie.mjs';
 import {stages,paceOptions,setWorkMode,workMode,workLabels,residenceLabels,transmissionOptions,transmit,transmissionText,lifeSources} from './etapes-vie.mjs';
 import {familyEvents,planFamilyEvent,familySources} from './famille-fetes.mjs';
 import {monetary,funds,amountText,cashText,activateTreasury,deposit,fuelStock,fuelPrice,buyFuel,priceUnits} from './ressources.mjs';
@@ -51,7 +52,7 @@ function section(t){let p=el('section','paper');if(t)title(p,t);main.append(p);r
 function para(p,t,cl=''){p.append(el('p',cl,t))}
 function current(){return runs.find(r=>r.id===active)}
 function goBilan(id){bilanId=id;go('bilan')}
-const pages=new Set('home game resources seasons visits clothes information travel care food leisure shops dwelling household children family-events life-stages jobs jobs-available journal family bilan relations sources estate settings gallery'.split(' '));
+const pages=new Set('home game resources seasons visits clothes information travel care autonomy food leisure shops dwelling household children family-events life-stages jobs jobs-available journal family bilan relations sources estate settings gallery'.split(' '));
 const historyState=(v,depth,scroll=0)=>({vivre:true,view:v,active,bilanId,depth,scroll});
 function go(v){
  const h=window.history,old=h?.state;
@@ -131,7 +132,7 @@ function nav(){
  const n=el('nav','notebook-nav'),more=el('div','nav-more');
  n.setAttribute('aria-label','Navigation du jeu');
  if(!current())n.className+=' nav-guest';
- const activeView=view==='jobs-available'?'jobs':['children','family-events','life-stages'].includes(view)?'family':view;
+ const activeView=view==='jobs-available'?'jobs':['children','family-events','life-stages','autonomy'].includes(view)?'family':view;
  function item(v,t){
   const b=btn(t,()=>v==='bilan'?goBilan(current()?.actorId):go(v),activeView===v?'active':'');
   if(activeView===v)b.setAttribute('aria-current','page');
@@ -153,7 +154,7 @@ function nav(){
  main.append(n);
  if(window.history?.state?.depth>0)main.append(btn('‹ Retour',()=>window.history.back(),'secondary back-link'));
 }
-function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='resources')resourcesPage();else if(view==='seasons')seasonsPage();else if(view==='visits')districtPage();else if(view==='clothes')wardrobePage();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='children')childrenPage();else if(view==='family-events')familyEventsPage();else if(view==='life-stages')lifeStagesPage();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
+function render(){main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='resources')resourcesPage();else if(view==='seasons')seasonsPage();else if(view==='visits')districtPage();else if(view==='clothes')wardrobePage();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='autonomy')autonomyPage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='children')childrenPage();else if(view==='family-events')familyEventsPage();else if(view==='life-stages')lifeStagesPage();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
  inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>3000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text());notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
@@ -313,12 +314,12 @@ function dailyLinks(r,history,model){
  const mobility=r.travel?.plan?travel(r).plan:null;
  const health=r.care?.plan?care(r).plan:null;
  const meals=r.food?.plan?food(r).plan:null;
- start('Maison et budget',['dwelling','food','care','shops','household','children','clothes']);
+ start('Maison et budget',['dwelling','food','care','shops','household','children','clothes','autonomy']);
  const garment=model.rows.find(x=>x.view==='clothes');
  tile('La garde-robe familiale',garment?'Prévu · '+garment.title:'Confection, raccommodage et transmission',()=>go('clothes'));
  tile('Mon logement',h.plan?'Projet · '+h.plan.label:h.name+' · '+h.sector.address+(h.items.has('own')?' · Propriétaire':' · Déménager et aménager'),()=>go('dwelling'));
  tile('À table !',meals?'Prévu · '+meals.title:'Repas, marché, potager et provisions',()=>go('food'));
- tile('Hygiène et soins',health?'Prévu · '+health.title:'Eau, toilette, lessive et accès aux soins',()=>go('care'));
+ tile('Hygiène et soins',health?'Prévu · '+health.title:'Eau, toilette, santé et autonomie',()=>go('care'));
  tile('Les commerces',purchase?'Commande · '+purchase.label:'Catalogue et pouvoir d’achat',()=>go('shops'));
  tile('Mon foyer · enfants, temps et budget',planned?planned+' choix du foyer préparé'+(planned>1?'s':''):'Vie du foyer, revenus et temps disponible',()=>go('household'));
  start('Études, travail et famille',['family-events']);
@@ -864,6 +865,71 @@ function travelPage(){
  for(const [name,url] of travelSources){const row=el('p');link(row,url,name);notes.append(row)}p.append(notes);
 }
 
+function autonomyLog(r,open=false){
+ const history=autonomy(r).history;if(!history.length)return null;
+ const log=fold('Carnet d’autonomie et d’entraide · '+history.length,open,'autonomy-log');
+ for(const e of [...history].reverse()){
+  const entry=el('article','entry');title(entry,e.year+' · '+e.label,'h3');
+  para(entry,e.helper+(e.helperId===e.targetId?'':' → '+e.target)+' · '+e.time+' % du temps');
+  const effects=e.after?Object.keys(e.after).map(k=>labels[k]+' +'+(e.after[k]-e.before[k])).join(' · '):'Jauges non renseignées';
+  para(entry,effects+(e.helperEnergy?' · Effort du proche −'+(e.helperEnergy.before-e.helperEnergy.after)+' énergie':''),'muted');log.append(entry);
+ }
+ return log;
+}
+function autonomyPage(){
+ const r=current();if(!r)return go('home');
+ const m=autonomy(r),p=section('Autonomie et aide aux proches');
+ para(p,m.year+' · Vie quotidienne','kicker');
+ p.append(btn('Retour à ma vie',()=>go('game'),'secondary'),btn('Hygiène et soins',()=>go('care'),'secondary'));
+ const profile=fold('Les aînés de ma famille',true,'autonomy-people');
+ para(profile,'À partir de 55 ans dans le jeu, les jauges de santé et d’énergie aident à repérer les situations où une aide peut être utile. L’âge seul n’entraîne aucune perte d’autonomie.','muted');
+ if(!m.people.length)para(profile,'Aucun proche d’au moins 55 ans dont l’âge est connu pour le moment.');
+ for(const a of m.people){
+  const person=r.family.find(x=>x.id===a.id),card=el('article','autonomy-person'),row=el('div','life-stage-head'),words=el('div');
+  put(words,el('h3','',a.name+' · '+a.age+' ans'),el('strong','autonomy-level '+a.level,a.label));
+  put(row,portraitImage(person,m.year,'bilan-portrait',r.family),words);card.append(row);
+  if(a.health!==null){for(const [label,value] of [['Santé',a.health],['Énergie',a.energy]]){
+   const line=el('div','house-line'),meter=el('meter');meter.max=100;meter.value=value;meter.setAttribute('aria-label',label);
+   put(line,el('span','',label),meter,el('strong','',value+'/100'));card.append(line);
+  }}else para(card,'Ce proche a un âge connu, mais pas de jauges personnelles dans la simulation. Une aide peut être prévue sans inventer ses effets chiffrés.','muted');
+  profile.append(card);
+ }
+ p.append(profile);
+ if(!r.ended){
+  const plan=fold('Prévoir une aide pour cette année',true,'autonomy-plan');
+  para(plan,'Une aide pratique par foyer et par année, distincte des soins, des fêtes, des relations et des dons. L’aide mobilise du temps et, sauf réorganisation personnelle, un peu d’énergie. Elle ne débite pas d’argent.');
+  const change=(id,h,t)=>{try{if(current()!==r)return;updateFamily(planAutonomy(r,r.year,r.actorId,id,h,t))}catch(e){notice=e.message;render()}};
+  if(m.plan){
+   para(plan,'Prévu · '+m.plan.helper+' · '+m.plan.label+(m.plan.helperId===m.plan.targetId?'':' · pour '+m.plan.target));
+   const cancel=btn('Annuler l’aide',()=>change(null),'secondary');cancel.disabled=r.age<18;plan.append(cancel);
+  }
+  if(!m.offers.length)para(plan,'Joue un adulte de la famille ou un aîné pour choisir une aide avec un proche adulte disponible.','muted');
+  for(const a of m.people){
+   const forPerson=m.offers.filter(o=>o.targetId===a.id);if(!forPerson.length)continue;
+   const box=el('div','house-status');title(box,'Pour '+a.name,'h3');
+   for(const helperId of [...new Set(forPerson.map(o=>o.helperId))]){
+    const options=forPerson.filter(o=>o.helperId===helperId),group=fold(options[0].helper+(helperId===a.id?' · pour soi':' · proche aidant'),forPerson.length<=4||m.plan?.helperId===helperId);
+    for(const o of options){
+     const selected=m.plan?.id===o.id&&m.plan.helperId===o.helperId&&m.plan.targetId===o.targetId;
+     const b=btn(o.label,()=>change(o.id,o.helperId,o.targetId),'secondary');
+     b.disabled=o.blocked||selected;b.setAttribute('aria-pressed',String(selected));b.append(el('small','',selected?'Aide prévue':o.blocked?'Énergie ou disponibilité insuffisante':o.time+' % du temps'+(o.fatigue?' · −'+o.fatigue+' énergie pour l’aidant':'')));
+     group.append(b);para(group,o.story,'muted');
+    }
+    const helper=r.family.find(x=>x.id===helperId),load=timeUse(r,helper);
+    para(group,'Temps disponible actuellement · '+load.free+' % (projets en cours).','muted');box.append(group);
+   }
+   plan.append(box);
+  }
+  p.append(plan);
+ }
+ p.append(btn('Gérer mon foyer et les aides financières',()=>go('household'),'path-link'),btn('Adapter mon rythme de travail',()=>go('life-stages'),'path-link'));
+ const log=autonomyLog(r,true);if(log)p.append(log);
+ const context=fold('Les secours et les soins à cette époque');
+ para(context,m.year<1893?'Les secours dépendent souvent de la famille, des œuvres et des dispositifs locaux.':m.year<1905?'Depuis 1893, l’assistance médicale vise les personnes sans ressources suffisantes.':m.year<1930?'L’assistance médicale et les dispositifs d’aide aux personnes âgées ou sans moyens se développent, sans couverture universelle.':m.year<1945?'Les assurances sociales de 1928–1930 couvrent notamment certains salariés contre la maladie ; l’accès reste inégal.':'Les ordonnances d’octobre 1945 organisent la Sécurité sociale ; les droits ne deviennent pas tous universels instantanément.');
+ para(context,'Les actions et seuils sont des conventions ludiques, pas une évaluation médicale ou une estimation des droits individuels.');
+ for(const [name,url] of autonomySources){const row=el('p');link(row,url,name);context.append(row)}p.append(context);
+}
+
 let careFocus=null;
 function carePage(){
  const r=current();if(!r)return go('home');
@@ -876,7 +942,7 @@ function carePage(){
  if(m.war)para(home,'Les pénuries et les transports perturbent le ravitaillement en savon et l’accès aux praticiens.');
  else if(m.year>=1930)para(home,'Les assurances sociales progressent, mais les droits et l’accès effectif ne sont pas identiques pour tous.');
  if(!r.ended)home.append(btn('Voir les équipements du logement',()=>go('dwelling'),'secondary'),btn('Voir le foyer et les enfants',()=>go('household'),'secondary'));
- p.append(home);
+ p.append(home,btn('Autonomie et aide aux proches',()=>go('autonomy'),'path-link'));
  if(!r.ended){
   const target=careFocus?.run===r.id&&careFocus.year===r.year&&m.targets.some(x=>x.id===careFocus.id)?careFocus.id:m.plan?.targetId??r.actorId;
   const person=m.targets.find(x=>x.id===target);
@@ -902,7 +968,7 @@ function carePage(){
    const art=el('div','care-art');art.style.backgroundPosition=(o.art%3)*50+'% '+Math.floor(o.art/3)*100+'%';art.setAttribute('aria-hidden','true');card.append(art);
    title(card,o.title,'h3');para(card,o.story);
    para(card,(o.cost?amountText(r,o.cost):'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'house-effect');
-   if(o.travel&&r.region==='village')para(card,'Le déplacement vers le praticien est inclus dans le coût fictif.','muted');
+   if(o.travel&&r.region==='village')para(card,o.id==='doctor-home'?'Le déplacement du médecin est inclus dans le coût fictif.':'Le déplacement vers le praticien est inclus dans le coût fictif.','muted');
    const chosen=m.plan?.id===o.id&&m.plan.targetId===target;
    const b=btn(chosen?'Action prévue':o.blocked?'Fonds insuffisants':m.plan?'Remplacer par cette action':'Prévoir cette action',()=>change(o.id),'secondary');
    b.disabled=chosen||o.blocked;b.setAttribute('aria-pressed',String(chosen));b.setAttribute('aria-label',b.textContent+' · '+o.title);card.append(b);grid.append(card);
@@ -1077,7 +1143,7 @@ function lifeStagesPage(){
    pace.append(btn('Voir le budget et mes charges',()=>go('household'),'path-link'));
   }else para(pace,m.age<55?'Disponible à partir de 55 ans, si un métier qualifié est exercé.':'Un métier qualifié, hors formation ou mobilisation, est nécessaire pour modifier ton rythme.','muted');
  }
- p.append(pace);
+ p.append(pace,btn('Autonomie et aide aux proches',()=>go('autonomy'),'path-link'));
  const t=fold('Transmission entre générations',m.age>=21,'life-transmission');
  para(t,'Un don d’épargne ou une transmission de connaissances à un enfant ou petit-enfant de 21 ans ou plus par foyer et par année. Ces choix sont distincts de l’accompagnement scolaire et des relations.');
  if(r.lifeStages?.transfers.some(e=>e.year===r.year))para(t,'Transmission déjà enregistrée cette année.','muted');
@@ -1475,7 +1541,7 @@ function household(){
  p.append(btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Les commerces',()=>go('shops'),'path-link'));
  para(p,Math.min(r.year,lastYear(r))+' · '+f.name,'kicker');
  const {options,independence}=homePlanning(r,p);
- p.append(btn('Mes enfants · éducation et avenir',()=>go('children'),'path-link'));
+ p.append(btn('Mes enfants · éducation et avenir',()=>go('children'),'path-link'),btn('Autonomie et aide aux proches',()=>go('autonomy'),'path-link'));
  if(!r.ended&&r.age>=18){
   const jobs=partnerOptions(r,f);
   if(jobs.length){
@@ -1498,7 +1564,7 @@ function household(){
  if(!r.ended&&r.age>=18){
   const t=timeUse(r,f),time=fold('Mon temps · '+(t.free<0?'surcharge de '+(-t.free)+' %':t.free+' % libres'),true);
   const bar=el('div','time-budget');
-  for(const [key,label] of Object.entries({main:'Métier et formation',extra:'Activité complémentaire',care:'Enfants',couple:'Couple',focus:'Temps choisi'})){
+  for(const [key,label] of Object.entries({main:'Métier et formation',extra:'Activité complémentaire',care:'Enfants',couple:'Couple',focus:'Temps choisi',elder:'Aide à un proche / autonomie'})){
    if(!t[key])continue;
    const cell=el('div','house-line'),meter=el('meter');meter.max=100;meter.value=t[key];meter.setAttribute('aria-label',label);
    put(cell,el('span','',label),meter,el('strong','',t[key]+' %'));bar.append(cell);
@@ -2137,7 +2203,7 @@ function memoryPanel(r){
  }
  return panel;
 }
-function journal(){let r=current();if(!r){go('home');return}let p=section('Album de la famille de '+r.family.find(f=>f.id==='p0').name);para(p,r.journal.length+(r.journal.length===1?' décision conservée. ':' décisions conservées. ')+'Les souvenirs de chaque génération restent accessibles.');if(!r.journal.length)para(p,'Ton histoire vient de commencer.');const mail=mailPanel(r,true);if(mail){mail.open=true;p.append(mail)}p.append(memoryPanel(r));const familyLog=familyEventsLog(r);if(familyLog)p.append(familyLog);const stagesLog=lifeStagesLog(r);if(stagesLog)p.append(stagesLog);if(r.education?.length){const panel=el('details','album-cards');panel.append(el('summary','','Éducation et aspirations ('+r.education.length+')'));for(const record of [...r.education].reverse()){const entry=el('article','entry');put(entry,el('h3','',String(record.year)),el('p','',educationRecordText(r,record)));if(record.kind==='support'){const effects=Object.entries(record.changes).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v);if(record.cost)effects.push('Coût −'+amountText(r,record.cost,record.year));para(entry,effects.join(' · '),'muted')}panel.append(entry)}p.append(panel)}if(r.careerEvents?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Événements professionnels ('+r.careerEvents.entries.length+')'));for(const record of [...r.careerEvents.entries].reverse()){const words=careerRecordText(record),entry=el('article','entry');put(entry,el('h3','',record.year+' · '+words.title),el('span','tag',r.family.find(f=>f.id===record.actorId).name),el('p','',words.choice),el('p','muted',words.reply));if(words.cost)para(entry,'Investissement : '+formatMoney(words.cost),'muted');panel.append(entry)}p.append(panel)}let cards=postcardAlbum(r.journal,r.region);if(cards.length){let cp=el('details','album-cards');put(cp,el('summary','','Cartes postales de ta vie ('+cards.length+')'));para(cp,'Les lieux et les scènes de famille illustrent les années traversées.','muted');let cg=el('div','postcard-grid');for(const card of cards)cg.append(postcard(card));cp.append(cg);p.append(cp);}if(r.sideStory?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Épisodes personnels ('+r.sideStory.entries.length+')'));for(const record of r.sideStory.entries.slice().reverse()){const words=personalRecordText(record),entry=el('article','entry');put(entry,el('h3','',record.year+' · '+words.title),el('span','tag',r.family.find(f=>f.id===record.actorId).name),el('p','',words.choice),el('p','muted',words.reply));const diff=Object.entries(record.changes).filter(([k,v])=>v&&!(k==='reserve'&&monetary(r))).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(diff)para(entry,diff,'muted');panel.append(entry)}p.append(panel)}if(r.relations?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Relations et rencontres ('+r.relations.entries.length+')'));for(const record of r.relations.entries.slice().reverse())panel.append(relationEntry(r,record));p.append(panel)}for(let j of r.journal.slice().reverse()){let d=el('article','entry');const header=el('div','journal-portrait-row'),words=el('div');const actor=r.family.find(f=>f.id===j.actorId);if(actor)header.append(portraitImage(actor,j.year,'journal-portrait',r.family));put(words,el('h3','',j.year+' · '+j.title),el('span','tag',j.actorName));header.append(words);put(d,header,el('p','',j.choice),el('p','muted',j.reply));for(let e of j.echoes)para(d,'Écho du passé : '+moneyText(e),'muted');p.append(d)}let a=section('Objets et souvenirs');if(!r.objects.length)para(a,'Ton carnet ne contient encore aucun objet.');for(let o of r.objects){let d=el('article','entry');put(d,el('h3','',o.year+' · '+o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+''+r.family.find(f=>f.id===t.from).name+' à '+r.family.find(f=>f.id===t.to).name,'muted');a.append(d)}a.append(btn('Exporter cette famille en JSON',()=>download(r),'secondary'))}
+function journal(){let r=current();if(!r){go('home');return}let p=section('Album de la famille de '+r.family.find(f=>f.id==='p0').name);para(p,r.journal.length+(r.journal.length===1?' décision conservée. ':' décisions conservées. ')+'Les souvenirs de chaque génération restent accessibles.');if(!r.journal.length)para(p,'Ton histoire vient de commencer.');const mail=mailPanel(r,true);if(mail){mail.open=true;p.append(mail)}p.append(memoryPanel(r));const familyLog=familyEventsLog(r);if(familyLog)p.append(familyLog);const stagesLog=lifeStagesLog(r);if(stagesLog)p.append(stagesLog);const aideLog=autonomyLog(r);if(aideLog)p.append(aideLog);if(r.education?.length){const panel=el('details','album-cards');panel.append(el('summary','','Éducation et aspirations ('+r.education.length+')'));for(const record of [...r.education].reverse()){const entry=el('article','entry');put(entry,el('h3','',String(record.year)),el('p','',educationRecordText(r,record)));if(record.kind==='support'){const effects=Object.entries(record.changes).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v);if(record.cost)effects.push('Coût −'+amountText(r,record.cost,record.year));para(entry,effects.join(' · '),'muted')}panel.append(entry)}p.append(panel)}if(r.careerEvents?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Événements professionnels ('+r.careerEvents.entries.length+')'));for(const record of [...r.careerEvents.entries].reverse()){const words=careerRecordText(record),entry=el('article','entry');put(entry,el('h3','',record.year+' · '+words.title),el('span','tag',r.family.find(f=>f.id===record.actorId).name),el('p','',words.choice),el('p','muted',words.reply));if(words.cost)para(entry,'Investissement : '+formatMoney(words.cost),'muted');panel.append(entry)}p.append(panel)}let cards=postcardAlbum(r.journal,r.region);if(cards.length){let cp=el('details','album-cards');put(cp,el('summary','','Cartes postales de ta vie ('+cards.length+')'));para(cp,'Les lieux et les scènes de famille illustrent les années traversées.','muted');let cg=el('div','postcard-grid');for(const card of cards)cg.append(postcard(card));cp.append(cg);p.append(cp);}if(r.sideStory?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Épisodes personnels ('+r.sideStory.entries.length+')'));for(const record of r.sideStory.entries.slice().reverse()){const words=personalRecordText(record),entry=el('article','entry');put(entry,el('h3','',record.year+' · '+words.title),el('span','tag',r.family.find(f=>f.id===record.actorId).name),el('p','',words.choice),el('p','muted',words.reply));const diff=Object.entries(record.changes).filter(([k,v])=>v&&!(k==='reserve'&&monetary(r))).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(diff)para(entry,diff,'muted');panel.append(entry)}p.append(panel)}if(r.relations?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Relations et rencontres ('+r.relations.entries.length+')'));for(const record of r.relations.entries.slice().reverse())panel.append(relationEntry(r,record));p.append(panel)}for(let j of r.journal.slice().reverse()){let d=el('article','entry');const header=el('div','journal-portrait-row'),words=el('div');const actor=r.family.find(f=>f.id===j.actorId);if(actor)header.append(portraitImage(actor,j.year,'journal-portrait',r.family));put(words,el('h3','',j.year+' · '+j.title),el('span','tag',j.actorName));header.append(words);put(d,header,el('p','',j.choice),el('p','muted',j.reply));for(let e of j.echoes)para(d,'Écho du passé : '+moneyText(e),'muted');p.append(d)}let a=section('Objets et souvenirs');if(!r.objects.length)para(a,'Ton carnet ne contient encore aucun objet.');for(let o of r.objects){let d=el('article','entry');put(d,el('h3','',o.year+' · '+o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+''+r.family.find(f=>f.id===t.from).name+' à '+r.family.find(f=>f.id===t.to).name,'muted');a.append(d)}a.append(btn('Exporter cette famille en JSON',()=>download(r),'secondary'))}
 const roleLabel=f=>f.unionEnd?(f.deathYear?'Conjoint décédé':f.sex==='f'?'Ancienne conjointe':'Ancien conjoint'):f.role==='Fondateur'?(f.sex==='f'?'Fondatrice':'Fondateur'):f.role==='Conjoint'?(f.sex==='f'?'Conjointe':'Conjoint'):f.role;
 function updateFamily(next){notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))render();else render()}
 function family(){
@@ -2145,7 +2211,7 @@ function family(){
  let p=section('Carnet de famille'),root=r.family.find(f=>f.id==='p0');
  para(p,(r.ended?'Prochaine année du foyer : ':'Année du foyer : ')+r.year+' · Les âges affichés suivent le calendrier de la partie.','muted');
  para(p,portraitNotice+' Les dates de naissance inconnues ne sont pas inventées.','muted');
- p.append(btn('Les étapes de ma vie',()=>go('life-stages'),'path-link'),btn('Mes enfants · éducation et avenir',()=>go('children'),'path-link'),btn('Fêtes et événements familiaux',()=>go('family-events'),'path-link'),btn('Gérer mon foyer',()=>go('household'),'secondary'));
+ p.append(btn('Les étapes de ma vie',()=>go('life-stages'),'path-link'),btn('Autonomie et aide aux proches',()=>go('autonomy'),'path-link'),btn('Mes enfants · éducation et avenir',()=>go('children'),'path-link'),btn('Fêtes et événements familiaux',()=>go('family-events'),'path-link'),btn('Gérer mon foyer',()=>go('household'),'secondary'));
  const mail=mailPanel(r);if(mail)p.append(mail);
  p.append(btn('Exporter l’arbre en SVG',()=>exportPortraitTree(r),'secondary'));
 

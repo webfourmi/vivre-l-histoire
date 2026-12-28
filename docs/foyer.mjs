@@ -1,3 +1,4 @@
+import {assistanceTime,settleAutonomy} from './autonomie.mjs';
 import {workMode,recordResidence} from './etapes-vie.mjs';
 import {amountText,funds,adjustFunds,monetary,changeCash,fuelStock} from './ressources.mjs';
 import {priceAt,wageAt,indexed} from './economie.mjs';
@@ -90,7 +91,8 @@ export function timeUse(s,p){
  },0))-relief);
  const couple=living(member(s,p.partnerId))?8:0;
  const focus=timeOptions(s,p).find(o=>o.id===selected(s,'time',p.id))?.time??0;
- return {main,extra,care,couple,focus,free:100-main-extra-care-couple-focus};
+ const elder=assistanceTime(s,p.id);
+ return {main,extra,care,couple,focus,elder,free:100-main-extra-care-couple-focus-elder};
 }
 export function housingCharge(s,bill,year=s.year,host=foodResidents(s).some(p=>p.residence==='host')){
  const gross=priceAt(s,(s.region==='paris'?120:70)+bill,year);
@@ -108,6 +110,7 @@ export function forecast(s){
  const n=structuredClone(s);
  n.home??={plans:[],years:[]};
  annualPayroll(n);
+ settleAutonomy(n,[]);
  return settleHome(n,[]);
 }
 function account(s,lines,echoes){
@@ -263,7 +266,7 @@ export function settleHome(s,echoes){
   }
  }
  const budget=account(s,lines,echoes);
- for(const [p,t] of loads)if(t.free<0&&(budget||s.home.plans.some(e=>e.actorId===p.id))){
+ for(const [p,t] of loads)if(t.free<0&&(budget||s.home.plans.some(e=>e.actorId===p.id)||t.elder)){
   p.stats.energie=cap(p.stats.energie+t.free);p.stats.bienetre=cap(p.stats.bienetre-4);p.stats.liens=cap(p.stats.liens-3);
   echoes.push(p.name+' · surcharge, énergie −'+(-t.free)+', bien-être −4, liens −3.');
  }

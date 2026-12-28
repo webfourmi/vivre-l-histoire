@@ -1,3 +1,4 @@
+import {autonomySources} from './autonomie.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 import {housing} from './logement.mjs';
@@ -11,7 +12,8 @@ export const careSources=[
  ['Institut Pasteur · Première vaccination BCG','https://www.pasteur.fr/fr/en-ce-moment/nos-actualites/actualites/vaccin-bcg-il-y-100-ans-la-premiere-vaccination-contre-la-tuberculose'],
  ['Institut Pasteur · Anatoxine diphtérique','https://www.pasteur.fr/fr/en-ce-moment/nos-actualites/actualites/diphterie-il-y-100-ans-le-premier-vaccin-base-danatoxines-bacteriennes'],
  ['Sécurité sociale · Grandes dates','https://www.securite-sociale.fr/la-secu-cest-quoi/histoire/les-grandes-dates'],
- ['Archives du Gard · Le lavoir','https://archives.gard.fr/transmettre/le-service-educatif/proposer/ateliers-pedagogiques/ateliers-pedagogiques-hors-les-murs/les-cahiers-dactivites/le-lavoir.html']
+ ['Archives du Gard · Le lavoir','https://archives.gard.fr/transmettre/le-service-educatif/proposer/ateliers-pedagogiques/ateliers-pedagogiques-hors-les-murs/les-cahiers-dactivites/le-lavoir.html'],
+ ...autonomySources.slice(0,2)
 ];
 const option=(id,title,cost,delta,story,art,extra={})=>({id,title,cost,delta,story,art,...extra});
 const options=[
@@ -19,12 +21,16 @@ const options=[
  option('laundry','Faire la lessive du foyer',1,{bienetre:3,habilete:2},'Le linge de la semaine rejoint les autres draps. La lessive mobilise une bonne partie de la journée.',1),
  option('bath','Aller aux bains-douches municipaux',2,{bienetre:5},'Le ticket ouvre l’accès à une cabine et à l’eau chaude de l’établissement.',2,{city:true,since:1924}),
  option('doctor','Organiser une consultation médicale',7,{sante:4,bienetre:2},'La famille fait appel au médecin, qui écoute les préoccupations et examine son patient.',3,{travel:true}),
+ option('doctor-home','Faire venir le médecin à domicile',10,{sante:4,bienetre:2},'Le médecin se déplace jusqu’au logement pour examiner son patient. Dans cette simulation, les honoraires sont plus élevés.',3,{travel:true}),
+ option('medical-info','Se renseigner sur l’assistance médicale',0,{savoir:3},'À la mairie ou auprès d’un service local, la famille se renseigne sur les conditions d’assistance. Aucun soin ni remboursement n’est garanti.',5,{since:1893}),
  option('dentist','Consulter un dentiste',8,{bienetre:4,sante:3},'Dans le cabinet, les instruments et le fauteuil impressionnent. Le praticien examine la dentition.',4,{travel:true}),
  option('dispensary','Se rendre au dispensaire',2,{savoir:4,bienetre:2},'Dans la salle d’attente, une infirmière accueille les familles et les oriente vers les services disponibles.',5,{since:1916,ruralSince:1920})
 ];
 const milestones=[
  [1888,'Inauguration de l’Institut Pasteur','La recherche sur les maladies infectieuses se structure.',1],
  [1892,'Loi sur les professions médicales','La loi encadre notamment l’exercice de l’art dentaire ; le décret de 1893 organise le diplôme.',2],
+ [1893,'Assistance médicale gratuite','La loi organise l’assistance médicale des personnes sans ressources suffisantes, à domicile ou à l’hôpital. Les conditions et l’accès local restent déterminants.',8],
+ [1905,'Assistance aux personnes âgées, infirmes et incurables','Un dispositif d’assistance obligatoire vise certaines personnes sans ressources ; il ne constitue pas une pension généralisée.',8],
  [1916,'Développement des dispensaires','La lutte contre la tuberculose encourage de nouvelles structures d’hygiène sociale.',3],
  [1921,'Première utilisation du BCG','Une étape de la recherche contre la tuberculose, sans accès universel immédiat.',4],
  [1923,'Anatoxine diphtérique','Les travaux de Gaston Ramon ouvrent une nouvelle voie vaccinale.',5],
