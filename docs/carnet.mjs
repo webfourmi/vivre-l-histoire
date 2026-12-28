@@ -1,3 +1,4 @@
+import {actualityRecord} from './actualite.mjs';
 import {recoveryModes} from './convalescence.mjs';
 import {riskText} from './aleas.mjs';
 import {chronicleText} from './chroniques.mjs';
@@ -30,6 +31,7 @@ export function activeGoals(s){return goalProgress(s).filter(g=>g.current);}
 export function lastYearHighlights(s){
  const journal=s.journal.at(-1);if(!journal)return null;
  const year=journal.year,items=[];
+ const actual=s.actualite?.history.find(e=>e.year===year);if(actual){const a=actualityRecord(s,actual);items.push({type:"Actualité",text:a.title+" · "+a.label});}
  for(const row of s.recovery?.history.filter(e=>e.year===year)??[])items.push({type:'Convalescence',text:s.family.find(p=>p.id===row.personId).name+' · '+recoveryModes[row.mode]});
  for(const a of s.risks?.history.filter(e=>e.year===year)??[]){const info=riskText(s,a);items.push({type:'Aléa',text:info.name+' · '+info.title+' · '+info.severity});}
  for(const p of s.family.filter(p=>p.birthYear===year+1))items.push({type:'Naissance',text:p.name});
