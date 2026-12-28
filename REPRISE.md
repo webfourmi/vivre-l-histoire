@@ -450,3 +450,7 @@ Carnet dédié accessible depuis Famille, Ma vie et l'hiver des saisons. Huit ca
 283 tests réussis, TESTS-V099.txt. Audit combiné jusqu'à 1945 : 56 vies, 3472 occasions préparées, 3402 réalisées, 70 reportées sans débit, 3373 réalisées en même temps qu'un loisir. Prévisions réconciliées, toutes les vies validées et réimportées. TESTS-PARCOURS-V099.txt. Le deuil et la séparation sont testés spécifiquement dans les tests unitaires (le mode d'audit complet exclut volontairement les choix de décès et veuvage). UI validée en DOM simulé, pas sur Android physique.
 
 Point de reprise : attendre validation de la PR V0.9.9, fusionner puis vérifier Pages et cache v099. Recette Android : ouvrir Famille depuis Ma vie, événements familiaux, choisir une occasion, remplacer, annuler, vérifier prévision en francs, passer l'année, retrouver le souvenir dans Journal et Bilan ; vérifier une ancienne partie et réouverture hors ligne. Suite suggérée : approfondir la transmission et les grandes étapes de vie des générations (apprentissage, départ du foyer, retraite, aide intergénérationnelle), après validation. Complexité moyenne à élevée ; Sol moyen pour UI et contenu, Sol élevé pour réconciliation historique et tests.
+
+## Fusion V0.9.9
+
+PR 41 fusionnée, 283/283 tests rejoués. Reprise V0.10.0 : étapes de vie et transmission.
