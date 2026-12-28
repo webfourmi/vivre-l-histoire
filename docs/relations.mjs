@@ -16,7 +16,14 @@ export const relationActions=Object.freeze([
  Object.freeze({id:'trust',label:'Confier une préoccupation',reply:'La confiance grandit grâce à cette conversation.',delta:12,min:45}),
  Object.freeze({id:'distance',label:'Prendre ses distances',reply:'Le lien se refroidit ; chacun reprend ses occupations.',delta:-16,min:0})
 ]);
-const actions=new Map([...relationActions,...neighbourActions].map(a=>[a.id,a]));
+export const coupleActions=Object.freeze([
+ {id:'couple-time',label:'Passer un moment à deux',reply:'Un moment partagé renforce la complicité.',delta:10,min:0,couple:true},
+ {id:'couple-project',label:'Parler des projets du couple',reply:'Vous échangez sur votre avenir commun.',delta:12,min:45,couple:true},
+ {id:'couple-reconcile',label:'Apaiser une tension',reply:'Vous prenez le temps de vous écouter.',delta:15,min:0,max:59,couple:true}
+]);
+const isCouple=t=>t?.role==='Conjoint'||t?.role==='Conjointe';
+export const actionsFor=t=>isCouple(t)?[...coupleActions,...relationActions]:relationActions;
+const actions=new Map([...relationActions,...coupleActions,...neighbourActions].map(a=>[a.id,a]));
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const clamp=n=>Math.max(0,Math.min(100,n));
 export const relationSeed=s=>s.relations?.seed??sideSeed(s);
@@ -35,7 +42,7 @@ function roleOf(p,q,year){
  return null;
 }
 function existsOn(p,year){
- return (p.birthYear===null||p.birthYear<year||p.id==='p0'&&p.birthYear===year)&&(p.joinedYear===undefined||p.joinedYear<year);
+ return (p.birthYear===null||p.birthYear<year||p.id==='p0'&&p.birthYear===year)&&(p.joinedYear===undefined||p.joinedYear<=year);
 }
 function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
  const p=get(s,actorId);if(!p?.stats||p.birthYear===null||p.birthYear>year||p.deathYear!==null&&p.deathYear<year)return null;
@@ -101,15 +108,26 @@ export function localOptions(s,t){
    energyAfter:clamp(s.stats.energie+a.energy),standingAfter:clamp(standing+a.standing)};
  });
 }
+const limitFor=level=>level>=80?3:level>=60?2:1;
+export function relationQuota(s){
+ const records=(s.relations?.entries??[]).filter(e=>e.year===s.year);
+ const level=records.find(e=>e.quotaLevel!==undefined)?.quotaLevel??s.stats.liens;
+ const limit=limitFor(level),family=records.filter(e=>!!get(s,e.targetId)).length,local=records.length-family;
+ return {level,limit,family,local,familyLeft:Math.max(0,limit-family),localLeft:Math.max(0,limit-local)};
+}
 export function relationAvailable(s,target,action){
  return !s.ended&&s.age>=6&&!!target&&!target.dead&&!!action&&target.score>=action.min&&
-  (!action.local||localOptions(s,target).some(o=>o.id===action.id&&!o.reason))&&!s.relations?.entries.some(e=>e.year===s.year);
+  (!action.couple||isCouple(target))&&(action.max===undefined||target.score<=action.max)&&
+  (!action.local||localOptions(s,target).some(o=>o.id===action.id&&!o.reason))&&
+  (target.family?relationQuota(s).familyLeft:relationQuota(s).localLeft)>0&&
+  !s.relations?.entries.some(e=>e.year===s.year&&pairMatches(target,e));
 }
 export function resolveRelation(s,year,actorId,targetId,actionId){
  const action=actions.get(actionId),target=relationTargets(s).find(t=>t.id===targetId);
  if(s.year!==year||s.actorId!==actorId||!relationAvailable(s,target,action))throw Error('Interaction relationnelle indisponible ou déjà jouée');
  const n=structuredClone(s);n.relations??={seed:relationSeed(s),entries:[]};
- const entry={year,actorId,targetId,actionId,before:target.score,after:clamp(target.score+action.delta)};
+ n.relations.multiFrom??=year;
+ const entry={year,actorId,targetId,actionId,quotaLevel:relationQuota(s).level,before:target.score,after:clamp(target.score+action.delta)};
  if(action.local){
   const beforeEnergy=n.stats.energie;
   n.stats.energie=get(n,actorId).stats.energie=clamp(beforeEnergy+action.energy);
@@ -127,14 +145,23 @@ export function relationRecordText(s,entry){
 export function validateRelations(s){
  if(!Object.hasOwn(s,'relations'))return true;
  const r=s.relations;
- if(!r||typeof r.seed!=='string'||!r.seed||r.seed.length>300||!Array.isArray(r.entries)||r.entries.length>62)return false;
+ if(!r||typeof r.seed!=='string'||!r.seed||r.seed.length>300||!Array.isArray(r.entries)||r.entries.length>(r.multiFrom===undefined?62:372))return false;
+ if(r.multiFrom!==undefined&&(!Number.isInteger(r.multiFrom)||r.multiFrom<1884||r.multiFrom>s.year||!r.entries.some(e=>e?.year===r.multiFrom&&e.quotaLevel!==undefined)))return false;
  let previous=1883;const checked=[];
  for(const e of r.entries){
-  if(!e||!Number.isInteger(e.year)||e.year<=previous||e.year>Math.min(s.year,lastYear(s)))return false;
+  if(!e||!Number.isInteger(e.year)||e.year<previous||e.year>Math.min(s.year,lastYear(s)))return false;
   const p=get(s,e.actorId),target=targetAt(s,e.actorId,e.targetId,e.year,r.seed),action=actions.get(e.actionId);
-  if(!p?.stats||e.year-p.birthYear<6||!target||target.dead||!action)return false;
+  if(!p?.stats||e.year-p.birthYear<6||!target||target.dead||!action||action.couple&&!isCouple(target))return false;
+  const same=checked.filter(x=>x.year===e.year);
+  if(e.quotaLevel===undefined){
+   if(same.length||r.multiFrom!==undefined&&e.year>r.multiFrom||action.couple)return false;
+  }else{
+   if(r.multiFrom===undefined||e.year<r.multiFrom||!Number.isInteger(e.quotaLevel)||e.quotaLevel<0||e.quotaLevel>100)return false;
+   if(same.some(x=>x.quotaLevel!==undefined&&x.quotaLevel!==e.quotaLevel)||same.some(x=>pairMatches(target,x)))return false;
+   if(same.filter(x=>!!get(s,x.targetId)===target.family).length>=limitFor(e.quotaLevel))return false;
+  }
   const before=scoreAt(target,e.year,checked);
-  if(e.before!==before||before<action.min||e.after!==clamp(before+action.delta))return false;
+  if(e.before!==before||before<action.min||action.max!==undefined&&before>action.max||e.after!==clamp(before+action.delta))return false;
   if(action.local){
    if(e.year>=1914&&e.year<=1918&&p.sex==='m'&&1914-p.birthYear>=20&&1914-p.birthYear<=40)return false;
    if(localReason(checked,e.actorId,e.year,target,action,before))return false;

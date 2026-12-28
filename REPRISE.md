@@ -426,3 +426,13 @@ Le parcours de référence de la V0.9.6, rejoué sans conversion, produit exacte
 ## Fusion V0.9.7
 
 PR 39 fusionnée, 273 tests réussis. Reprise V0.9.8 : enfants, navigation Android et relations.
+
+## V0.9.8 — Enfants, navigation et relations
+
+Branche v0.9.8-famille-relations, issue de la fusion ec404bde59e49f6f17266b5ea327fb45d509819f. Pages V0.9.7 publié (run 52233773168 réussi).
+
+Un seul espace enfant depuis le foyer et la famille ; prévision annuelle renvoie vers cet espace pour les choix concernés. Les activités annuelles et l'accompagnement scolaire ponctuel restent deux mécanismes distincts. Retour/Avance via History API et bouton Retour, sans remonter le calendrier ni rétablir d'ancienne sauvegarde. Quotas familiaux et extérieurs séparés (1/2/3 selon Relations 0–59/60–79/80–100), figés à la première action de l'année, par foyer. Une interaction annuelle par lien, même lors d'un changement de personnage. Le conjoint a trois choix spécifiques dans le quota familial. Les anciennes archives sont conservées et migrées à la première action moderne.
+
+276 tests réussis, TESTS-V098.txt. Audit historique complet avec visites, entraide, fêtes, mobilité, saisons, ressources et relations : 56 vies, 3472 années saisonnières, 3136 années avec les deux types d'interaction, 8400 actions familiales dont 2128 actions de couple, 6971 actions extérieures supplémentaires (services locaux comptés séparément). Prévisions conformes, réimports réussis. TESTS-PARCOURS-V098.txt. Le bouton Retour a été testé en DOM simulé, pas sur appareil Android physique.
+
+Point de reprise : attendre validation de la PR V0.9.8, fusionner puis vérifier Pages et cache v098. Recette Android : choisir une action annuelle, ouvrir Famille puis Mes enfants, retour système deux fois, vérifier le brouillon puis une action famille et une action quartier auprès d'une personne visitée ; vérifier le compteur, les actions du conjoint, les choix éducatifs et la réouverture hors ligne. Suite proposée : fêtes et traditions familiales, à valider. Complexité moyenne, Sol moyen pour interface et navigation ; élevée pour validation des quotas historiques, Sol élevé pour tests.

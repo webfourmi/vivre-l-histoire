@@ -31,7 +31,10 @@ test('Foyer, choix du conjoint et soins sans avancer le temps',async()=>{
  button('Reprendre ma vie').click();
  button('Mon foyer · enfants, temps et budget').click();
  button('Commerce de quartier').click();
+ assert.ok(!root.walk().some(n=>n.textContent==='Soins et repas à la maison'));
+ button('Mes enfants · éducation et avenir').click();
  button('Soins et repas à la maison').click();
+ button('Mon foyer').click();
  button('50 % des revenus adultes').click();
  assert.equal(saved().year,year);
  assert.deepEqual(saved().home.plans.map(e=>e.value),['trade','care','half']);

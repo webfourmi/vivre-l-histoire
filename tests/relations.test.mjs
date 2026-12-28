@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../docs/engine.mjs';
-import {relationTargets as targets,relationActions as actions,relationAvailable as allowed,resolveRelation as resolve,relationRecordText as words,affinityLabel} from '../docs/relations.mjs';
+import {relationTargets as targets,relationActions as actions,relationAvailable as allowed,resolveRelation as resolve,relationRecordText as words,affinityLabel,relationQuota,coupleActions} from '../docs/relations.mjs';
 const go=(s,prefer=[])=>{const choices=E.currentEvent(s).choices;const preferred=choices.findIndex(c=>prefer.includes(c.familyAction)&&E.available(s,c));return E.choose(s,s.year,preferred>=0?preferred:choices.findIndex(c=>E.available(s,c)))};
 function at(year,prefer=[]){let s=E.create('Louise','f','paris','aise');s.relations.seed='relations-test';while(s.year<year)s=go(s,prefer);return s}
 const play=(s,id,action)=>resolve(s,s.year,s.actorId,id,action);
@@ -15,10 +15,10 @@ test('age gates, stable generated names and older snapshots remain unchanged',()
  delete s.relations;const old=JSON.stringify(s);const view=targets(s);assert.equal(JSON.stringify(E.migrate(s)),old);assert.equal(JSON.stringify(s),old);
  const n=play(s,'npc:friend','news');assert.ok(E.validate(n));assert.equal(target(n,'npc:friend').name,view.find(t=>t.id==='npc:friend').name);
 });
-test('one choice per household year; no calendar, statistics, annual journal, or episode changes',()=>{
- const s=at(1905),before=structuredClone(s),n=play(s,'p1','trust');
+test('one choice per group at low level; no calendar, statistics, annual journal, or episode changes',()=>{
+ const s=at(1905);s.stats.liens=E.activePerson(s).stats.liens=40;const before=structuredClone(s),n=play(s,'p1','trust');
  assert.deepEqual(s,before);assert.equal(n.year,s.year);assert.deepEqual(n.stats,s.stats);assert.deepEqual(n.journal,s.journal);assert.deepEqual(n.sideStory,s.sideStory);
- assert.equal(target(n,'p1').score,72);assert.equal(target(n,'p2').score,60);assert.ok(E.validate(n));assert.throws(()=>play(n,'p2','news'));
+ assert.equal(target(n,'p1').score,72);assert.equal(target(n,'p2').score,60);assert.ok(E.validate(n));assert.throws(()=>play(n,'p2','news'));const both=play(n,'npc:friend','news');assert.equal(both.relations.entries.length,2);assert.ok(E.validate(both));assert.throws(()=>play(both,'npc:neighbor','news'));
  assert.throws(()=>resolve(s,s.year+1,s.actorId,'p1','news'));assert.throws(()=>resolve(s,s.year,'p2','p1','news'));assert.throws(()=>play(s,'p999','news'));assert.throws(()=>play(s,'p1','invalide'));
  assert.equal(allowed(s,target(s,'npc:acquaintance'),actions[1]),false);assert.throws(()=>play(s,'npc:acquaintance','trust'));
  assert.ok(words(n,n.relations.entries[0]).target);
@@ -57,4 +57,29 @@ test('16 full trajectories: bounded affinity, preserved 56 annual turns, no acti
  }
  assert.equal(s.journal.length,56);assert.ok(s.relations.entries.length>20);assert.ok(s.relations.entries.every(e=>e.after>=0&&e.after<=100));assert.throws(()=>play(s,'p1','news'));
  }
+});
+
+test('quotas 1/2/3 fixed for the year, legacy migration and duplicate pair rejection',()=>{
+ for(const level of [59,60,79,80,100]){
+  let s=at(1918,['partner','child']);s.stats.liens=E.activePerson(s).stats.liens=level;
+  const n=level>=80?3:level>=60?2:1;
+  assert.equal(relationQuota(s).limit,n);
+  const relatives=targets(s).filter(t=>t.family&&!t.dead).slice(0,n);
+  for(const t of relatives)s=play(s,t.id,'news');
+  for(const t of targets(s).filter(t=>!t.family).slice(0,n))s=play(s,t.id,'news');
+  assert.equal(relationQuota(s).localLeft,0);
+  assert.equal(relationQuota(s).familyLeft,0);assert.ok(E.validate(s));
+  const child=E.childrenOf(s).find(c=>E.canPlay(s,c));if(child)assert.equal(relationQuota(E.switchPerson(s,child.id)).limit,n);
+  const bad=structuredClone(s);bad.relations.entries.at(-1).quotaLevel=level===100?99:level+1;assert.equal(E.validate(bad),false);
+ }
+ let legacy=play(at(1905),'p1','news');delete legacy.relations.multiFrom;delete legacy.relations.entries[0].quotaLevel;
+ assert.ok(E.validate(legacy));legacy=E.migrate(legacy);legacy=play(legacy,'npc:friend','news');assert.ok(E.validate(legacy));
+ assert.equal(legacy.relations.entries[0].quotaLevel,undefined);
+});
+test('couple-specific exchanges and another group in the same year',()=>{
+ let s=at(1918,['partner','child']);const spouse=E.partnerOf(s);assert.ok(spouse);
+ assert.throws(()=>play(s,'p1','couple-time'));
+ const before=target(s,spouse.id).score;s=play(s,spouse.id,coupleActions[0].id);
+ assert.equal(target(s,spouse.id).score,Math.min(100,before+10));assert.throws(()=>play(s,spouse.id,'couple-project'));
+ s=play(s,'npc:friend','news');assert.ok(E.validate(s));
 });

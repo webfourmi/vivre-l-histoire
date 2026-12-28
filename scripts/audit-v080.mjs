@@ -6,7 +6,7 @@ let seasonYears=0,seasonPlanned=0;
 import {housing,planHousing} from '../docs/logement.mjs';
 import {livingStandard} from '../docs/mobilite.mjs';
 let moves=0,cancelledMoves=0;
-import {localOptions,relationAvailable,relationTargets,resolveRelation} from '../docs/relations.mjs';
+import {actionsFor,relationQuota,localOptions,relationAvailable,relationTargets,resolveRelation} from '../docs/relations.mjs';
 import {district,planVisit} from '../docs/quartier.mjs';
 import {activateEconomy} from '../docs/economie.mjs';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ import {annualPlan} from '../docs/annual-plan.mjs';
 import {enroll,access,jobs,schoolEnd} from '../docs/metiers.mjs';
 import {leisure,planLeisure} from '../docs/loisirs.mjs';
 import {travel} from '../docs/transports.mjs';
-const results=[],services={},festivals={};
+const results=[],services={},festivals={};let familyActions=0,localActions=0,coupleActions=0,bothYears=0;
 for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])for(const sex of ['f','m']){
  const base=E.create(sex==='f'?'Louise':'Louis',sex,region,wealth);
  base.id=base.sideStory.seed=base.relations.seed=['audit',region,wealth,sex].join('-');
@@ -65,6 +65,17 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
     services[a.id]=(services[a.id]??0)+1;
     assert.equal(s.stats.energie,a.energyAfter);
    }
+  }
+  if(process.argv.includes('--social')&&s.age>=6){
+   for(const family of [true,false]){
+    for(const t of relationTargets(s).filter(t=>t.family===family&&!t.dead).sort((a,b)=>Number(b.id===E.activePerson(s).partnerId)-Number(a.id===E.activePerson(s).partnerId))){
+     const action=actionsFor(t).find(a=>a.id!=='distance'&&relationAvailable(s,t,a));
+     if(action){s=resolveRelation(s,y,s.actorId,t.id,action.id);if(family)familyActions++;else localActions++;if(action.couple)coupleActions++;}
+    }
+   }
+   const q=relationQuota(s);assert.ok(q.family<=q.limit&&q.local<=q.limit);
+   if(q.family&&q.local)bothYears++;
+   assert.ok(E.validate(s));
   }
   if(process.argv.includes("--fetes")){
    const offers=leisure(s).calendar.filter(o=>!o.blocked);
@@ -130,6 +141,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
 }
 console.table(results);
+if(process.argv.includes('--social'))console.log('Relations',{familyActions,localActions,coupleActions,bothYears});
 if(process.argv.includes('--ressources'))console.log('Ressources',{fuelLots,commonOrders});
 if(process.argv.includes('--saisons'))console.log('Saisons',{seasonYears,seasonPlanned});
 if(process.argv.includes('--mobilite'))console.log('Déménagements',{moves,cancelledMoves});

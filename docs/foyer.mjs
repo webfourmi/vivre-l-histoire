@@ -1,4 +1,4 @@
-import {funds,adjustFunds,monetary,changeCash,fuelStock} from './ressources.mjs';
+import {amountText,funds,adjustFunds,monetary,changeCash,fuelStock} from './ressources.mjs';
 import {priceAt,wageAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
 import {foodBudget,foodResidents} from './alimentation.mjs';
@@ -167,7 +167,7 @@ export function childOptions(s,c,p){
  function add(id,label,pay,time,cost,delta){
   const o=option(id,label,earnings(s,pay),time);
   const match=childProfile(s,c).wish===id;
-  items.push({...o,cost,delta,note:[cost?(cost>0?'Réserves −'+cost:'Réserves +'+(-cost)):'',match?'Souhait de l’enfant':'',...Object.entries(delta).map(([k,v])=>({savoir:'Instruction',sante:'Santé',liens:'Liens',energie:'Énergie',bienetre:'Bien-être',habilete:'Savoir-faire'}[k])+' '+(v>0?'+':'')+v)].filter(Boolean).join(' · ')});
+  items.push({...o,cost,delta,note:[cost?(cost>0?'Coût −'+amountText(s,cost):'Gain +'+amountText(s,-cost)):'',match?'Souhait de l’enfant':'',...Object.entries(delta).map(([k,v])=>({savoir:'Instruction',sante:'Santé',liens:'Liens',energie:'Énergie',bienetre:'Bien-être',habilete:'Savoir-faire'}[k])+' '+(v>0?'+':'')+v)].filter(Boolean).join(' · ')});
  }
  if(age<4){
   add('care','Soins et repas à la maison',0,8,1,{sante:5,liens:4});
@@ -209,7 +209,7 @@ export function plannedHome(s){
  return (s.home?.plans??[]).map(e=>{
   const p=member(s,e.id),actor=member(s,e.actorId);
   const o=p&&actor?choices(s,e.kind,p,actor).find(x=>x.id===e.value):null;
-  return {name:p?.name??'Membre du foyer',label:o?.label??'Activité à revoir',blocked:!o||!!o.blocked};
+  return {kind:e.kind,child:e.id!==e.actorId&&['child','share','residence','support'].includes(e.kind),name:p?.name??'Membre du foyer',label:o?.label??'Activité à revoir',blocked:!o||!!o.blocked};
  });
 }
 export function planHome(s,year,actorId,kind,id,value){

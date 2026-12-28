@@ -103,7 +103,7 @@ export function longStoryStatus(r,end=1939){
 export function validateLongStory(s){
  if(!Object.hasOwn(s,'longStory'))return true;
  const story=s.longStory;
- if(!story||!Array.isArray(story.records)||story.records.length>204)return false;
+ if(!story||!Array.isArray(story.records)||story.records.length>(s.relations?.multiFrom===undefined?204:512))return false;
  const seen=new Set(),relationSeen=new Set(),transmissionYears=new Set();let previous=1883;
  for(const r of story.records){
   if(!r||!Number.isInteger(r.sourceYear)||r.sourceYear<1884||r.sourceYear<previous||r.sourceYear>Math.min(s.year,lastYear(s)))return false;
