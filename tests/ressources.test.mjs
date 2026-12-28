@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as E from '../docs/engine.mjs';
+import {activateTreasury,changeCash,unitPrice,funds,deposit,fuelPrice,buyFuel,fuelStock} from '../docs/ressources.mjs';
+import {planHome,forecast,expenses} from '../docs/foyer.mjs';
+import {market,planOrder} from '../docs/commerces.mjs';
+import {housing,planHousing} from '../docs/logement.mjs';
+import {annualPlan} from '../docs/annual-plan.mjs';
+const make=()=>E.create('Louise','f','paris','aise');
+const pick=s=>E.currentEvent(s).choices.findIndex(c=>E.available(s,c));
+const next=s=>E.choose(s,s.year,pick(s));
+const until=(s,y)=>{while(s.year<y)s=next(s);return s};
+const reload=s=>E.importBackup([],JSON.stringify(E.exportBackup([s])))[0];
+test('conversion unique, ancienne épargne, dette et historique intacts',()=>{
+ let old=until(make(),1905);old=next(planHome(old,old.year,old.actorId,'budget',old.actorId,'all'));
+ const before=structuredClone(old),balance=old.home.years.at(-1).budget.balance;
+ const n=activateTreasury(old);assert.deepEqual(old,before);
+ assert.equal(n.treasury.cash,balance+old.stats.reserve*unitPrice(n));
+ assert.deepEqual(n.family,old.family);assert.deepEqual(n.home.years,old.home.years);
+ assert.ok(E.validate(reload(n)));const invalid=structuredClone(n);invalid.treasury.cash++;assert.ok(!E.validate(invalid));assert.throws(()=>activateTreasury(n));
+ assert.deepEqual(reload(n).treasury,n.treasury);
+});
+test('argent commun et prix du catalogue identiques sans plafond artificiel',()=>{
+ let s=activateTreasury(make());changeCash(s,2000-s.treasury.cash);
+ const item=market(s).stock.find(o=>o.id==='basket');
+ const ordered=planOrder(s,s.year,s.actorId,item.id,'reserve'),compare=next(s),t=next(ordered);
+ assert.equal(t.treasury.cash,compare.treasury.cash-item.price);
+ assert.equal(t.objects.at(-1).purchase.cost,item.price);
+ assert.equal(annualPlan(ordered,pick(ordered)).balance,t.treasury.cash);
+ assert.ok(E.validate(reload(t)));assert.ok(funds(t)>100);
+ changeCash(s,-s.treasury.cash);s.stats.reserve=100;assert.throws(()=>planHousing(s,s.year,'comfort'));
+});
+test('caisse commune, contribution personnelle et achat de combustible sans double débit',()=>{
+ let s=until(activateTreasury(make()),1905);changeCash(s,500-s.treasury.cash);s.family.find(p=>p.id===s.actorId).cash=100;
+ const t=deposit(s,s.actorId,40);assert.equal(t.treasury.cash,540);assert.equal(E.activePerson(t).cash,60);
+ assert.throws(()=>deposit(t,t.actorId,61));
+ const p=planHome(t,t.year,t.actorId,'budget',t.actorId,'all'),base=expenses(p).logement;
+ const f=buyFuel(p);assert.equal(f.treasury.cash,p.treasury.cash-fuelPrice(p));assert.ok(fuelStock(f));assert.throws(()=>buyFuel(f));
+ assert.equal(expenses(f).logement,base-fuelPrice(f));
+ const a=next(p),b=next(f);assert.equal(a.treasury.cash,b.treasury.cash);assert.equal(b.home.years.at(-1).budget.prepaid,fuelPrice(f));
+ assert.equal(annualPlan(f,pick(f)).balance,b.treasury.cash);
+ assert.ok(!fuelStock(b));assert.ok(E.validate(reload(b)));
+ const forged=structuredClone(b);forged.treasury.fuel.cost++;assert.ok(!E.validate(forged));
+});
+test('un projet est débité en francs, financé par le solde réel',()=>{
+ let s=activateTreasury(make());changeCash(s,500-s.treasury.cash);s.stats.reserve=0;
+ const h=housing(s).projects.find(x=>x.id==='comfort'),p=planHousing(s,s.year,h.id);
+ const a=next(s),b=next(p);assert.equal(b.treasury.cash,a.treasury.cash-h.cost*unitPrice(s));
+ assert.equal(annualPlan(p,pick(p)).balance,b.treasury.cash);assert.ok(E.validate(b));
+});

@@ -1,0 +1,11 @@
+PR 38 · 51ef0e34e425a1c74179a86fb97018d9ab958e7d
+GitHub Pages 52229989072 · completed / success. Android physique non testé.
+✔ une brassière trop petite se conserve et une veste usée peut être retournée à partir de 1941 (19.939917ms)
+ℹ tests 268
+ℹ suites 0
+ℹ pass 268
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4383.135651

@@ -1,3 +1,4 @@
+import {funds,adjustFunds,monetary,priceUnits} from './ressources.mjs';
 import {priceAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
 import {careerStatus} from './carrieres.mjs';
@@ -49,7 +50,7 @@ function offer(s,year,index){
  const series=id==='bike'?(year<1905?155:year>=1920?70:100):id==='radio'&&year>=1935?80:100;
  const legacy=Math.round(base*factor*freight*series/1000000);
  const price=indexed(s,year)?priceAt(s,base*freight*series/10000,year):legacy;
- const reserve=Math.max(1,Math.ceil(legacy/5));
+ const reserve=monetary(s)&&year>=s.treasury.from?price/priceUnits(s,1,year):Math.max(1,Math.ceil(legacy/5));
  const missing=(year>=1941&&['boots','coat','scarf','hat','camera','radio','bike'].includes(id))||(war&&['bike','camera'].includes(id));
  return {id,label,index,category:groups[group],shop:(region==='paris'?city:rural)[group],price,reserve,stat,gain,story,since,missing};
 }
@@ -66,7 +67,7 @@ export function market(s){
   return {...x,change,owner:owned?get(s,owned.ownerId).name:null,weeks:salary?x.price*52/salary:null};
  });
  const plan=s.order,product=plan&&stock.find(x=>x.id===plan.id);
- return {stock,year,salary,prior,cash:actor.cash,available:Math.max(0,s.stats.reserve-prior),
+ return {stock,year,salary,prior,cash:actor.cash,available:Math.max(0,funds(s)-prior),
   order:product?{...product,payer:get(s,plan.actorId).name,mode:plan.mode,actorId:plan.actorId}:null};
 }
 export function planOrder(s,year,actorId,id,mode){
@@ -85,14 +86,14 @@ export function settleOrder(s,echoes){
  const item=offer(s,s.year,goods.findIndex(x=>x[0]===id));
  delete s.order;
  const personal=mode==='cash';
- if(personal?actor.cash<item.price:s.stats.reserve<item.reserve){
+ if(personal?actor.cash<item.price:funds(s)<item.reserve){
   echoes.push('Commande annulée · '+item.label+' · fonds insuffisants après les dépenses. Aucun débit.');return;
  }
- if(personal)actor.cash-=item.price;else s.stats.reserve-=item.reserve;
+ if(personal)actor.cash-=item.price;else adjustFunds(s,-item.reserve);
  actor.stats[item.stat]=Math.min(100,actor.stats[item.stat]+item.gain);
- const cost=personal?item.price:item.reserve;
+ const cost=personal||monetary(s)?item.price:item.reserve;
  s.objects.push({id:'achat-'+s.year,year:s.year,label:item.label,originId:actorId,ownerId:actorId,transfers:[],purchase:{id,mode,cost}});
- echoes.push(actor.name+' · '+item.label+' · '+(personal?formatMoney(cost):cost+' points de réserves')+'. '+item.story);
+ echoes.push(actor.name+' · '+item.label+' · '+(personal||monetary(s)?formatMoney(cost):cost+' points de réserves')+'. '+item.story);
 }
 export function validateMarket(s){
  const seen=new Set();
@@ -105,7 +106,7 @@ export function validateMarket(s){
  for(const o of s.objects){
   if(!Object.hasOwn(o,'purchase')){if(o.id.startsWith('achat-'))return false;continue}
   const x=check(o.purchase,o.year,o.originId);
-  if(!x||o.id!=='achat-'+o.year||o.label!==x.label||o.purchase.cost!==(o.purchase.mode==='cash'?x.price:x.reserve))return false;
+  if(!x||o.id!=='achat-'+o.year||o.label!==x.label||o.purchase.cost!==(o.purchase.mode==='cash'||monetary(s)&&o.year>=s.treasury.from?x.price:x.reserve))return false;
  }
  if(s.objects.length-seen.size>63)return false;
  return !Object.hasOwn(s,'order')||!!(!s.ended&&s.order?.year===s.year&&check(s.order,s.year,s.order.actorId));

@@ -1,3 +1,4 @@
+import {funds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 // Les profils chiffrés sont des règles de jeu. Identifiants persistants indépendants des libellés.
 const profiles={
@@ -97,7 +98,7 @@ export function access(s,j){
  if(s.age<age)errors.push('Âge minimum '+age+' ans');
  if(st.savoir<j.knowledge)errors.push('Instruction '+j.knowledge+' requise');
  if(st.habilete<j.skill)errors.push('Savoir-faire '+j.skill+' requis');
- if(st.reserve<need&&st.liens<60)errors.push('Réserves '+need+' ou relations 60 requises');
+ if(funds(s)<need&&st.liens<60)errors.push('Fonds '+amountText(s,need)+' ou relations 60 requises');
  if(s.year+j.years>lastYear(s)&&!s.ended)errors.push('Fin de formation après '+lastYear(s));
  const last=pathFor(s).at(-1);
  if(occupation(s).work?.jobId===j.id)errors.push('Métier actuel');

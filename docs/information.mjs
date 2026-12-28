@@ -1,3 +1,4 @@
+import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 import {housing} from './logement.mjs';
 import {market} from './commerces.mjs';
@@ -77,7 +78,7 @@ export function infoCommitment(s){const o=lookup(s.info?.plan?.id);return o?pric
 export function information(s){
  const year=Math.min(s.year,lastYear(s)),home=housing(s);
  const committed=careCommitment(s)+foodCommitment(s)+travelCommitment(s)+(home.plan?.cost??0)+(s.order?.mode==='reserve'?(market(s).order?.reserve??0):0);
- const reserve=Math.max(0,s.stats.reserve-committed);
+ const reserve=Math.max(0,funds(s)-committed);
  return {year,war:war(year),occupied:occupied(year),radio:radioOwned(s,year),warMail:year>=1940,
   reserve,committed,offers:options.filter(o=>allowed(s,o,year,s.actorId)).map(o=>({...describe(s,o,year),blocked:price(s,o,year)>reserve})),
   plan:s.info?.plan?record(s,s.info.plan):null,history:(s.info?.history??[]).map(e=>record(s,e)),
@@ -93,15 +94,15 @@ export function planInfo(s,year,actorId,id,subject='give'){
 export function settleInfo(s,echoes){
  if(!s.info?.plan)return;
  const e=s.info.plan,o=lookup(e.id),cost=price(s,o,s.year);s.info.plan=null;
- if(!allowed(s,o,s.year,e.actorId)||s.stats.reserve<cost){
+ if(!allowed(s,o,s.year,e.actorId)||funds(s)<cost){
   echoes.push('Information · '+o.title+' reporté, aucun débit.');return;
  }
- s.stats.reserve-=cost;
+ adjustFunds(s,-(cost));
  const p=person(s,e.actorId);
  const action=record(s,e);
  for(const [k,v] of Object.entries(action.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
  s.info.history.push({...e,cost});
- echoes.push('Information · '+action.name+' · '+o.title+(e.topic?' · '+topic(e.topic).label:'')+' · '+(cost?'−'+cost+' réserves':'gratuit')+'. '+action.story);
+ echoes.push('Information · '+action.name+' · '+o.title+(e.topic?' · '+topic(e.topic).label:'')+' · '+(cost?'−'+amountText(s,cost):'gratuit')+'. '+action.story);
 }
 function validSubject(o,e){return o.message?!!topic(e.topic):e.topic===null}
 export function validateInfo(s){

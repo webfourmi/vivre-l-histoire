@@ -1,3 +1,4 @@
+import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {priceAt,indexed} from './economie.mjs';
 import {careCommitment} from './hygiene.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -59,7 +60,7 @@ function mealEffects(s,o,id){
 export function food(s){
  const year=Math.min(s.year,lastYear(s)),h=housing(s);
  const committed=careCommitment(s)+(h.plan?.cost??0)+(s.order?.mode==='reserve'?(market(s).order?.reserve??0):0);
- const reserve=Math.max(0,s.stats.reserve-committed);
+ const reserve=Math.max(0,funds(s)-committed);
  const ration=rationPeriod(year);
  const examples=(ration?rationMenus:menus).map(([season,lunch,dinner])=>({season,
   noon:!ration&&s.wealth==='aise'?lunch+' · plat de viande ou poisson selon les moyens':lunch,
@@ -82,14 +83,14 @@ export function planFood(s,year,actorId,id){
 export function settleFood(s,echoes){
  if(!s.food?.plan)return;
  const e=s.food.plan,o=lookup(e.id);s.food.plan=null;
- if(!eligible(s,o,s.year)||!actorAllowed(s,e.actorId,s.year)||s.stats.reserve<o.cost){
+ if(!eligible(s,o,s.year)||!actorAllowed(s,e.actorId,s.year)||funds(s)<o.cost){
   echoes.push('Alimentation · '+o.title+' reporté, aucun débit.');return;
  }
- s.stats.reserve-=o.cost;
+ adjustFunds(s,-(o.cost));
  const p=person(s,e.actorId);
  for(const [k,v] of Object.entries(mealEffects(s,o,e.actorId)))p.stats[k]=Math.min(100,p.stats[k]+v);
  s.food.history.push({...e,cost:o.cost});
- echoes.push('Alimentation · '+o.title+' · '+(o.cost?'−'+o.cost+' réserves':'gratuit')+'. '+o.story);
+ echoes.push('Alimentation · '+o.title+' · '+(o.cost?'−'+amountText(s,o.cost):'gratuit')+'. '+o.story);
 }
 export function validateFood(s){
  if(!Object.hasOwn(s,'food'))return true;

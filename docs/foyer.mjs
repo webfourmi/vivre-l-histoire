@@ -1,3 +1,4 @@
+import {funds,adjustFunds,monetary,changeCash,fuelStock} from './ressources.mjs';
 import {priceAt,wageAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
 import {foodBudget,foodResidents} from './alimentation.mjs';
@@ -31,7 +32,7 @@ export function extraJobs(s,p){
 export const selected=(s,kind,id)=>s.home?.plans.find(e=>e.kind===kind&&e.id===id)?.value;
 export const rates={off:0,half:50,most:75,all:100,flex:50};
 export const budgetOptions=Object.entries(rates).map(([id,v])=>option(id,id==='flex'?'Ajuster aux dépenses · 50 à 100 %':v?v+' % des revenus adultes':'Suspendre le budget'));
-export const budgetMode=s=>s.home?.plans.find(e=>e.kind==='budget')?.value??s.home?.mode??'off';
+export const budgetMode=s=>s.home?.plans.find(e=>e.kind==='budget')?.value??s.home?.mode??(monetary(s)&&s.age>=18?'flex':'off');
 const adults=s=>s.family.filter(p=>living(p)&&p.stats&&s.year-p.birthYear>=18);
 const children=(s,p)=>s.family.filter(c=>living(c)&&c.parents.includes(p.id)&&c.birthYear<=s.year&&s.year-c.birthYear<18);
 const priorities=[option('rest','Préserver mon énergie'),option('family','Temps en famille',0,12),option('couple','Temps à deux',0,10)];
@@ -98,7 +99,7 @@ export function expenses(s){
  const house=housing(s);
  const school=people.filter(p=>s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)).length;
  const unexpected=seededRandom(sideSeed(s)+'|foyer|'+s.year)()<.18?90:0;
- return {logement:housingCharge(s,house.bill),alimentation:foodBudget(s,people.length,house.food).total,école:priceAt(s,school*25),imprévu:priceAt(s,unexpected)};
+ return {logement:Math.max(0,housingCharge(s,house.bill)-(fuelStock(s)?.cost??0)),alimentation:foodBudget(s,people.length,house.food).total,école:priceAt(s,school*25),imprévu:priceAt(s,unexpected)};
 }
 const previous=s=>s.home?.years.findLast(b=>b.budget)?.budget?.balance??0;
 export function forecast(s){
@@ -108,9 +109,9 @@ export function forecast(s){
  return settleHome(n,[]);
 }
 function account(s,lines,echoes){
- const mode=budgetMode(s);s.home.mode=mode;
+ const mode=budgetMode(s);if(!monetary(s)||mode!=='off'||s.home.mode!==undefined||s.home.plans.some(e=>e.kind==='budget'))s.home.mode=mode;
  if(mode==='off')return null;
- const bills=expenses(s),opening=previous(s);
+ const bills=expenses(s),opening=monetary(s)?s.treasury.cash:previous(s);
  const incomes=[];
  for(const p of s.family.filter(p=>living(p)&&resident(s,p)&&((p.stats&&(s.year-p.birthYear>=18||youth(s,p)))||p.houseJob))){
   const pay=lines.find(l=>l.id===p.id&&l.kind==='spouse')?.amount??s.professional?.entries.find(e=>e.actorId===p.id&&e.year===s.year)?.amount??0;
@@ -138,9 +139,9 @@ function account(s,lines,echoes){
  const total=incomes.reduce((n,x)=>n+x.contribution,0);
  const spent=Object.values(bills).reduce((a,b)=>a+b,0);
  const balance=opening+total-spent;
- if(balance<0)s.stats.reserve=cap(s.stats.reserve-4);
- echoes.push('Caisse familiale · solde '+formatMoney(balance)+(balance<0?' · réserves −4.':'.'));
- return {bills,opening,incomes,total,spent,balance};
+ if(monetary(s))changeCash(s,total-spent);else if(balance<0)adjustFunds(s,-4);
+ echoes.push('Caisse familiale · solde '+formatMoney(balance)+(balance<0?(monetary(s)?' · déficit reporté.':' · réserves −4.'):'.'));
+ return {bills,opening,incomes,total,spent,balance,...(monetary(s)?{adjustment:opening-previous(s),prepaid:Math.min(housingCharge(s,housing(s).bill),fuelStock(s)?.cost??0)}:{})};
 }
 function validBudget(b,s,opening){
  if(!b||b.opening!==opening||!Array.isArray(b.incomes)||b.incomes.length>s.family.length||!b.bills)return false;
@@ -239,8 +240,8 @@ export function settleHome(s,echoes){
    echoes.push(p.name+' verse 100 F à '+a.name+'.');
   }
   if(e.kind==='child'){
-   if(o.cost>s.stats.reserve){echoes.push(p.name+' · réserves insuffisantes pour '+o.label+'.');continue}
-   s.stats.reserve=cap(s.stats.reserve-o.cost);
+   if(o.cost>funds(s)){echoes.push(p.name+' · réserves insuffisantes pour '+o.label+'.');continue}
+   adjustFunds(s,-o.cost);
    const profile=childProfile(s,p);
    for(const [k,v] of Object.entries(o.delta))p.stats[k]=cap(p.stats[k]+v+(profile.skill===k?2:0));
    if(profile.wish===o.id){p.stats.bienetre=cap(p.stats.bienetre+4);p.stats.liens=cap(p.stats.liens+3)}
@@ -291,7 +292,7 @@ export function validateHome(s){
  let year=1883,opening=0;
  for(const b of h.years){
   if(!Number.isInteger(b.year)||b.year<=year||b.year>=s.year||!Array.isArray(b.lines)||b.lines.length>s.family.length*10)return false;
-  year=b.year;if(b.budget){if(!validBudget(b.budget,s,opening))return false;opening=b.budget.balance}
+  year=b.year;if(b.budget){const modern=monetary(s)&&b.year>=s.treasury.from;const adj=modern?b.budget.adjustment:0;if(modern&&(!amount(b.budget.prepaid)||b.budget.prepaid>Math.max(0,-(s.treasury.transactions.find(t=>t.year===b.year&&t.kind==='fuel')?.amount??0))))return false;if(!Number.isSafeInteger(adj)||Math.abs(adj)>1000000000||!validBudget(b.budget,s,opening+adj))return false;opening=b.budget.balance}
   for(const l of b.lines)if(!member(s,l.id)||!Object.hasOwn(groups,l.kind)||typeof l.label!=='string'||l.label.length>160||!amount(l.amount))return false;
  }
  return true;

@@ -1,3 +1,4 @@
+import {monetary,priceUnits} from './ressources.mjs';
 import {district} from './quartier.mjs';
 import {wardrobe} from './vetements.mjs';
 import {choose} from './engine.mjs';
@@ -35,7 +36,9 @@ export function annualPlan(s,index){
   const v=s.visits?.plan&&district(s).plan;
   if(v)add('visits','Visite',v.place+' · '+v.title,0,'Revoir la visite',v.name+(v.delta.energie<0?' · −'+Math.abs(v.delta.energie)+' énergie':''));
  }
- const committed=rows.reduce((n,r)=>n+r.reserve,0),current=s.stats.reserve;
+ const money=monetary(s);
+ if(money)for(const row of rows)row.reserve=priceUnits(s,row.reserve);
+ const committed=rows.reduce((n,r)=>n+r.reserve,0),current=money?s.treasury.cash:s.stats.reserve;
  if(index!==undefined){
   const next=choose(s,s.year,index);
   const budget=next.home?.years.find(b=>b.year===s.year)?.budget??null;
@@ -44,7 +47,7 @@ export function annualPlan(s,index){
    if(row.view==='household')continue;
    row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year);
   }
-  return {rows,current,committed:rows.reduce((n,r)=>n+(r.cancelled?0:r.reserve),0),balance:next.stats.reserve,budget,projected:true};
+  return {rows,current,money,committed:rows.reduce((n,r)=>n+(r.cancelled?0:r.reserve),0),balance:money?next.treasury.cash:next.stats.reserve,budget,projected:true};
  }
- return {rows,current,committed,balance:current-committed,budget:!s.ended&&budgetMode(s)!=='off'?forecast(s).budget:null};
+ return {rows,current,money,committed,balance:current-committed,budget:!s.ended&&budgetMode(s)!=='off'?forecast(s).budget:null};
 }

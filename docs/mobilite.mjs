@@ -28,8 +28,8 @@ export function livingStandard(s,h=housing(s)){
  const rows=[];
  for(let year=Math.max(first,s.year-4);year<s.year;year++){
   const book=accounts.find(b=>b.year===year),budget=book?.budget;
-  if(budget&&budget.spent>0){
-   rows.push({year,income:sum(budget.incomes,e=>e.pay+e.bonus),expenses:budget.spent,estimated:false});
+  if(budget&&budget.spent+(budget.prepaid??0)>0){
+   rows.push({year,income:sum(budget.incomes,e=>e.pay+e.bonus),expenses:budget.spent+(budget.prepaid??0),estimated:false});
    continue;
   }
   const earnings=sum(pay.filter(e=>e.year===year&&members.has(e.actorId)),e=>e.amount);

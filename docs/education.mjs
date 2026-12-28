@@ -1,3 +1,4 @@
+import {funds} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 import {jobs,occupation} from './metiers.mjs';
 // Actions fictives : valeurs ludiques, pas une reconstitution des pratiques pédagogiques.
@@ -26,7 +27,7 @@ export function educationOptions(s,targetId){
  if(s.ended)return [];
  const ctx=educationContext(s,s.actorId,targetId);if(!ctx||ctx.actor.deathYear!==null||ctx.target.deathYear!==null)return [];
  if(records(s).some(e=>e.kind==='support'&&e.targetId===targetId&&e.year===s.year))return [];
- return Object.entries(actions).filter(([id])=>id!=='mentorat'||ctx.work).map(([id,a])=>({id,...a,jobId:id==='mentorat'?ctx.work.jobId:null,available:s.stats.reserve>=a.cost}));
+ return Object.entries(actions).filter(([id])=>id!=='mentorat'||ctx.work).map(([id,a])=>({id,...a,jobId:id==='mentorat'?ctx.work.jobId:null,available:funds(s)>=a.cost}));
 }
 export function goalAvailable(s,targetId){
  if(s.ended)return false;
