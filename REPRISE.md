@@ -396,3 +396,7 @@ Branche v0.9.5-mobilite sur la fusion 3e8a526b. Le lieu de naissance, les ancien
 Vérifications effectuées avec node --test (263/263, TESTS-V095.txt) et node scripts/audit-v080.mjs --historique --visites --entraide --fetes --mobilite (56 parcours, 192 déménagements, 52 annulations, TESTS-PARCOURS-V095.txt). Sans --mobilite, sortie identique à TESTS-PARCOURS-V093.txt. Interface testée en DOM simulé, sans essai Android physique.
 
 Reprise après validation de la PR V0.9.5 — fusionner, contrôler le déploiement Pages et le cache v095, puis vérifier sur Android la comparaison des charges, le remplacement du choix, le passage d’année et la réouverture hors ligne. Recommandations de coût pour la recette mobile (complexité moyenne, Sol moyen) et le contrôle des trajectoires économiques (complexité haute, Astra moyen).
+
+## Fusion V0.9.5
+
+PR 37 fusionnée, publication Pages réussie. 263 tests rejoués. Voir TESTS-FUSION-V095.txt.
