@@ -422,3 +422,7 @@ Tests : 273/273, TESTS-V097.txt. Audit combiné sur 56 vies jusqu'à 1945, 3472 
 Point de reprise après validation : fusionner et vérifier GitHub Pages et cache v097. Recette Android : une ancienne partie et une nouvelle, conversion, comparaison caisse/épargne, achat identique aux deux tarifs, achat de combustible, versement, passage d'année et réouverture hors ligne. Observer les difficultés des foyers en déficit et, si nécessaire, équilibrer la simulation des revenus et charges. Phase suivante proposée : traditions familiales, à valider. Complexité élevée, Astra moyen pour audit économique ; Sol moyen pour interface et test mobile.
 
 Le parcours de référence de la V0.9.6, rejoué sans conversion, produit exactement le même rapport (comparaison octet par octet).
+
+## Fusion V0.9.7
+
+PR 39 fusionnée, 273 tests réussis. Reprise V0.9.8 : enfants, navigation Android et relations.
