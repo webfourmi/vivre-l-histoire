@@ -638,9 +638,9 @@ function orderText(r,o){
  return o.payer+' · '+o.label+' · '+(o.mode==='cash'?formatMoney(o.price)+' sur l’épargne':amountText(r,o.reserve));
 }
 function merchandise(x){
- const img=el('div','shop-art');
+ const img=el('div','shop-art'+(x.index>=16?' shop-art-new':''));
  img.setAttribute('aria-hidden','true');
- const col=x.index%4,row=Math.floor(x.index/4);
+ const local=x.index%16,col=local%4,row=Math.floor(local/4);
  img.style.backgroundPosition=(x.index===13?36.4:col*100/3)+'% '+row*100/3+'%';
  if(x.index===12)img.style.backgroundSize='371% 371%';
  if(x.index===13)img.style.backgroundSize='420% 400%';
@@ -1025,6 +1025,12 @@ function carePage(){
  else if(m.year>=1930)para(home,'Les assurances sociales progressent, mais les droits et l’accès effectif ne sont pas identiques pour tous.');
  if(!r.ended)home.append(btn('Voir les équipements du logement',()=>go('dwelling'),'secondary'),btn('Voir le foyer et les enfants',()=>go('household'),'secondary'));
  p.append(home,btn('Autonomie et aide aux proches',()=>go('autonomy'),'path-link'));
+ const access=rememberedFold(r,'care-access','Accéder aux soins en '+m.year,true,'care-access');
+ para(access,m.access.setting);
+ para(access,m.access.assistance);
+ para(access,m.access.hospital);
+ para(access,m.access.context,'muted');
+ p.append(access);
  const recovery=recoveryPanel(r);if(recovery)p.append(recovery);
  if(!r.ended){
   const target=careFocus?.run===r.id&&careFocus.year===r.year&&m.targets.some(x=>x.id===careFocus.id)?careFocus.id:m.plan?.targetId??r.actorId;
@@ -1038,25 +1044,29 @@ function carePage(){
   const picker=select(m.targets.map(x=>[x.id,x.name+' · '+x.age+' ans']));
   picker.value=target;picker.addEventListener('change',()=>{careFocus={run:r.id,year:r.year,id:picker.value};render()});
   label.append(picker);status.append(label);
-  if(person)para(status,'Jauges de jeu · Santé '+person.health+'/100 · Bien-être '+person.wellbeing+'/100','muted');
+  if(person)para(status,person.health===null?'Proche sans jauges individuelles : le soin sera consigné dans le carnet.':'Jauges de jeu · Santé '+person.health+'/100 · Bien-être '+person.wellbeing+'/100','muted');
   status.append(btn('Retour à ma vie',()=>go('game')));p.append(status);
   function change(id){
    if(current()!==r)return;
    try{const n=planCare(r,r.year,r.actorId,id,target);notice='';save(runs.map(x=>x.id===r.id?n:x),r.id);}
    catch(err){notice=err.message}render();
   }
-  const grid=el('div','leisure-grid');
-  for(const o of m.offers){
+  for(const category of ['Soins de proximité','Hygiène à la maison','Hôpital et accompagnement','Prévention']){
+   const offers=m.offers.filter(o=>o.category===category);if(!offers.length)continue;
+   const panel=rememberedFold(r,'care-category-'+category,category+' · '+offers.length,category==='Soins de proximité'||offers.some(o=>m.plan?.id===o.id),'care-category');
+   const grid=el('div','leisure-grid');
+   for(const o of offers){
    const card=el('article','leisure-item care-item');
-   const art=el('div','care-art');art.style.backgroundPosition=(o.art%3)*50+'% '+Math.floor(o.art/3)*100+'%';art.setAttribute('aria-hidden','true');card.append(art);
+   if(o.art!==null){const art=el('div','care-art');art.style.backgroundPosition=(o.art%3)*50+'% '+Math.floor(o.art/3)*100+'%';art.setAttribute('aria-hidden','true');card.append(art);}
    title(card,o.title,'h3');para(card,o.story);
-   para(card,(o.cost?amountText(r,o.cost):'Gratuit')+' · '+Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · '),'house-effect');
+   para(card,(o.cost?amountText(r,o.cost):'Gratuit')+' · '+(person?.health===null?'Soin consigné dans le carnet':Object.entries(o.delta).map(([k,v])=>labels[k]+' +'+v).join(' · ')),'house-effect');
    if(o.travel&&r.region==='village')para(card,o.id==='doctor-home'?'Le déplacement du médecin est inclus dans le coût fictif.':'Le déplacement vers le praticien est inclus dans le coût fictif.','muted');
    const chosen=m.plan?.id===o.id&&m.plan.targetId===target;
    const b=btn(chosen?'Action prévue':o.blocked?'Fonds insuffisants':m.plan?'Remplacer par cette action':'Prévoir cette action',()=>change(o.id),'secondary');
    b.disabled=chosen||o.blocked;b.setAttribute('aria-pressed',String(chosen));b.setAttribute('aria-label',b.textContent+' · '+o.title);card.append(b);grid.append(card);
+   }
+   panel.append(grid);p.append(panel);
   }
-  p.append(grid);
  }else p.append(btn('Retour à ma vie',()=>go('game')));
  if(m.history.length){const log=fold('Carnet de soins · '+m.history.length,true);for(const o of m.history.slice().reverse()){log.append(el('strong','',o.year+' · '+o.name+' · '+o.title));if(o.date)para(log,o.date,'kicker');para(log,o.story)}p.append(log);}
  const timeline=fold('Les progrès de la santé publique',true);
@@ -1430,20 +1440,23 @@ function shops(){
  if(!r.ended){
   const filters=el('div','shop-filter');
   const stores=[...new Set(m.stock.map(x=>x.shop))];
+  const categories=[...new Set(m.stock.map(x=>x.category))];
   const store=field(filters,'Commerce',select([['all','Tous les commerces'],...stores.map(t=>[t,t])]));
-  const funds=field(filters,'Afficher',select([['all','Tout le catalogue'],['either','À ma portée'],['cash','Avec mon épargne'],['reserve',monetary(r)?'Avec la caisse familiale':'Avec les réserves']]));
+  const category=field(filters,'Catégorie',select([['all','Toutes les catégories'],...categories.map(t=>[t,t])]));
+  const funds=field(filters,'Afficher',select([['all','Tout le catalogue'],['recent','Nouveautés des 5 dernières années'],['owned','Déjà acquis'],['either','À ma portée'],['cash','Avec mon épargne'],['reserve',monetary(r)?'Avec la caisse familiale':'Avec les réserves']]));
   const count=el('p','muted');count.setAttribute('aria-live','polite');
   put(p,filters,count,grid);
   function display(){
    grid.replaceChildren();
-   const filtered=m.stock.filter(x=>(store.value==='all'||store.value===x.shop)&&
-    (funds.value==='all'||(!x.missing&&!x.owner&&((funds.value!=='cash'&&m.available>=x.reserve)||(funds.value!=='reserve'&&m.cash>=x.price)))));
+   const filtered=m.stock.filter(x=>(store.value==='all'||store.value===x.shop)&&(category.value==='all'||category.value===x.category)&&
+    (funds.value==='all'||(funds.value==='recent'?x.since>=m.year-4&&x.since>1884:funds.value==='owned'?!!x.owner:(!x.missing&&!x.owner&&((funds.value!=='cash'&&m.available>=x.reserve)||(funds.value!=='reserve'&&m.cash>=x.price))))));
    count.textContent=filtered.length?filtered.length+' article'+(filtered.length===1?'':'s')+' · prix en francs':'Aucun article pour ces critères.';
    for(const x of filtered){
     const card=el('article','shop-item');
     put(card,el('div','shop-place',x.shop),merchandise(x),el('h3','',x.label));
+    if(x.since>1884)para(card,(x.newArrival?'Nouveau cette année · ':'')+'Au catalogue depuis '+x.since,'shop-arrival');
     if(x.owner){para(card,'Dans la famille · '+x.owner,'house-effect');grid.append(card);continue}
-    if(x.missing){para(card,'En rupture cette année','shop-missing');grid.append(card);continue}
+    if(x.missing){para(card,x.reason??'En rupture cette année','shop-missing');if(x.reason==='Logement non raccordé à l’électricité')card.append(btn('Voir le raccordement',()=>go('dwelling'),'secondary'));if(x.index>=16)para(card,x.story,'muted');grid.append(card);continue}
     card.append(el('strong','shop-price',formatMoney(x.price)));
     if(x.change)para(card,(x.change>0?'+':'')+formatMoney(x.change)+' depuis '+(m.year-1),'muted');
     if(x.weeks!==null)para(card,x.weeks<1?'Moins d’une semaine de salaire':(Math.round(x.weeks*10)/10).toLocaleString('fr-FR')+' sem. de salaire','muted');
@@ -1470,12 +1483,12 @@ function shops(){
     card.append(buttons);grid.append(card);
    }
   }
-  store.addEventListener('change',display);funds.addEventListener('change',display);display();
+  store.addEventListener('change',display);category.addEventListener('change',display);funds.addEventListener('change',display);display();
  }
  const notes=fold('Prix d’époque et sources');
  para(notes,'Une annonce de 1909 propose une bicyclette de course à cadre court à 125 francs. Ce prix concerne un modèle précis. Il ne sert pas de taux de conversion.');
  para(notes,'Les catalogues illustrés permettaient aussi de commander à distance. Dans ce village fictif, certaines marchandises coûtent davantage à cause du transport. Les pénuries touchent notamment les chaussures et les vêtements sous l’Occupation.');
- para(notes,'Les prix, les stocks et les dates d’arrivée en boutique sont simulés. Le reste affiché part du solde actuel, après le projet de logement pour les réserves. Les salaires à venir et les autres dépenses annuelles peuvent modifier ce solde. Un exemplaire par famille et par article.');
+ para(notes,'Les prix, les stocks et les dates d’arrivée en boutique sont simulés. Les appareils électriques exigent un logement raccordé depuis une année précédente. Les nouveautés arrivent plus tard au catalogue villageois ; il ne s’agit pas de dates d’invention. Le reste affiché part du solde actuel, après le projet de logement pour les réserves. Les salaires à venir et les autres dépenses annuelles peuvent modifier ce solde. Un exemplaire par famille et par article.');
  for(const [name,url] of shopSources){const row=el('p');link(row,url,name);notes.append(row)}
  p.append(notes);
 }

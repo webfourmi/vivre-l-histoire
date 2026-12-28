@@ -40,13 +40,19 @@ const usual=[
  option('season-swap','Échanger les habits avant le froid','Automne',0,{habilete:3,liens:4},'Dans la cour, les familles comparent les vêtements devenus trop petits et proposent des échanges.',null,{region:'paris'}),
  option('winter','Veillée et jeux en famille','Hiver',0,{liens:5,bienetre:3},'On ressort les jeux de table et les histoires transmises par les anciens.',null)
 ];
+// The acquired objects are family possessions; available only from the following year.
+const objectActivities=[
+ option('accordion-evening','Une veillée à l’accordéon','Automne',0,{liens:5,bienetre:4},'On se rassemble pour écouter les airs joués par un membre du foyer.',null,{object:'accordion'}),
+ option('phonograph-evening','Écouter le phonographe en famille','Hiver',0,{liens:4,bienetre:4},'Le pavillon de cuivre restitue la voix enregistrée tandis que la famille écoute.',null,{object:'phonograph'}),
+ option('gramophone-evening','Écouter des disques au gramophone','Hiver',0,{liens:4,bienetre:4},'Le plateau tourne à la manivelle et la famille choisit un disque à écouter.',null,{object:'gramophone'})
+];
 const recoveryOptions=[
  option('recovery-winter','Une veillée tranquille au foyer','Hiver',0,{sante:3,energie:4,bienetre:2},'La famille ménage du temps calme à la maison. Les tâches sont réorganisées pour cette saison.',null,{recoveryOnly:true}),
  option('recovery-spring','Un printemps à son rythme','Printemps',0,{sante:3,energie:4,bienetre:2},'La famille laisse de côté les travaux les plus exigeants et partage un moment paisible.',null,{recoveryOnly:true})
 ];
 const strenuous=new Set(['sharedTools','bike','season-sow','season-harvest','holiday','leave','feast','guinguette','fair','july-ball','parade-19','harvest']);
 export const recoveryLeisureBlocked=(s,o,y,actor)=>{const r=recoveryStatus(s,actor.id,y);return !!r&&r.seasons.includes(o.season)&&(r.grave||r.mode==='rest')&&strenuous.has(o.id);};
-const options=[...recoveryOptions,...usual.map(o=>({...o,...localDates[o.id]})),...festivities];
+const options=[...recoveryOptions,...objectActivities,...usual.map(o=>({...o,...localDates[o.id]})),...festivities];
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
 const ageAt=(p,y)=>y-p.birthYear;

@@ -23,7 +23,7 @@ test('ancienne partie, deux circuits de vente, années d’arrivée et ruptures'
  assert.ok(item(v,'sewing').price>item(s,'sewing').price);
  assert.equal(item(s,'book').weeks,null);assert.deepEqual(s,old);
  assert.throws(()=>plan(s,'radio'));assert.throws(()=>plan(s,'top','cash'));
- const n=until(s,1930);assert.equal(market(n).stock.length,16);
+ const n=until(s,1930);assert.equal(market(n).stock.filter(x=>x.index<16).length,16);
  const w=until(E.continue1940(until(n,1940)),1941);
  assert.ok(item(w,'boots').missing);assert.throws(()=>plan(w,'boots'));
  assert.equal(item(w,'book').missing,false);

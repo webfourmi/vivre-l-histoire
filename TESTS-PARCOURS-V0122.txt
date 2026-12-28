@@ -1,0 +1,62 @@
+{
+  "total": 64,
+  "years": 3968,
+  "counts": {
+    "infant": 240,
+    "infection": 604,
+    "work": 174,
+    "shortage": 68,
+    "protected": 37,
+    "accident": 113,
+    "flu": 39,
+    "fatal": 124,
+    "street": 91,
+    "tb": 97,
+    "diphtheria": 34
+  },
+  "modes": {
+    "rest": 647,
+    "adapt": 614,
+    "keep": 275
+  },
+  "plannedOrders": 905,
+  "purchases": {
+    "basin": 64,
+    "umbrella": 64,
+    "satchel": 64,
+    "scale": 64,
+    "trunk": 64,
+    "accordion": 64,
+    "phonograph": 64,
+    "typewriter": 64,
+    "dynamo": 64,
+    "bottlewarmer": 38,
+    "washer": 38,
+    "gramophone": 62,
+    "vacuum": 38,
+    "fridge": 30,
+    "patchbag": 62,
+    "woodshoes": 61
+  },
+  "plannedCare": 896,
+  "careTypes": {
+    "doctor": 40,
+    "wash": 248,
+    "medical-info": 202,
+    "hospital": 58,
+    "doctor-home": 55,
+    "laundry": 67,
+    "dentist": 51,
+    "insurance": 69,
+    "pharmacy": 58,
+    "bcg-info": 7,
+    "dispensary": 13,
+    "nurse": 3,
+    "machine-laundry": 1,
+    "bath": 2
+  },
+  "handovers": 7,
+  "children": 101,
+  "mail": 384,
+  "activities": 1344
+}

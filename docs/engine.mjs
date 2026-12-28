@@ -15,7 +15,7 @@ import {settleTravel,validateTravel} from './transports.mjs';
 import {settleCare,validateCare} from './hygiene.mjs';
 import {settleFood,validateFood} from './alimentation.mjs';
 import {settleLeisure,validateLeisure} from './loisirs.mjs';
-import {settleOrder,validateMarket} from './commerces.mjs';
+import {settleOrder,validateMarket,maxPurchases} from './commerces.mjs';
 import {settleHousing,validateHousing} from './logement.mjs';
 import {settleHome,validateHome} from './foyer.mjs';
 import {validateLove} from './sentiments.mjs';
@@ -496,7 +496,7 @@ function validateV3(s){
  }
  if(!validateRisks(s)||!validateRecovery(s)||!validateLove(s)||!validateVisits(s)||!validateRelations(s))return false;
  if(!Array.isArray(s.pending)||s.pending.length>62||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=lastYear(s)&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
- if(!Array.isArray(s.objects)||s.objects.length>79||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
+ if(!Array.isArray(s.objects)||s.objects.length>63+maxPurchases||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){
   if(!o||!str(o.id,80)||!Number.isInteger(o.year)||o.year<START||o.year>=s.year||!str(o.label)||!ids.has(o.originId)||!ids.has(o.ownerId)||!Array.isArray(o.transfers)||o.transfers.length>10)return false;
   let owner=o.originId,year=o.year;

@@ -549,3 +549,7 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .recovery-options button{min-width:0;text-align:left;white-space:normal;}
 .recovery-options button small{display:block;line-height:1.35;margin-top:.25rem;}
 .recovery-options button[aria-pressed=true]{outline:2px solid #647454;outline-offset:-2px;background:#e4e9dc;}
+
+/* V0.12.2 — nouveau catalogue illustré */
+.shop-art-new{background-image:url('cartes/objets-epoques.webp')}
+.shop-arrival{font-size:.77rem;line-height:1.35;color:#715737;font-weight:600}

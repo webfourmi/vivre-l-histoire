@@ -1,0 +1,6 @@
+V0.12.1 — fusion PR 49
+main : d47c62937b60e9994975fc030f68216bfaabe5c4
+GitHub Pages workflow 52341473913 : completed / success
+Arbre testé égal à arbre distant : e7db1aa8d34e9a433852c7d0c207e8f68687adf1
+345 tests réussis, 3968 tours audit validés ; voir TESTS-V0121.txt et TESTS-PARCOURS-V0121.txt.
+Recette mobile non exécutée : binaire absent.
