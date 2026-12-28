@@ -131,6 +131,65 @@ const pool=[
   c('Participer à la photographie','Le moment devient un souvenir commun.',{reserve:-5,bienetre:5,liens:2},{reserve:5}),
   c('Garder le souvenir de la rencontre','La journée reste marquante sans dépense.',{bienetre:3,liens:2})])
 ];
+// Contextual incidents are fictional, drawn from already recorded circumstances.
+// Unlike current resource levels, triggers from completed years stay stable while
+// the player edits plans. The 1940–45 dated scenes retain their precedence.
+pool.push(
+ e('dette-carnet','Le carnet de comptes',18,75,'Le carnet de comptes reste ouvert. Les charges de l’année passée ont laissé un manque.',[
+  c('Chercher avec les proches comment répartir les tâches','Vous distinguez les dépenses urgentes et les choses qui peuvent attendre.',{liens:3,habilete:2,energie:-2}),
+  c('Prendre un moment pour revoir les chiffres','Tu prépares les choix de l’année avec davantage de recul.',{savoir:3,bienetre:2})],{trigger:'debt'}),
+ e('facture-provisoire','Une réparation à faire',18,75,'Un objet d’usage quotidien a besoin d’être repris. Le foyer hésite devant cette nouvelle dépense.',[
+  c('Confier la réparation à une personne du quartier','Le service a un prix, mais le temps libéré est appréciable.',{reserve:-4,energie:3,liens:2},{reserve:4}),
+  c('Tenter une réparation avec ce qui existe au foyer','Tu consacres une partie de la journée à un travail patient.',{habilete:4,energie:-3})],{trigger:'debt'}),
+ e('journee-chargee','Une semaine trop remplie',14,75,'Les efforts de l’année précédente se font sentir. Il faut trouver un rythme différent.',[
+  c('Renoncer à une obligation non urgente','Tu retrouves un peu de disponibilité pour toi.',{energie:6,bienetre:2,reputation:-1}),
+  c('Demander un relais à une personne de confiance','L’entraide allège la charge sans tout résoudre.',{energie:3,liens:4})],{trigger:'strain'}),
+ e('soiree-calme','Une soirée sans travail',14,75,'Tu pourrais continuer tes occupations, mais une soirée tranquille semble précieuse.',[
+  c('Garder la soirée pour te reposer','Tu laisses les tâches attendre jusqu’au lendemain.',{energie:6,bienetre:3}),
+  c('Partager un moment simple avec un proche','Vous retrouvez le plaisir de parler sans vous presser.',{liens:4,bienetre:4})],{trigger:'strain'}),
+ e('cahier-nouveau','Le cahier de notions',6,16,'Tu relis ce que tu as appris au cours de l’année passée et une question te vient.',[
+  c('Chercher la réponse en lisant','Tu découvres quelques notions nouvelles.',{savoir:5,energie:-1}),
+  c('Demander à quelqu’un de te montrer','Le geste devient plus clair et vous échangez.',{habilete:4,liens:2})],{trigger:'study'}),
+ e('premiers-gages','Les premiers gages',16,40,'Les rémunérations déjà gagnées te rappellent l’effort que représente chaque journée de travail.',[
+  c('Noter les dépenses à prévoir','Tu apprends à distinguer envie et nécessité.',{savoir:3,habilete:2}),
+  c('Raconter à un proche tes débuts au travail','Le souvenir de cette expérience devient un sujet de conversation.',{liens:4,bienetre:2})],{trigger:'paid'}),
+ e('nouveau-rythme-enfant','Un rythme à trouver',21,70,'L’arrivée récente d’un enfant a transformé les habitudes du foyer.',[
+  c('Organiser les tâches avec les adultes du foyer','Une nouvelle répartition se dessine autour du berceau.',{liens:4,energie:2}),
+  c('Préparer quelques affaires à transmettre','Tu t’occupes de petits objets qui pourront resservir.',{habilete:4,bienetre:2,energie:-2})],{trigger:'birth'}),
+ e('enfant-curieux','Une question qui surprend',21,75,'Un enfant de la famille grandit et pose des questions sur les gestes des adultes.',[
+  c('Lui raconter comment tu as appris','Ton récit suscite de nouvelles questions.',{liens:5,bienetre:2}),
+  c('Montrer un geste en prenant votre temps','Le moment partagé t’oblige à préciser ton propre savoir-faire.',{habilete:3,liens:3,energie:-2})],{trigger:'children'}),
+ e('quartier-retour','Une porte familière',8,75,'Tu repenses aux lieux déjà visités. Une devanture devenue familière te donne envie de renouer le contact.',[
+  c('Échanger quelques nouvelles en passant','Les habitudes du quartier prennent un visage plus personnel.',{liens:4,bienetre:3}),
+  c('Observer les changements depuis ta dernière visite','Tu remarques des détails qui t’avaient échappé.',{savoir:4,habilete:1})],{trigger:'visits'}),
+ e('petit-album','Les souvenirs rangés',35,75,'Des objets conservés au fil des années occupent un tiroir. Chacun rappelle un choix.',[
+  c('Les classer et raconter leur histoire','Les souvenirs prennent une place dans la mémoire familiale.',{liens:4,savoir:2}),
+  c('Garder un moment pour repenser à leur histoire','Tu mesures le chemin parcouru avec émotion.',{bienetre:5,energie:2})],{trigger:'memories'}),
+ e('volets-pluie','Le volet qui claque',12,75,'Le vent secoue un volet. Un petit entretien éviterait des ennuis plus tard.',[
+  c('Prendre le temps de vérifier les fixations avec un adulte ou un proche','Tu te familiarises avec un geste d’entretien simple.',{habilete:4,energie:-2}),
+  c('Demander conseil au voisinage','Vous discutez des solutions disponibles.',{liens:3,savoir:2})],{trigger:'rural',region:'village'}),
+ e('rue-familiere','Le bruit de la rue',12,75,'Une rue animée te rappelle combien les habitudes changent autour de toi.',[
+  c('Observer les métiers et les passants','Tu découvres de nouveaux aspects de la vie quotidienne.',{savoir:4,energie:-1}),
+  c('Partager une pause avec une connaissance','La conversation t’éloigne un instant de l’agitation.',{liens:3,bienetre:3})],{trigger:'urban',region:'paris'})
+);
+export function contextReason(s,event){
+ const p=s.family.find(q=>q.id===s.actorId),past=s.journal.at(-1),y=s.year;
+ if(!p||!event?.trigger)return null;
+ const child=q=>q.parents.includes(p.id)&&(q.deathYear===null||q.deathYear>=y);
+ switch(event.trigger){
+  case 'debt':return s.home?.years.findLast(b=>b.year<y&&b.budget)?.budget?.balance<0?'Les comptes du foyer ont laissé un déficit.':null;
+  case 'strain':return past?.actorId===p.id&&past.changes.energie<=-4?'L’année précédente a été fatigante.':null;
+  case 'study':return past?.actorId===p.id&&past.changes.savoir>0?'Tu as appris de nouvelles notions l’année passée.':null;
+  case 'paid':return s.professional?.entries.some(x=>x.actorId===p.id&&x.year<y&&x.amount>0)?'Tes premières années rémunérées.':null;
+  case 'birth':return s.family.some(q=>child(q)&&q.birthYear>=y-1&&q.birthYear<=y)?'Un enfant est arrivé récemment.':null;
+  case 'children':return s.family.some(q=>child(q)&&y-q.birthYear>=4&&y-q.birthYear<=12)?'Un enfant grandit au foyer.':null;
+  case 'visits':return (s.visits?.history??[]).filter(x=>x.actorId===p.id&&x.year<y).length>=2?'Tu connais déjà plusieurs lieux.':null;
+  case 'memories':return s.objects.filter(x=>x.originId===p.id&&x.year<y).length>=2?'Tes souvenirs se sont accumulés.':null;
+  case 'rural':return s.region==='village'?'La vie du bourg.':null;
+  case 'urban':return s.region==='paris'?'La vie du quartier.':null;
+  default:return null;
+ }
+}
 export const personalEvents=Object.freeze(pool.map(event=>Object.freeze({...event,choices:Object.freeze(event.choices.map(ch=>Object.freeze({...ch,delta:Object.freeze(ch.delta),min:Object.freeze(ch.min)})))})));
 const byId=new Map(personalEvents.map(event=>[event.id,event]));
 export const personalEventById=id=>byId.get(id)??null;
@@ -155,9 +214,14 @@ export function personalEventFor(s){
  const p=s.family.find(q=>q.id===s.actorId);if(!p?.stats||p.deathYear!==null)return null;
  const seed=sideSeed(s);
  // About two years out of five, independently of reloading and of the active family member.
- if(seededRandom(seed+'|occasion|'+s.year)()>=0.40)return null;
  const used=new Set((s.sideStory?.entries??[]).map(r=>r.eventId));
- const choices=personalEvents.filter(event=>!used.has(event.id)&&fitsYear(event,s.age,s.year,s.region)&&fitsContext(s,event,p));
+ const valid=personalEvents.filter(event=>!used.has(event.id)&&fitsYear(event,s.age,s.year,s.region)&&fitsContext(s,event,p));
+ const contextual=valid.filter(event=>event.trigger&&contextReason(s,event));
+ const ordinary=valid.filter(event=>!event.trigger);
+ const chance=seededRandom(seed+'|occasion|'+s.year)();
+ if(chance>=(contextual.length ? .55 : .40))return null;
+ const prefer=contextual.length&&seededRandom(seed+'|context|'+s.year)()<.70;
+ const choices=prefer||!ordinary.length?contextual:ordinary;
  if(!choices.length)return null;
  return choices[Math.floor(seededRandom(seed+'|scene|'+s.year+'|'+p.id)()*choices.length)];
 }

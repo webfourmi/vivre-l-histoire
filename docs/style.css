@@ -520,3 +520,5 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 }
 .year-actions button small{display:block;font-weight:400;font-size:.8rem;margin-top:3px;color:var(--sepia)}
 .annual-metric{min-width:0}.annual-metric strong{max-width:100%;overflow-wrap:anywhere}
+
+.story-context{border-left:3px solid #a48f63;padding:5px 9px;color:var(--sepia);font-size:.87rem;background:#fffaf0}.side-choice{min-height:48px;overflow-wrap:anywhere}

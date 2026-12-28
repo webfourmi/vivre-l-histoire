@@ -33,7 +33,7 @@ import {basePay,careerStatus} from './carrieres.mjs';
 import {jobs,jobName,schoolEnd,pathFor,occupation,access,enroll} from './metiers.mjs';
 import {annualLongRule,longStoryText,longStoryStatus} from './long-story.mjs';
 import {localOptions,localStanding,contactAt,relationTargets,actionsFor,relationQuota,relationAvailable,resolveRelation,relationRecordText,affinityLabel} from './relations.mjs';
-import {personalEventFor,personalChoiceAvailable,personalRecordText} from './personal-events.mjs';
+import {personalEventFor,personalChoiceAvailable,personalRecordText,contextReason} from './personal-events.mjs';
 import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from './portraits.mjs';
 import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
 import {generateIdentity,generateGiven,makeIdentity,nameSources} from './names.mjs';
@@ -1781,9 +1781,9 @@ if(r.ended){
  }else p.append(btn('Découvrir le bilan de la lignée',()=>goBilan(r.actorId)));put(p,el('div','row'));p.lastChild.append(btn('Lire mon album',()=>go('journal')),btn('Voir ma famille',()=>go('family'),'secondary'),btn('Exporter ma vie',()=>download(r),'secondary'));return}
 const side=personalEventFor(r),record=r.sideStory?.entries.find(x=>x.year===r.year);
 if(side){
- const panel=fold('Épisode personnel · '+side.title,false,'episode');guide.open('Épisode personnel',panel);panel.append(el('p','',side.text));
+ const panel=fold('Épisode personnel · '+side.title,false,'episode');guide.open('Épisode personnel',panel);panel.append(el('p','',side.text));const reason=contextReason(r,side);if(reason)para(panel,reason,'story-context');
  function resolve(index){try{const next=resolvePersonalEvent(current(),r.year,r.actorId,side.id,index);notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))lastOutcome=false;render()}catch(error){notice=error.message;render()}}
- side.choices.forEach((c,i)=>{const b=btn(c.label,()=>resolve(i),'side-choice');b.disabled=!personalChoiceAvailable(r,c);const min=Object.entries(c.min).map(([k,v])=>k==='reserve'&&monetary(r)?'Caisse · '+amountText(r,v)+' minimum':labels[k]+' : '+v+' minimum');if(monetary(r)&&c.delta.reserve)min.push('Caisse '+(c.delta.reserve>0?'+':'−')+amountText(r,Math.abs(c.delta.reserve)));if(min.length)b.append(el('small','',min.join(' · ')));panel.append(b)});
+ side.choices.forEach((c,i)=>{const b=btn(c.label,()=>resolve(i),'side-choice');b.disabled=!personalChoiceAvailable(r,c);const min=Object.entries(c.min).map(([k,v])=>k==='reserve'&&monetary(r)?'Caisse · '+amountText(r,v)+' minimum':labels[k]+' : '+v+' minimum');if(monetary(r)&&c.delta.reserve)min.push('Caisse '+(c.delta.reserve>0?'+':'−')+amountText(r,Math.abs(c.delta.reserve)));if(min.length)b.append(el('small','',min.join(' · ')));const effects=choiceEffects(r,c);if(effects.length)b.append(effectChips(effects));panel.append(b)});
  panel.append(btn('Passer cet événement',()=>resolve(null),'secondary'));para(panel,'Tu peux aussi passer directement à la décision annuelle.','muted');rest.push(panel);
 }else if(record){
  guide.open('Épisode personnel',null,true);

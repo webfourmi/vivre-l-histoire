@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.11.1, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.11.2, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -245,3 +245,7 @@ Trois objectifs facultatifs supplémentaires : explorer trois lieux distincts, v
 ## V0.11.1 — Un rythme de vie équilibré
 
 Les nouvelles familles utilisent ce rythme dès le départ. Une ancienne partie peut choisir « Adopter le rythme équilibré » dans Ma vie ; rien n'est modifié dans son passé. L'instruction, le savoir-faire et la réputation progressent moins vite à haut niveau ; l'énergie, le bien-être et les liens évoluent avec les efforts de l'année. Les loisirs peuvent compenser ces efforts. Dans Mon foyer, un adulte sans formation ni métier qualifié peut choisir un travail courant pour l'année, hors mobilisation. Le revenu du récit est désormais éligible aux contributions familiales dans ce rythme, sans double salaire avec un travail courant. Le budget distingue charges annuelles non couvertes et dette cumulée. Les valeurs sont des conventions de jeu, pas des salaires historiques certifiés.
+
+## V0.11.2 — Les imprévus de la vie quotidienne
+
+Douze nouvelles scènes fictives portent le catalogue à 54 épisodes. Des circonstances déjà rencontrées peuvent favoriser ces scènes : difficultés de budget, fatigue de l'année passée, apprentissage, premiers gages, naissance, enfants, visites, souvenirs, vie au bourg ou en ville. Chaque épisode offre deux réponses et peut être passé. La scène indique son contexte et les effets des réponses. Les années 1940–1945 conservent leurs épisodes datés.
