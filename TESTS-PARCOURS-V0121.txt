@@ -1,0 +1,26 @@
+{
+  "total": 64,
+  "years": 3968,
+  "counts": {
+    "infant": 239,
+    "infection": 613,
+    "work": 173,
+    "tb": 100,
+    "shortage": 69,
+    "protected": 37,
+    "accident": 113,
+    "flu": 39,
+    "fatal": 124,
+    "street": 91,
+    "diphtheria": 34
+  },
+  "modes": {
+    "rest": 650,
+    "adapt": 620,
+    "keep": 280
+  },
+  "handovers": 7,
+  "children": 101,
+  "mail": 384,
+  "activities": 1344
+}

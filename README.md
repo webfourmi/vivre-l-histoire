@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.12.0, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.12.1, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -263,3 +263,5 @@ Des connaissances déjà rencontrées peuvent proposer trois récits originaux e
 Nouvelle icône carte postale (montre à gousset, Paris et village), déclinée en PNG 192/512 et favicon SVG. Ma vie > « Santé, accidents et risques de l’époque » : affichage repliable par membre, repères INED par année, âge et sexe ; choix du mode avec ou sans décès aléatoires. Maladies, accidents du quotidien et du travail, épreuves des périodes de crise. Après confirmation, un tirage au maximum par année, conséquences sur les indices, récit dans le bilan annuel et le Journal. Prévision explicite hors aléas ; aucune dépense surprise. Le mode décès protège la lignée lorsqu’aucun successeur jouable n’est disponible. Les anciennes parties restent intactes jusqu’à activation ; les successions aléatoires conservent le patrimoine en attente, sans partage juridique supposé.
 
 La banque de portraits de l'entourage passe de 24 à 40 portraits, dix séries distinctes. Sélection contextualisée selon le lieu et l’époque d’introduction, sans prétendre à des taux ethniques historiques ; la nationalité n’est pas déduite des visages. Les anciens mariages et rencontres sentimentales conservent leur portrait ; certains portraits d’habitants peuvent changer une fois à la mise à jour. Voir SOURCES-ALEAS.md pour les données et limites.
+
+V0.12.1 : convalescence dans Ma vie, Hygiène et soins et Mon foyer, choix de reprise progressive/repos prolongé/maintien d'activité (deux choix pour les mineurs), temps réservé pour le malade et ses proches, revenus d'activité adaptés (métier, conjoint, appoints, travail des enfants), activités saisonnières de remplacement et bilan annuel. Les paramètres restent ludiques ; aucune indemnité automatique ni modification rétroactive des salaires ou de la caisse. Voir SOURCES-ALEAS.md.

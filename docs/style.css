@@ -540,3 +540,12 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .risk-bar i{display:block;height:100%;border-radius:10px;background:#a26045}
 .risk-member p{margin:7px 0 0;font-size:.85rem}
 .game-logo{object-fit:cover;padding:0;border-radius:10px;display:block;flex-shrink:0}
+
+/* V0.12.1 – convalescence */
+.recovery-panel{margin:.8rem 0;}
+.recovery-card{padding:.8rem;margin:.5rem 0;border:1px solid #c8b69b;border-radius:.6rem;background:rgba(255,255,255,.32);}
+.recovery-card h3{margin:.2rem 0 .4rem;}
+.recovery-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 12rem),1fr));gap:.5rem;}
+.recovery-options button{min-width:0;text-align:left;white-space:normal;}
+.recovery-options button small{display:block;line-height:1.35;margin-top:.25rem;}
+.recovery-options button[aria-pressed=true]{outline:2px solid #647454;outline-offset:-2px;background:#e4e9dc;}

@@ -1,3 +1,4 @@
+import {recoveryStatus,recoveryPay,recoveryPercent,recoveryTime} from './convalescence.mjs';
 import {balanced,statAfter} from './equilibre.mjs';
 import {assistanceTime,settleAutonomy} from './autonomie.mjs';
 import {workMode,recordResidence} from './etapes-vie.mjs';
@@ -28,7 +29,7 @@ export function extraJobs(s,p){
   // Fictional unqualified annual work, not a historically certified salary.
   return [option('journees',rural?'Journées de travail agricole':'Journées de travail pour les commerces',450,40,9),
    option('services',rural?'Services et petits travaux au bourg':'Services et petits travaux du quartier',260,24,5)]
-   .map(o=>({...o,regular:true,pay:earnings(s,o.pay),blocked:p.stats.energie<o.fatigue+10}));
+   .map(o=>({...o,regular:true,pay:recoveryPay(s,p.id,earnings(s,o.pay)),blocked:p.stats.energie<o.fatigue+10}));
  }
  const rural=s.region==='village',list=[];
  if(work&&!training&&p.stats.savoir>=35)list.push(option('cours','Second métier · leçons particulières',220,22,10));
@@ -37,7 +38,7 @@ export function extraJobs(s,p){
  if(p.stats.habilete>=12)list.push(option('couture','Retouches à domicile',110,12,5));
  if(rural&&s.year<1940)list.push(option('jardin','Vente du potager',85,9,4));
  if(s.year>=1914)list.push(option('reparation','Raccommodage de linge',75,8,4));
- return list.map(o=>({...o,pay:earnings(s,o.pay),blocked:p.stats.energie<o.fatigue+10}));
+ return list.map(o=>({...o,pay:recoveryPay(s,p.id,earnings(s,o.pay)),blocked:p.stats.energie<o.fatigue+10||recoveryStatus(s,p.id)?.mode==='rest',note:recoveryStatus(s,p.id)?.mode==='rest'?'Travail d’appoint suspendu pendant le repos prolongé':undefined}));
 }
 export const selected=(s,kind,id)=>s.home?.plans.find(e=>e.kind===kind&&e.id===id)?.value;
 export const rates={off:0,half:50,most:75,all:100,flex:50};
@@ -52,7 +53,7 @@ export function partnerOptions(s,p){
  if(!living(p)||!living(q)||q.role!=='Conjoint'||q.partnerId!==p.id||q.unionEnd)return [];
  const rural=s.region==='village';
  return [option('home','Se consacrer au foyer'),option('part',rural?'Marché à temps partiel':'Boutique à temps partiel',180),option('trade',rural?'Exploitation agricole':'Commerce de quartier',415),option('craft','Atelier de confection',390)]
- .map((o,i)=>({...o,pay:earnings(s,o.pay),relief:[16,8,0,0][i],note:['Jusqu’à 16 % de temps libéré','Jusqu’à 8 % de temps libéré','Temps plein','Temps plein'][i]}));
+ .map((o,i)=>({...o,pay:recoveryPay(s,q.id,earnings(s,o.pay)),relief:Math.round([16,8,0,0][i]*(recoveryStatus(s,q.id)?recoveryPercent(s,q.id)/100:1)),note:['Jusqu’à 16 % de temps libéré','Jusqu’à 8 % de temps libéré','Temps plein','Temps plein'][i]}));
 }
 function partnerWork(s,p){
  const q=member(s,p.partnerId);
@@ -90,7 +91,7 @@ function settleAdults(s,lines,echoes){
 }
 export function timeUse(s,p){
  const {training,work}=occupation(s,p.id);
- const main=busy(s,p)?90:(work?({full:40,reduced:20,retired:0}[workMode(s,p.id)]):0)+(training?(work?25:38):0);
+ const main=busy(s,p)?90:(work?Math.round(({full:40,reduced:20,retired:0}[workMode(s,p.id)])*recoveryPercent(s,p.id)/100):0)+(training?(work?25:38):0);
  const extra=extraJobs(s,p).find(o=>o.id===selected(s,'extra',p.id)&&!o.blocked)?.time??0;
  const relief=partnerWork(s,p)?.relief??0;
  const care=Math.max(0,Math.min(75,children(s,p).reduce((v,c)=>{
@@ -100,7 +101,8 @@ export function timeUse(s,p){
  const couple=living(member(s,p.partnerId))?8:0;
  const focus=timeOptions(s,p).find(o=>o.id===selected(s,'time',p.id))?.time??0;
  const elder=assistanceTime(s,p.id);
- return {main,extra,care,couple,focus,elder,free:100-main-extra-care-couple-focus-elder};
+ const recovery=recoveryTime(s,p);
+ return {main,extra,care,couple,focus,elder,recovery,free:100-main-extra-care-couple-focus-elder-recovery};
 }
 export function housingCharge(s,bill,year=s.year,host=foodResidents(s).some(p=>p.residence==='host')){
  const gross=priceAt(s,(s.region==='paris'?120:70)+bill,year);
@@ -178,7 +180,8 @@ export function childOptions(s,c,p){
  if(age<0)return [];
  const items=[];
  function add(id,label,pay,time,cost,delta){
-  const o=option(id,label,earnings(s,pay),time);
+  const o=option(id,label,recoveryPay(s,c.id,earnings(s,pay)),time);
+  if(cost<0)cost=-recoveryPay(s,c.id,-cost);
   const match=childProfile(s,c).wish===id;
   items.push({...o,cost,delta,note:[cost?(cost>0?'Coût −'+amountText(s,cost):'Gain +'+amountText(s,-cost)):'',match?'Souhait de l’enfant':'',...Object.entries(delta).map(([k,v])=>({savoir:'Instruction',sante:'Santé',liens:'Liens',energie:'Énergie',bienetre:'Bien-être',habilete:'Savoir-faire'}[k])+' '+(v>0?'+':'')+v)].filter(Boolean).join(' · ')});
  }

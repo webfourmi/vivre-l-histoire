@@ -1,3 +1,4 @@
+import {recoveryStatus} from './convalescence.mjs';
 import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {festivities,localDates} from './fetes.mjs';
@@ -39,7 +40,13 @@ const usual=[
  option('season-swap','Échanger les habits avant le froid','Automne',0,{habilete:3,liens:4},'Dans la cour, les familles comparent les vêtements devenus trop petits et proposent des échanges.',null,{region:'paris'}),
  option('winter','Veillée et jeux en famille','Hiver',0,{liens:5,bienetre:3},'On ressort les jeux de table et les histoires transmises par les anciens.',null)
 ];
-const options=[...usual.map(o=>({...o,...localDates[o.id]})),...festivities];
+const recoveryOptions=[
+ option('recovery-winter','Une veillée tranquille au foyer','Hiver',0,{sante:3,energie:4,bienetre:2},'La famille ménage du temps calme à la maison. Les tâches sont réorganisées pour cette saison.',null,{recoveryOnly:true}),
+ option('recovery-spring','Un printemps à son rythme','Printemps',0,{sante:3,energie:4,bienetre:2},'La famille laisse de côté les travaux les plus exigeants et partage un moment paisible.',null,{recoveryOnly:true})
+];
+const strenuous=new Set(['sharedTools','bike','season-sow','season-harvest','holiday','leave','feast','guinguette','fair','july-ball','parade-19','harvest']);
+export const recoveryLeisureBlocked=(s,o,y,actor)=>{const r=recoveryStatus(s,actor.id,y);return !!r&&r.seasons.includes(o.season)&&(r.grave||r.mode==='rest')&&strenuous.has(o.id);};
+const options=[...recoveryOptions,...usual.map(o=>({...o,...localDates[o.id]})),...festivities];
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
 const ageAt=(p,y)=>y-p.birthYear;
@@ -50,6 +57,7 @@ const seasonIndex=e=>leisureSeasons.indexOf(lookup(e.id)?.season);
 export const leisurePlans=s=>[...(s.leisure?.plans??(s.leisure?.plan?[s.leisure.plan]:[]))].sort((a,b)=>seasonIndex(a)-seasonIndex(b));
 function available(s,o,y,actor,draft=false){
  if(!actor?.stats||actor.birthYear>y||actor.deathYear!==null&&actor.deathYear<y||actor.id!=='p0'&&ageAt(actor,y)<6)return false;
+ if(o.recoveryOnly&&!recoveryStatus(s,actor.id,y)?.seasons.includes(o.season))return false;
  if(o.sector&&sectorAt(s,y)!==o.sector)return false;
  if(o.when&&!o.when(y,s.region))return false;
  if(o.when&&y>=1914&&y<=1918&&actor.sex==='m'&&1914-actor.birthYear>=20&&1914-actor.birthYear<=40)return false;
@@ -68,11 +76,12 @@ export function leisure(s){
  const committed=infoCommitment(s)+travelCommitment(s)+careCommitment(s)+foodCommitment(s)+(housing(s).plan?.cost??0)+(s.order?.mode==='reserve'?(getPrice(s,s.order.id)??0):0);
  const reserve=Math.max(0,funds(s)-committed);
  const history=(s.leisure?.history??[]).map(e=>({...lookup(e.id),...e,name:get(s,e.actorId).name}));
- const plans=leisurePlans(s).map(e=>({...lookup(e.id),...e,name:get(s,e.actorId).name}));
- const plannedCost=plans.reduce((sum,e)=>sum+e.cost,0);
+ const plans=leisurePlans(s).map(e=>({...lookup(e.id),...e,name:get(s,e.actorId).name,recoveryBlocked:recoveryLeisureBlocked(s,lookup(e.id),y,get(s,e.actorId))}));
+ const plannedCost=plans.reduce((sum,e)=>sum+(e.recoveryBlocked?0:e.cost),0);
  const offers=options.filter(o=>available(s,o,y,actor)).map(o=>{
-  const room=Math.max(0,reserve-plannedCost+(plans.find(p=>p.season===o.season)?.cost??0));
-  return {...o,blocked:room<o.cost,room};
+  const room=Math.max(0,reserve-plannedCost+(plans.find(p=>p.season===o.season&&!p.recoveryBlocked)?.cost??0));
+  const recoveryBlocked=recoveryLeisureBlocked(s,o,y,actor);
+  return {...o,blocked:room<o.cost||recoveryBlocked,recoveryBlocked,room};
  });
  const calendar=offers.filter(o=>o.date).sort((a,b)=>a.month-b.month);
  return {year:y,reserve,committed,remaining:Math.max(0,reserve-plannedCost),plannedCost,offers,calendar,history,plans,war:war(y)};
@@ -103,6 +112,9 @@ export function settleLeisure(s,echoes){
  delete s.leisure.plan;s.leisure.plans=[];
  for(const e of plans){
   const o=lookup(e.id),p=get(s,e.actorId);
+  if(recoveryLeisureBlocked(s,o,s.year,p)){
+   echoes.push('Loisirs · '+o.season+' · '+o.title+' reporté en raison de la convalescence. Aucun débit.');continue;
+  }
   if(!available(s,o,s.year,p)||funds(s)<o.cost){
    echoes.push('Loisirs · '+o.season+' · '+o.title+' reporté, fonds ou conditions insuffisants. Aucun débit.');continue;
   }
@@ -119,7 +131,7 @@ export function validateLeisure(s){
  let last=1883,previous=-1;
  for(const e of h.history){
   const o=lookup(e?.id);
-  if(!o||!Number.isInteger(e.year)||e.year<last||e.year>=s.year||e.year>lastYear(s)||e.cost!==o.cost||!available(s,o,e.year,get(s,e.actorId)))return false;
+  if(!o||!Number.isInteger(e.year)||e.year<last||e.year>=s.year||e.year>lastYear(s)||e.cost!==o.cost||!available(s,o,e.year,get(s,e.actorId))||recoveryLeisureBlocked(s,o,e.year,get(s,e.actorId)))return false;
   const i=seasonIndex(e);
   if(e.year===last&&i<=previous)return false;
   last=e.year;previous=i;

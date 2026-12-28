@@ -1,3 +1,4 @@
+import {recoveryMembers,recoveryModes} from './convalescence.mjs';
 import {autonomy} from './autonomie.mjs';
 import {familyEvents} from './famille-fetes.mjs';
 import {monetary,priceUnits} from './ressources.mjs';
@@ -18,6 +19,7 @@ export function annualPlan(s,index){
  const rows=[];
  const add=(view,category,title,reserve,edit,detail='',cash=0)=>rows.push({view,category,title,reserve,edit,detail,cash});
  if(!s.ended){
+  for(const p of recoveryMembers(s))add('care','Convalescence',p.name+' · '+recoveryModes[p.mode],0,'Revoir la convalescence','Revenu de travail : '+p.percent+' % si concerné');
   for(const p of plannedHome(s))add(p.child?'children':'household',p.child?'Enfants':'Foyer',p.label,0,p.child?'Revoir les enfants':'Revoir le foyer',p.name+(p.blocked?' · disponibilité à vérifier':'')+' · effets variables');
   const h=s.dwelling?.plan&&housing(s).plan;
   if(h)add('dwelling','Logement',h.label,h.cost,'Revoir le projet de logement',h.relocation?h.rooms+' pièce'+(h.rooms===1?'':'s')+' après déménagement':'');
@@ -32,7 +34,7 @@ export function annualPlan(s,index){
   if(t)add('travel','Déplacement',t.title,t.cost,'Revoir le déplacement',t.purposeLabel);
   const i=s.info?.plan&&information(s).plan;
   if(i)add('information','Information',i.title,i.cost,'Revoir la communication',i.topicLabel);
-  for(const l of s.leisure?leisure(s).plans:[]){add('leisure','Loisirs · '+l.season,l.title,l.cost,'Revoir '+l.season.toLowerCase(),l.date??'');Object.assign(rows.at(-1),{activityId:l.id,season:l.season,actorId:l.actorId});}
+  for(const l of s.leisure?leisure(s).plans:[]){add('leisure','Loisirs · '+l.season,l.title,l.recoveryBlocked?0:l.cost,'Revoir '+l.season.toLowerCase(),(l.date??'')+(l.recoveryBlocked?' · à remplacer (convalescence)':''));Object.assign(rows.at(-1),{activityId:l.id,season:l.season,actorId:l.actorId});}
   const w=s.clothes?.plan&&wardrobe(s).plan;
   if(w)add('clothes','Garde-robe',w.title,w.cost,'Revoir la garde-robe');
   const v=s.visits?.plan&&district(s).plan;
@@ -47,7 +49,7 @@ export function annualPlan(s,index){
   const budget=next.home?.years.find(b=>b.year===s.year)?.budget??null;
   const keys={autonomy:'autonomy','family-events':'familyEvents',visits:'visits',dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure',clothes:'clothes'};
   for(const row of rows){
-   if(['household','children'].includes(row.view))continue;
+   if(['household','children'].includes(row.view)||row.category==='Convalescence')continue;
    row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year&&(row.view!=='leisure'||e.id===row.activityId&&e.actorId===row.actorId));
   }
   return {rows,current,money,committed:rows.reduce((n,r)=>n+(r.cancelled?0:r.reserve),0),balance:money?next.treasury.cash:next.stats.reserve,budget,projected:true,
