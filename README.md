@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.9.5, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.9.6, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -190,3 +190,7 @@ Les réseaux collectifs et les travaux payés par la famille sont distincts. La 
 Dans **Mon logement**, les locataires comparent le nombre de pièces, les frais en réserves et les charges annuelles en francs. On peut changer de projet jusqu’à la clôture de l’année. Si les réserves sont insuffisantes à ce moment, le foyer reste à son adresse. Les nouvelles charges s’appliquent l’année suivante avec la caisse commune. Les adresses sont fictives et restent à Paris ou dans le village de départ.
 
 Dans **Mon foyer**, le niveau de vie suit la moyenne des rapports annuels entre revenus et dépenses sur trois ans au maximum. Avant les premiers revenus, le milieu de départ sert de repère. Sans comptes détaillés, les dépenses sont estimées à partir du logement et de l’alimentation. Les seuils de 100 %, 130 % et 200 % et les écarts de loyer sont des conventions de jeu.
+
+## V0.9.6 — La vie au fil des saisons
+
+Dans « Mon année », ouvrir « Mon année au fil des saisons ». Les quatre onglets donnent accès aux scènes, menus, coûts estimés et loisirs de la saison. Préparer ou remplacer le loisir annuel directement depuis cette page. Des liens permettent de gérer le chauffage, les vêtements et les provisions. La répartition en francs du logement et de l'alimentation est indicative, elle conserve le total annuel sans débit supplémentaire. Caisse commune inactive : les chiffres restent des estimations. Les sources et hypothèses sont détaillées dans SOURCES-SAISONS.md.
