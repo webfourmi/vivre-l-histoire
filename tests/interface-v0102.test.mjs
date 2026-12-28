@@ -42,7 +42,7 @@ test('accueil sans doublon, saison et confirmation actualisées, quatre groupes 
  const partner=()=>groups().find(n=>n.children[0].textContent.startsWith('Conjoint'));
  const kid=groups().find(n=>n.children[0].textContent.startsWith('Enfants'));
  assert.ok(kid.walk().some(n=>n.textContent===child.name));
- assert.equal(root.walk().filter(n=>n.className==='relation-card'&&n.walk().some(x=>x.textContent===spouse.name)).length,1);
+ assert.equal(root.walk().filter(n=>n.className==='relation-card'&&n['data-relation-id']===spouse.id).length,1);
  assert.ok(partner().walk().some(n=>n.textContent==='Se séparer'));
  const moment=partner().walk().find(n=>n.textContent==='Passer un moment à deux');assert.ok(moment);partner().open=true;moment.click();
  assert.equal(saved().relations.entries.length,1);assert.equal(partner().open,true);

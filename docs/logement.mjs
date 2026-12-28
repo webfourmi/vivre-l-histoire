@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 // Le logement familial est dérivé des projets réalisés, y compris après un changement de personnage.
 import {lastYear} from './calendrier.mjs';
@@ -134,7 +135,7 @@ export function settleHousing(s,echoes){
   return;
  }
  const actor=s.family.find(p=>p.id===s.actorId);
- actor.stats[o.stat]=Math.min(100,actor.stats[o.stat]+o.gain);
+ actor.stats[o.stat]=statAfter(s,o.stat,actor.stats[o.stat],o.gain);
  s.dwelling.history.push({id:o.id,year:s.year});
  echoes.push('Logement · '+o.label+' (−'+amountText(s,o.cost)+'). '+o.story);
 }

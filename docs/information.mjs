@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 import {housing} from './logement.mjs';
@@ -100,7 +101,7 @@ export function settleInfo(s,echoes){
  adjustFunds(s,-(cost));
  const p=person(s,e.actorId);
  const action=record(s,e);
- for(const [k,v] of Object.entries(action.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
+ for(const [k,v] of Object.entries(action.delta))p.stats[k]=statAfter(s,k,p.stats[k],v);
  s.info.history.push({...e,cost});
  echoes.push('Information · '+action.name+' · '+o.title+(e.topic?' · '+topic(e.topic).label:'')+' · '+(cost?'−'+amountText(s,cost):'gratuit')+'. '+action.story);
 }

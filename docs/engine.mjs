@@ -1,3 +1,4 @@
+import {balanced,statAfter,dailyRhythm,validateBalance} from './equilibre.mjs';
 import {settleAutonomy,validateAutonomy} from './autonomie.mjs';
 import {validateLifeStages,workMode} from './etapes-vie.mjs';
 import {settleFamilyEvent,validateFamilyEvents} from './famille-fetes.mjs';
@@ -140,17 +141,17 @@ export function available(state,choice){
  return Object.entries(choice.min||{}).every(([k,v])=>(k==='reserve'?funds(state):state.stats[k])>=v);
 }
 export const requirementText={partner:"Nécessite un conjoint",child:"Nécessite un enfant vivant",single:"Majeur (21 ans), sans mariage précédent",fertile:"Couple marié de 21 ans ou plus ; un an après le mariage, sans naissance cette année",cash:"Épargne personnelle suffisante",credit:"21 ans minimum, crédit limité",debt:"Dette et liquidités disponibles",livingPartner:"Nécessite un conjoint vivant",successor:"45 ans minimum, autre proche jouable"};
-function apply(state,delta){for(const [k,v] of Object.entries(delta))if(k==='reserve')adjustFunds(state,v);else if(keys.includes(k))state.stats[k]=clamp(state.stats[k]+v)}
+function apply(state,delta){for(const [k,v] of Object.entries(delta))if(k==='reserve')adjustFunds(state,v);else if(keys.includes(k))state.stats[k]=statAfter(state,k,state.stats[k],v)}
 function applyToPerson(state,p,delta){
  if(!p?.stats||!living(p))return;
- for(const [k,v] of Object.entries(delta)){if(k==='reserve')adjustFunds(state,v);else if(personal.includes(k))p.stats[k]=clamp(p.stats[k]+v)}
+ for(const [k,v] of Object.entries(delta)){if(k==='reserve')adjustFunds(state,v);else if(personal.includes(k))p.stats[k]=statAfter(state,k,p.stats[k],v)}
  if(p.id===state.actorId)sync(state);
 }
 function addObject(s,label){s.objects.push({id:'o-'+s.year+'-'+s.objects.length,year:s.year,label,originId:s.actorId,ownerId:s.actorId,transfers:[]})}
 function progressChildren(s){
  for(const p of s.family)if(p.stats&&living(p)&&p.id!==s.actorId&&p.birthYear<=s.year&&p.role==='Enfant'){
   const age=s.year-p.birthYear;
-  if(age>=6&&age<=(s.year>=1936?14:13))p.stats.savoir=clamp(p.stats.savoir+3);
+  if(age>=6&&age<=(s.year>=1936?14:13))p.stats.savoir=statAfter(s,"savoir",p.stats.savoir,3);
   if(age>=1)p.stats.liens=clamp(p.stats.liens+1);
  }
 }
@@ -284,11 +285,16 @@ export function choose(state,year,index,childGivenName,successorId){
  if(choice.familyAction==='teach'){
   for(const q of childrenOf(n,p).filter(q=>living(q)&&q.birthYear<=year)){
    const age=year-q.birthYear,k=n.stats.savoir>=n.stats.habilete?'savoir':'habilete';
-   q.stats[k]=clamp(q.stats[k]+(age<6?3:6));echoes.push(q.name+" apprend un geste ou une notion avec toi, à son niveau.");
+   q.stats[k]=statAfter(n,k,q.stats[k],age<6?3:6);echoes.push(q.name+" apprend un geste ou une notion avec toi, à son niveau.");
   }
  }
  const career=careerStatus(n,p.id);
- if(choice.estate?.kind!=='earn'||!career||career.paused&&workMode(n,p.id)!=='retired')applyEstate(n,p,choice.estate,echoes);
+ const earns=choice.estate?.kind==='earn';
+ let narrativePay=0;
+ if(!earns||!career||career.paused&&workMode(n,p.id)!=='retired'){
+  if(earns&&balanced(n)&&n.home)narrativePay=choice.estate.amount;
+  else applyEstate(n,p,choice.estate,echoes);
+ }
  for(const e of annualPayroll(n)){
   const member=person(n,e.actorId),work=occupation(n,e.actorId).work;
   echoes.push(member.name+' · Revenu professionnel ('+jobName(work.job,member.sex)+') : '+(e.amount?'+'+formatMoney(e.amount):'interruption cette année')+'.');
@@ -321,7 +327,7 @@ export function choose(state,year,index,childGivenName,successorId){
   }
  }
  for(const e of n.lifeStages?.work??[])if(e.year===year)echoes.push(person(n,e.actorId).name+' · '+({full:'Reprise du rythme habituel',reduced:'Activité réduite à mi-temps (simulation)',retired:'Retrait du travail rémunéré, sans pension automatique'}[e.mode])+'.');
- settleAutonomy(n,echoes);settleHome(n,echoes);settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);sync(n);
+ settleAutonomy(n,echoes);settleHome(n,echoes,narrativePay);dailyRhythm(n,p,echoes);settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);sync(n);
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
@@ -400,7 +406,7 @@ export function transferObject(s,objectId,toId){
 }
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
- if(s&&!validateTreasury(s))return false;
+ if(s&&(!validateTreasury(s)||!validateBalance(s)))return false;
  if(s&&Object.hasOwn(s,'economyFrom')&&(!Number.isInteger(s.economyFrom)||s.economyFrom<1884||s.economyFrom>Math.min(s.year,1945)))return false;
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
  if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;

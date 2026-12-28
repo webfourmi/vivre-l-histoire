@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,monetary,priceUnits} from './ressources.mjs';
 import {priceAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
@@ -90,7 +91,7 @@ export function settleOrder(s,echoes){
   echoes.push('Commande annulée · '+item.label+' · fonds insuffisants après les dépenses. Aucun débit.');return;
  }
  if(personal)actor.cash-=item.price;else adjustFunds(s,-item.reserve);
- actor.stats[item.stat]=Math.min(100,actor.stats[item.stat]+item.gain);
+ actor.stats[item.stat]=statAfter(s,item.stat,actor.stats[item.stat],item.gain);
  const cost=personal||monetary(s)?item.price:item.reserve;
  s.objects.push({id:'achat-'+s.year,year:s.year,label:item.label,originId:actorId,ownerId:actorId,transfers:[],purchase:{id,mode,cost}});
  echoes.push(actor.name+' · '+item.label+' · '+(personal||monetary(s)?formatMoney(cost):cost+' points de réserves')+'. '+item.story);

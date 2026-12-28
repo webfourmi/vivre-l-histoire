@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.11.0, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.11.1, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -241,3 +241,7 @@ Dans Ma vie, la frise indique l'avancement des 62 années du récit (1884–1945
 La scène annuelle précède ses réponses. Chaque réponse affiche ses effets directs ; les jauges déjà au plafond sont signalées. Après le choix, le bilan prévu indique les variations nettes des indices personnels et distingue la caisse après les projets du solde prévu de fin d'année. Le résultat réel est affiché après confirmation, avec les souvenirs et les événements importants de l'année. On peut revenir préparer une activité sans perdre le choix ni le prénom saisi dans un brouillon de naissance, tant que le choix demeure valide.
 
 Trois objectifs facultatifs supplémentaires : explorer trois lieux distincts, vivre les quatre saisons, célébrer trois types d'événements familiaux. La progression se fonde sur les actions réalisées depuis la sélection de l'objectif, non sur les projets. Elle reste visible dans Ma vie et détaillée dans Bilan. Les règles historiques, statistiques, les prix et les sauvegardes restent compatibles. Voir AUDIT-V0110.md.
+
+## V0.11.1 — Un rythme de vie équilibré
+
+Les nouvelles familles utilisent ce rythme dès le départ. Une ancienne partie peut choisir « Adopter le rythme équilibré » dans Ma vie ; rien n'est modifié dans son passé. L'instruction, le savoir-faire et la réputation progressent moins vite à haut niveau ; l'énergie, le bien-être et les liens évoluent avec les efforts de l'année. Les loisirs peuvent compenser ces efforts. Dans Mon foyer, un adulte sans formation ni métier qualifié peut choisir un travail courant pour l'année, hors mobilisation. Le revenu du récit est désormais éligible aux contributions familiales dans ce rythme, sans double salaire avec un travail courant. Le budget distingue charges annuelles non couvertes et dette cumulée. Les valeurs sont des conventions de jeu, pas des salaires historiques certifiés.

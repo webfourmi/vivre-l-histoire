@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {priceAt,indexed} from './economie.mjs';
 import {careCommitment} from './hygiene.mjs';
@@ -88,7 +89,7 @@ export function settleFood(s,echoes){
  }
  adjustFunds(s,-(o.cost));
  const p=person(s,e.actorId);
- for(const [k,v] of Object.entries(mealEffects(s,o,e.actorId)))p.stats[k]=Math.min(100,p.stats[k]+v);
+ for(const [k,v] of Object.entries(mealEffects(s,o,e.actorId)))p.stats[k]=statAfter(s,k,p.stats[k],v);
  s.food.history.push({...e,cost:o.cost});
  echoes.push('Alimentation · '+o.title+' · '+(o.cost?'−'+amountText(s,o.cost):'gratuit')+'. '+o.story);
 }

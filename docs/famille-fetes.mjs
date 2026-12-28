@@ -1,3 +1,4 @@
+import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 
@@ -90,7 +91,7 @@ export function settleFamilyEvent(s,echoes){
  if(!option||funds(s)<option.cost){echoes.push('Événement familial reporté · conditions ou fonds insuffisants. Aucun débit.');return;}
  adjustFunds(s,-option.cost);
  const a=who(s,e.actorId),b=who(s,e.targetId);
- for(const p of new Set([a,...(b?.stats&&alive(b,s.year)&&e.kind!=='memory'?[b]:[])]))for(const [k,v] of Object.entries(option.delta))p.stats[k]=Math.min(100,p.stats[k]+v);
+ for(const p of new Set([a,...(b?.stats&&alive(b,s.year)&&e.kind!=='memory'?[b]:[])]))for(const [k,v] of Object.entries(option.delta))p.stats[k]=statAfter(s,k,p.stats[k],v);
  h.history.push({...e,cost:option.cost});
  echoes.push('Famille · '+base.title+' · '+option.label+' · '+(option.cost?'−'+amountText(s,option.cost):'gratuit')+'. '+option.story);
 }

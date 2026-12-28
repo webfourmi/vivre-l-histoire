@@ -1,3 +1,4 @@
+import {effectiveGain} from './equilibre.mjs';
 import {labels} from './engine.mjs';
 import {monetary,priceUnits} from './ressources.mjs';
 import {leisure} from './loisirs.mjs';
@@ -14,7 +15,7 @@ export function calendarProgress(s){
 export function choiceEffects(s,choice){
  const money=monetary(s);
  return Object.entries(choice.delta??{}).filter(([k,v])=>v&&Object.hasOwn(labels,k)).map(([key,v])=>({
-  key,label:key==='reserve'&&money?'Caisse familiale':labels[key],value:key==='reserve'&&money?priceUnits(s,v):v,
+  key,label:key==='reserve'&&money?'Caisse familiale':labels[key],value:key==='reserve'&&money?priceUnits(s,v):effectiveGain(s,key,s.stats[key],v),
   money:key==='reserve'&&money,atLimit:v>0&&!(key==='reserve'&&money)&&s.stats[key]===100
  }));
 }

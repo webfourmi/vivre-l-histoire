@@ -1,0 +1,10 @@
+┌─────────┬──────────────────┬──────┬────────┬───────┬─────────┬─────────┬────────────────────┬─────────────┬─────────────────┐
+│ (index) │ mode             │ vies │ années │ gains │ plafond │ loisirs │ annéesDéficitaires │ detteFinale │ emploisCourants │
+├─────────┼──────────────────┼──────┼────────┼───────┼─────────┼─────────┼────────────────────┼─────────────┼─────────────────┤
+│ 0       │ 'ancien'         │ 8    │ 496    │ 2344  │ 1802    │ 1984    │ 349                │ 675125      │ 0               │
+│ 1       │ 'équilibré'      │ 8    │ 496    │ 2322  │ 1474    │ 1984    │ 345                │ 418207      │ 0               │
+│ 2       │ 'revenu courant' │ 8    │ 496    │ 2328  │ 1480    │ 1984    │ 276                │ 411972      │ 62              │
+└─────────┴──────────────────┴──────┴────────┴───────┴─────────┴─────────┴────────────────────┴─────────────┴─────────────────┘
+{"mode":"ancien","vies":8,"années":496,"gains":2344,"plafond":1802,"loisirs":1984,"annéesDéficitaires":349,"detteFinale":675125,"emploisCourants":0}
+{"mode":"équilibré","vies":8,"années":496,"gains":2322,"plafond":1474,"loisirs":1984,"annéesDéficitaires":345,"detteFinale":418207,"emploisCourants":0}
+{"mode":"revenu courant","vies":8,"années":496,"gains":2328,"plafond":1480,"loisirs":1984,"annéesDéficitaires":276,"detteFinale":411972,"emploisCourants":62}

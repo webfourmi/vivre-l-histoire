@@ -1,3 +1,4 @@
+import {balanced,enableBalance,budgetDiagnosis} from './equilibre.mjs';
 import {autonomy,planAutonomy,autonomySources} from './autonomie.mjs';
 import {stages,paceOptions,setWorkMode,workMode,workLabels,residenceLabels,transmissionOptions,transmit,transmissionText,lifeSources} from './etapes-vie.mjs';
 import {familyEvents,planFamilyEvent,familySources} from './famille-fetes.mjs';
@@ -193,7 +194,7 @@ sex.addEventListener('change',reroll);region.addEventListener('change',()=>{rero
 para(form,'Naissance en 1884. Les prix et salaires suivent des indices historiques reconstitués. Les noms proposés sont des évocations, modifiables librement (40 caractères au total, nom de famille de 24 maximum). Dans l’enfance, certains choix passent par ta famille.','muted');
 let start=el('button','','Commencer');start.type='submit';form.append(start);
 let error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
-form.addEventListener('submit',e=>{e.preventDefault();try{let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity)));notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
+form.addEventListener('submit',e=>{e.preventDefault();try{let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=enableBalance(activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity))));notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
 let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · '+lastYear(r):r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
 addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
 a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Quatre chapitres, de 1884 à 1945. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
@@ -474,9 +475,11 @@ function annualBudget(model){
  }
  box.append(metrics);
  if(model.budget){
-  const b=model.budget;
+  const b=model.budget,diagnosis=budgetDiagnosis(model);
   if(b.balance<0)para(box,model.money?'Déficit reporté dans la caisse.':'Déficit reporté · jusqu’à 4 points de réserves en moins.','error');
   para(box,'Caisse familiale · solde estimé '+formatMoney(b.balance)+' (apports '+formatMoney(b.total)+' · dépenses '+formatMoney(b.spent)+')','cash-estimate');
+  if(diagnosis.flow<0){para(box,'Charges non couvertes par les revenus de l’année : '+formatMoney(diagnosis.shortfall)+(diagnosis.debt?' · déficit cumulé : '+formatMoney(diagnosis.debt):''),'muted');box.append(btn('Revoir revenus et charges',()=>go('household'),'secondary'))}
+  else if(diagnosis.debt)para(box,'Les revenus couvrent les charges de l’année, mais la dette antérieure reste à résorber.','muted');
  }
  if(model.projected){
   para(box,'Le solde inclut les effets de la décision, les dépenses du foyer et les éventuelles pénuries.','muted');
@@ -550,7 +553,8 @@ function yearGuide(r,history){
   if(!training&&!work&&formations)add('Choisir un métier · '+formations+' formation'+(formations>1?'s':'')+' accessible'+(formations>1?'s':''),()=>go('jobs-available'));
   else if(!training&&!work&&!project&&r.age>=schoolEnd(r.year))add('Définir mon projet professionnel',()=>go('jobs-available'));
   if(selected(r,'extra',r.actorId))done.push('Travail d’appoint prévu');
-  if(extraJobs(r,activePerson(r)).length)add(selected(r,'extra',r.actorId)?'Modifier mon activité complémentaire':'Travail d’appoint',()=>go('household'));
+  const earningOffers=extraJobs(r,activePerson(r));
+  if(earningOffers.length)add(selected(r,'extra',r.actorId)?'Modifier mon activité':earningOffers.some(o=>o.regular)?'Trouver un revenu courant':'Travail d’appoint',()=>go('household'));
   const romance=r.age>=21?loveState(r):null;
   if(romance?.used)done.push('Choix sentimental enregistré');
   const fe=familyEvents(r);if(fe.plan){done.push('Événement familial prévu');add('Modifier l’événement familial',()=>go('family-events'));}else if(fe.offers.some(o=>o.options.some(x=>!x.blocked)))add('Prévoir un événement familial',()=>go('family-events'));
@@ -591,6 +595,11 @@ function yearGuide(r,history){
 
 
   if(r.age>=6)box.append(goalGuide(r));
+  if(!balanced(r)){
+   const tune=rememberedFold(r,'equilibre','Nouveau rythme de vie',false,'balance-guide');
+   para(tune,'Active les gains progressifs, le rythme quotidien et les revenus courants pour les années à venir. Aucun acquis, solde ou souvenir passé ne sera modifié.','muted');
+   tune.append(btn('Adopter le rythme équilibré',()=>{if(current()===r)updateFamily(enableBalance(r))},'secondary'));box.append(tune);
+  }
   const infos=rememberedFold(r,'year-infos','Époque et parcours',false,'year-infos');
   infos.append(btn('Les étapes de ma vie · '+(stages(r)?.band??''),()=>go('life-stages'),'path-link'),economyPanel(r),moneyPanel(r,currency(r.year).changes.length>0));box.append(infos);
   put(decision,el('div','kicker','Décision annuelle · '+r.year));
@@ -1623,8 +1632,8 @@ function household(){
  }
  if(!r.ended){
   para(p,'Tes choix restent modifiables jusqu’à la validation de l’année dans « Ma vie ».','muted');
-  const extra=fold('Second métier et travail d’appoint',true),offers=extraJobs(r,f);
-  para(extra,offers.length?'Une activité complémentaire par personne pour cette année. Les gains sont versés dans ton épargne personnelle.':'À partir de 18 ans, en formation ou en emploi et hors mobilisation. Les offres dépendent du lieu, de l’année et des compétences.');
+  const offers=extraJobs(r,f),extra=fold(offers.some(o=>o.regular)?'Revenu courant sans métier qualifié':'Second métier et travail d’appoint',true);
+  para(extra,offers.some(o=>o.regular)?'Un travail courant pour cette année, sans qualification. Le revenu remplace un éventuel revenu générique de la décision annuelle ; la part familiale suit le budget.':offers.length?'Une activité complémentaire par personne pour cette année. Les gains sont versés dans ton épargne personnelle.':'À partir de 18 ans, hors mobilisation. Les offres dépendent du lieu, de l’année et des compétences.');
   options(extra,'extra',f.id,offers);p.append(extra);
  }
  if(!r.ended&&r.age>=18){
@@ -1785,7 +1794,7 @@ if(side){
 const workEvent=careerEventPanel(r);if(workEvent)rest.push(workEvent);
 guide.open('Événement professionnel',workEvent,workEvent&&!careerEventFor(r));
 guide.fill();
-para(p,'Choisis ta réponse · les effets indiqués sont ceux du choix seul, avant les autres actions de l’année.','choice-intro');
+para(p,'Choisis ta réponse · les effets indiqués sont ceux du choix seul, avant les autres actions de l’année.'+(balanced(r)?' Les compétences avancées progressent plus lentement.':''),'choice-intro');
 if(r.chapter1940){
  const shortage=fold('Pénuries · jusqu’à −'+amountText(r,shortages[r.year-1940]));
  para(shortage,'La baisse des ressources du foyer précède les effets de ton choix annuel.');p.append(shortage);
@@ -2234,6 +2243,7 @@ function relations(){
   if(!group.length&&key!=='partner')para(panel,key==='district'?'Les connaissances apparaîtront progressivement à mesure que tu grandiras.':'Aucun proche disponible.','muted');
   for(const t of group){
    const card=el('article','relation-card'),row=el('div','relation-heading'),name=el('div'),level=el('strong','relation-score',String(t.score));
+   card.setAttribute('data-relation-id',t.id);
    put(name,el('h3','',t.name),el('span','muted',t.role+(t.dead?' · Décédé(e)':'')));const contact=contactAt(r,r.actorId,t.id,year);
    if(contact)row.append(portraitImage(contact,year,'contact-face',r.family));
    put(row,name,level);card.append(row);
