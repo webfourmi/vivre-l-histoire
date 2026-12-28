@@ -1,3 +1,4 @@
+import {workMode} from './etapes-vie.mjs';
 import {funds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
 // Les profils chiffrés sont des règles de jeu. Identifiants persistants indépendants des libellés.
@@ -93,6 +94,7 @@ export function access(s,j){
  const away=j.sector==='Marine'||(j.sector==='Agriculture'&&s.region==='paris')||(s.region==='village'&&['Santé','Industrie','Administration'].includes(j.sector));
  const need=j.reserve+(away?5:0);
  if(s.ended)errors.push('Chapitre terminé');
+ if(workMode(s)!=='full')errors.push('Reprendre le métier à temps normal avant une formation');
  if(p.war==='mobilise')errors.push('Mobilisation en cours');
  if(j.sex&&p.sex!==j.sex)errors.push('Recrutement fermé à ton personnage à cette époque');
  if(s.age<age)errors.push('Âge minimum '+age+' ans');
@@ -118,7 +120,7 @@ export function validateVocations(s){
  for(const e of s.vocations){
   if(!e||!Number.isInteger(e.year)||e.year<year||e.year>Math.min(s.year,lastYear(s)))return false;
   const j=index.get(e.jobId),p=s.family.find(q=>q.id===e.actorId);
-  if(!j||!p?.stats||e.year-p.birthYear<Math.max(j.age,schoolEnd(e.year))||e.year+j.years>lastYear(s)||p.deathYear!==null&&p.deathYear<e.year||j.sex&&p.sex!==j.sex)return false;
+  if(!j||!p?.stats||workMode(s,p.id,e.year)!=='full'||e.year-p.birthYear<Math.max(j.age,schoolEnd(e.year))||e.year+j.years>lastYear(s)||p.deathYear!==null&&p.deathYear<e.year||j.sex&&p.sex!==j.sex)return false;
   if(seen.has(p.id+':'+e.year)||last.get(p.id)===j.id)return false;
   seen.add(p.id+':'+e.year);last.set(p.id,j.id);year=e.year;
  }

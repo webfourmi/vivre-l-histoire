@@ -1,3 +1,4 @@
+import {workMode,workPercent} from './etapes-vie.mjs';
 import {wageAt} from './economie.mjs';
 import {incomeFactors} from './evenements-metiers.mjs';
 import {occupation} from './metiers.mjs';
@@ -21,20 +22,20 @@ export function grade(experience){
  return {name:'Débutant',percent:100,next:3};
 }
 const paused=(p,year)=>year>=1914&&year<=1918&&p.war!==null;
-const amount=(s,id,work,experience,year=s.year)=>{const f=incomeFactors(s,id,work,year);return wageAt(s,Math.round(basePay(work.jobId)*grade(experience).percent*f.business*f.event/1000000),year)};
+const amount=(s,id,work,experience,year=s.year)=>{const f=incomeFactors(s,id,work,year);return Math.round(wageAt(s,Math.round(basePay(work.jobId)*grade(experience).percent*f.business*f.event/1000000),year)*workPercent(s,id,year)/100)};
 export function careerStatus(s,id=s.actorId){
  const p=s.family.find(p=>p.id===id),work=occupation(s,id).work;
  if(!p||!work)return null;
  const records=(s.professional?.entries??[]).filter(e=>e.actorId===id&&e.jobId===work.jobId&&e.startYear===work.year);
  const experience=records.filter(e=>e.amount>0).length;
- return {work,experience,grade:grade(experience),pay:amount(s,id,work,experience),factors:incomeFactors(s,id,work),paused:paused(p,s.year),records};
+ const mode=workMode(s,id);return {work,experience,grade:grade(experience),pay:amount(s,id,work,experience),factors:incomeFactors(s,id,work),mode,paused:paused(p,s.year)||mode==='retired',records};
 }
 export function annualPayroll(s){
  s.professional??={since:s.year,entries:[]};
  const credited=[];
  for(const p of s.family){
   if(!p.stats||p.deathYear!==null||paused(p,s.year))continue;
-  const c=careerStatus(s,p.id);if(!c)continue;
+  const c=careerStatus(s,p.id);if(!c||c.mode==='retired')continue;
   if(s.professional.entries.some(e=>e.year===s.year&&e.actorId===p.id))throw Error('Revenu professionnel déjà enregistré.');
   const e={year:s.year,actorId:p.id,jobId:c.work.jobId,startYear:c.work.year,amount:c.pay};
   p.cash+=e.amount;s.professional.entries.push(e);
@@ -49,7 +50,7 @@ export function validateProfessional(s){
  // Rejouer les années créditées, y compris les proches non joués.
  let i=0;const counts=new Map();
  for(let year=h.since;year<s.year;year++)for(const p of s.family){
-  if(!p.stats||p.birthYear>year||p.deathYear!==null&&p.deathYear<year||paused(p,year))continue;
+  if(!p.stats||p.birthYear>year||p.deathYear!==null&&p.deathYear<year||paused(p,year)||workMode(s,p.id,year)==='retired')continue;
   const work=occupation({...s,year},p.id).work;if(!work)continue;
   const key=p.id+':'+work.year+':'+work.jobId,experience=counts.get(key)??0;
   const e=h.entries[i++];
