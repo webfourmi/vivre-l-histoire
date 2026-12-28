@@ -1,0 +1,23 @@
+V0.10.3 — référence
+┌─────────┬───────────┬──────┬────────┬───────┬─────────────┬───────────────┬────────────────┬──────────┬──────────────────┬───────────────────────┬───────────────────────┐
+│ (index) │ mode      │ vies │ années │ choix │ moinsDeDeux │ gainsProposés │ gainsAuPlafond │ épisodes │ saisonsRéalisées │ statistiquesAuPlafond │ statistiquesObservées │
+├─────────┼───────────┼──────┼────────┼───────┼─────────────┼───────────────┼────────────────┼──────────┼──────────────────┼───────────────────────┼───────────────────────┤
+│ 0       │ 'récit'   │ 8    │ 496    │ 1584  │ 0           │ 2344          │ 904            │ 196      │ 0                │ 820                   │ 3472                  │
+│ 1       │ 'varié'   │ 8    │ 496    │ 1519  │ 0           │ 2229          │ 970            │ 190      │ 0                │ 883                   │ 3472                  │
+│ 2       │ 'saisons' │ 8    │ 496    │ 1634  │ 0           │ 2440          │ 1892           │ 190      │ 1984             │ 1926                  │ 3472                  │
+└─────────┴───────────┴──────┴────────┴───────┴─────────────┴───────────────┴────────────────┴──────────┴──────────────────┴───────────────────────┴───────────────────────┘
+récit {"mode":"récit","vies":8,"années":496,"choix":1584,"moinsDeDeux":0,"gainsProposés":2344,"gainsAuPlafond":904,"épisodes":196,"saisonsRéalisées":0,"statistiquesAuPlafond":820,"statistiquesObservées":3472}
+varié {"mode":"varié","vies":8,"années":496,"choix":1519,"moinsDeDeux":0,"gainsProposés":2229,"gainsAuPlafond":970,"épisodes":190,"saisonsRéalisées":0,"statistiquesAuPlafond":883,"statistiquesObservées":3472}
+saisons {"mode":"saisons","vies":8,"années":496,"choix":1634,"moinsDeDeux":0,"gainsProposés":2440,"gainsAuPlafond":1892,"épisodes":190,"saisonsRéalisées":1984,"statistiquesAuPlafond":1926,"statistiquesObservées":3472}
+V0.11.0 — après
+┌─────────┬───────────┬──────┬────────┬───────┬─────────────┬───────────────┬────────────────┬──────────┬──────────────────┬───────────────────────┬───────────────────────┐
+│ (index) │ mode      │ vies │ années │ choix │ moinsDeDeux │ gainsProposés │ gainsAuPlafond │ épisodes │ saisonsRéalisées │ statistiquesAuPlafond │ statistiquesObservées │
+├─────────┼───────────┼──────┼────────┼───────┼─────────────┼───────────────┼────────────────┼──────────┼──────────────────┼───────────────────────┼───────────────────────┤
+│ 0       │ 'récit'   │ 8    │ 496    │ 1584  │ 0           │ 2344          │ 904            │ 196      │ 0                │ 820                   │ 3472                  │
+│ 1       │ 'varié'   │ 8    │ 496    │ 1519  │ 0           │ 2229          │ 970            │ 190      │ 0                │ 883                   │ 3472                  │
+│ 2       │ 'saisons' │ 8    │ 496    │ 1634  │ 0           │ 2440          │ 1892           │ 190      │ 1984             │ 1926                  │ 3472                  │
+└─────────┴───────────┴──────┴────────┴───────┴─────────────┴───────────────┴────────────────┴──────────┴──────────────────┴───────────────────────┴───────────────────────┘
+récit {"mode":"récit","vies":8,"années":496,"choix":1584,"moinsDeDeux":0,"gainsProposés":2344,"gainsAuPlafond":904,"épisodes":196,"saisonsRéalisées":0,"statistiquesAuPlafond":820,"statistiquesObservées":3472}
+varié {"mode":"varié","vies":8,"années":496,"choix":1519,"moinsDeDeux":0,"gainsProposés":2229,"gainsAuPlafond":970,"épisodes":190,"saisonsRéalisées":0,"statistiquesAuPlafond":883,"statistiquesObservées":3472}
+saisons {"mode":"saisons","vies":8,"années":496,"choix":1634,"moinsDeDeux":0,"gainsProposés":2440,"gainsAuPlafond":1892,"épisodes":190,"saisonsRéalisées":1984,"statistiquesAuPlafond":1926,"statistiquesObservées":3472}
+Comparaison : résultats identiques (cmp, code 0).

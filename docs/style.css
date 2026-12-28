@@ -465,3 +465,58 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .succession-heir>div{display:grid;gap:.2rem;min-width:0;overflow-wrap:anywhere}
 .succession-portrait{width:3.4rem;height:4.2rem;object-fit:cover;border-radius:.45rem;flex:none}
 .succession-record,.succession-prepare,.succession-generation{margin:.65rem 0}
+
+/* V0.11.0 — compact life journal, touch navigation and readable results. */
+.calendar-progress{display:grid;grid-template-columns:1fr;gap:4px;margin:6px 0 10px;color:var(--sepia);font-size:.8rem}
+.calendar-progress progress,.year-goal progress{width:100%;height:.65rem;accent-color:var(--green)}
+.decision-status{font-size:.9rem;color:var(--green);font-weight:600;overflow-wrap:anywhere}
+.season-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 12px}
+.season-strip .season-slot{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-width:0;min-height:48px;padding:7px 8px;background:#fffaf0;color:var(--green);border:1px solid var(--line);border-left:4px solid #879baa;text-align:left;font-size:.86rem;line-height:1.25;overflow-wrap:anywhere}
+.season-slot small{display:block;color:#615743;font-size:.74rem;font-weight:400}
+.season-strip .season-slot-1{border-left-color:#799365}.season-strip .season-slot-2{border-left-color:#c49a46}.season-strip .season-slot-3{border-left-color:#a86f43}
+.season-strip .season-slot.planned{background:#e5eddf;color:#263a34}.season-slot.planned small{color:#34563d;font-weight:600}
+.year-goals{background:#fffaf0;margin-top:8px}.year-goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+.year-goal progress,.year-goal p,.year-goal button{grid-column:1/-1}.year-goal strong{overflow-wrap:anywhere}.goal-count{font-size:.84rem;font-weight:650;color:var(--green);text-align:right}
+.year-goal button{justify-self:start;margin:0}.year-goal .muted{text-align:left;margin:1px 0}
+.choice-intro{font-size:.86rem;color:#615743;margin:10px 0}
+.effect-chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 3px;text-align:left}
+.effect-chip{display:inline-flex;align-items:center;min-height:24px;padding:4px 7px;border-radius:4px;font-size:.77rem;line-height:1.25;font-weight:650;overflow-wrap:anywhere;white-space:normal;max-width:100%}
+.effect-chip.gain{background:#e1ecdd;color:#284f35}.effect-chip.cost{background:#f4dfd3;color:#823d2a}.effect-chip.at-limit{color:#685c49;background:#eee7d9;border:1px solid #c8bda2}
+.choice{min-height:52px;overflow-wrap:anywhere}.choice:disabled .effect-chip{opacity:.72}
+.annual-heading{margin-top:12px;padding-top:10px;scroll-margin-top:70px}
+.projected-effects{padding:10px;border-radius:7px;border:1px solid var(--line);background:#fffaf0;margin:10px 0}
+.projected-effects h3{margin:0 0 5px!important}.projected-effects .muted{font-size:.82rem}
+.year-recap{display:grid;gap:6px;background:#e6eddf;border:1px solid #b0bda5;border-radius:9px;margin:12px 0;padding:13px;color:var(--green)}
+.year-recap h3,.year-recap p{margin:0}.year-recap>button{justify-self:start}.year-recap .last{margin:4px 0;background:#f5f5e9}.recap-moments{margin:2px 0;padding-left:1.2rem;font-size:.91rem;overflow-wrap:anywhere}
+.season-onward{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.season-onward button{width:100%;min-height:44px;margin:0}
+.season-onward button:only-child{grid-column:1/-1}
+.nav-more:not([hidden]){overscroll-behavior:contain}
+@media(max-width:650px){
+ html{scroll-padding-top:8px;scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+ body:has(.notebook-nav[data-mobile-dock="true"]){padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+ .notebook-nav[data-mobile-dock="true"]{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;border-radius:0;padding:6px max(5px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(5px,env(safe-area-inset-left,0px));box-shadow:0 -3px 12px #30261535;gap:3px}
+ .notebook-nav[data-mobile-dock="true"]>button{min-height:46px;font-size:clamp(.73rem,3.2vw,.92rem);padding:4px 2px;line-height:1.25;white-space:normal}
+ .notebook-nav[data-mobile-dock="true"] .nav-more:not([hidden]){position:absolute;bottom:calc(100% + 5px);left:6px;right:6px;background:var(--green);border:1px solid #5b786a;border-radius:10px;box-shadow:0 -3px 15px #30261540;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:min(65vh,460px);padding:9px;overflow:auto}
+ .notebook-nav[data-mobile-dock="true"] .nav-more button{min-height:46px;font-size:.91rem;white-space:normal;overflow-wrap:anywhere}
+ .notebook-nav button[aria-controls]::after{margin-left:4px}
+ .annual-heading,.year-confirm,.branch-confirm,.fold,.personal-event,.mail-panel{scroll-margin-top:8px}
+ .year-guide{padding:10px}.year-guide .annual-metric strong{font-size:clamp(.88rem,4.2vw,1.35rem);overflow-wrap:anywhere}.annual-budget{padding:8px}
+ .story-spread{gap:7px;padding:5px 0}
+ .story-spread .scene{order:-1;padding:3px 0}
+ .story-spread .scene h2{font-size:1.35rem}
+ .story-spread .scene-card{display:grid;grid-template-columns:minmax(100px,.8fr) minmax(0,1fr);align-items:center;gap:8px;padding:6px}
+ .story-spread .scene-card img{max-height:110px;aspect-ratio:3/2;object-fit:contain}
+ .story-spread .scene-card figcaption{min-width:0;padding:0;overflow-wrap:anywhere}
+ .story-spread .scene-card figcaption strong{font-size:.92rem}.story-spread .scene-card .postcard-origin{font-size:.7rem}
+ .effect-chip{font-size:.76rem}.year-confirm{padding:10px}.year-recap{padding:11px}
+ .year-actions button.secondary,.path-link,.season-onward button,.season-plan-summary button{min-height:44px}
+}
+@media(max-width:420px){.season-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.season-slot small{font-size:.79rem}.year-confirm .annual-metric strong{font-size:1rem;overflow-wrap:anywhere}.year-goal{gap:4px 5px}}
+@media(max-width:650px) and (max-height:460px){
+ body:has(.notebook-nav[data-mobile-dock="true"]){padding-bottom:0}
+ .notebook-nav[data-mobile-dock="true"]{position:static;border-radius:8px;padding:4px}
+ .notebook-nav[data-mobile-dock="true"] .nav-more:not([hidden]){position:static;max-height:50vh;grid-column:1/-1}
+ html{scroll-padding-bottom:8px}
+}
+.year-actions button small{display:block;font-weight:400;font-size:.8rem;margin-top:3px;color:var(--sepia)}
+.annual-metric{min-width:0}.annual-metric strong{max-width:100%;overflow-wrap:anywhere}

@@ -43,6 +43,7 @@ const get=(s,id)=>s.family.find(p=>p.id===id);
 const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
 const ageAt=(p,y)=>y-p.birthYear;
 const lookup=id=>options.find(o=>o.id===id);
+export const seasonForLeisure=id=>lookup(id)?.season;
 export const leisureSeasons=['Hiver','Printemps','Été','Automne'];
 const seasonIndex=e=>leisureSeasons.indexOf(lookup(e.id)?.season);
 export const leisurePlans=s=>[...(s.leisure?.plans??(s.leisure?.plan?[s.leisure.plan]:[]))].sort((a,b)=>seasonIndex(a)-seasonIndex(b));

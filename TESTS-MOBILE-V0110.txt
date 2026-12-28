@@ -1,0 +1,15 @@
+28 décembre 2026 — recette mobile V0.11.0
+
+Tests structurels DOM existants + tests/interface-v0110.test.mjs : réussis (voir TESTS-V0110.txt).
+Service worker/ressources hors ligne : tests simulés réussis.
+Rendu réel non validé : Chromium local est un wrapper sans /usr/lib/chromium/chromium ; Playwright n'a pas son navigateur installé. Le navigateur distant, interrogé sur le serveur de développement local, a reçu net::ERR_CONNECTION_REFUSED puis la politique d'accès URL a empêché l'observation. Aucun contournement.
+Recette automatisée multi-largeurs scripts/recette-mobile-v0110.cjs : syntaxe JavaScript vérifiée avec node --check, exécution reportée à un environnement avec Chromium utilisable.
+
+Recette Android à effectuer : 320, 360, 390 et 430 px.
+- Ouvrir une sauvegarde fictive ; vérifier lisibilité en portrait, navigation basse et absence de défilement horizontal. Plus s'ouvre au-dessus des onglets. Paysage : navigation non fixe si hauteur <= 460 px.
+- Dans Ma vie : décision annuelle, caisse après projets, ressources, quatre boutons de saison, actions prévues, activités facultatives, objectifs.
+- Sélectionner la décision puis une activité d'été. Revenir avec Retour à ma vie, et tester séparément Retour Android. Revoir mon choix ; la confirmation reste disponible. Annuler/remplacer une activité et vérifier son seul statut.
+- Confirmer l'année ; vérifier le bilan synthétique, les effets réels, la remise à zéro des saisons et le détail du Journal.
+- Ouvrir Vie sociale, Famille et Journal depuis la barre ; navigation Retour, Plus, et aucune zone interactive masquée par la barre.
+- Vérifier saisie du prénom de naissance, retour, confirmation ; branche de décès/succession ; orientation et sauvegarde ancienne.
+- Après première ouverture complète, vérifier le cache v0110 et la reprise en mode avion.

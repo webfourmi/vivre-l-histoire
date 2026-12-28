@@ -31,7 +31,7 @@ test('navigation réduite, fiche et retour à la même année',async()=>{
  button('Reprendre ma vie').click();
  const nav=()=>root.walk().find(n=>n.tagName==='nav');
  const more=()=>nav().children.find(n=>n.id==='nav-more');
- assert.deepEqual(nav().children.filter(n=>n.tagName==='button').map(n=>n.textContent),['Accueil','Ma vie','Famille','Journal','Plus']);
+ assert.deepEqual(nav().children.filter(n=>n.tagName==='button').map(n=>n.textContent),['Ma vie','Vie sociale','Famille','Journal','Plus']);
  assert.equal(button('Ma vie')['aria-current'],'page');
  assert.equal(more().hidden,true);
  assert.equal(more().children.length,7);
@@ -42,7 +42,7 @@ test('navigation réduite, fiche et retour à la même année',async()=>{
  assert.equal(button('Plus')['aria-expanded'],'true');
  button('Plus').click();
  assert.equal(more().hidden,true);
- button('Plus').click();button('Vie sociale').click();
+ button('Vie sociale').click();
  assert.equal(button('Vie sociale')['aria-current'],'page');
  assert.equal(more().hidden,true);
  history.back();assert.equal(button('Ma vie')['aria-current'],'page');

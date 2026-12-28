@@ -1,4 +1,5 @@
 import {autonomy} from './autonomie.mjs';
+import {seasonForLeisure} from './loisirs.mjs';
 import {workLabels,residenceLabels,transmissionText} from './etapes-vie.mjs';
 import {familyEventRecord} from './famille-fetes.mjs';
 import {loveState,loveLabels} from './sentiments.mjs';
@@ -26,6 +27,9 @@ export const lifeGoals=Object.freeze([
  {id:'experience',scope:'personal',label:'Développer mon expérience',description:'Cumuler trois années rémunérées dans un métier.',target:3,minAge:13},
  {id:'relations',scope:'personal',label:'Cultiver mes relations',description:'Enregistrer trois échanges qui améliorent une affinité.',target:3,minAge:6},
  {id:'souvenirs',scope:'personal',label:'Constituer mes souvenirs',description:'Acquérir deux objets ou souvenirs du récit.',target:2,minAge:6},
+ {id:'quartier',scope:'personal',label:'Explorer les alentours',description:'Effectuer des visites dans trois lieux différents du quartier ou du village.',target:3,minAge:6},
+ {id:'saisons',scope:'personal',label:'Vivre les quatre saisons',description:'Réaliser un loisir en hiver, au printemps, en été et en automne, même sur plusieurs années.',target:4,minAge:6},
+ {id:'fetes',scope:'family',label:'Faire vivre les traditions',description:'Réaliser trois types différents de fêtes ou d’occasions familiales.',target:3,minAge:21},
  {id:'accompagner',scope:'family',label:'Accompagner mes enfants',description:'Réaliser trois actions éducatives pour mes enfants.',target:3,minAge:21},
  {id:'transmettre',scope:'family',label:'Transmettre un souvenir',description:'Donner un objet à un enfant de la lignée.',target:1,minAge:21},
  {id:'orientation',scope:'family',label:'Encourager leur autonomie',description:'Voir un enfant déclarer une aspiration personnelle (hors projet libre).',target:1,minAge:21},
@@ -77,6 +81,12 @@ export function goalProgress(s,id=s.actorId){
   if(g.id==='transmettre')years=transfers(s).filter(x=>x.kind==='don'&&x.from===id&&kids.has(x.to)).map(x=>x.year);
   if(g.id==='orientation')years=education(s).filter(x=>x.kind==='goal'&&x.actorId===x.targetId&&kids.has(x.targetId)&&x.value!=='libre').map(x=>x.year);
   if(g.id==='metier-enfant')years=[...kids].flatMap(k=>qualifies(s,k).map(x=>x.finish));
+  // Only actual completed events since the goal was chosen; repeats do not
+  // count as discoveries. Sort before deduplication to retain first dates.
+  const distinct=(entries,key)=>{const seen=new Set();return entries.filter(e=>e.actorId===id&&inRange(e.year)).sort((a,b)=>a.year-b.year).filter(e=>{const k=e[key];if(seen.has(k))return false;seen.add(k);return true}).map(e=>e.year)};
+  if(g.id==='quartier')years=distinct(s.visits?.history??[],'id');
+  if(g.id==='saisons')years=distinct((s.leisure?.history??[]).map(e=>({...e,season:seasonForLeisure(e.id)})),'season');
+  if(g.id==='fetes')years=distinct(s.familyEvents?.history??[],'kind');
   years=years.filter(inRange).sort((a,b)=>a-b);
   return [{...r,goal:g,value:Math.min(years.length,g.target),completedYear:years[g.target-1]??null,current:!next,status:years.length>=g.target?'Accompli':next?'Remplacé':s.ended||who(s,id).deathYear!==null?'Clôturé':'En cours'}];
  });

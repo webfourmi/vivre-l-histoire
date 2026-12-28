@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.10.3, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.11.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -233,3 +233,11 @@ Ma vie : bouton décision annuelle, caisse et projets, bouton Gérer les ressour
 Dans Patrimoine, l'aperçu de transmission pour un adulte indique les avoirs, dettes, parts de biens et souvenirs, puis les parts simplifiées envisageables ou la raison du dossier non couvert. Consulter l'aperçu ne change rien au jeu. Les branches de récit de veuvage (1933) et de décès fictif (1938) restent entièrement facultatives. Leur confirmation montre la succession après les revenus et projets de l'année. En 1938, on sélectionne explicitement l'autre proche jouable qui poursuivra l'histoire, sans que ce choix modifie l'héritage. Les dons de son vivant et le changement de personnage utilisent toujours les pages existantes.
 
 Les dossiers historiques présentent les montants au partage, la répartition des parts et souvenirs, le statut, et le personnage de continuation lorsqu'il a été enregistré. Liens vers le bilan du défunt et héritages reçus dans le bilan des bénéficiaires. L'ancien schéma 3 et les anciennes successions restent compatibles. Le droit simulé reste volontairement limité, sans liquidation complexe ni partage approximatif ; détails et référence dans SOURCES-SUCCESSIONS.md.
+
+## V0.11.0 — Un carnet de vie plus ludique, pensé pour le téléphone
+
+Dans Ma vie, la frise indique l'avancement des 62 années du récit (1884–1945). Les quatre saisons s'ouvrent directement depuis leur vignette, qui indique si une activité est prévue. Les activités restent facultatives. La navigation sur téléphone se fait par Ma vie, Vie sociale, Famille, Journal et Plus ; ce dernier conserve l'accès à Accueil et aux autres dossiers.
+
+La scène annuelle précède ses réponses. Chaque réponse affiche ses effets directs ; les jauges déjà au plafond sont signalées. Après le choix, le bilan prévu indique les variations nettes des indices personnels et distingue la caisse après les projets du solde prévu de fin d'année. Le résultat réel est affiché après confirmation, avec les souvenirs et les événements importants de l'année. On peut revenir préparer une activité sans perdre le choix ni le prénom saisi dans un brouillon de naissance, tant que le choix demeure valide.
+
+Trois objectifs facultatifs supplémentaires : explorer trois lieux distincts, vivre les quatre saisons, célébrer trois types d'événements familiaux. La progression se fonde sur les actions réalisées depuis la sélection de l'objectif, non sur les projets. Elle reste visible dans Ma vie et détaillée dans Bilan. Les règles historiques, statistiques, les prix et les sauvegardes restent compatibles. Voir AUDIT-V0110.md.
