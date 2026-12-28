@@ -553,3 +553,5 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 /* V0.12.2 — nouveau catalogue illustré */
 .shop-art-new{background-image:url('cartes/objets-epoques.webp')}
 .shop-arrival{font-size:.77rem;line-height:1.35;color:#715737;font-weight:600}
+
+.actuality-option{display:grid;gap:.35rem;padding:.65rem 0;border-top:1px solid var(--line,#d5c6ad)}.actuality-option button{text-align:left;white-space:normal;min-height:44px}.actuality-option p{margin:0}.actuality-option .effect-chips{margin:0}

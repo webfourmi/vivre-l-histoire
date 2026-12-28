@@ -1,3 +1,4 @@
+import {actuality,planActuality} from './actualite.mjs';
 import {recoveryStatus,recoveryMembers,recoveryModes,planRecovery,recoverySource,recoveryPay} from './convalescence.mjs';
 import {portraitSources} from './portraits-historiques.mjs';
 import {riskModes,riskLabels,riskMembers,riskProfile,riskText,riskSources,setRiskMode} from './aleas.mjs';
@@ -498,7 +499,7 @@ function planList(model,expanded=false){
  if(!model.rows.length)para(d,'Aucune action facultative prévue.','muted');
  for(const row of model.rows){
   const cell=el('div','plan-row');
-  put(cell,el('strong','',row.category+' · '+row.title+(row.cancelled?' · non réalisé, sans débit':'')),el('span','muted',[row.detail,row.cancelled?'':row.cash?formatMoney(row.cash)+' sur l’épargne':row.reserve?(model.money?formatMoney(row.reserve):row.reserve+' réserves'):['household','children'].includes(row.view)?'':'Sans coût fixe'].filter(Boolean).join(' · ')),btn(row.edit,()=>row.view==='leisure'?goSeason(row.season):go(row.view),'secondary'));
+  put(cell,el('strong','',row.category+' · '+row.title+(row.cancelled?' · non réalisé, sans débit':'')),el('span','muted',[row.detail,row.cancelled?'':row.cash?formatMoney(row.cash)+' sur l’épargne':row.reserve?(model.money?formatMoney(row.reserve):row.reserve+' réserves'):['household','children'].includes(row.view)?'':'Sans coût fixe'].filter(Boolean).join(' · ')),btn(row.edit,()=>row.category==='Actualité'?reopenActuality():row.view==='leisure'?goSeason(row.season):go(row.view),'secondary'));
   d.append(cell);
  }
  return d;
@@ -587,7 +588,8 @@ function yearGuide(r,history){
   const draft=draftFor(r);
   box.append(btn(draft?'Revoir mon choix de '+r.year:orientation?'Choisir mon orientation':'Voir la décision de '+r.year,()=>jumpTo(confirmation??decision),'annual-link'));
   para(box,draft?'Choix préparé · '+draft.label+' · à confirmer.':'Décision annuelle à choisir.','decision-status');
-  const recovery=recoveryPanel(r);if(recovery)box.append(recovery);
+  if(history){const a=actuality(r);box.append(btn('Vivre l’actualité de '+r.year,()=>jumpTo(history),'path-link'));para(box,a.title+' · '+(a.plan?'Réponse prévue':'Une scène à découvrir (facultative)'),'decision-status');}
+ const recovery=recoveryPanel(r);if(recovery)box.append(recovery);
   box.append(annualBudget(model),btn('Gérer les ressources',()=>go('resources'),'path-link'));
   box.append(btn('Mon année au fil des saisons',()=>go('seasons'),'path-link'));
   const seasonal=leisure(r).plans;para(box,seasonal.length+'/4 activités saisonnières prévues','muted');
@@ -1764,12 +1766,30 @@ function annualAmbience(r,event){
  spread.append(sc);
  return spread;
 }
+let activeActualityPanel=null;
+function reopenActuality(){if(activeActualityPanel)jumpTo(activeActualityPanel);}
 function annualHistory(r){
- const n=news[r.year];if(!n)return null;
- const a=el('details','historical');
- put(a,el('summary','','Repère historique · '+n.title),el('p','',n.text));
+ const n=actuality(r);if(!n)return null;
+ const a=el('details','historical');a.uiFoldKey=[r.id,r.actorId,r.year,'actuality'].join('|');a.open=foldStates.get(a.uiFoldKey)??false;activeActualityPanel=a;
+ put(a,el('summary','','Actualité · '+n.title),el('p','',n.text));
  link(a,n.url,'Source historique');
  for(const ref of n.extra||[]){a.append(el('div','source-link'));link(a.lastChild,ref.url,ref.label)}
+ put(a,el('h3','','Dans ton quotidien'),el('p','',n.scene));
+ para(a,'Une scène fictive inspirée du fait historique. Elle sera vécue et inscrite au journal à la fin de l’année, même sans choix. '+(r.age<6?'Les adultes agissent pour toi. ':'')+'Les effets sont simulés, sans dépense ni action saisonnière.','muted');
+ if(n.plan)para(a,'Réponse prévue · '+r.family.find(p=>p.id===n.plan.actorId).name+' : '+n.selected.label,'decision-status');
+ for(const option of n.options){
+  const cell=el('div','actuality-option'),chosen=n.plan?.choiceId===option.id&&n.plan.actorId===r.actorId;
+  const b=btn(chosen?'✓ '+option.label:option.label,()=>change(option.id),'secondary');
+  b.disabled=chosen;b.setAttribute('aria-pressed',String(chosen));cell.append(b);
+  para(cell,option.reply,'muted');
+  if(Object.keys(option.delta).length)cell.append(effectChips(choiceEffects(r,option)));
+  a.append(cell);
+ }
+ if(n.plan)a.append(btn('Annuler la réponse prévue',()=>change(null),'secondary'));
+ function change(id){
+  if(current()!==r)return;
+  try{const next=planActuality(r,r.year,r.actorId,id);foldStates.set(a.uiFoldKey,true);updateFamily(next);reopenActuality();}catch(err){notice=err.message;render();}
+ }
  return a;
 }
 const percentRisk=x=>(100*x).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';

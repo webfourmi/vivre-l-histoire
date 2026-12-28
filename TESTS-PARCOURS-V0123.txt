@@ -1,0 +1,70 @@
+{
+  "total": 64,
+  "years": 3968,
+  "actualChoices": {
+    "1": 1059,
+    "2": 1057,
+    "observe": 1852
+  },
+  "replaced": 566,
+  "switched": 119,
+  "counts": {
+    "infant": 236,
+    "infection": 594,
+    "work": 185,
+    "shortage": 62,
+    "protected": 37,
+    "accident": 105,
+    "flu": 39,
+    "fatal": 122,
+    "street": 84,
+    "tb": 99,
+    "diphtheria": 31
+  },
+  "modes": {
+    "rest": 625,
+    "adapt": 596,
+    "keep": 294
+  },
+  "plannedOrders": 832,
+  "purchases": {
+    "basin": 64,
+    "umbrella": 64,
+    "satchel": 64,
+    "scale": 64,
+    "trunk": 64,
+    "accordion": 64,
+    "phonograph": 64,
+    "typewriter": 62,
+    "dynamo": 61,
+    "bottlewarmer": 35,
+    "washer": 29,
+    "gramophone": 46,
+    "vacuum": 28,
+    "fridge": 17,
+    "patchbag": 52,
+    "woodshoes": 51
+  },
+  "plannedCare": 896,
+  "careTypes": {
+    "doctor": 41,
+    "wash": 244,
+    "medical-info": 191,
+    "hospital": 58,
+    "doctor-home": 59,
+    "laundry": 70,
+    "dentist": 51,
+    "insurance": 68,
+    "pharmacy": 59,
+    "bcg-info": 9,
+    "dispensary": 14,
+    "nurse": 4,
+    "machine-laundry": 2,
+    "diphtheria-info": 3,
+    "bath": 3
+  },
+  "handovers": 9,
+  "children": 98,
+  "mail": 348,
+  "activities": 1344
+}

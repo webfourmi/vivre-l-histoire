@@ -1,3 +1,4 @@
+import {actuality} from './actualite.mjs';
 import {recoveryMembers,recoveryModes} from './convalescence.mjs';
 import {autonomy} from './autonomie.mjs';
 import {familyEvents} from './famille-fetes.mjs';
@@ -19,6 +20,7 @@ export function annualPlan(s,index){
  const rows=[];
  const add=(view,category,title,reserve,edit,detail='',cash=0)=>rows.push({view,category,title,reserve,edit,detail,cash});
  if(!s.ended){
+  const actual=actuality(s);if(actual?.plan)add("game","Actualité",actual.selected.label,0,"Revoir l’actualité",actual.title+" · "+s.family.find(p=>p.id===actual.plan.actorId).name);
   for(const p of recoveryMembers(s))add('care','Convalescence',p.name+' · '+recoveryModes[p.mode],0,'Revoir la convalescence','Revenu de travail : '+p.percent+' % si concerné');
   for(const p of plannedHome(s))add(p.child?'children':'household',p.child?'Enfants':'Foyer',p.label,0,p.child?'Revoir les enfants':'Revoir le foyer',p.name+(p.blocked?' · disponibilité à vérifier':'')+' · effets variables');
   const h=s.dwelling?.plan&&housing(s).plan;
@@ -49,7 +51,7 @@ export function annualPlan(s,index){
   const budget=next.home?.years.find(b=>b.year===s.year)?.budget??null;
   const keys={autonomy:'autonomy','family-events':'familyEvents',visits:'visits',dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure',clothes:'clothes'};
   for(const row of rows){
-   if(['household','children'].includes(row.view)||row.category==='Convalescence')continue;
+   if(['household','children'].includes(row.view)||['Convalescence','Actualité'].includes(row.category))continue;
    row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year&&(row.view!=='leisure'||e.id===row.activityId&&e.actorId===row.actorId));
   }
   return {rows,current,money,committed:rows.reduce((n,r)=>n+(r.cancelled?0:r.reserve),0),balance:money?next.treasury.cash:next.stats.reserve,budget,projected:true,

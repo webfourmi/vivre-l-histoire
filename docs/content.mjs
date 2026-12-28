@@ -1,8 +1,9 @@
+import {extraNews} from './actualite-data.mjs';
 import {wartimeNews} from './occupation.mjs';
 const c=(label,reply,delta={},more={})=>({label,reply,delta,...more});
 const y=(year,title,paris,village,choices)=>({year,title,paris,village,choices});
 export const news={
-...wartimeNews,
+...extraNews,...wartimeNews,
 1884:{title:"Les syndicats professionnels deviennent légaux",text:"La loi du 21 mars 1884 autorise la constitution de syndicats professionnels. La possibilité de se regrouper change le cadre des relations de travail, sans supprimer les conflits.",url:"https://www.vie-publique.fr/fiches/274791-liberte-syndicale-loi-waldeck-rousseau-du-21-mars-1884"},
 1886:{title:"L'école publique se transforme",text:"La loi Goblet organise le personnel enseignant public laïque. L'instruction obligatoire de six à treize ans date de 1882 ; elle n'impose pas de fréquenter exclusivement l'école publique.",url:"https://www.vie-publique.fr/files/rapport/pdf/174000022.pdf#page=99"},
 1889:{title:"La tour Eiffel attire les regards",text:"La grande tour de fer est construite pour l'Exposition universelle de Paris de 1889. Elle illustre les possibilités nouvelles des constructions métalliques.",url:"https://www.archives-nationales.culture.gouv.fr/dossiers-thematiques/gustave-eiffel-lhomme-de-fer"},
@@ -11,7 +12,7 @@ export const news={
 1898:{title:"Les accidents du travail reconnus",text:"La loi du 9 avril 1898 organise la réparation des accidents du travail dans les activités couvertes par le texte ; elle marque une étape de la protection des travailleurs.",url:"https://www.vie-publique.fr/files/rapport/pdf/184000724.pdf#page=78"},
 1900:{title:"L'Exposition universelle",text:"Paris accueille une exposition internationale qui met en lumière innovations industrielles, arts et nouvelles techniques de communication. Toutes les familles n'ont pas les mêmes moyens d'y accéder.",url:"https://rdf.archives-nationales.culture.gouv.fr/garance/entities/agent/053261/"},
 1901:{title:"La liberté d'association",text:"La loi du 1er juillet 1901 reconnaît la liberté de constituer des associations selon le cadre qu'elle définit.",url:"https://www.vie-publique.fr/fiches/24087-la-loi-du-1er-juillet-1901-relative-au-contrat-dassociation"},
-1905:{title:"Séparation des Églises et de l'État",text:"La loi du 9 décembre 1905 établit le régime général de séparation des Églises et de l'État en France ; les situations territoriales ne sont pas toutes identiques.",url:"https://www.vie-publique.fr/glossaire"}
+1905:{title:"Séparation des Églises et de l'État",text:"La loi du 9 décembre 1905 établit le régime général de séparation des Églises et de l'État en France ; les situations territoriales ne sont pas toutes identiques.",url:"https://www.assemblee-nationale.fr/dyn/histoire/separation-des-eglises-et-de-l-etat"}
 };
 export const events=[
 y(1884,"Le premier souffle","Une chambre étroite, une fenêtre ouverte sur une rue de Paris. Tu viens de naître. Tes parents doivent trouver un nouvel équilibre.","Une petite maison au village. Tu viens de naître, tandis que le reste du foyer s'organise autour des saisons.",[

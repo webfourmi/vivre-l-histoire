@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.12.2, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.12.3, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -267,3 +267,5 @@ La banque de portraits de l'entourage passe de 24 à 40 portraits, dix séries d
 V0.12.1 : convalescence dans Ma vie, Hygiène et soins et Mon foyer, choix de reprise progressive/repos prolongé/maintien d'activité (deux choix pour les mineurs), temps réservé pour le malade et ses proches, revenus d'activité adaptés (métier, conjoint, appoints, travail des enfants), activités saisonnières de remplacement et bilan annuel. Les paramètres restent ludiques ; aucune indemnité automatique ni modification rétroactive des salaires ou de la caisse. Voir SOURCES-ALEAS.md.
 
 V0.12.2 : catalogue enrichi de 16 acquisitions illustrées (32 au total), filtres par commerce/catégorie/nouveautés/acquis, disponibilité selon Paris ou village, raccordement électrique et pénuries ; nouveaux loisirs et lessive à la machine débloqués après achat. Hygiène et soins : accès historique, pharmacie, hôpital, infirmière-visiteuse, prévention, assurances sociales, soin du conjoint consigné. Prix et dates de disponibilité dans les deux lieux fictifs restent des conventions du jeu. Voir SOURCES-COMMERCES.md et SOURCES-HYGIENE.md.
+
+V0.12.3 : « Vivre l’actualité » propose un événement historique documenté pour chacune des 62 années, une scène locale Paris/village et deux réponses spécifiques ou observation sans gain. Réponse préparée et remplaçable, événement consigné automatiquement dans le journal lors de la validation de chaque année ; les anciennes années restent intactes. Voir SOURCES-ACTUALITE.md.

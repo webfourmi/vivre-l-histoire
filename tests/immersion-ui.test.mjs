@@ -57,6 +57,13 @@ test('une année immersive présente le tableau annuel, le décor, les activité
  assert.ok(get('story-spread')&&get('daily-grid'));
  assert.equal(get('historical').open,false);
  assert.ok(get('daily-grid').children.every(n=>!n.open));
+ button('Vivre l’actualité de 1936').click();
+ assert.equal(get('historical').open,true);
+ button('Imaginer une journée de congé accessible').click();
+ assert.equal(saved().actualite.plan.choiceId,'1');
+ assert.ok(get('historical').open);
+ button('Annuler la réponse prévue').click();
+ assert.equal(saved().actualite.plan,null);
  button('Voir la décision de 1936').click();
  const choice=root.walk().find(n=>n.className==='choice'&&!n.disabled);
  choice.click();
