@@ -1,3 +1,4 @@
+import {familyEvents} from './famille-fetes.mjs';
 import {monetary,priceUnits} from './ressources.mjs';
 import {district} from './quartier.mjs';
 import {wardrobe} from './vetements.mjs';
@@ -35,6 +36,7 @@ export function annualPlan(s,index){
   if(w)add('clothes','Garde-robe',w.title,w.cost,'Revoir la garde-robe');
   const v=s.visits?.plan&&district(s).plan;
   if(v)add('visits','Visite',v.place+' · '+v.title,0,'Revoir la visite',v.name+(v.delta.energie<0?' · −'+Math.abs(v.delta.energie)+' énergie':''));
+  const fEvent=s.familyEvents?.plan&&familyEvents(s).plan;if(fEvent)add('family-events','Événement familial',fEvent.title,fEvent.cost,'Revoir la fête familiale',fEvent.label);
  }
  const money=monetary(s);
  if(money)for(const row of rows)row.reserve=priceUnits(s,row.reserve);
@@ -42,7 +44,7 @@ export function annualPlan(s,index){
  if(index!==undefined){
   const next=choose(s,s.year,index);
   const budget=next.home?.years.find(b=>b.year===s.year)?.budget??null;
-  const keys={visits:'visits',dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure',clothes:'clothes'};
+  const keys={'family-events':'familyEvents',visits:'visits',dwelling:'dwelling',care:'care',food:'food',travel:'travel',information:'info',leisure:'leisure',clothes:'clothes'};
   for(const row of rows){
    if(['household','children'].includes(row.view))continue;
    row.cancelled=row.view==='shops'?!next.objects.some(o=>o.purchase&&o.year===s.year):!next[keys[row.view]]?.history.some(e=>e.year===s.year);

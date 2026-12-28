@@ -1,3 +1,5 @@
+import {familyEvents,planFamilyEvent} from '../docs/famille-fetes.mjs';
+let familyPlanned=0,familySettled=0,familyCanceled=0,familyWithLeisure=0;const familyKinds={};
 import {activateTreasury,monetary,funds,buyFuel,fuelPrice,fuelStock} from '../docs/ressources.mjs';
 import {market,planOrder} from '../docs/commerces.mjs';
 let fuelLots=0,commonOrders=0;
@@ -108,8 +110,25 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
    if(y%9===0&&s.treasury.cash>=fuelPrice(s)){s=buyFuel(s);assert.ok(fuelStock(s));fuelLots++}
    if(y%8===0){const m=market(s),o=m.stock.find(x=>!x.owner&&!x.missing&&m.available>=x.reserve);if(o)s=planOrder(s,y,s.actorId,o.id,'reserve')}
   }
+  if(process.argv.includes('--family-events')){
+   const offers=familyEvents(s).offers;const milestones=offers.filter(o=>['birth','wedding','baptism','memory'].includes(o.kind));
+   const pool=milestones.length?milestones:offers;
+   if(pool.length){
+    const o=pool[(y+results.length)%pool.length],choices=o.options.filter(x=>!x.blocked);
+    const option=choices[(y+results.length)%choices.length];
+    s=planFamilyEvent(s,y,s.actorId,o.kind,o.targetId,option.id);familyPlanned++;
+   }
+  }
   const forecast=annualPlan(s,pick.i);
   const next=E.choose(s,y,pick.i);
+  if(s.familyEvents?.plan){
+   const made=next.familyEvents.history.find(e=>e.year===y);
+   assert.equal(forecast.rows.find(r=>r.view==='family-events').cancelled,!made);
+   if(made){familySettled++;familyKinds[made.kind]=(familyKinds[made.kind]??0)+1;
+    if(next.leisure?.history.some(e=>e.year===y))familyWithLeisure++;
+    assert.equal(made.targetId,s.familyEvents.plan.targetId);
+   }else familyCanceled++;
+  }
   if(s.dwelling?.plan){
    const made=next.dwelling.history.find(e=>e.year===y);
    assert.equal(forecast.rows.find(r=>r.view==='dwelling').cancelled,!made);
@@ -141,6 +160,7 @@ for(const region of ['paris','village'])for(const wealth of ['modeste','aise'])f
  }
 }
 console.table(results);
+if(process.argv.includes('--family-events'))console.log('Événements familiaux',{familyPlanned,familySettled,familyCanceled,familyWithLeisure,familyKinds});
 if(process.argv.includes('--social'))console.log('Relations',{familyActions,localActions,coupleActions,bothYears});
 if(process.argv.includes('--ressources'))console.log('Ressources',{fuelLots,commonOrders});
 if(process.argv.includes('--saisons'))console.log('Saisons',{seasonYears,seasonPlanned});

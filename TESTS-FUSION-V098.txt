@@ -1,0 +1,13 @@
+PR 40 fusionnée : eedcec8e8308236d2886b48be95bbef221bee247
+✔ machine à coudre, formation, restrictions et fin de récit (26.52436ms)
+✔ une brassière trop petite se conserve et une veste usée peut être retournée à partir de 1941 (19.385494ms)
+ℹ tests 276
+ℹ suites 0
+ℹ pass 276
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4234.026424
+
+Vérification après fusion : 276/276 tests rejoués avec succès. GitHub Pages run 52237104565 terminé avec succès.
