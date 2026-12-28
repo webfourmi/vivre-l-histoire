@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.11.3, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.11.4, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -253,3 +253,7 @@ Douze nouvelles scènes fictives portent le catalogue à 54 épisodes. Des circo
 ## V0.11.3 — Aspirations et défis de vie
 
 Dix-sept objectifs facultatifs, dont six nouveaux : découvrir trois domaines du quotidien, correspondre sur trois années, apprendre régulièrement, rendre service à deux voisins distincts, couvrir deux années de charges du foyer, aider ses proches à deux moments de la vie. Ma vie propose des envies adaptées à l'âge et à la situation, sans les inscrire automatiquement. Les réalisations distinctes sont comptées depuis l'année de sélection, sans récompenses artificielles ; les projets non exécutés ne comptent pas.
+
+## V0.11.4 — Les histoires des rencontres
+
+Des connaissances déjà rencontrées peuvent proposer trois récits originaux en trois chapitres : un carnet d'enfance, les visages du quartier, une habitude de voisinage. Une invitation apparaît dans les activités facultatives de Ma vie et s'ouvre dans Vie sociale. Les deux réponses façonnent la suite (au moins deux ans entre épisodes). Le récit est facultatif, un chapitre par année et par famille au maximum, sans coût ni hausse artificielle d'affinité, et sans diminuer les quotas familiaux ou de quartier. Les choix sont conservés dans le journal et la chronologie de la lignée. Si un habitant quitte sa place selon les règles du jeu, le souvenir demeure et un nouveau fil est possible. Toutes les scènes sont des fictions éditoriales et non des témoignages d'archives.

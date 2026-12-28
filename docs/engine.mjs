@@ -1,3 +1,4 @@
+import {validateChronicles} from './chroniques.mjs';
 import {balanced,statAfter,dailyRhythm,validateBalance} from './equilibre.mjs';
 import {settleAutonomy,validateAutonomy} from './autonomie.mjs';
 import {validateLifeStages,workMode} from './etapes-vie.mjs';
@@ -512,7 +513,7 @@ function validateV3(s){
  const archive=s.objects.find(o=>o.id==='courrier-1945'),story=mailState(s);
  if(Boolean(archive)!==Boolean(s.ended&&s.chapter1940&&story.sent.length))return false;
  if(archive&&(archive.year!==1945||archive.originId!==story.a.id||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
- return validateAutonomy(s)&&validateLifeStages(s)&&validateFamilyEvents(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
+ return validateChronicles(s)&&validateAutonomy(s)&&validateLifeStages(s)&&validateFamilyEvents(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}

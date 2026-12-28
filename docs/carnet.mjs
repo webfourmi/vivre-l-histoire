@@ -1,3 +1,4 @@
+import {chronicleText} from './chroniques.mjs';
 import {effectiveGain} from './equilibre.mjs';
 import {labels} from './engine.mjs';
 import {monetary,priceUnits} from './ressources.mjs';
@@ -32,6 +33,7 @@ export function lastYearHighlights(s){
  for(const p of s.family.filter(p=>p.joinedYear===year))items.push({type:'Union',text:p.name});
  for(const p of s.family.filter(p=>p.stats))for(const qualification of pathFor(s,p.id).filter(e=>!e.interrupted&&e.finish===year+1&&p.deathYear===null))items.push({type:'Qualification',text:p.name+' · '+jobName(qualification.job,p.sex)});
  for(const g of goalProgress(s,journal.actorId).filter(x=>x.completedYear===year||x.completedYear===year+1&&['qualification','metier-enfant'].includes(x.goal.id)))items.push({type:'Objectif accompli',text:g.goal.label});
+ for(const e of (s.chronicles??[]).filter(e=>e.year===year)){const c=chronicleText(s,e);items.push({type:'Rencontre',text:c.title+' · '+c.name});}
  for(const o of s.objects.filter(o=>o.year===year))items.push({type:'Souvenir',text:o.label});
  for(const l of leisure(s).history.filter(x=>x.year===year))items.push({type:l.season,text:l.title});
  for(const e of (s.familyEvents?.history??[]).filter(x=>x.year===year)){const v=familyEventRecord(s,e);if(v)items.push({type:'Famille',text:v.title});}
