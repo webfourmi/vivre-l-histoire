@@ -1,3 +1,4 @@
+import {specialtyAt} from './specialites.mjs';
 import {vitalityPercent} from './equilibre.mjs';
 import {recoveryPay,recoveryPercent} from './convalescence.mjs';
 import {workMode,workPercent} from './etapes-vie.mjs';
@@ -25,13 +26,13 @@ export function grade(experience){
 }
 const paused=(p,year)=>year>=1914&&year<=1918&&p.war!==null;
 const normalAmount=(s,id,work,experience,year=s.year)=>{const f=incomeFactors(s,id,work,year);return Math.round(wageAt(s,Math.round(basePay(work.jobId)*grade(experience).percent*f.business*f.event/1000000),year)*workPercent(s,id,year)/100)};
-const amount=(s,id,work,experience,year=s.year,capacity=100)=>Math.round(recoveryPay(s,id,normalAmount(s,id,work,experience,year),year)*capacity/100);
+const amount=(s,id,work,experience,year=s.year,capacity=100)=>Math.round(recoveryPay(s,id,normalAmount(s,id,work,experience,year),year)*capacity*(specialtyAt(s,id,year)?.payPercent??100)/10000);
 export function careerStatus(s,id=s.actorId){
  const p=s.family.find(p=>p.id===id),work=occupation(s,id).work;
  if(!p||!work)return null;
  const records=(s.professional?.entries??[]).filter(e=>e.actorId===id&&e.jobId===work.jobId&&e.startYear===work.year);
  const experience=records.filter(e=>e.amount>0).length;
- const mode=workMode(s,id),capacity=vitalityPercent(s,p);return {work,experience,grade:grade(experience),capacity,pay:amount(s,id,work,experience,s.year,capacity),normalPay:normalAmount(s,id,work,experience),recoveryPercent:recoveryPercent(s,id),factors:incomeFactors(s,id,work),mode,paused:paused(p,s.year)||mode==='retired',records};
+ const mode=workMode(s,id),capacity=vitalityPercent(s,p);return {work,experience,grade:grade(experience),specialty:specialtyAt(s,id),capacity,pay:amount(s,id,work,experience,s.year,capacity),normalPay:normalAmount(s,id,work,experience),recoveryPercent:recoveryPercent(s,id),factors:incomeFactors(s,id,work),mode,paused:paused(p,s.year)||mode==='retired',records};
 }
 export function annualPayroll(s,capacities=null){
  s.professional??={since:s.year,entries:[]};

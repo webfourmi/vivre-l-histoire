@@ -610,3 +610,6 @@ Complexité haute, Sol élevé. Récupération annuelle automatique, repos volon
 
 ## V0.13.1 — budget familial (29/12/2026)
 Complexité haute, Sol élevé. Mode historique et mode libre distingués dès la naissance ; mode historique non suspendable à l'âge adulte, anciennes suspensions conservées en mode libre, bascule prospective vers l'historique sans remise à zéro de caisse. Enfance du fondateur : charges prises en charge par parents hors caisse jouable (pas encore un moteur des parents). Entraide en nature, plafonnée à 20 % des dépenses et au déficit, 3 ans entre aides. 359/359 tests; syntaxe UI vérifiée. Reprise V0.13.2 : unifier âge scolaire, spécialités professionnelles avec effets mesurables, sans recalcul rétroactif.
+
+## V0.13.2 — parcours et spécialités (29/12/2026)
+Complexité moyenne à haute, Sol moyen/élevé. Seuil scolaire commun au récit et métier (13 ans, puis 14 à partir de 1936 selon référentiel existant), progression des enfants cohérente ; après trois années rémunérées, choix unique par parcours entre organisation (-6 points de temps) ou responsabilités (+10 % de rémunération, +6 points de temps). Nouvelle spécialité sans recalcul des rémunérations antérieures. 361/361 tests. Reprise V0.13.3 : faire interagir quelques actualités et objets du quotidien avec le temps, les charges et les loisirs ; tester bilan, imports et simulation.

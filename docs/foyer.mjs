@@ -1,3 +1,4 @@
+import {specialtyAt} from './specialites.mjs';
 import {recoveryStatus,recoveryPay,recoveryPercent,recoveryTime} from './convalescence.mjs';
 import {balanced,statAfter,vitalityPercent} from './equilibre.mjs';
 import {assistanceTime,settleAutonomy} from './autonomie.mjs';
@@ -110,7 +111,7 @@ function settleAdults(s,lines,echoes){
 export function timeUse(s,p){
  const {training,work}=occupation(s,p.id);
  const school=balanced(s)&&s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)?20:0;
- const main=busy(s,p)?90:school+(work?Math.round(({full:40,reduced:20,retired:0}[workMode(s,p.id)])*recoveryPercent(s,p.id)/100):0)+(training?(work?25:38):0);
+ const main=busy(s,p)?90:school+(work?Math.round(Math.max(0,({full:40,reduced:20,retired:0}[workMode(s,p.id)])+(workMode(s,p.id)==='retired'?0:(specialtyAt(s,p.id)?.time??0)))*recoveryPercent(s,p.id)/100):0)+(training?(work?25:38):0);
  const extra=extraJobs(s,p).find(o=>o.id===selected(s,'extra',p.id)&&!o.blocked)?.time??0;
  const relief=partnerWork(s,p)?.relief??0;
  const care=Math.max(0,Math.min(75,children(s,p).reduce((v,c)=>{

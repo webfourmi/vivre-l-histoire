@@ -1,5 +1,5 @@
 import {workMode} from './etapes-vie.mjs';
-import {occupation,jobName} from './metiers.mjs';
+import {occupation,jobName,schoolEnd} from './metiers.mjs';
 const sources=[
  "https://www.museeliberation-leclerc-moulin.paris.fr/ressources/dossiers-thematiques/1940-les-parisiens-dans-lexode",
  "https://www.cheminsdememoire.gouv.fr/sites/default/files/2019-04/Fiches_Liberation_de_Paris_CM2.pdf#page=12",
@@ -62,7 +62,7 @@ export function wartimeEvent(s){
   choices[1].reply='Le double de ta lettre de 1943 retrouve sa place dans la liasse. À la relecture, une phrase oubliée reprend tout son sens.';
   choices[1].delta={...choices[1].delta,bienetre:3};
  }
- if(s.age<14){
+ if(s.age<schoolEnd(s.year)){
   const [label,reply]=youth[i];choices.splice(1,2,{label,reply,delta:{savoir:3,liens:2}},{label:'Rester auprès des tiens',reply:'Un proche reste à tes côtés et t’aide à comprendre la journée.',delta:{liens:4,bienetre:2}});
  }else if(work&&i!==2&&workMode(s)!=='retired'){
   choices.push({label:trades[work.job.sector],reply:jobName(work.job,s.sex)+' · Ton expérience aide le voisinage à faire face aux difficultés de cette année.',delta:{habilete:3,liens:4,energie:-3}});

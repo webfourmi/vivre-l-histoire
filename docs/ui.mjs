@@ -1,3 +1,4 @@
+import {specialtyOptions,selectSpecialty} from './specialites.mjs';
 import {actuality,planActuality} from './actualite.mjs';
 import {recoveryStatus,recoveryMembers,recoveryModes,planRecovery,recoverySource,recoveryPay} from './convalescence.mjs';
 import {portraitSources} from './portraits-historiques.mjs';
@@ -2115,6 +2116,8 @@ function professions(){
    if(paceOptions(r).length)state.append(btn('Adapter mon rythme de travail',()=>go('life-stages'),'secondary'));
    if(career.grade.next!==null)para(state,'Prochaine promotion après '+yearsText(career.grade.next-career.experience)+' de travail rémunéré.','muted');
    else para(state,'Dernier échelon atteint.','muted');
+   if(career.specialty)para(state,'Spécialité · '+career.specialty.label+' · '+(career.specialty.payPercent>100?'+10 % de revenu, +6 % du temps':'6 % du temps libéré'),'house-effect');
+   const special=specialtyOptions(r);if(special.length){title(state,'Choisir une spécialité','h3');para(state,'Après trois années rémunérées dans ce métier, une spécialité est choisie pour ce parcours.','muted');for(const o of special)state.append(btn(o.label+(o.payPercent>100?' · +10 % revenu / +6 % temps':' · 6 % de temps libéré'),()=>{if(current()===r)updateFamily(selectSpecialty(r,r.year,r.actorId,o.type))},'secondary'));}
   }
  }
  if(!work&&!training&&!['inconnu','enfance'].includes(f.career))para(state,'Activité du récit · '+careers[f.career]);
