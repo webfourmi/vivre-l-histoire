@@ -31,7 +31,15 @@ function cohort(place,year){
 }
 export function residentAt(s,place,year){
  const [sex,job,,model,greeting]=jobs[place];
- const {generation,birthYear}=cohort(place,year),id='local:'+place+':'+birthYear;
+ let {birthYear}=cohort(place,year);
+ let id='local:'+place+':'+birthYear;
+ // Le remplaçant a son propre identifiant et sa propre histoire sociale.
+ for(const e of s.circle?.events??[]){
+  if(e.year>=year)break;
+  if(e.id!==id)continue;
+  birthYear=e.year+1-25;
+  id='local:'+place+':'+birthYear+':relève';
+ }
  const rng=seededRandom(sideSeed(s)+'|'+s.region+'|'+id);
  const name=generateIdentity(sex,birthYear,s.region,rng).name;
  const role=place==='cafe'&&s.region==='village'?'Aubergiste':job;
@@ -41,11 +49,10 @@ export function acquaintances(s,actorId,year){
  const contacts=new Map();
  for(const e of s.visits?.history??[]){
   if(e.year>=year||e.actorId!==actorId)continue;
-  const {birthYear}=cohort(e.id,e.year);
-  if(year-birthYear>=65)continue;
-  const id='local:'+e.id+':'+birthYear;
+  const {id}=residentAt(s,e.id,e.year);
+  const person=residentAt(s,e.id,year);
+  if(person.id!==id)continue;
   if(!contacts.has(id)){
-   const person=residentAt(s,e.id,year);
    contacts.set(id,{...person,key:actorId+'|'+id,base:30,dead:false,visits:[]});
   }
   contacts.get(id).visits.push(e);

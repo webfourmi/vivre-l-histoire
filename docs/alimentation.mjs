@@ -34,8 +34,8 @@ export function foodResidents(s){
  if(s.lineage)return residents(s);
  return s.family.filter(p=>p.deathYear===null&&p.birthYear!==null&&p.birthYear<=s.year&&(p.role==='Conjoint'?!p.unionEnd&&person(s,p.partnerId)?.residence!=='leave':p.residence!=='leave'));
 }
-export function foodBudget(s,count,houseFood){
- const children=foodResidents(s).filter(p=>s.year-p.birthYear<14).length;
+export function foodBudget(s,count,houseFood,covered=0){
+ const children=Math.max(0,foodResidents(s).filter(p=>s.year-p.birthYear<14).length-covered);
  const childSaving=priceAt(s,Math.min(count,children)*20);
  const base=priceAt(s,count*(!indexed(s)&&s.year>=1940?85:65))-childSaving;
  const gardenSaving=Math.min(base,Math.max(0,priceAt(s,-houseFood)));

@@ -36,7 +36,7 @@ export function validateTreasury(s){
  const t=s.treasury,n=x=>Number.isSafeInteger(x)&&Math.abs(x)<=1000000000;
  if(!t||!Array.isArray(t.transactions)||t.transactions.length>3000)return false;
  let balance=t.converted+t.previous,year=t.from;
- for(const row of t.transactions){if(!row||!Number.isInteger(row.year)||row.year<year||row.year>s.year||!n(row.amount)||!row.amount||!['action','budget','deposit','fuel','gift','return'].includes(row.kind)||row.kind==='deposit'&&row.amount<0||row.kind==='fuel'&&row.amount!==-fuelPrice(s,row.year))return false;year=row.year;balance+=row.amount;}
+ for(const row of t.transactions){if(!row||!Number.isInteger(row.year)||row.year<year||row.year>s.year||!n(row.amount)||!row.amount||!['action','budget','deposit','fuel','gift','return','funeral'].includes(row.kind)||row.kind==='deposit'&&row.amount<0||row.kind==='fuel'&&row.amount!==-fuelPrice(s,row.year))return false;year=row.year;balance+=row.amount;}
  if(balance!==t.cash)return false;
  return !!t&&Number.isInteger(t.from)&&t.from>=1884&&t.from<=Math.min(s.year,1945)&&n(t.cash)&&n(t.converted)&&t.converted>=0&&n(t.previous)&&t.previous===(s.home?.years.findLast(b=>b.year<t.from&&b.budget)?.budget?.balance??0)&&(!t.fuel||Number.isInteger(t.fuel.year)&&t.fuel.year>=t.from&&t.fuel.year<=s.year&&n(t.fuel.cost)&&t.fuel.cost===fuelPrice(s,t.fuel.year)&&t.fuel.kind===(s.region==='paris'?'charbon':'bois'));
 }

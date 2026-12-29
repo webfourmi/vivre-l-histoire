@@ -63,7 +63,7 @@ export function enableLineage(s){
 export const paces={normal:'Rythme habituel',extra:'Accepter davantage de travail',care:'Consacrer du temps à l’enfant'};
 export function parentsView(s){
  if(!childhood(s))return [];
- return s.lineage.parents.map(p=>{
+ return s.lineage.parents.filter(p=>get(s,p.id).deathYear===null).map(p=>{
   const first=p.id==='p1',city=s.region==='paris',rich=s.wealth==='aise';
   const job=city?(first?(rich?'Modiste':'Couturière'):(rich?'Libraire':'Menuisier')):(first?(rich?'Épicière':'Travaux de la ferme'):(rich?'Exploitant agricole':'Ouvrier agricole'));
   const base=(first?145:225)+(rich?55:0)-(city?0:25);
@@ -100,7 +100,7 @@ export function settleParents(s,echoes){
   echoes.push(r.name+' · '+r.job+' · '+o.label+(r.sick?' · indisposition':'')+' · '+formatMoney(o.pay)+'.');
   delete p.plan;
  }
- if(rows.length&&s.year===1901)echoes.push('À 18 ans, tu reprends la caisse et le logement. Tes parents gèrent désormais leurs propres revenus et charges.');
+ if(childhood(s)&&s.year===1901)echoes.push('À 18 ans, tu reprends la caisse et le logement.'+(rows.length===2?' Tes parents gèrent désormais leurs propres revenus et charges.':''));
  return rows;
 }
 // Un déménagement ne modifie ni les frais ni les commandes du tour déjà vécu.
@@ -147,7 +147,7 @@ export function validateLineage(s,validateHome){
  if(s.family.some(p=>p.residence==='leave'&&!ids.has(p.id)))return false;
  if(s.journal.some(j=>j.year<h.from?j.foyer!==undefined:!ids.has(j.foyer)||keyAt(s,get(s,j.actorId),j.year)!==j.foyer))return false;
  if(h.from<1902){
-  if(!Array.isArray(h.parents)||h.parents.length!==2||!h.parents.every((p,i)=>p.id==='p'+(i+1)&&Number.isInteger(p.age)&&p.age>=23+i*3&&p.age<=28+i*3&&[p.energy,p.health].every(v=>Number.isInteger(v)&&v>=0&&v<=100)&&p.pace==='normal'&&(p.plan===undefined||s.year<1902&&Object.hasOwn(paces,p.plan))))return false;
+  if(!Array.isArray(h.parents)||h.parents.length!==2||!h.parents.every((p,i)=>p.id==='p'+(i+1)&&Number.isInteger(p.age)&&p.age>=23+i*3&&p.age<=28+i*3&&[p.energy,p.health].every(v=>Number.isInteger(v)&&v>=0&&v<=100)&&p.pace==='normal'&&(p.plan===undefined||s.year<1902&&get(s,p.id).deathYear===null&&Object.hasOwn(paces,p.plan))))return false;
  }else if(h.parents!==undefined)return false;
  let prev=h.from,lastGift=0;
  for(const g of h.gifts){
@@ -190,4 +190,14 @@ export function localObject(s,id,y=s.year){
   const owner=get(s,last?.to??o.originId);
   return !!owner&&(owner.deathYear===null||owner.deathYear>=y)&&keyAt(s,owner,y)===homeAt(s,y);
  });
+}
+
+// Accueil fictif à domicile. Le tuteur ne prend ni l’épargne ni le contrôle du récit.
+export function wardCare(s){
+ if(!s.circle)return [];
+ return s.family.filter(p=>p.stats&&p.deathYear===null&&p.birthYear<=s.year&&s.year-p.birthYear<18&&
+  p.parents.length===2&&p.parents.every(id=>get(s,id).deathYear!==null)).map(child=>{
+   const adult=s.family.find(p=>p.stats&&p.deathYear===null&&s.year-p.birthYear>=18&&familyKey(s,p)===familyKey(s,child));
+   return {child,guardian:adult?.name??'une tante de la famille',home:familyKey(s,child)};
+  });
 }

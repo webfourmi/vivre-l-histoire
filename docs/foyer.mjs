@@ -1,4 +1,4 @@
-import {settleParents,homeView,homeKey,homeTitle,residents,familyKey} from './lignees.mjs';
+import {wardCare,settleParents,homeView,homeKey,homeTitle,residents,familyKey} from './lignees.mjs';
 import {equipment,contextTime,contextSavings} from './vie-quotidienne.mjs';
 import {specialtyAt} from './specialites.mjs';
 import {recoveryStatus,recoveryPay,recoveryPercent,recoveryTime} from './convalescence.mjs';
@@ -137,9 +137,12 @@ export function housingCharge(s,bill,year=s.year,host=foodResidents(s).some(p=>p
 export function expenses(s){
  const people=foodResidents(s);
  const house=housing(s);
- const school=people.filter(p=>s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)).length;
+ const wards=wardCare(s).filter(w=>w.home===homeKey(s));
+ // Les proches fournissent les repas et les fournitures des enfants recueillis.
+ if(wards.length&&wards.length===people.length)return {logement:0,alimentation:0,école:0,imprévu:0};
+ const school=people.filter(p=>!wards.some(w=>w.child.id===p.id)&&s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)).length;
  const unexpected=seededRandom(sideSeed(s)+'|foyer|'+s.year)()<.18?90:0;
- const gear=equipment(s),baseFood=foodBudget(s,people.length,house.food).total,unplanned=priceAt(s,unexpected);
+ const gear=equipment(s),baseFood=foodBudget(s,people.length-wards.length,house.food,wards.length).total,unplanned=priceAt(s,unexpected);
  return {logement:Math.max(0,housingCharge(s,house.bill)-(fuelStock(s)?.cost??0)),alimentation:Math.max(0,baseFood-gear.saving),école:priceAt(s,school*25),imprévu:unplanned-contextSavings(s,unplanned),...(gear.maintenance?{entretien:gear.maintenance}:{})};
 }
 export function reliefOptions(s,p){
@@ -157,6 +160,7 @@ export function forecast(s){
 function account(s,lines,echoes,narrativePay=0,parents=[]){
  const mode=budgetMode(s);if(budgetPolicy(s)==='historical'&&mode==='off'){delete s.home.mode;}else if(!monetary(s)||mode!=='off'||s.home.mode!==undefined||s.home.plans.some(e=>e.kind==='budget'))s.home.mode=mode;
  if(mode==='off')return null;
+ for(const w of wardCare(s))if(w.home===homeKey(s))echoes.push(w.guardian+' prend en charge les repas et la scolarité de '+w.child.name+'.');
  const bills=expenses(s),opening=monetary(s)?s.treasury.cash:previous(s);
  const incomes=parents.map(p=>({id:p.id,pay:p.selected.pay,bonus:0,contribution:p.selected.pay}));
  for(const p of s.family.filter(p=>living(p)&&resident(s,p)&&((p.stats&&(s.year-p.birthYear>=18||youth(s,p)))||p.houseJob))){

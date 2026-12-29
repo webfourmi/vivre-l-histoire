@@ -1,3 +1,4 @@
+import {circleDraw,recordLoss,validateCircle} from './proches.mjs';
 import {homeKey,homeTitle,familyKey,finishMoves,focusHouse,hasDraft,validateLineage} from './lignees.mjs';
 import {equipment,contextTime} from './vie-quotidienne.mjs';
 import {validateSpecialties,specialtyAt} from './specialites.mjs';
@@ -211,7 +212,7 @@ export const successionSource="https://www.legifrance.gouv.fr/codes/section_lc/L
 // independent of the person selected as the next playable character.
 export function successionEstimate(s,key=s.actorId){
  const p=person(s,key);
- if(!living(p)||p.birthYear===null)return null;
+ if(!living(p)||p.birthYear===null&&!s.circle)return null;
  const before=estateSummary(s,p.id),all=childrenOf(s,p),heirs=all.filter(living),spouse=partnerOf(s,p);
  const record={id:'succ-'+p.id,personId:p.id,year:s.year,status:'pending',reason:'',cash:before.cash,debt:before.debt,holdings:before.holdings.map(h=>({assetId:h.id,share:h.share})),objects:s.objects.filter(o=>o.ownerId===p.id).map(o=>o.id),heirs:[],paidDebt:0};
  // Une succession simple exclusivement : descendants directs issus du mariage,
@@ -229,8 +230,9 @@ export function successionEstimate(s,key=s.actorId){
 function settleDeath(s,p,echoes,successorId,historical=false){
  const record=successionEstimate(s,p.id);
  if(!record)throw Error('Décès déjà enregistré ou personne inconnue');
- if(historical)Object.assign(record,{status:'pending',reason:'Succession liée à un aléa : droits de cette époque non modélisés, patrimoine conservé en attente.',paidDebt:0,heirs:[]});
+ if(historical&&(!s.circle||record.status!=='settled'))Object.assign(record,{status:'pending',reason:'Succession liée à un aléa : droits de cette époque non modélisés, patrimoine conservé en attente.',paidDebt:0,heirs:[]});
  if(successorId!==undefined)record.successorId=successorId;
+ if(p.birthYear===null)record.reason='Souvenir familial remis sans prélèvement sur la caisse commune. Aucun patrimoine individuel comptabilisé.';
  p.deathYear=s.year;
  if(record.status==='settled'){
   p.cash=0;p.debt=0;
@@ -348,7 +350,12 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  if(choice.familyAction==='death'){nextActor=successorCandidates(n,p).find(q=>q.id===successorId)??successorCandidates(n,p)[0];settleDeath(n,p,echoes,nextActor.id);echoes.push('Le récit se poursuit avec '+nextActor.name+'.');}
  if(!preview&&!['death','widow'].includes(choice.familyAction)){
   const incident=riskEvent(state);
-  if(incident){
+  const loss=incident?.kind==='fatal'?null:circleDraw(state);
+  if(loss){
+   const relative=person(n,loss.id);
+   if(relative)settleDeath(n,relative,echoes,undefined,true);
+   recordLoss(state,n,loss.owner,loss.id,echoes,applyToPerson);
+  }else if(incident){
    const target=person(n,incident.personId);
    n.risks.history.push(incident);
    echoes.push('Aléa · '+riskLabels[incident.kind]+' · '+target.name+'.');
@@ -360,7 +367,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
      echoes.push('Le récit se poursuit avec '+nextActor.name+'.');
     }else{
      settleDeath(n,target,echoes,undefined,true);
-     applyToPerson(n,p,{bienetre:-18,energie:-5});
+     if(!n.circle)applyToPerson(n,p,{bienetre:-18,energie:-5});
     }
    }else{
     const severe=incident.severity==='grave';
@@ -369,6 +376,12 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
     echoes.push(severe?'Une épreuve grave demande du repos et perturbe les activités.':'L’incident pèse sur le quotidien.');
    }
   }
+ }
+ if(n.circle){
+  const deceased=n.family.find(q=>q.deathYear===year);
+  if(deceased&&n.circle.events.at(-1)?.year!==year)recordLoss(state,n,actorId,deceased.id,echoes,applyToPerson);
+  const rite=n.circle.events.find(e=>e.year===year-1)?.rite;
+  if(rite)echoes.push('Hommage familial · '+(rite.cost?formatMoney(rite.cost)+' versés.':'avec le soutien des proches.'));
  }
  if(fuelStock(n))echoes.push('Combustible · le lot de '+fuelStock(n).kind+' a servi pendant l’année.');
  finishMoves(n,residencePlans,echoes);
@@ -463,12 +476,13 @@ function validateV3(s){
   if(!p||!str(p.id,100)||!str(p.name,40)||!p.name.trim()||!['f','m'].includes(p.sex)||!['Mère','Père','Fondateur','Conjoint','Enfant'].includes(p.role)||!Array.isArray(p.parents)||new Set(p.parents).size!==p.parents.length||!p.parents.every(k=>ids.has(k)&&k!==p.id)||![null,'mobilise','retour-attendu','demobilise'].includes(p.war)||!Object.hasOwn(careers,p.career)||!money(p.cash)||!money(p.debt))return false;
   if((Object.hasOwn(p,'givenName')||Object.hasOwn(p,'surname'))&&(typeof p.givenName!=='string'||typeof p.surname!=='string'||makeIdentity(p.givenName,p.surname).name!==p.name))return false;
   if(p.birthYear!==null&&(!Number.isInteger(p.birthYear)||p.birthYear<START||p.birthYear>s.year))return false;
-  if(p.deathYear!==null&&((![1933,1938].includes(p.deathYear)&&!s.risks?.history?.some(e=>e.kind==='fatal'&&e.personId===p.id&&e.year===p.deathYear))||p.deathYear>=s.year||p.birthYear===null||p.deathYear<p.birthYear))return false;
+  if(p.deathYear!==null&&p.birthYear===null&&(!Number.isInteger(p.deathYear)||p.deathYear>=s.year||!s.circle?.events.some(e=>e.id===p.id&&e.year===p.deathYear)))return false;
+  if(p.deathYear!==null&&p.birthYear!==null&&((![1933,1938].includes(p.deathYear)&&!s.risks?.history?.some(e=>e.kind==='fatal'&&e.personId===p.id&&e.year===p.deathYear))||p.deathYear>=s.year||p.birthYear===null||p.deathYear<p.birthYear))return false;
   if(p.stats!==null&&(!p.stats||!personal.every(k=>bounded(p.stats[k]))||!tracks.includes(p.track)))return false;
   if(p.stats===null&&p.track!==null)return false;
   if(p.partnerId!==null){const q=person(s,p.partnerId);if(!q||p.id===q.id||(q.partnerId!==p.id&&!(p.role==='Conjoint'&&Number.isInteger(p.unionEnd)))||p.sex===q.sex||((p.role==='Conjoint')===(q.role==='Conjoint')))return false}
   if(p.id==='p0'&&(p.role!=='Fondateur'||p.birthYear!==START||p.parents.join(',')!=='p1,p2'||!p.stats))return false;
-  if(['p1','p2'].includes(p.id)&&(p.role!==(p.id==='p1'?'Mère':'Père')||p.birthYear!==null||p.parents.length||p.stats!==null||p.partnerId!==null||p.deathYear!==null||p.cash||p.debt))return false;
+  if(['p1','p2'].includes(p.id)&&(p.role!==(p.id==='p1'?'Mère':'Père')||p.birthYear!==null||p.parents.length||p.stats!==null||p.partnerId!==null||p.cash||p.debt))return false;
   if(!['p0','p1','p2'].includes(p.id)){
    if(p.role==='Conjoint'){
     const q=person(s,p.partnerId);
@@ -515,7 +529,7 @@ function validateV3(s){
  }
  if(!validateRisks(s)||!validateRecovery(s)||!validateLove(s)||!validateVisits(s)||!validateRelations(s))return false;
  if(!Array.isArray(s.pending)||s.pending.length>62||!s.pending.every(p=>p&&living(person(s,p.actorId))&&person(s,p.actorId)?.stats&&Number.isInteger(p.year)&&p.year>=s.year&&p.year<=lastYear(s)&&str(p.text)&&p.delta&&Object.entries(p.delta).every(([k,v])=>keys.includes(k)&&Number.isInteger(v)&&Math.abs(v)<=100)))return false;
- if(!Array.isArray(s.objects)||s.objects.length>63+maxPurchases||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
+ if(!Array.isArray(s.objects)||s.objects.length>63+(s.circle?2:0)+maxPurchases||new Set(s.objects.map(o=>o?.id)).size!==s.objects.length)return false;
  for(const o of s.objects){
   if(!o||!str(o.id,80)||!Number.isInteger(o.year)||o.year<START||o.year>=s.year||!str(o.label)||!ids.has(o.originId)||!ids.has(o.ownerId)||!Array.isArray(o.transfers)||o.transfers.length>10)return false;
   let owner=o.originId,year=o.year;
@@ -555,7 +569,7 @@ function validateV3(s){
    if(!r.objects.every(k=>s.objects.find(o=>o.id===k).transfers.some(t=>t.kind==='heritage'&&t.from===p.id&&t.year===r.year)))return false;
   }
  }
- if(!validateMail(s))return false;
+ if(!validateCircle(s)||!validateMail(s))return false;
  const archive=s.objects.find(o=>o.id==='courrier-1945'),story=mailState(s);
  if(Boolean(archive)!==Boolean(s.ended&&s.chapter1940&&story.sent.length))return false;
  if(archive&&(archive.year!==1945||archive.originId!==((story.a.deathYear??Infinity)<1945?s.journal.at(-1).actorId:story.a.id)||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
