@@ -1,3 +1,4 @@
+import {homeKey,homeTitle,familyKey,finishMoves,focusHouse,hasDraft,validateLineage} from './lignees.mjs';
 import {equipment,contextTime} from './vie-quotidienne.mjs';
 import {validateSpecialties,specialtyAt} from './specialites.mjs';
 import {settleActuality,validateActuality} from './actualite.mjs';
@@ -272,6 +273,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  const event=currentEvent(state),choice=event?.choices[index];if(!available(state,choice))throw Error("Choix indisponible");
  if(successorId!==undefined&&(choice.familyAction!=='death'||!successorCandidates(state).some(q=>q.id===successorId)))throw Error('Ce personnage ne peut pas poursuivre le récit.');
  const n=initializeRecovery(structuredClone(state)),echoes=[],before={...n.stats},p=activePerson(n),actorName=p.name,actorId=p.id;
+ const residencePlans=n.home?.plans.slice()??[];
  const capacities=new Map(n.family.map(q=>[q.id,vitalityPercent(n,q)]));
  for(const q of n.pending.filter(q=>q.year===year)){
   applyToPerson(n,person(n,q.actorId),q.delta);echoes.push((q.actorId===n.actorId?'':person(n,q.actorId).name+' : ')+q.text);
@@ -369,8 +371,10 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
   }
  }
  if(fuelStock(n))echoes.push('Combustible · le lot de '+fuelStock(n).kind+' a servi pendant l’année.');
+ finishMoves(n,residencePlans,echoes);
+ if(n.lineage)for(const g of n.lineage.gifts.filter(e=>e.year===year&&e.kind==='gift'))echoes.push('Solidarité · '+homeTitle(n,g.from)+' → '+homeTitle(n,g.to)+' · '+formatMoney(g.amount)+'.');
  if(monetary(n))echoes.push('Caisse familiale · variation annuelle '+formatMoney(n.treasury.cash-state.treasury.cash)+' · solde '+formatMoney(n.treasury.cash)+'.');
- n.journal.push({year,title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
+ n.journal.push({year,...(n.lineage?{foyer:homeKey(n)}:{}),title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
  n.year++;
  if(n.year<=lastYear(n))for(const member of n.family){
   if(!member.stats||!living(member))continue;
@@ -382,6 +386,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  if(n.year===1919)for(const p of n.family)if(p.war==='mobilise')p.war='retour-attendu';
  n.ended=n.year===lastYear(n)+1;
  if(nextActor)n.actorId=nextActor.id;
+ focusHouse(n);
  return sync(n);
 }
 export function chooseMail(s,year,actorId,targetId,action){
@@ -432,13 +437,18 @@ export function resolvePersonalEvent(state,year,actorId,eventId,choiceIndex){
 export function switchPerson(s,personId){
  if(s.actorId===personId)return s;
  const p=person(s,personId);if(!canPlay(s,p))throw Error("Ce personnage n'est pas jouable");
- const n=structuredClone(s);n.actorId=personId;return sync(n);
+ if(s.lineage&&familyKey(s,p)!==homeKey(s)&&hasDraft(s))throw Error('Termine ou annule les projets du foyer avant de suivre un autre foyer.');
+ const n=structuredClone(s);n.actorId=personId;focusHouse(n);return sync(n);
 }
 export function canTransfer(s,o,p){return !!o&&living(activePerson(s))&&o.ownerId===s.actorId&&living(p)&&p.parents.includes(s.actorId)&&personAge(s,p)>=6}
 export function transferObject(s,objectId,toId){
  const n=structuredClone(s),o=n.objects.find(o=>o.id===objectId),p=person(n,toId);
  if(!canTransfer(n,o,p))throw Error("Transmission indisponible");
- const transfer={year:n.year,from:o.ownerId,to:toId,kind:'don'};o.transfers.push(transfer);o.ownerId=toId;if(!n.ended)registerTransmission(n,o,transfer);return n;
+ const transfer={year:n.year,from:o.ownerId,to:toId,kind:'don'};o.transfers.push(transfer);o.ownerId=toId;
+ if(n.lineage&&o.purchase&&familyKey(n,p)!==homeKey(n)&&
+   !(validateLeisure(n)&&validateTravel(n)&&validateCare(n)&&validateInfo(n)&&validateClothes(n)))
+  throw Error('Cet objet est prévu pour une activité. Termine ou annule cette activité avant de le transmettre.');
+ if(!n.ended)registerTransmission(n,o,transfer);return n;
 }
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
@@ -488,7 +498,7 @@ function validateV3(s){
  const a=activePerson(s);if(!canPlay(s,a)||s.age!==personAge(s,a)||s.name!==a.name||s.sex!==a.sex||s.track!==a.track||!personal.every(k=>a.stats[k]===s.stats[k]))return false;
  const aliveOn=(p,year)=>p?.birthYear!==null&&p.birthYear<=year&&(p.deathYear===null||p.deathYear>=year);
  if(!Array.isArray(s.journal)||s.journal.length!==s.year-START||!s.journal.every((j,i)=>{const p=person(s,j?.actorId);return j&&p?.stats&&j.year===START+i&&aliveOn(p,j.year)&&(p.id==='p0'||j.year-p.birthYear>=6)&&j.actorName===p.name&&str(j.title)&&str(j.choice)&&str(j.reply)&&Array.isArray(j.echoes)&&j.echoes.every(x=>str(x))&&j.changes&&keys.every(k=>Number.isInteger(j.changes[k])&&Math.abs(j.changes[k])<=100)}))return false;
- if(!validateActuality(s))return false;
+ if(!validateLineage(s,validateHome)||!validateActuality(s))return false;
  if(Object.hasOwn(s,'sideStory')){
   const side=s.sideStory;
   if(!side||!str(side.seed,300)||!side.seed||!Array.isArray(side.entries)||side.entries.length>62)return false;
@@ -551,10 +561,10 @@ function validateV3(s){
  if(archive&&(archive.year!==1945||archive.originId!==((story.a.deathYear??Infinity)<1945?s.journal.at(-1).actorId:story.a.id)||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
  return validateSpecialties(s)&&validateChronicles(s)&&validateAutonomy(s)&&validateLifeStages(s)&&validateFamilyEvents(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
-export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
+export function importRun(existing,raw){if(raw.length>750000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}
 export function importBackup(existing,raw){
- if(raw.length>3000000)throw Error("Sauvegarde trop volumineuse");
+ if(raw.length>10000000)throw Error("Sauvegarde trop volumineuse");
  const data=JSON.parse(raw);
  if(data?.format!=='vivre-histoire-backup')return importRun(existing,raw);
  if(data.version!==1||!Array.isArray(data.runs)||!data.runs.length||data.runs.length>50)throw Error("Sauvegarde globale incompatible ou vide");

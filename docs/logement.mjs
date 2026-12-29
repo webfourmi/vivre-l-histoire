@@ -1,3 +1,4 @@
+import {homeAt,homeKey,houseHistory,homeView} from './lignees.mjs';
 import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 // Le logement familial est dérivé des projets réalisés, y compris après un changement de personnage.
@@ -40,7 +41,7 @@ function addresses(city){
  ];
 }
 export function sectorAt(s,year){
- const move=s.dwelling?.history.findLast(e=>e.year<year&&['economy','origin','comfort'].includes(e.id));
+ const move=houseHistory(s,year).findLast(e=>e.year<year&&['economy','origin','comfort'].includes(e.id));
  return move?.id??'origin';
 }
 function destination(h,o){
@@ -53,7 +54,7 @@ function optionsAt(h,list){
  return choices;
 }
 function initial(s){
- const city=s.region==='paris',rich=s.wealth==='aise';
+ const city=s.region==='paris',rich=homeKey(s)==='p0'&&s.wealth==='aise';
  const baseRooms=(city?1:2)+(rich?2:0);
  return {city,rich,baseRooms,rooms:baseRooms,sector:addresses(city)[1],items:new Set(rich?['stove','bed','desk']:[]),bill:0,food:0};
 }
@@ -71,7 +72,7 @@ function equip(h,o){
 function replay(s){
  const h=initial(s),list=catalog(s),history=[];
  let last=1883;
- for(const entry of s.dwelling?.history??[]){
+ for(const entry of houseHistory(s)){
   const o=optionsAt(h,list).find(x=>x.id===entry.id);
   if(!o||!Number.isInteger(entry.year)||entry.year<=last||entry.year>=s.year||!allowed(h,o,entry.year))throw Error('Historique du logement incohérent.');
   equip(h,o);history.push({...o,year:entry.year});last=entry.year;
@@ -83,6 +84,8 @@ export function validateHousing(s){
  const d=s.dwelling;
  if(!d||!Array.isArray(d.history)||d.history.length>62)return false;
  try{
+  if(d.history.some((e,i)=>(e.foyer??'p0')!==homeAt(s,e.year)||i&&d.history[i-1].year>=e.year))return false;
+  if(s.lineage)for(const a of s.lineage.others)replay(homeView(s,a));
   const h=replay(s);
   if(d.plan===null)return true;
   const o=h.options.find(x=>x.id===d.plan?.id);
@@ -130,12 +133,12 @@ export function settleHousing(s,echoes){
  if(funds(s)<o.cost){echoes.push('Logement · '+o.label+' reporté, réserves insuffisantes. Aucun débit. À reprogrammer.');return}
  adjustFunds(s,-(o.cost));
  if(o.relocation){
-  s.dwelling.history.push({id:o.id,year:s.year});
+  s.dwelling.history.push({id:o.id,year:s.year,...(s.lineage?{foyer:homeKey(s)}:{})});
   echoes.push('Déménagement · '+o.address+' · '+o.rooms+(o.rooms===1?' pièce':' pièces')+' · −'+amountText(s,o.cost)+'. '+o.story);
   return;
  }
  const actor=s.family.find(p=>p.id===s.actorId);
  actor.stats[o.stat]=statAfter(s,o.stat,actor.stats[o.stat],o.gain);
- s.dwelling.history.push({id:o.id,year:s.year});
+ s.dwelling.history.push({id:o.id,year:s.year,...(s.lineage?{foyer:homeKey(s)}:{})});
  echoes.push('Logement · '+o.label+' (−'+amountText(s,o.cost)+'). '+o.story);
 }

@@ -4,10 +4,12 @@ import {priceAt,activateEconomy} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
 const cap=n=>Math.max(0,Math.min(100,Math.round(n)));
 export const monetary=s=>!!s.treasury;
+// La date de conversion de la partie reste celle de la caisse d’origine.
+export const monetarySince=s=>s.lineage&&s.lineage.active!=='p0'?s.lineage.others.find(a=>a.id==='p0').treasury.from:s.treasury.from;
 export const unitPrice=(s,y=s.year)=>Math.max(1,priceAt(s,5,y));
 export const priceUnits=(s,n,y=s.year)=>Math.round(n*unitPrice(s,y));
 export const funds=s=>monetary(s)?Math.max(0,s.treasury.cash)/unitPrice(s):s.stats.reserve;
-export const amountText=(s,n,y=s.year)=>monetary(s)&&y>=s.treasury.from?formatMoney(priceUnits(s,n,y)):n+' réserves';
+export const amountText=(s,n,y=s.year)=>monetary(s)&&y>=monetarySince(s)?formatMoney(priceUnits(s,n,y)):n+' réserves';
 export const cashText=s=>monetary(s)?formatMoney(s.treasury.cash):s.stats.reserve+' / 100';
 export function adjustFunds(s,n){
  if(monetary(s)){
@@ -34,7 +36,7 @@ export function validateTreasury(s){
  const t=s.treasury,n=x=>Number.isSafeInteger(x)&&Math.abs(x)<=1000000000;
  if(!t||!Array.isArray(t.transactions)||t.transactions.length>3000)return false;
  let balance=t.converted+t.previous,year=t.from;
- for(const row of t.transactions){if(!row||!Number.isInteger(row.year)||row.year<year||row.year>s.year||!n(row.amount)||!row.amount||!['action','budget','deposit','fuel'].includes(row.kind)||row.kind==='deposit'&&row.amount<0||row.kind==='fuel'&&row.amount!==-fuelPrice(s,row.year))return false;year=row.year;balance+=row.amount;}
+ for(const row of t.transactions){if(!row||!Number.isInteger(row.year)||row.year<year||row.year>s.year||!n(row.amount)||!row.amount||!['action','budget','deposit','fuel','gift','return'].includes(row.kind)||row.kind==='deposit'&&row.amount<0||row.kind==='fuel'&&row.amount!==-fuelPrice(s,row.year))return false;year=row.year;balance+=row.amount;}
  if(balance!==t.cash)return false;
  return !!t&&Number.isInteger(t.from)&&t.from>=1884&&t.from<=Math.min(s.year,1945)&&n(t.cash)&&n(t.converted)&&t.converted>=0&&n(t.previous)&&t.previous===(s.home?.years.findLast(b=>b.year<t.from&&b.budget)?.budget?.balance??0)&&(!t.fuel||Number.isInteger(t.fuel.year)&&t.fuel.year>=t.from&&t.fuel.year<=s.year&&n(t.fuel.cost)&&t.fuel.cost===fuelPrice(s,t.fuel.year)&&t.fuel.kind===(s.region==='paris'?'charbon':'bois'));
 }

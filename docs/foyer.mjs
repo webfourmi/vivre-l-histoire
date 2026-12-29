@@ -1,3 +1,4 @@
+import {settleParents,homeView,homeKey,homeTitle,residents,familyKey} from './lignees.mjs';
 import {equipment,contextTime,contextSavings} from './vie-quotidienne.mjs';
 import {specialtyAt} from './specialites.mjs';
 import {recoveryStatus,recoveryPay,recoveryPercent,recoveryTime} from './convalescence.mjs';
@@ -56,6 +57,7 @@ export function setBudgetPolicy(s,policy){
 }
 export const budgetMode=s=>{
  const mode=s.home?.plans.find(e=>e.kind==='budget')?.value??s.home?.mode;
+ if(s.lineage&&budgetPolicy(s)==='historical')return mode&&mode!=='off'?mode:'flex';
  if(budgetPolicy(s)==='historical'){
   // During the founder's childhood, parents cover essentials outside the
   // playable account. A child successor does not suspend an existing household.
@@ -81,7 +83,7 @@ function partnerWork(s,p){
 }
 const parent=(s,c)=>member(s,c.parents[0]);
 export const residence=(s,c)=>selected(s,'residence',c.id)??c.residence??'stay';
-const resident=(s,p)=>p.role==='Conjoint'?!p.unionEnd&&member(s,p.partnerId)?.residence!=='leave':p.residence!=='leave';
+const resident=(s,p)=>s.lineage?familyKey(s,p)===homeKey(s)&&!p.unionEnd:p.role==='Conjoint'?!p.unionEnd&&member(s,p.partnerId)?.residence!=='leave':p.residence!=='leave';
 export function adultOptions(s,c,p,kind){
  if(!living(c)||c.role!=='Enfant'||s.year-c.birthYear<18||!(c===p||parent(s,c)===p))return [];
  const a=parent(s,c),older=living(a)&&s.year-a.birthYear>=55;
@@ -101,7 +103,7 @@ function settleAdults(s,lines,echoes){
     echoes.push(q.name+' · '+o.label+' (+'+formatMoney(o.pay)+').');
    }
   }
-  if(p.role!=='Enfant')continue;
+  if(s.lineage||p.role!=='Enfant')continue;
   const a=parent(s,p),previousResidence=p.residence??'stay';
   if(p.residence==='host'&&!living(a))p.residence='stay';
   const move=adultOptions(s,p,p,'residence').find(x=>x.id===selected(s,'residence',p.id));
@@ -152,11 +154,11 @@ export function forecast(s){
  settleAutonomy(n,[]);
  return settleHome(n,[]);
 }
-function account(s,lines,echoes,narrativePay=0){
+function account(s,lines,echoes,narrativePay=0,parents=[]){
  const mode=budgetMode(s);if(budgetPolicy(s)==='historical'&&mode==='off'){delete s.home.mode;}else if(!monetary(s)||mode!=='off'||s.home.mode!==undefined||s.home.plans.some(e=>e.kind==='budget'))s.home.mode=mode;
  if(mode==='off')return null;
  const bills=expenses(s),opening=monetary(s)?s.treasury.cash:previous(s);
- const incomes=[];
+ const incomes=parents.map(p=>({id:p.id,pay:p.selected.pay,bonus:0,contribution:p.selected.pay}));
  for(const p of s.family.filter(p=>living(p)&&resident(s,p)&&((p.stats&&(s.year-p.birthYear>=18||youth(s,p)))||p.houseJob))){
   const pay=lines.find(l=>l.id===p.id&&l.kind==='spouse')?.amount??s.professional?.entries.find(e=>e.actorId===p.id&&e.year===s.year)?.amount??(p.id===s.actorId?narrativePay:0);
   const bonus=lines.filter(l=>l.id===p.id&&['extra','child'].includes(l.kind)).reduce((n,l)=>n+l.amount,0);
@@ -169,7 +171,7 @@ function account(s,lines,echoes,narrativePay=0){
  }
  if(mode==='flex'){
   // Complete the shortfall proportionally from this year's unallocated adult wages.
-  const eligible=incomes.filter(x=>s.year-member(s,x.id).birthYear>=18&&!selected(s,'share',x.id));
+  const eligible=incomes.filter(x=>member(s,x.id).birthYear!==null&&s.year-member(s,x.id).birthYear>=18&&!selected(s,'share',x.id));
   const room=x=>Math.min(member(s,x.id).cash,x.pay+x.bonus-x.contribution);
   let capacity=eligible.reduce((n,x)=>n+room(x),0);
   let need=Math.min(capacity,Math.max(0,Object.values(bills).reduce((a,b)=>a+b,0)-opening-incomes.reduce((n,x)=>n+x.contribution,0)));
@@ -207,7 +209,7 @@ export function childProfile(s,c){
 }
 const childIds=['care','nurse','play','read','help','study','practice','student','stand','leave','stay'];
 export function childOptions(s,c,p){
- if(!living(c)||!c.stats||!c.parents.includes(p.id)||busy(s,c))return [];
+ if(!living(c)||!c.stats||!c.parents.includes(p.id)||busy(s,c)||s.lineage&&familyKey(s,c)!==homeKey(s))return [];
  const age=s.year-c.birthYear,{work,training}=occupation(s,c.id);
  if(age<0)return [];
  const items=[];
@@ -245,6 +247,7 @@ function choices(s,kind,p,actor){
  if(kind==='spouse'&&actor.partnerId===p.id)return partnerOptions(s,actor);
  if(kind==='residence'||kind==='support')return adultOptions(s,p,actor,kind);
  if(kind==='child')return childOptions(s,p,actor);
+ if(s.lineage&&['child','share','spouse'].includes(kind)&&familyKey(s,p)!==homeKey(s))return [];
  if(kind==='share'&&youth(s,p)&&p.parents.includes(actor.id))return shares;
  if(p===actor&&s.year-p.birthYear>=18){
   if(kind==='budget')return availableBudgetOptions(s);
@@ -315,13 +318,22 @@ export function settleHome(s,echoes,narrativePay=0){
   if(casual){narrativePay=0;echoes.push('Le revenu courant réalisé remplace le revenu générique de cette décision.')}
   else{actor.cash+=narrativePay;echoes.push('Revenu du récit : +'+formatMoney(narrativePay)+'.')}
  }
- const budget=account(s,lines,echoes,narrativePay);
+ const parents=settleParents(s,echoes);
+ const budget=account(s,lines,echoes,narrativePay,parents);
+ if(s.lineage)for(const a of s.lineage.others){
+  const v=homeView(s,a),people=residents(v);
+  if(!people.length)continue;
+  const separate=account(v,lines,[],0);
+  const own=lines.filter(l=>people.some(p=>p.id===l.id));
+  if(separate||own.length)a.home.years.push({year:s.year,lines:own,budget:separate});
+  if(separate)echoes.push(homeTitle(s,a.id)+' · solde '+formatMoney(separate.balance)+'.');
+ }
  for(const [p,t] of loads)if(t.free<0&&(budget||s.home.plans.some(e=>e.actorId===p.id)||t.elder)){
   p.stats.energie=cap(p.stats.energie+t.free);p.stats.bienetre=cap(p.stats.bienetre-4);p.stats.liens=cap(p.stats.liens-3);
   echoes.push(p.name+' · surcharge, énergie −'+(-t.free)+', bien-être −4, liens −3.');
  }
- const book={year:s.year,lines,budget};
- if(lines.length||budget)s.home.years.push(book);
+ const book={year:s.year,lines:s.lineage?lines.filter(l=>resident(s,member(s,l.id))):lines,budget};
+ if(book.lines.length||budget)s.home.years.push(book);
  s.home.plans=[];return book;
 }
 const amount=v=>Number.isSafeInteger(v)&&v>=0&&v<=100000000;

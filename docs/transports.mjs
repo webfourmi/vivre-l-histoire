@@ -1,3 +1,4 @@
+import {localObject} from './lignees.mjs';
 import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -44,7 +45,7 @@ const goal=id=>purposes.find(o=>o.id===id);
 const person=(s,id)=>s.family.find(p=>p.id===id);
 const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
 const fuel=y=>y>=1940&&y<=1944;
-const bikeOwned=(s,y)=>s.objects.some(o=>o.purchase?.id==='bike'&&o.year<y);
+const bikeOwned=(s,y)=>localObject(s,'bike',y);
 const present=(s,id,y)=>{const p=person(s,id);return !!p?.stats&&Number.isInteger(p.birthYear)&&p.birthYear<=y&&(p.id==='p0'||y-p.birthYear>=6)&&(p.deathYear===null||p.deathYear>=y)};
 function serves(s,o,y){
  return (!o.region||o.region===s.region)&&y>=(o.since??1884)&&y<=(o.until??1945)
