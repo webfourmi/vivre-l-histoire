@@ -1,5 +1,5 @@
 import {recoveryStatus,recoveryPay,recoveryPercent,recoveryTime} from './convalescence.mjs';
-import {balanced,statAfter} from './equilibre.mjs';
+import {balanced,statAfter,vitalityPercent} from './equilibre.mjs';
 import {assistanceTime,settleAutonomy} from './autonomie.mjs';
 import {workMode,recordResidence} from './etapes-vie.mjs';
 import {amountText,funds,adjustFunds,monetary,changeCash,fuelStock} from './ressources.mjs';
@@ -91,7 +91,8 @@ function settleAdults(s,lines,echoes){
 }
 export function timeUse(s,p){
  const {training,work}=occupation(s,p.id);
- const main=busy(s,p)?90:(work?Math.round(({full:40,reduced:20,retired:0}[workMode(s,p.id)])*recoveryPercent(s,p.id)/100):0)+(training?(work?25:38):0);
+ const school=balanced(s)&&s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)?20:0;
+ const main=busy(s,p)?90:school+(work?Math.round(({full:40,reduced:20,retired:0}[workMode(s,p.id)])*recoveryPercent(s,p.id)/100):0)+(training?(work?25:38):0);
  const extra=extraJobs(s,p).find(o=>o.id===selected(s,'extra',p.id)&&!o.blocked)?.time??0;
  const relief=partnerWork(s,p)?.relief??0;
  const care=Math.max(0,Math.min(75,children(s,p).reduce((v,c)=>{
@@ -102,7 +103,9 @@ export function timeUse(s,p){
  const focus=timeOptions(s,p).find(o=>o.id===selected(s,'time',p.id))?.time??0;
  const elder=assistanceTime(s,p.id);
  const recovery=recoveryTime(s,p);
- return {main,extra,care,couple,focus,elder,recovery,free:100-main-extra-care-couple-focus-elder-recovery};
+ const leisure=balanced(s)?(s.leisure?.plans??(s.leisure?.plan?[s.leisure.plan]:[])).filter(e=>e.actorId===p.id).length*2:0;
+ const civic=balanced(s)&&s.actualite?.plan?.actorId===p.id&&s.actualite.plan.choiceId!=='observe'?2:0;
+ return {main,extra,care,couple,focus,elder,recovery,leisure,civic,free:100-main-extra-care-couple-focus-elder-recovery-leisure-civic};
 }
 export function housingCharge(s,bill,year=s.year,host=foodResidents(s).some(p=>p.residence==='host')){
  const gross=priceAt(s,(s.region==='paris'?120:70)+bill,year);
@@ -266,7 +269,7 @@ export function settleHome(s,echoes,narrativePay=0){
    echoes.push(p.name+' · '+o.label+(o.pay?' +'+formatMoney(o.pay):'')+'.');
   }
   if(e.kind==='time'){
-   if(o.id==='rest')p.stats.energie=cap(p.stats.energie+5);
+   if(o.id==='rest'){p.stats.energie=cap(p.stats.energie+(balanced(s)?12:5));if(balanced(s))p.stats.sante=cap(p.stats.sante+5);}
    else p.stats.liens=cap(p.stats.liens+4);
    echoes.push(p.name+' · '+o.label+'.');
   }

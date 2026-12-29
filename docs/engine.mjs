@@ -2,7 +2,7 @@ import {settleActuality,validateActuality} from './actualite.mjs';
 import {initializeRecovery,settleRecovery,validateRecovery,recoveryPay} from './convalescence.mjs';
 import {riskEvent,riskLabels,validateRisks} from './aleas.mjs';
 import {validateChronicles} from './chroniques.mjs';
-import {balanced,statAfter,dailyRhythm,validateBalance} from './equilibre.mjs';
+import {balanced,statAfter,dailyRhythm,validateBalance,vitalityPercent} from './equilibre.mjs';
 import {settleAutonomy,validateAutonomy} from './autonomie.mjs';
 import {validateLifeStages,workMode} from './etapes-vie.mjs';
 import {settleFamilyEvent,validateFamilyEvents} from './famille-fetes.mjs';
@@ -18,7 +18,7 @@ import {settleFood,validateFood} from './alimentation.mjs';
 import {settleLeisure,validateLeisure} from './loisirs.mjs';
 import {settleOrder,validateMarket,maxPurchases} from './commerces.mjs';
 import {settleHousing,validateHousing} from './logement.mjs';
-import {settleHome,validateHome} from './foyer.mjs';
+import {settleHome,validateHome,timeUse} from './foyer.mjs';
 import {validateLove} from './sentiments.mjs';
 import {mailOptions,mailState,mailText,validateMail} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -270,6 +270,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  const event=currentEvent(state),choice=event?.choices[index];if(!available(state,choice))throw Error("Choix indisponible");
  if(successorId!==undefined&&(choice.familyAction!=='death'||!successorCandidates(state).some(q=>q.id===successorId)))throw Error('Ce personnage ne peut pas poursuivre le récit.');
  const n=initializeRecovery(structuredClone(state)),echoes=[],before={...n.stats},p=activePerson(n),actorName=p.name,actorId=p.id;
+ const capacities=new Map(n.family.map(q=>[q.id,vitalityPercent(n,q)]));
  for(const q of n.pending.filter(q=>q.year===year)){
   applyToPerson(n,person(n,q.actorId),q.delta);echoes.push((q.actorId===n.actorId?'':person(n,q.actorId).name+' : ')+q.text);
  }
@@ -297,10 +298,10 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  const earns=choice.estate?.kind==='earn';
  let narrativePay=0;
  if(!earns||!career||career.paused&&workMode(n,p.id)!=='retired'){
-  if(earns&&balanced(n)&&n.home)narrativePay=recoveryPay(n,p.id,choice.estate.amount);
+  if(earns&&balanced(n)&&n.home)narrativePay=Math.round(recoveryPay(n,p.id,choice.estate.amount)*(capacities.get(p.id)??100)/100);
   else applyEstate(n,p,earns?{...choice.estate,amount:recoveryPay(n,p.id,choice.estate.amount)}:choice.estate,echoes);
  }
- for(const e of annualPayroll(n)){
+ for(const e of annualPayroll(n,capacities)){
   const member=person(n,e.actorId),work=occupation(n,e.actorId).work;
   echoes.push(member.name+' · Revenu professionnel ('+jobName(work.job,member.sex)+') : '+(e.amount?'+'+formatMoney(e.amount):'interruption cette année')+'.');
   if(e.promoted)echoes.push(member.name+' · Promotion : '+e.promoted+' (nouveau revenu lors du prochain tour travaillé).');
@@ -332,7 +333,8 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
   }
  }
  for(const e of n.lifeStages?.work??[])if(e.year===year)echoes.push(person(n,e.actorId).name+' · '+({full:'Reprise du rythme habituel',reduced:'Activité réduite à mi-temps (simulation)',retired:'Retrait du travail rémunéré, sans pension automatique'}[e.mode])+'.');
- settleAutonomy(n,echoes);settleHome(n,echoes,narrativePay);dailyRhythm(n,p,echoes);settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);settleRecovery(n,echoes);settleActuality(n,echoes,(target,delta)=>applyToPerson(n,target,delta));sync(n);
+ const loads=new Map(n.family.filter(q=>q.stats&&living(q)).map(q=>[q.id,timeUse(n,q)]));
+ settleAutonomy(n,echoes);settleHome(n,echoes,narrativePay);dailyRhythm(n,p,echoes,loads.get(p.id));settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);settleRecovery(n,echoes);settleActuality(n,echoes,(target,delta)=>applyToPerson(n,target,delta));sync(n);
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);

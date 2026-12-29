@@ -604,3 +604,6 @@ Audit validé par la demande de l'utilisatrice, sans changement de production. C
 
 ## V0.12.4 — stabilité des sauvegardes (29/12/2026)
 Complexité haute, Sol élevé. Fixture synthétique V0.12.3 (actualités, achat, paie), référentiel figé actualités/achats/aléas, instantané des nouvelles réponses éditées au besoin, graine stable des identités et validation avant écriture locale. Tests 356/356 (TESTS-V0124.txt). Les anciens calculs de paie restent vérifiés suivant leur barème ; versionner explicitement les futures modifications de tarif ou de catalogue. Reprise exacte V0.13.0 : récupération, capacité de travail enregistrée, temps des loisirs, tests de compatibilité et simulations.
+
+## V0.13.0 — santé, énergie et temps (29/12/2026)
+Complexité haute, Sol élevé. Récupération annuelle automatique, repos volontaire amélioré, capacité de travail réduite si jauges faibles (pourcentages de simulation), trace dans la paie compatible avec l'ancien barème, loisirs/actualité dans le temps. 357/357 tests ; 64 lignées et 3 968 tours, énergie <20 : 191 relevés (4,8 %) contre 2 467 (62,2 %) à l'audit, aucune santé à zéro dans ces parcours, zéro erreur de validation/import/caisse. Pas de garantie pour toute partie humaine. Reprise V0.13.1 : distinction budget historique et mode libre, entraide bounded, cohérence du foyer.

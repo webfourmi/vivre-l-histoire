@@ -1672,14 +1672,14 @@ function household(){
  if(!r.ended&&r.age>=18){
   const t=timeUse(r,f),time=fold('Mon temps · '+(t.free<0?'surcharge de '+(-t.free)+' %':t.free+' % libres'),true);
   const bar=el('div','time-budget');
-  for(const [key,label] of Object.entries({main:'Métier et formation',extra:'Activité complémentaire',care:'Enfants',couple:'Couple',focus:'Temps choisi',elder:'Aide à un proche / autonomie',recovery:'Convalescence et aide aux proches'})){
+  for(const [key,label] of Object.entries({main:'Métier et formation',extra:'Activité complémentaire',care:'Enfants',couple:'Couple',focus:'Temps choisi',elder:'Aide à un proche / autonomie',recovery:'Convalescence et aide aux proches',leisure:'Loisirs des saisons',civic:'Actualité'})){
    if(!t[key])continue;
    const cell=el('div','house-line'),meter=el('meter');meter.max=100;meter.value=t[key];meter.setAttribute('aria-label',label);
    put(cell,el('span','',label),meter,el('strong','',t[key]+' %'));bar.append(cell);
   }
   time.append(bar);
   if(t.free<0)para(time,'Surcharge prévue · baisse d’énergie, de bien-être et de liens.','error');
-  para(time,'Priorité pour cette année · repos (+5 énergie), famille ou couple (+4 liens).','muted');
+  para(time,'Priorité annuelle · repos (rythme équilibré : +12 énergie et +5 santé), famille ou couple (+4 liens). Le repos ordinaire est automatique.','muted');
   options(time,'time',f.id,timeOptions(r,f));p.append(time);
   const mode=budgetMode(r),budget=fold('Budget familial · '+(mode==='off'?'facultatif':mode==='flex'?'ajustable':rates[mode]+' %'),true);
   para(budget,'Choisis la part des salaires et appoints versée à la caisse commune. Le reste demeure dans les épargnes personnelles. Ce réglage est reconduit chaque année.','muted');
@@ -2104,6 +2104,7 @@ function professions(){
   para(state,career.grade.name+' · '+yearsText(career.experience)+' d’expérience');
   if(!r.ended){
    para(state,career.mode==='retired'?'Retiré du travail rémunéré · aucune pension automatique.':career.paused?'Revenu du métier suspendu pendant la mobilisation.':'Revenu prévu en '+year+' · '+formatMoney(career.pay)+(career.mode==='reduced'?' · activité réduite':''));
+   if(!career.paused&&career.capacity<100)para(state,'Capacité de travail liée aux jauges en début d’année : '+career.capacity+' % du revenu prévu. Le repos permet de récupérer.','house-effect');
    if(!career.paused&&career.recoveryPercent<100){para(state,'Convalescence · '+formatMoney(career.pay)+' au lieu de '+formatMoney(career.normalPay)+' cette année.','house-effect');state.append(btn('Adapter ma reprise',()=>go('care'),'secondary'));}
    if(paceOptions(r).length)state.append(btn('Adapter mon rythme de travail',()=>go('life-stages'),'secondary'));
    if(career.grade.next!==null)para(state,'Prochaine promotion après '+yearsText(career.grade.next-career.experience)+' de travail rémunéré.','muted');

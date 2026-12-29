@@ -1,3 +1,4 @@
+import {vitalityPercent} from './equilibre.mjs';
 import {recoveryPay,recoveryPercent} from './convalescence.mjs';
 import {workMode,workPercent} from './etapes-vie.mjs';
 import {wageAt} from './economie.mjs';
@@ -24,22 +25,23 @@ export function grade(experience){
 }
 const paused=(p,year)=>year>=1914&&year<=1918&&p.war!==null;
 const normalAmount=(s,id,work,experience,year=s.year)=>{const f=incomeFactors(s,id,work,year);return Math.round(wageAt(s,Math.round(basePay(work.jobId)*grade(experience).percent*f.business*f.event/1000000),year)*workPercent(s,id,year)/100)};
-const amount=(s,id,work,experience,year=s.year)=>recoveryPay(s,id,normalAmount(s,id,work,experience,year),year);
+const amount=(s,id,work,experience,year=s.year,capacity=100)=>Math.round(recoveryPay(s,id,normalAmount(s,id,work,experience,year),year)*capacity/100);
 export function careerStatus(s,id=s.actorId){
  const p=s.family.find(p=>p.id===id),work=occupation(s,id).work;
  if(!p||!work)return null;
  const records=(s.professional?.entries??[]).filter(e=>e.actorId===id&&e.jobId===work.jobId&&e.startYear===work.year);
  const experience=records.filter(e=>e.amount>0).length;
- const mode=workMode(s,id);return {work,experience,grade:grade(experience),pay:amount(s,id,work,experience),normalPay:normalAmount(s,id,work,experience),recoveryPercent:recoveryPercent(s,id),factors:incomeFactors(s,id,work),mode,paused:paused(p,s.year)||mode==='retired',records};
+ const mode=workMode(s,id),capacity=vitalityPercent(s,p);return {work,experience,grade:grade(experience),capacity,pay:amount(s,id,work,experience,s.year,capacity),normalPay:normalAmount(s,id,work,experience),recoveryPercent:recoveryPercent(s,id),factors:incomeFactors(s,id,work),mode,paused:paused(p,s.year)||mode==='retired',records};
 }
-export function annualPayroll(s){
+export function annualPayroll(s,capacities=null){
  s.professional??={since:s.year,entries:[]};
  const credited=[];
  for(const p of s.family){
   if(!p.stats||p.deathYear!==null||paused(p,s.year))continue;
   const c=careerStatus(s,p.id);if(!c||c.mode==='retired')continue;
   if(s.professional.entries.some(e=>e.year===s.year&&e.actorId===p.id))throw Error('Revenu professionnel déjà enregistré.');
-  const e={year:s.year,actorId:p.id,jobId:c.work.jobId,startYear:c.work.year,amount:c.pay};
+  const capacity=capacities?.get(p.id)??c.capacity;
+  const e={year:s.year,actorId:p.id,jobId:c.work.jobId,startYear:c.work.year,amount:amount(s,p.id,c.work,c.experience,s.year,capacity),...(capacity!==100?{capacity}:{})};
   p.cash+=e.amount;s.professional.entries.push(e);
   credited.push({...e,promoted:e.amount>0&&grade(c.experience+1).name!==c.grade.name?grade(c.experience+1).name:null});
  }
@@ -56,7 +58,7 @@ export function validateProfessional(s){
   const work=occupation({...s,year},p.id).work;if(!work)continue;
   const key=p.id+':'+work.year+':'+work.jobId,experience=counts.get(key)??0;
   const e=h.entries[i++];
-  if(!e||e.year!==year||e.actorId!==p.id||e.jobId!==work.jobId||e.startYear!==work.year||e.amount!==amount(s,p.id,work,experience,year))return false;
+  if(!e||e.year!==year||e.actorId!==p.id||e.jobId!==work.jobId||e.startYear!==work.year||(e.capacity!==undefined&&(![40,70,85].includes(e.capacity)||year<(s.balanceFrom??Infinity)))||e.amount!==amount(s,p.id,work,experience,year,e.capacity??100))return false;
   counts.set(key,experience+(e.amount>0?1:0));
  }
  return h.entries.length===i;
