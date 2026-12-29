@@ -53,10 +53,11 @@ export const careerEvents=Object.freeze([
 ]);
 const index=new Map(careerEvents.map(e=>[e.id,e]));
 const independent=new Set(['menuisier','forge','couture','horloger','cordonnier','culture','vigne','berger','maraicher','laiterie','epicerie','librairie','ambulant','comptabilite','mecanique','broderie','medecine','dentiste','sage','pharmacie','piano','dessin','photo','peinture','musique','ecriture','peche','charpente','voiles','filets','cuisine','linge','coiffure']);
+export const canBeIndependent=id=>independent.has(id);
 const records=s=>s.careerEvents?.entries??[];
 const same=(r,id,work)=>r.actorId===id&&r.jobId===work.jobId&&r.startYear===work.year;
 export function businessAt(s,id,work,year=s.year){
- return records(s).some(r=>same(r,id,work)&&r.year<year&&index.get(r.eventId)?.choices[r.choice]?.enterprise);
+ return (s.trade??[]).some(t=>same(t,id,work)&&t.year<year&&t.action==='independent')||records(s).some(r=>same(r,id,work)&&r.year<year&&index.get(r.eventId)?.choices[r.choice]?.enterprise);
 }
 export function eventAt(s,id=s.actorId,year=s.year){
  const p=s.family.find(p=>p.id===id);

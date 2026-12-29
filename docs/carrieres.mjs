@@ -1,3 +1,4 @@
+import {tradeFactors} from './profession.mjs';
 import {specialtyAt} from './specialites.mjs';
 import {vitalityPercent} from './equilibre.mjs';
 import {recoveryPay,recoveryPercent} from './convalescence.mjs';
@@ -25,7 +26,11 @@ export function grade(experience){
  return {name:'Débutant',percent:100,next:3};
 }
 const paused=(p,year)=>year>=1914&&year<=1918&&p.war!==null;
-const normalAmount=(s,id,work,experience,year=s.year)=>{const f=incomeFactors(s,id,work,year);return Math.round(wageAt(s,Math.round(basePay(work.jobId)*grade(experience).percent*f.business*f.event/1000000),year)*workPercent(s,id,year)/100)};
+const normalAmount=(s,id,work,experience,year=s.year)=>{const f=incomeFactors(s,id,work,year);
+ const {raised,current}=tradeFactors(s,id,work,year);
+ const rate=f.business===100&&raised?110:f.business;
+ const event=current==='search'?50:current==='extra'?f.event*108/100:f.event;
+ return Math.round(wageAt(s,Math.round(basePay(work.jobId)*grade(experience).percent*rate*event/1000000),year)*workPercent(s,id,year)/100)};
 const amount=(s,id,work,experience,year=s.year,capacity=100)=>Math.round(recoveryPay(s,id,normalAmount(s,id,work,experience,year),year)*capacity*(specialtyAt(s,id,year)?.payPercent??100)/10000);
 export function careerStatus(s,id=s.actorId){
  const p=s.family.find(p=>p.id===id),work=occupation(s,id).work;

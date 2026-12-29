@@ -1,3 +1,4 @@
+import {tradeView,takeTradeAction,tradeLabels} from './profession.mjs';
 import {level,levels,difficulty,envelope,loanLimit,manageMoney} from './finances.mjs';
 import {desires} from './envies.mjs';
 import {personality,affinity,childWishes} from './personnalites.mjs';
@@ -235,7 +236,8 @@ function careerEventPanel(r){
  const panel=fold('Événement professionnel · '+(record?careerRecordText(record).title:event.title),!!record||view.startsWith('jobs'),'work-offer');
  if(record){
   const words=careerRecordText(record);
-  put(panel,el('div','kicker','Événement professionnel · enregistré'),el('p','',words.choice),el('p','',words.reply));
+  const replacement=record.eventId==='chomage'&&record.choice===0&&r.trade?.some(t=>t.year===r.year&&t.actorId===r.actorId&&t.action==='search');
+  put(panel,el('div','kicker','Événement professionnel · enregistré'),el('p','',words.choice),el('p','',replacement?'Un remplacement a permis de retrouver une partie du revenu.':words.reply));
   if(words.cost)para(panel,'Investissement : '+formatMoney(words.cost),'muted');
   return panel;
  }
@@ -491,7 +493,7 @@ function financePanel(r,update){
   para(box,'Épargne personnelle · '+formatMoney(p.cash)+' · Dette · '+formatMoney(p.debt));
   if(!p.debt&&p.loanYear!==r.year){
    para(box,'Prêt fictif sans intérêts, versé à la caisse et dû par ton personnage. Plafond de '+formatMoney(loanLimit(r))+'. Un quart du prêt, arrondi au franc supérieur, sera prélevé chaque fin d’année sur ton épargne disponible, dès cette année. Le reliquat sera reporté.','muted');
-   payment('Emprunt pour le foyer',loanLimit(r),['Emprunter','borrow'],Math.min(loanLimit(r),Math.max(1,-r.treasury.cash||priceAt(r,50))));
+   payment('Emprunt pour le foyer',loanLimit(r),['Emprunter','borrow'],Math.min(loanLimit(r),Math.max(1,r.treasury.cash<0?-r.treasury.cash:priceAt(r,50))));
   }else if(p.debt){
    if(p.installment)para(box,'Prochaine échéance · jusqu’à '+formatMoney(Math.min(p.installment,p.debt))+' sur ton épargne après les dépenses. Le manque sera reporté.');
    else box.append(btn('Rembourser jusqu’à '+formatMoney(Math.ceil(p.debt/4))+' par an',()=>act('schedule'),'secondary'));
@@ -2323,6 +2325,9 @@ function pathHistory(r,f,path,year){
   const words=careerRecordText(e);
   trade.push([e.year,words.title,words.choice]);
  }
+ for(const e of r.trade??[])if(e.actorId===f.id&&['raise','independent','search'].includes(e.action)){
+  trade.push([e.year,tradeLabels[e.action],jobName(jobs.find(j=>j.id===e.jobId),f.sex)]);
+ }
  function timeline(label,entries,empty){
   const d=fold(label+(entries.length?' · '+entries.length+' étape'+(entries.length===1?'':'s'):''),false,'path-history');
   if(!entries.length)para(d,empty,'muted');
@@ -2336,6 +2341,51 @@ function pathHistory(r,f,path,year){
  }
  return [timeline('Parcours scolaire et orientation',school,'Les apprentissages et les décisions d’orientation de ce personnage apparaîtront ici.'),
   timeline('Parcours professionnel',trade,'Aucune inscription à une formation professionnelle pour le moment.')];
+}
+function professionalPanel(r,career){
+ const v=tradeView(r);
+ if(!v)return null;
+ const card=el('div','path-state trade-panel');
+ const launching=v.current==='independent'||r.careerEvents?.entries.some(t=>t.year===r.year&&t.actorId===r.actorId&&careerRecordText(t).enterprise);
+ const status=v.current==='search'?'En remplacement':v.unemployed?'En recherche d’emploi':v.owner?'À mon compte':launching?'Installation en cours':'En poste';
+ title(card,'Vie professionnelle · '+status,'h3');
+ const last=career.records.at(-1);
+ if(last)para(card,'Dernier revenu · '+formatMoney(last.amount)+' en '+last.year,'muted');
+ const meter=el('progress','course-progress');
+ meter.max=100;meter.value=v.score;meter.setAttribute('aria-label','Réputation professionnelle');
+ put(card,el('strong','','Réputation professionnelle · '+v.score+'/100'),meter);
+ para(card,'+3 par année rémunérée dans ce métier. Une reconversion ouvre un nouveau parcours.','muted');
+ if(v.owner||v.raised)para(card,v.owner?'Activité indépendante · +25 %':'Augmentation acquise · +10 %','house-effect');
+ if(!v.current&&v.unemployed)para(card,'Si tu ne trouves pas de remplacement, aucun salaire ne sera versé pour ce métier cette année.','muted');
+ if(v.current){
+  const effect={search:'50 % de la rémunération habituelle cette année.',extra:'Le supplément de 8 % est compris dans la prévision.',service:'+6 de réputation l’an prochain.',raise:'+10 % dès l’an prochain dans cet emploi.',independent:'Investissement de '+formatMoney(1500)+'. Hausse de 25 % dès l’an prochain.'};
+  para(card,tradeLabels[v.current]+' · '+effect[v.current],'house-effect');
+ }else if(v.waiting)para(card,'Consulte l’interruption d’activité ci-dessous pour choisir comment retrouver du travail.');
+ else{
+  para(card,'Un choix facultatif pour '+r.year,'kicker');
+  para(card,v.unemployed?'Une place se libère pour quelques mois.':v.scene);
+  const plans=v.options.filter(o=>['raise','independent'].includes(o.id));
+  const projects=fold(plans.length===1?plans[0].label:'Salaire et installation à mon compte',false);
+  for(const o of v.options){
+   const later=['raise','independent'].includes(o.id);
+   const target=later?projects:card;
+   const button=btn(o.label,()=>{
+    if(current()!==r)return;
+    try{updateFamily(takeTradeAction(r,r.year,r.actorId,o.id))}
+    catch(error){notice=error.message;render()}
+   },'secondary');
+   button.disabled=!!o.blocked;
+   target.append(button);
+   para(target,(o.cost?'Coût personnel de '+formatMoney(o.cost)+' · épargne de '+formatMoney(activePerson(r).cash)+' · ':'')+o.effect+(o.blocked?' · '+o.blocked:''),'muted');
+  }
+  if(plans.length)card.append(projects)
+ }
+ if(v.history.length){
+  const log=fold('Décisions dans ce métier ('+v.history.length+')');
+  for(const t of [...v.history].reverse())para(log,t.year+' · '+tradeLabels[t.action]);
+  card.append(log);
+ }
+ return card;
 }
 function professions(){
  const r=current();if(!r){go('home');return}
@@ -2372,6 +2422,12 @@ function professions(){
  if(f.track!=='enfance'&&(training||work))para(state,'Orientation du récit · '+trackName(f.track),'muted');
  if(project)para(state,'Projet professionnel · '+project);
  p.append(state);
+ if(career&&!r.ended){
+  const panel=professionalPanel(r,career);if(panel)p.append(panel);
+ }else if(!engaged&&!r.ended&&age>=18&&extraJobs(r,f).length){
+  state.append(btn('Chercher un travail sans formation',()=>go('household'),'secondary'));
+ }
+ const offer=careerEventPanel(r);if(offer)p.append(offer);
  const next=el('div','path-next'),actions=el('div','path-actions');
  next.append(el('strong','',r.ended?'Fin du chapitre':'Prochaine étape'));
  if(r.ended)para(next,'Tu peux consulter ton parcours et les métiers. Les inscriptions sont closes.');
@@ -2396,14 +2452,14 @@ function professions(){
  next.append(actions);p.append(next);
  p.append(infoControls(p));
  if(future)p.append(future);
- const offer=careerEventPanel(r);if(offer)p.append(offer);
  const [school,professional]=pathHistory(r,f,path,year);
  put(p,school,professional);
  const paid=(r.professional?.entries??[]).filter(e=>e.actorId===f.id);
  if(career||paid.length){
   const paylog=fold('Historique des revenus professionnels');
   if(career?.factors.business>100)para(paylog,'Activité indépendante · +25 % de revenu de base');
-  if(career&&career.factors.event!==100)para(paylog,'Événement de cette année · '+career.factors.event+' % du revenu habituel');
+  if(r.trade?.some(t=>t.actorId===f.id&&t.year===r.year&&t.action==='search'))para(paylog,'Remplacement · 50 % du revenu habituel');
+  else if(career&&career.factors.event!==100)para(paylog,'Événement de cette année · '+career.factors.event+' % du revenu habituel');
   if(!r.ended&&work&&r.careerEvents?.entries.some(e=>e.actorId===f.id&&e.jobId===work.jobId&&e.startYear===work.year&&e.year===r.year&&careerRecordText(e).enterprise))para(paylog,'Activité indépendante lancée · bonus à partir de l’année prochaine.');
   if(!paid.length)para(paylog,'Aucun revenu professionnel enregistré.');
   for(const entry of [...paid].reverse())para(paylog,entry.year+' · '+jobName(jobs.find(j=>j.id===entry.jobId),f.sex)+' · +'+formatMoney(entry.amount));

@@ -673,3 +673,9 @@ PR 56 fusionnée sur main d3233489772bb71af2140bdbfe4c1349b9db61aa. Déploiement
 Complexité haute, Astra élevé conseillé pour les règles et la reprise de parties. Interface de gestion de complexité moyenne, Sol moyen conseillé.
 398/398 tests réussis dans TESTS-V0153.txt. 64 parcours simulés, sans écart de projection ni échec d’import dans TESTS-PARCOURS-V0153.json. Les années adultes à découvert passent de 597 à 337 sur 703 en récit minimal et de 75 à 57 sur 678 en famille active. Le déficit reste possible.
 Reprise précise en V0.15.4 dans carrieres.mjs et la vue métier de ui.mjs. Relier négociation et retour à l’emploi à la paie, vérifier l’historique puis fusionner ensemble.
+
+## V0.15.4 — Vie professionnelle
+Moteur et relecture des paies de complexité haute, Astra élevé conseillé. Vue métier et tests d’interface de complexité moyenne, Sol moyen conseillé. Publication de complexité faible, Sol faible conseillé.
+La négociation et le retour à l’emploi sont livrés avec cette vue pour partager le calcul de paie. Les règles et conditions figurent dans README.md. La chronologie du métier conserve aussi les changements marquants.
+403/403 tests passent dans TESTS-V0154.txt, dont les actions de gestion dans l’interface et le cache hors ligne simulé. Huit reprises depuis V0.15.2 vérifiées dans TESTS-REPRISE-V0154.txt. Le script scripts/audit-metier-v0154.mjs a terminé 64 vies et 3 968 tours dont 1 840 décisions professionnelles, sans échec d’import ni différence de caisse entre prévision et résolution. Voir TESTS-PARCOURS-V0154.json. Tests synthétiques, sans téléphone physique.
+Reprise précise après ce commit — comparer l’arbre de la branche à GitHub, fusionner les deux versions vers main, contrôler les fichiers publiés et la tâche de déploiement Pages. Ensuite vérifier sur téléphone la vue Études et métier après formation, Gérer les ressources et le retour à Ma vie.

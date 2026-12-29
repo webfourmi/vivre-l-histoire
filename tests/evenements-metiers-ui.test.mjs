@@ -38,5 +38,9 @@ test('offre professionnelle dans Ma vie et Études, choix enregistré, journal c
  button(event.choices[1].label).click();assert.equal(saved().careerEvents.entries[0].choice,1);
  assert.equal(saved().year,state.year);assert.ok(root.walk().some(n=>n.textContent==='Événement professionnel · enregistré'));
  button('Mon parcours scolaire et professionnel').click();assert.ok(root.walk().some(n=>n.textContent===event.choices[1].reply));
+ assert.ok(root.walk().some(n=>n['aria-label']==='Réputation professionnelle'));
+ button('Accepter la mission').click();
+ assert.equal(saved().trade[0].action,'extra');assert.equal(saved().year,state.year);assert.ok(E.validate(saved()));
+ assert.ok(!root.walk().some(n=>n.textContent==='Accepter la mission'));
  button('Journal').click();assert.ok(root.walk().some(n=>n.textContent==='Événements professionnels (1)'));
 });
