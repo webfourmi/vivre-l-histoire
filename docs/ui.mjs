@@ -6,7 +6,7 @@ import {enableCircle,dated,remembered,rites,commemorate} from './proches.mjs';
 import {wardCare} from './lignees.mjs';
 import {historicalMortality} from './aleas.mjs';
 import {homeKey,homeTitle,accounts,homeView,residents,enableLineage,parentsView,planParent,childhood,hasDraft,giftOptions,sendGift,familyKey} from './lignees.mjs';
-import {equipment,equipmentDescriptions,contextNotes} from './vie-quotidienne.mjs';
+import {equipment,equipmentDescriptions,contextNotes,householdHas} from './vie-quotidienne.mjs';
 import {specialtyOptions,selectSpecialty} from './specialites.mjs';
 import {actuality,planActuality} from './actualite.mjs';
 import {recoveryStatus,recoveryMembers,recoveryModes,planRecovery,recoverySource,recoveryPay} from './convalescence.mjs';
@@ -35,7 +35,7 @@ import {care,planCare,careSources} from './hygiene.mjs';
 import {food,planFood,foodSources} from './alimentation.mjs';
 import {leisure,planLeisure,leisureSources} from './loisirs.mjs';
 import {market,planOrder,shopPeriod,shopSources} from './commerces.mjs';
-import {housing,planHousing,sourcesMaison} from './logement.mjs';
+import {housing,planHousing,sourcesMaison,roomLayout} from './logement.mjs';
 import {partnerOptions,adultOptions,residence,childProfile,childOptions,shares,forecast,budgetMode,budgetOptions,availableBudgetOptions,budgetPolicy,setBudgetPolicy,reliefOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
 import {loveState,loveChoice,loveLabels,prospects,romanticProfile} from './sentiments.mjs';
 import {relatives,mailState,mailOptions,mailText} from './correspondance.mjs';
@@ -1231,11 +1231,11 @@ function foodPage(){
  title(b,'Budget alimentaire du foyer','h3');
  para(b,'Estimation annuelle (composition actuelle) · '+formatMoney(m.budget.total)+' pour '+m.count+' personne(s) comptabilisée(s).');
  if(m.budget.childSaving)para(b,'Tarif enfant avant 14 ans · réduction totale de '+formatMoney(m.budget.childSaving)+' déjà incluse.');
- if(m.budget.gardenSaving)para(b,'Économie liée au potager et/ou poulailler · '+formatMoney(m.budget.gardenSaving));
+ if(m.budget.gardenSaving)para(b,'Économie liée aux aménagements du foyer · '+formatMoney(m.budget.gardenSaving));
  if(m.budget.pantrySaving)para(b,'Provisions de l’année précédente · économie '+formatMoney(m.budget.pantrySaving));
  para(b,monetary(r)?'Les repas courants et les préparations sont réglés par la caisse familiale. Les préparations restent facultatives.':'Cette estimation reprend le budget du foyer, si celui-ci est activé. Les préparations ci-dessous utilisent les réserves, distinctes de ce budget.','muted');
  const home=btn('Voir le budget du foyer',()=>go('household'),'secondary');b.append(home);
- if(!r.ended)b.append(btn('Mon logement · potager et poulailler',()=>go('dwelling'),'secondary'));
+ if(!r.ended)b.append(btn('Mon logement · cuisine et extérieur',()=>go('dwelling'),'secondary'));
  p.append(b);
  const menu=fold('Une table au fil des saisons',true);
  para(menu,'Exemples de repas des adultes du foyer, inspirés de l’époque ; ils ne sont ni obligatoires ni des rations exactes.','muted');
@@ -1607,7 +1607,7 @@ function rentText(r,h,o){
 function dwelling(){
  const r=current();if(!r)return go('home');
  const h=housing(r),page=section('Mon logement'),year=Math.min(r.year,lastYear(r));
- const furnished=h.sector.id==='comfort'||h.rich&&h.sector.id==='origin';
+ const furnished=h.sector.id==='comfort'||h.rich&&h.sector.id==='origin'||h.items.has('salon')||h.items.has('stove')&&h.items.has('desk')&&h.items.has('bed');
  const intro=el('div','house-intro'),photo=el('figure','postcard'),view=el('div','interior '+r.region+' '+(furnished?'aise':'modeste'));
  view.setAttribute('role','img');
  view.setAttribute('aria-label',(h.city?'Intérieur parisien':'Maison rurale')+(furnished?' · intérieur confortable':' · intérieur simple'));
@@ -1618,7 +1618,34 @@ function dwelling(){
  for(const [name,value] of h.features)put(list,el('dt','',name),el('dd','',value));
  info.append(list);
  if(!r.ended&&h.sector.id!=='origin')info.append(btn(h.sector.id==='comfort'?'Loisir · Recevoir les voisins au salon':'Loisir · La veillée des réparations',()=>go('leisure'),'secondary'));
- put(intro,photo,info);page.append(intro,standardPanel(r,h,true));
+ put(intro,photo,info);page.append(intro);
+ const layout=el('section','evolving-house');
+ title(layout,'Ma maison au fil des années','h3');
+ const summary=el('div','house-overview');
+ for(const [value,label] of [[h.rooms,'Pièces'],[livingStandard(r,h).count,'Au foyer'],[h.items.has('own')?'Propriétaire':'Locataire','Statut']])put(summary,put(el('div','house-overview-cell'),el('strong','',String(value)),el('span','',label)));
+ layout.append(summary);
+ if(h.plan?.roomsAdded||h.plan?.relocation||h.plan?.id==='move')para(layout,'Après validation, si le projet est financé · '+(h.plan.rooms??h.rooms+(h.plan.roomsAdded??1))+' pièces','house-effect');
+ const map=el('div','home-rooms'),rooms=roomLayout(h),roomGoods={
+  living:[['basket','Panier en osier'],['mill','Moulin à café'],['scale','Balance de cuisine'],['fridge','Réfrigérateur'],['washer','Machine à laver'],['basin','Broc et bassine']],
+  sleep:[['sewing','Machine à coudre'],['iron','Fer en fonte'],['book','Livre illustré'],['typewriter','Machine à écrire']],
+  salon:[['radio','Poste de TSF'],['gramophone','Gramophone'],['phonograph','Phonographe'],['vacuum','Aspirateur'],['camera','Appareil photo'],['accordion','Accordéon']]
+ };
+ const roomIds=new Set(rooms.map(x=>x.id));
+ for(const room of rooms){
+  const card=el('article','home-room '+room.id);
+  title(card,room.title,'h4');
+  const list=el('ul','room-items');
+  const extra=Object.entries(roomGoods).filter(([key])=>key===room.id||room.id==='living'&&!roomIds.has(key)).flatMap(([,items])=>items).filter(([id])=>householdHas(r,id)).map(([,label])=>label);
+  for(const item of [...room.items,...extra])list.append(el('li','',item));
+  card.append(list);map.append(card);
+ }
+ layout.append(map);
+ const gear=equipment(r);
+ if(gear.items.length)para(layout,'Équipements en service · '+gear.time+' points de temps domestique libérés'+(gear.saving?' · '+formatMoney(gear.saving)+' économisés sur l’alimentation':'')+(gear.maintenance?' · entretien '+formatMoney(gear.maintenance)+'/an':''),'house-effect');
+ if(!h.city){const yard=el('div','home-yard');title(yard,'Cour et jardin','h4');para(yard,[h.items.has('garden')?'Potager':'Cour de terre battue',h.items.has('hens')?'Poulailler':''].filter(Boolean).join(' · '));layout.append(yard)}
+ if(h.history.length)para(layout,'Dernière évolution · '+h.history.at(-1).year+' · '+h.history.at(-1).label,'muted');
+ if(!r.ended)layout.append(btn('Équiper mon logement à la boutique',()=>go('shops'),'secondary'));
+ page.append(layout,standardPanel(r,h,false));
  const scenes=fold('Les gestes du quotidien · scènes fictives');
  for(const story of h.scenes)if(story!==h.story)para(scenes,story);
  page.append(scenes);
@@ -1647,7 +1674,7 @@ function dwelling(){
   page.append(status);
   const moves=fold(h.city?'Changer de quartier':'Déménager dans le village',true,'moving-panel');
   const alternatives=el('div','house-projects');
-  if(h.items.has('own'))para(moves,'Le foyer est propriétaire. Dans cette version, la maison familiale est conservée et ne peut pas être revendue.');
+  if(h.items.has('own'))para(moves,'Le foyer est propriétaire. Il peut agrandir le logement dans les travaux ci-dessous. La revente reste indisponible.');
   else{
    para(moves,'Tu restes '+(h.city?'à Paris':'dans le même village')+'. Les équipements, les voisins connus et les activités sont conservés. Une seule décision de logement par an.');
    para(moves,budgetMode(r)==='off'?'Budget courant suspendu. Les charges annuelles sont indicatives ; les projets restent payants.':'Charges annuelles de logement à composition familiale constante. Le nouveau montant prendra effet après le déménagement.','muted');
@@ -1664,20 +1691,28 @@ function dwelling(){
    moves.append(alternatives);
   }
   page.append(moves);
+  const categories=[['Agrandir et devenir propriétaire',['move','own','extension','extension2']],['Confort et aménagement',['bed','stove','desk','kitchen','pantry','washroom','draught','salon']],['Raccordements et extérieur',['water','power','garden','hens']]];
+  for(const [category,ids] of categories){
+  const group=h.projects.filter(x=>ids.includes(x.id));
+  if(!group.length)continue;
+  const panel=rememberedFold(r,'house-'+category,category+' · '+group.filter(x=>!x.locked).length+' disponibles',group.some(x=>x.id===h.plan?.id)||category==='Confort et aménagement');
   const projects=el('div','house-projects');
-  for(const o of h.projects.filter(x=>!x.relocation)){
+  for(const o of group){
    const tile=el('article','house-project'),chosen=o.id===h.plan?.id;
    title(tile,o.label,'h4');para(tile,o.story);
    para(tile,'−'+amountText(r,o.cost)+' · '+labels[o.stat]+' +'+o.gain,'house-effect');
    if(o.bill||o.food)para(tile,'Budget actif dès l’année suivante · '+(o.food?'alimentation':'logement')+' '+((o.bill??o.food)>0?'+':'')+formatMoney(priceAt(r,o.bill??o.food,year+1))+'/an','muted');
-   if(o.id==='own')para(tile,'Bien familial sans revente ni partage successoral. L’achat met fin aux possibilités de déménagement.','muted');
+   if(o.id==='own')para(tile,'Bien conservé par le foyer. L’achat permet ensuite les agrandissements. La revente et le partage successoral du logement restent indisponibles.','muted');
+   if(o.roomsAdded)para(tile,'Après les travaux · '+(h.rooms+o.roomsAdded)+' pièces.','house-effect');
    if(o.id==='move')para(tile,'Le nouveau logement reste dans le même secteur, avec un équipement équivalent.','muted');
    const blocked=o.locked||funds(r)<o.cost;
-   const b=btn(chosen?'Projet prévu':o.locked?'Réseau prévu en '+o.since:blocked?'Il manque '+amountText(r,o.cost-funds(r)):h.plan?'Remplacer par ce projet':'Prévoir ce projet',()=>change(o.id),'secondary');
+   const b=btn(chosen?'Projet prévu':o.locked?o.reason:blocked?'Il manque '+amountText(r,o.cost-funds(r)):h.plan?'Remplacer par ce projet':'Prévoir ce projet',()=>change(o.id),'secondary');
    b.setAttribute('aria-label',b.textContent+' · '+o.label);b.setAttribute('aria-pressed',String(chosen));b.disabled=chosen||blocked;
    tile.append(b);projects.append(tile);
   }
-  if(h.projects.length)page.append(projects);else para(page,'Le foyer a réalisé tous les projets disponibles.');
+  panel.append(projects);page.append(panel);
+  }
+  if(!h.projects.length)para(page,'Le foyer a réalisé tous les projets disponibles.');
  }else page.append(btn('Retour à ma vie',()=>go('game')));
  if(h.history.length){
   const log=fold('Souvenirs du logement · '+h.history.length,true);

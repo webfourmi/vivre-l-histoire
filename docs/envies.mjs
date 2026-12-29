@@ -29,7 +29,7 @@ const wishes={
 };
 const tastes={lecture:['reading','cinema','radio'],jardin:['season-sow','season-window','walk'],nature:['walk','season-sow','season-window'],voyages:['walk','season-shade'],danse:['guinguette','feast','winter'],musique:['accordion-evening','gramophone-evening','phonograph-evening','feast','winter'],dessin:['walk','reading'],théâtre:['cinema','feast','reading']};
 const gifts={lecture:['book','typewriter'],jardin:['basket','sewing'],nature:['bike','basket'],voyages:['bike','trunk','camera'],danse:['accordion','gramophone'],musique:['accordion','phonograph','gramophone'],dessin:['camera','book','sewing'],théâtre:['radio','book']};
-const houseIds=['bed','stove','desk','water','power','move','own','garden','hens'];
+const houseIds=['bed','stove','desk','water','power','move','own','garden','hens','kitchen','pantry','washroom','draught','salon','extension','extension2'];
 const objectIds=[...new Set(['sewing','book','slate','top',...Object.values(gifts).flat()])];
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const coupleDone=(s,id,y)=>s.relations?.entries.some(e=>e.year===y&&e.actorId===id&&['couple-time','couple-project','couple-reconcile'].includes(e.actionId));
@@ -52,13 +52,13 @@ function wishFor(s,p,a){
 function projectFor(s,a,h,p){
  const people=residents(s).length;
  const options=h.projects.filter(o=>houseIds.includes(o.id)&&!o.locked);
- const house=s.age>=18&&people>h.rooms*2?options.find(o=>o.id==='move'):null;
+ const house=s.age>=18&&people>h.rooms*2?options.find(o=>['move','extension','extension2'].includes(o.id)):null;
  const products=market(s),stock=products.stock.filter(o=>!o.owner&&!o.missing);
  const preference=s.age<14?['book','slate','top']:a.trait==='Prévoyance'||a.trait==='Patience'?['sewing',...(gifts[a.taste]??[])]:[...(gifts[a.taste]??[]),'sewing','book'];
  const previous=s.journal.findLast(j=>j.actorId===p.id)?.desires?.project;
  const ongoing=previous&&!previous.done&&previous.foyer===homeKey(s)?previous:null;
  const item=(ongoing?.kind==='object'?stock.find(o=>o.id===ongoing.id):null)??preference.map(id=>stock.find(o=>o.id===id)).find(Boolean);
- const affordableHome=house??(ongoing?.kind==='housing'?options.find(o=>o.id===ongoing.id):null)??(s.age>=18&&!item?['bed','stove','desk','water','power','own','garden','hens'].map(id=>options.find(o=>o.id===id)).find(Boolean):null);
+ const affordableHome=house??(ongoing?.kind==='housing'?options.find(o=>o.id===ongoing.id):null)??(s.age>=18&&!item?['bed','stove','desk','water','power','own','garden','hens','kitchen','pantry','washroom','draught','salon','extension','extension2'].map(id=>options.find(o=>o.id===id)).find(Boolean):null);
  if(affordableHome)return {kind:'housing',id:affordableHome.id,foyer:homeKey(s),label:affordableHome.label,view:'dwelling',cost:priceUnits(s,affordableHome.cost),cash:Math.max(0,s.treasury.cash),personal:null,planned:h.plan?.id===affordableHome.id};
  if(item)return {kind:'object',id:item.id,foyer:homeKey(s),label:item.label,view:'shops',cost:item.price,cash:Math.max(0,s.treasury.cash),personal:p.cash,planned:products.order?.id===item.id};
  return null;

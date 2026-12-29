@@ -77,3 +77,67 @@ test('fin de chapitre, poursuite et export à la fin de 1945',()=>{
  const n=until(E.continue1940(reload(s)),1946);
  assert.ok(housing(reload(n)).items.has('desk'));assert.throws(()=>plan(n,'move'));
 });
+
+import {roomLayout} from '../docs/logement.mjs';
+import {enableLineage} from '../docs/lignees.mjs';
+import {activateTreasury,changeCash,priceUnits} from '../docs/ressources.mjs';
+import {activateEconomy,priceAt} from '../docs/economie.mjs';
+import {enableBalance} from '../docs/equilibre.mjs';
+import {setBudgetPolicy} from '../docs/foyer.mjs';
+import {annualPlan} from '../docs/annual-plan.mjs';
+test('maison évolutive : deux extensions après achat, pièces conservées et prérequis',()=>{
+ for(const region of ['paris','village']){
+  let s=until(create(region),1905),initial=housing(s).rooms;
+  s.stats.reserve=100;
+  for(const id of ['extension','extension2','washroom','kitchen','salon'])assert.throws(()=>plan(s,id),id);
+  for(const id of ['own','extension','extension2','salon','stove','kitchen','pantry','draught']){
+   s.stats.reserve=100;
+   const before=housing(s),pending=plan(s,id);
+   assert.equal(housing(pending).rooms,before.rooms);
+   assert.equal(pending.stats.reserve,s.stats.reserve);
+   s=step(reload(pending));
+   const h=housing(s);
+   assert.equal(h.items.has(id),true,id);
+   assert.equal(h.rooms,before.rooms+Number(id.startsWith('extension')));
+   assert.equal(roomLayout(h).length,h.rooms);
+   assert.equal(h.plan,undefined);
+   assert.throws(()=>plan(s,id));
+  }
+  assert.equal(housing(s).rooms,initial+2);
+  assert.equal(housing(s).food,-10);
+  assert.equal(housing(s).bill,-19);
+  assert.equal(roomLayout(housing(s)).some(r=>r.id==='salon'),true);
+  assert.equal(roomLayout(housing(s))[0].items.includes('Garde-manger'),true);
+  const tampered=structuredClone(s);
+  tampered.dwelling.history[0].id='extension';
+  assert.equal(E.validate(tampered),false);
+ }
+});
+test('les équipements, leurs prérequis et les coûts suivent le foyer en francs',()=>{
+ let s=enableLineage(setBudgetPolicy(enableBalance(activateTreasury(activateEconomy(create('paris','aise')))),'historical'));
+ s=until(s,1906);
+ changeCash(s,priceAt(s,2500));
+ const cost=priceUnits(s,25);
+ const waterBefore=housing(s);
+ assert.ok(waterBefore.projects.find(o=>o.id==='washroom').locked);
+ s=step(plan(s,'water'));
+ const pending=plan(s,'washroom');
+ assert.equal(housing(pending).items.has('washroom'),false);
+ const i=E.currentEvent(pending).choices.findIndex(c=>!c.familyAction&&E.available(pending,c));
+ const preview=annualPlan(pending,i),next=E.choose(pending,pending.year,i);
+ assert.equal(preview.balance,next.treasury.cash);
+ assert.equal(next.treasury.transactions.findLast(t=>t.year===s.year&&t.kind==='action').amount,-priceUnits(s,25));
+ assert.ok(cost>0&&housing(next).items.has('washroom'));
+ assert.ok(roomLayout(housing(reload(next)))[0].items.includes('Coin toilette séparé'));
+ assert.ok(E.validate(next));
+});
+test('les aménagements portables restent acquis lors des déménagements',()=>{
+ let s=until(create('paris'),1905);
+ for(const id of ['comfort','move','salon','pantry','economy','origin']){
+  s.stats.reserve=100;s=step(plan(s,id));
+ }
+ const h=housing(s);
+ assert.equal(h.rooms,2);assert.ok(h.items.has('salon')&&h.items.has('pantry'));
+ assert.equal(roomLayout(h).length,2);
+ assert.ok(roomLayout(h)[0].items.includes('Fauteuils et table de réception'));
+});

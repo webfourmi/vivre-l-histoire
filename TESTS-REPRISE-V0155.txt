@@ -1,0 +1,8 @@
+village 1884 OK · journal, caisse, sentiments, caractère et passage en 1885
+village 1897 OK · journal, caisse, sentiments, caractère et passage en 1898
+village 1907 OK · journal, caisse, sentiments, caractère et passage en 1908
+village 1910 OK · journal, caisse, sentiments, caractère et passage en 1911
+paris 1884 OK · journal, caisse, sentiments, caractère et passage en 1885
+paris 1897 OK · journal, caisse, sentiments, caractère et passage en 1898
+paris 1907 OK · journal, caisse, sentiments, caractère et passage en 1908
+paris 1910 OK · journal, caisse, sentiments, caractère et passage en 1911

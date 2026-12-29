@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.15.4, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.15.5, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -333,3 +333,9 @@ Dans **Études et métier**, une fois la formation achevée, la fiche du personn
 Une mission rapporte 8 % de plus cette année. Rendre service ajoute 6 points de réputation l’année suivante. La réputation commence à 25 et chaque année rémunérée rapporte 3 points. Trois années rémunérées et 40 points permettent de négocier une augmentation de 10 %. Pour les métiers compatibles, à partir de 21 ans, investir 1 500 F d’épargne personnelle permet de s’installer à son compte. Le gain de 25 % remplace alors la hausse négociée. Les changements prennent effet l’année suivante. L’événement d’installation existant conserve ses conditions propres et ne propose pas un deuxième investissement.
 
 En cas d’interruption, la recherche d’un emploi à temps plein peut être complétée par un remplacement à 50 % du revenu. L’autre voie, les travaux temporaires à 60 %, exclut ce remplacement. La reconversion conserve le métier pendant les études et ouvre une nouvelle progression une fois la formation achevée. Les pourcentages, seuils et situations sont des choix ludiques.
+
+### V0.15.5 — Ma maison au fil des années
+
+Dans **Mon logement**, une vue indicative des pièces du foyer affiche la capacité, les habitants, la location ou la propriété et les meubles et appareils acquis par le foyer. Les pièces et les objets apparaissent après réalisation des travaux ou de la commande, sans nouvelle dépense ni achat fictif. La carte postale existante change entre ambiance simple et confortable selon l’aménagement.
+
+Sept projets supplémentaires permettent d’aménager une cuisine, un garde-manger, un coin toilette (après raccordement à l’eau), de réparer et calfeutrer les fenêtres, de meubler un salon (trois pièces minimum) et de réaliser jusqu’à deux extensions (après acquisition de la propriété). Les travaux coûtent des fonds indexés, et augmentent ou réduisent les dépenses courantes à compter de l’année suivante. Un seul projet de logement par année. Le logement et les objets restent rattachés au foyer concerné. Les dates de raccordement existantes ne changent pas. Les montants, effets et aménagements sont des conventions de jeu, la vue des pièces est indicative. La revente et le partage successoral de l’immobilier restent indisponibles.

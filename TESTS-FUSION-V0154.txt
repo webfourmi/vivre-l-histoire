@@ -1,0 +1,19 @@
+29 décembre 2026 · Vivre l’Histoire V0.15.3 et V0.15.4
+https://github.com/webfourmi/vivre-l-histoire/pull/57
+Base GitHub d3233489772bb71af2140bdbfe4c1349b9db61aa
+V0.15.3 · 007ba431cf910ae759bf6e452317e631db59079a local et 9057d2f8bb75efe66b3f71b43682193a9e4a9e37 distant
+V0.15.4 · ceb7232633eb7b69dbd6908a54b9b293d411c59f local et 358cebb4504d3864070fabc234ec8a1a67713620 distant
+Arbre final de la branche vérifié 227ef83aa465ff729b47b55c43d369e416c13d33
+Fusion main 0f0d532705f5ac3fcf39b358e29af23ff8ed0fe9
+Fichiers identiques à main après fusion
+docs/index.html 57f7765fdc2b240e1754c26f5bbd006022b5c846
+docs/sw.js edb0b433a80a6f5241f6a66b2f7bc74a8034ff2b
+docs/finances.mjs 658c67287989ed732247d7b1ffedda2d26461423
+docs/profession.mjs c0ca3257e40468d10c7443cc0a2b23902c6590c7
+docs/ui.mjs 2eb9bdd1eeb5f4fd06a07548b00da680958150cb
+docs/engine.mjs 00a5a837a78cf958bff6d1ea6e2cb12eacd56e7d
+docs/foyer.mjs ee57125d9d1a5bac43615f88b596083ad61a4862
+docs/carrieres.mjs 6d6b1f3757d7d7830686305d1735fbafb662df77
+https://github.com/webfourmi/vivre-l-histoire/actions/runs/52556424661
+GitHub Pages · build, report-build-status et deploy réussis.
+403 tests réussis, 64 parties simulées, 8 reprises de parties. Hors ligne simulé. Pas de test sur téléphone physique.
