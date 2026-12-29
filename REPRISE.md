@@ -653,3 +653,14 @@ Reprendre dans le moteur des décisions, les relations et les fiches pour la V0.
 Personnalités, goûts, aspirations et craintes. Effets de caractère prévus dans les décisions, compatibilité des rencontres, réactions du conjoint et souhaits des enfants. Sans réécriture des échanges existants. Cache du jeu V0151.
 Résultats de recette dans TESTS-V0151.txt (388/388), TESTS-PARCOURS-V0151.json (64 vies, 3 968 tours, 359 réponses contextuelles, aucun échec d’import ni écart de caisse) et TESTS-REPRISE-V0151.txt (8 sauvegardes fictives issues du moteur V0.14.1).
 Prochain point de reprise · fusion commune sur main, contrôle GitHub Pages et vérification de la version servie. Complexité moyenne, Sol moyen conseillé. Aucune V0.15.2 engagée.
+
+## 29 décembre 2026 · Publication V0.15.1 confirmée
+
+PR 55 fusionnée sur main (177785bdbde8d7f155448fa49a7b8e289e8ae07e). GitHub Pages et passage en 1885 vérifiés dans Chrome. Preuves locales dans TESTS-FUSION-V0151.txt. Pour reprendre, partir de cette révision publiée. Le prochain contrôle pertinent sur appareil Android physique concerne le bouton fixe au-dessus de la navigation et la reprise de la PWA installée. Aucune autre version lancée.
+
+## 29 décembre 2026 · V0.15.2 · Envies et préoccupations
+
+Base publiée 177785bdbde8d7f155448fa49a7b8e289e8ae07e. Complexité moyenne, Sol moyen conseillé pour les règles et l'interface, Sol faible pour le contrôle de publication.
+Envie annuelle selon les goûts, préoccupations contextuelles et projet d'achat ou de logement à poursuivre, dès six ans dans les vies avec gestion des foyers. Les coûts sont issus des catalogues existants. Récompenses limitées au bien-être, accordées lors du règlement effectif, aucun débit nouveau et aucune pénalité pour une envie ignorée.
+Tests : TESTS-V0152.txt (395/395), TESTS-REPRISE-V0152.txt (8 sauvegardes V0.15.1), TESTS-PARCOURS-V0152.json (64/64 vies et 3 968 tours, 1 068 envies réalisées, pas d'écart de caisse ni d'échec d'import). Les profils de simulation ne suivent pas les suggestions d'achat, les achats et annulations sont testés séparément.
+Prochain point de reprise : vérifier l'arbre Git distant, fusionner la PR V0.15.2 et contrôler Pages. Vérifier l'onglet Ma vie à partir de six ans, le cache et le bouton fixe sur Android physique. Aucune V0.15.3 engagée.

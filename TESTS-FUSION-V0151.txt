@@ -1,0 +1,17 @@
+29 décembre 2026 · Vivre l’Histoire
+https://github.com/webfourmi/vivre-l-histoire/pull/55
+Base GitHub 3099d04d55e38342b903f918048cb78482c45782
+V0.15.0 · b719dcc local et 3fc0969c8ea96679ce675c77cd8a2d1f777fc8f9 distant
+V0.15.1 · 0c73436 local et 41e7e8c02e4c6a7d3189e9650394b92c54eed083 distant
+Arbre final de la branche vérifié 5a777ac19fd279659dfc3bac28593b3bbae552a1
+Fusion main 177785bdbde8d7f155448fa49a7b8e289e8ae07e
+Fichiers identiques à main après fusion
+docs/index.html e2c88d55675d63700428561087bb100737122c72
+docs/sw.js 0fa34faf1d6755348dac90d1d83ad1db3257d0a4
+docs/ui.mjs f72e00f59065a610e6421307cdf5c2f218eb5efa
+docs/personnalites.mjs 3b7d4fbdf1370504538b78eaf59381dddf2ecb83
+docs/scenes-vie.mjs 649dcf745dc9db4be941addb12928e7172be49b8
+https://github.com/webfourmi/vivre-l-histoire/actions/runs/52491767103
+GitHub Pages · build, report-build-status et deploy réussis.
+Chrome distant sur https://webfourmi.github.io/vivre-l-histoire/ · V0.15.1.
+Nouvelle vie fictive séparée, mode sans décès aléatoires. En 1884, choix D « Organiser des tours de veille », bouton « Passer en 1885 », caisse prévue 150 F. Après confirmation, 1885, 1/62, caisse 150 F, santé 70, énergie 63. Fiche du caractère dépliée, Curiosité et lecture. Aucun téléphone physique testé.

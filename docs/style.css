@@ -611,3 +611,9 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .bond-note{font:italic 1rem/1.35 Georgia,serif;color:#68472a}
 .choice .personality-note,.choice .direction-note{display:block;line-height:1.35;margin-top:5px}
 .choice .personality-note{font:italic 1rem/1.35 Georgia,serif}
+
+/* V0.15.2 · les envies sont facultatives et intégrées aux activités existantes */
+.desire-panel .desire-item,.desire-panel .desire-concern{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff9ed}
+.desire-panel .desire-concern{border-left:4px solid var(--orange)}
+.desire-panel progress{width:100%;height:12px;accent-color:var(--green)}
+.desire-panel button{min-height:44px;width:100%;margin-top:5px}
