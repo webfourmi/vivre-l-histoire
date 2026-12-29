@@ -1,0 +1,14 @@
+29/12/2026 — Vivre l’Histoire V0.14.1
+https://github.com/webfourmi/vivre-l-histoire/pull/54
+Base main 6d525bd02889bfe27a54e62aa80d143cfb8f52b0
+Local c75a578, distant 2361a6ce2409dd0c9c74b6f2980492dc032e9190
+Arbre identique 777b8c428c35eafeeed82c007e0b0ad6aab0e2ca
+Fusion main 3099d04d55e38342b903f918048cb78482c45782
+Comparaison à main après fusion, SHA des blobs conformes
+docs/index.html bfd504962a3749a71a554a12d970918659c533e0
+docs/sw.js 09d8857c954c19d6b37fc4fdb34c145e56820428
+docs/proches.mjs 169816fcf7138d3ab2f97b25300c6be5af05fc4b
+docs/ui.mjs 71c3b7a12254ef1dbbca7ce33bc803d63f32462b
+https://github.com/webfourmi/vivre-l-histoire/actions/runs/52487249534
+Pages terminé avec succès, build, report-build-status et deploy réussis.
+Chrome distant sur https://webfourmi.github.io/vivre-l-histoire/ initialement en V0.14.0. Installation et sauvegardes puis Installer la mise à jour et recharger. V0.14.1 et Mode hors ligne prêt. Les deux modes sont décochés par défaut. Création d’une vie de test avec décès possibles, Voir la décision de 1884, Aller aux réponses, choix A. Bouton Passer en 1885 entièrement visible avant le bilan, hauteur 54 px. Validation confirmée, Mon année 1885, 1 année sur 62. Aucun appareil Android physique utilisé.

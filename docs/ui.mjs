@@ -1848,8 +1848,7 @@ function childrenPage(){
 function annualAmbience(r,event){
  const spread=el('div','story-spread'),sc=el('div','scene');
  put(sc,el('div','kicker','Scène de vie · fiction'),el('h2','',event.title),el('p','',event[r.region]));
- const card=postcardFor(r.year,r.region);
- if(card)spread.append(postcard(card,'scene-card'));
+ if(!event.scene){const card=postcardFor(r.year,r.region);if(card)spread.append(postcard(card,'scene-card'))}
  sc.append(btn('Explorer '+districtName(r).toLowerCase(),()=>go('visits'),'secondary'));
  const change=streetYears(r).find(([y])=>y===r.year);
  if(change&&r.year>1884)para(sc,'Dans la rue · '+change[1],'house-effect');
@@ -1991,8 +1990,28 @@ function riskPanel(r){
  for(const [label,url] of riskSources){const d=el('div','source-link');link(d,url,label);refs.append(d)}
  panel.append(refs);const history=riskLog(r);if(history)panel.append(history);return panel;
 }
+function opening(r,scene){
+ const wrap=el('div','year-opening'),story=el('div','opening-story'),strip=el('div','opening-stats');
+ const card=postcardFor(r.year,r.region);
+ if(card){
+  const img=el('img');img.src=card.src;img.alt=card.alt+' · Reconstitution illustrée';
+  story.append(img);
+ }
+ const intro=el('div');
+ put(intro,el('div','kicker','Dans le journal · '+r.year),el('strong','',scene.headline),el('p','',scene.local),el('p','opening-fiction',scene.text));
+ story.append(intro);
+ for(const [name,value] of [['Santé',r.stats.sante],['Énergie',r.stats.energie],['Bien-être',r.stats.bienetre],[monetary(r)?'Caisse':'Réserves',cashText(r)]]){
+  strip.append(put(el('div'),el('span','',name),el('strong','',String(value))));
+ }
+ const links=el('div','opening-links');
+ for(const [name,page] of [['Proches','relations'],['Foyer','household'],['Métier','jobs']])links.append(btn(name,()=>go(page),'secondary'));
+ return put(wrap,story,strip,links);
+}
 function game(){let r=current();if(!r){go('home');return}
-let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));if(!r.ended)who.append(el('p','year-occupation',jobSummary(r,activePerson(r))));put(line,el('span','year',r.ended?String(lastYear(r)):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line,infoControls(p));
+let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));if(!r.ended)who.append(el('p','year-occupation',jobSummary(r,activePerson(r))));put(line,el('span','year',r.ended?String(lastYear(r)):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line);
+const e=r.ended?null:currentEvent(r);
+if(e?.scene)p.append(opening(r,e.scene));
+p.append(infoControls(p));
 if(r.lineage&&!r.ended&&(parentsView(r).length||r.lineage.others.length))p.append(btn(childhood(r)?'Le travail de mes parents':homeTitle(r)+' · gérer les foyers',()=>go('household'),'path-link'));
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
 if(lastOutcome&&r.journal.length)p.append(yearRecap(r));
@@ -2000,7 +2019,7 @@ if(rites(r).length)p.append(bereavementPanel(r,true));
 for(const w of wardCare(r))para(p,w.child.name+' · accueil chez '+w.guardian+' jusqu’à 18 ans. Repas et scolarité pris en charge.','muted');
 const livingNow=livingStandard(r);
 if(livingNow.current!==livingNow.previous)p.append(btn('Niveau de vie · '+livingNow.previous+' → '+livingNow.current,()=>go('dwelling'),'secondary'));
-const e=r.ended?null:currentEvent(r),history=r.ended?null:annualHistory(r);
+const history=r.ended?null:annualHistory(r);
 const guide=r.ended?null:yearGuide(r,history),rest=[];
 if(guide)p.append(guide.box,guide.decision);
 if(e)p.append(annualAmbience(r,e));
@@ -2047,13 +2066,20 @@ if(side){
 const workEvent=careerEventPanel(r);if(workEvent)rest.push(workEvent);
 guide.open('Événement professionnel',workEvent,workEvent&&!careerEventFor(r));
 guide.fill();
-para(p,'Choisis ta réponse · les effets indiqués sont ceux du choix seul, avant les autres actions de l’année.'+(balanced(r)?' Les compétences avancées progressent plus lentement.':''),'choice-intro');
+para(p,e.title+' · Choisis ta réponse · les effets indiqués sont ceux du choix seul, avant les autres actions de l’année.'+(balanced(r)?' Les compétences avancées progressent plus lentement.':''),'choice-intro');
 if(r.chapter1940){
  const shortage=fold('Pénuries · jusqu’à −'+amountText(r,shortages[r.year-1940]));
  para(shortage,'La baisse des ressources du foyer précède les effets de ton choix annuel.');p.append(shortage);
 }
 function playChoice(i,givenName,successorId){const live=current();try{if(live!==r||pendingDecision!==selected)return;const next=choose(live,e.year,i,givenName,successorId);notice='';pendingDecision=null;if(save(runs.map(x=>x.id===next.id?next:x),next.id)){lastOutcome=true;render();window.scrollTo(0,0)}else render()}catch(err){notice=err.message;render()}}
 const selected=draftFor(r);
+const dock=btn(selected?.type==='annual'?guide.advance:selected?'Revoir et confirmer':'Choisir ma réponse · '+r.year,()=>{
+ if(current()!==r)return;
+ if(selected?.type==='annual')playChoice(selected.index);
+ else jumpTo(main.querySelector?.(selected?'.branch-confirm':'.choice-intro')??guide.decision);
+},'year-dock');
+dock.append(el('small','',selected?selected.label:'Décision obligatoire · 1 sur 2'));
+p.append(dock);
 function cancelDecision(){pendingDecision=null;focusDecision=false;render();jumpTo(main.querySelector?.('.annual-heading')??main)}
 e.choices.forEach((c,i)=>{
  if(c.familyAction==='partner'&&(activePerson(r).partnerId||r.love?.some(x=>x.actorId===r.actorId))){
@@ -2065,6 +2091,7 @@ e.choices.forEach((c,i)=>{
   focusDecision=true;render();
  },'choice'+(branch?' branch':''));
  b.setAttribute('aria-pressed',String(selected?.index===i));
+ if(c.daily)b.append(el('small','memory-hint','Ta scène de vie · '+e.scene.text));
  put(b,el('b','',String.fromCharCode(65+i)+'.'),document.createTextNode(c.label));let costs=Object.entries(c.min||{}).map(([k,v])=>k==='reserve'&&monetary(r)?'Caisse · '+amountText(r,v)+' minimum':labels[k]+' : '+v+' minimum');if(c.requires&&requirementText[c.requires])costs.push(requirementText[c.requires]);if(c.minAge)costs.push(c.minAge+' ans minimum');if(c.estate?.kind==='earn'&&currentCareer&&!currentCareer.paused)costs.push('Revenu du métier : '+formatMoney(currentCareer.pay));else if(c.estate?.amount)costs.push((c.estate.kind==='earn'?'Épargne +':c.estate.kind==='buy'?'Achat ':c.estate.kind==='credit'?'Crédit ':'Remboursement jusqu’à ')+formatMoney(c.estate.kind==='earn'?recoveryPay(r,r.actorId,c.estate.amount):c.estate.amount));if(costs.length)b.append(el('small','',costs.join(' · ')));const effects=choiceEffects(r,c);if(effects.length)b.append(effectChips(effects));if(c.object)b.append(el('small','memory-hint','Souvenir · '+c.object));if(annualLongRule(e.year,e.title,c.label))b.append(el('small','memory-hint','Ce choix aura un écho dans quelques années.'));b.disabled=!available(r,c);p.append(b)});
 if(selected){
  const summary=el('div','year-confirm');

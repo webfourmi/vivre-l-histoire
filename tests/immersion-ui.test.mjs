@@ -35,7 +35,7 @@ test('une année immersive présente le tableau annuel, le décor, les activité
  assert.ok(order.indexOf('year-guide')<order.indexOf('story-spread'));
  assert.ok(order.indexOf('historical')<order.indexOf('daily-domains'));
  assert.ok(order.indexOf('annual-heading')<order.indexOf('life-profile'));
- assert.equal(get('story-spread').walk().find(n=>n.tagName==='img').src,postcardFor(1936,'paris').src);
+ assert.equal(get('opening-story').walk().find(n=>n.tagName==='img').src,postcardFor(1936,'paris').src);
  assert.ok(get('story-spread').walk().some(n=>n.textContent===E.currentEvent(before).title));
  const groups=get('daily-grid').children;
  assert.equal(groups.length,4);
@@ -70,6 +70,6 @@ test('une année immersive présente le tableau annuel, le décor, les activité
  assert.deepEqual(saved(),before);
  button('Passer en 1937').click();
  assert.equal(saved().year,1937);
- assert.equal(get('story-spread').walk().find(n=>n.tagName==='img').src,postcardFor(1937,'paris').src);
+ assert.equal(get('opening-story').walk().find(n=>n.tagName==='img').src,postcardFor(1937,'paris').src);
  assert.ok(E.validate(saved()));
 });

@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.14.1, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.15.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -297,3 +297,9 @@ Les parents continuent de vieillir après 1901. Le carnet de famille conserve le
 Pour avancer, appuyer sur **Voir la décision de l’année** (ou **Choisir mon orientation**), puis **Aller aux réponses**. Sélectionner une réponse et vérifier le choix. **Passer en…** se trouve avant le détail de la prévision. Une naissance ou une branche de récit demande sa propre confirmation.
 
 Recette reproductible avec `node --test` et `node scripts/audit-proches-v0141.mjs`.
+
+## V0.15.0 — Une année plus immersive
+
+L’ouverture rapproche la carte postale, le journal local et une situation fictive. Les vies avec gestion des foyers disposent d’une réponse contextuelle supplémentaire, sauf pour l’orientation de 1897. Elle compte comme décision annuelle. La réaction à l’actualité et les quatre activités saisonnières restent facultatives. Les notices et sources des nouvelles sont dans SOURCES-ACTUALITE.md.
+
+Sur téléphone, la barre au-dessus du menu conduit aux réponses, puis permet de passer à l’année suivante. Pour une naissance ou un changement de branche elle renvoie à la confirmation détaillée.

@@ -1,3 +1,4 @@
+import {dailyScene} from './scenes-vie.mjs';
 import {circleDraw,recordLoss,validateCircle} from './proches.mjs';
 import {homeKey,homeTitle,familyKey,finishMoves,focusHouse,hasDraft,validateLineage} from './lignees.mjs';
 import {equipment,contextTime} from './vie-quotidienne.mjs';
@@ -93,6 +94,15 @@ export function continue1940(s){
  const n=structuredClone(s);n.chapter1940=true;n.ended=false;return n;
 }
 export function currentEvent(s){
+ const event=annualEvent(s);
+ if(!event)return null;
+ const scene=dailyScene(s);
+ if(!scene)return event;
+ // Les trois parcours de 1897 doivent rester un vrai choix d’orientation.
+ const choices=!s.lineage||(s.year===1897&&s.actorId==='p0')?event.choices:[...event.choices,scene.choice];
+ return {...event,scene,choices};
+}
+function annualEvent(s){
  const base=storyEvent(s);
  const event=base&&indexed(s)?{...base,choices:base.choices.map(c=>{
   if(!c.estate)return c;
