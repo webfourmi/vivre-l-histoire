@@ -1,3 +1,4 @@
+import {localObject} from './lignees.mjs';
 import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -46,7 +47,7 @@ const topic=id=>topics.find(o=>o.id===id);
 const person=(s,id)=>s.family.find(p=>p.id===id);
 const occupied=y=>y>=1940&&y<=1944;
 const war=y=>y>=1914&&y<=1918||occupied(y);
-const radioOwned=(s,y)=>s.objects.some(o=>o.purchase?.id==='radio'&&o.year<y);
+const radioOwned=(s,y)=>localObject(s,'radio',y);
 const present=(s,id,y)=>{const p=person(s,id);return !!p?.stats&&Number.isInteger(p.birthYear)&&p.birthYear<=y&&(p.id==='p0'||y-p.birthYear>=6)&&(p.deathYear===null||p.deathYear>=y)};
 function coverage(s,o,y){
  return y>=(o.since??1884)&&(s.region!=='village'||y>=(o.ruralSince??1884))

@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.13.3, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.14.0, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -275,3 +275,15 @@ V0.13.0 : rythme quotidien récupérable, repos volontaire, capacités de travai
 V0.13.1 : budget historique obligatoire pour les foyers adultes, mode libre choisi séparément, aide en nature conditionnelle ; les anciens budgets suspendus sont conservés.
 V0.13.2 : seuil scolaire commun, spécialisation après trois années rémunérées (organisation ou responsabilités) et effets sur temps et revenus.
 V0.13.3 : objets domestiques utiles dans la durée (couture, lessive, aspiration, froid) selon propriété, électricité et année d'achat ; actualité de 1910, 1931 et 1936 reliée aux déplacements, dépenses et congés. Les effets chiffrés sont des conventions ludiques, pas des mesures historiques. Sources déjà documentées : SOURCES-ACTUALITE.md, SOURCES-COMMERCES.md, SOURCES-ECONOMIE.md. Pas de nouveau modèle de foyer indépendant ni de parents actifs avant une évolution distincte.
+
+## V0.14.0 — Parents et foyers indépendants
+
+Les nouvelles vies utilisent directement les foyers. Pour une partie en cours, ouvrir **Mon foyer → Activer pour cette lignée** après avoir terminé ou annulé les projets en cours. Si nécessaire, convertir d’abord les anciennes réserves en francs. L’activation conserve la caisse d’origine, les épargnes et les journaux antérieurs. Les enfants déjà partis ont une caisse distincte à zéro. Un export JSON préalable permet de garder une copie sous les anciennes règles.
+
+- De 1884 à 1901, choisir chaque année le rythme de travail de chaque parent, en tenant compte de son énergie et de sa santé. Le temps passé avec l’enfant améliore ses liens, son bien-être ou son instruction. En mode historique, les revenus et les charges des parents entrent au budget. À 18 ans, le personnage reprend la caisse et le logement.
+- Le départ d’un enfant adulte prend effet après le règlement de l’année. Son foyer dispose de son propre logement et de sa caisse. Le jeu règle les budgets des foyers occupés, y compris ceux que l’on ne suit pas. Le mode libre permet de suspendre les apports et les charges. Un retour réunit les soldes, déficit compris.
+- Dans **Mon foyer**, suivre un autre membre ou aider une autre branche une fois par année. L’épargne personnelle, les dons d’objets, les savoirs et les successions restent distincts des versements entre caisses. Les équipements suivent leur propriétaire. Les raccordements restent dans le logement.
+
+Les parents de la première génération ne sont pas jouables. Leurs métiers, âges, revenus et indispositions sont des paramètres de jeu fictifs. Leur vie après 1901 reste hors champ. Le calendrier, le lieu de départ et le catalogue à un exemplaire de chaque article restent communs à la lignée. Une seule branche programme les activités d’une année à la fois.
+
+Vérifications reproductibles avec `node --test` et `node scripts/audit-lignees-v0140.mjs`. Les parties d’essai sont synthétiques.

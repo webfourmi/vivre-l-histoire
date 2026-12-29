@@ -555,3 +555,10 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .shop-arrival{font-size:.77rem;line-height:1.35;color:#715737;font-weight:600}
 
 .actuality-option{display:grid;gap:.35rem;padding:.65rem 0;border-top:1px solid var(--line,#d5c6ad)}.actuality-option button{text-align:left;white-space:normal;min-height:44px}.actuality-option p{margin:0}.actuality-option .effect-chips{margin:0}
+
+.lineage-card{margin:.75rem 0;padding:.85rem;border:1px solid #bba67c;border-radius:12px;background:#fff9e9;color:#3f3026;overflow-wrap:anywhere}
+.lineage-card h3{margin:.1rem 0 .4rem}
+.lineage-card button{display:block;width:100%;margin:.45rem 0;text-align:left;white-space:normal;min-height:44px}
+.lineage-card button small{display:block;margin-top:.25rem;font-weight:400}
+.lineage-card button[aria-pressed=true]{background:#315447;color:white;border-color:#315447}
+.lineage-card button[aria-pressed=true] small{color:inherit}

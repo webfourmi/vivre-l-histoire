@@ -1,3 +1,4 @@
+import {localObject,houseHistory} from './lignees.mjs';
 import {statAfter} from './equilibre.mjs';
 import {autonomySources} from './autonomie.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
@@ -55,8 +56,8 @@ const milestones=[
 const lookup=id=>options.find(o=>o.id===id);
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
-const water=(s,y)=>s.dwelling?.history.some(e=>e.id==='water'&&e.year<y)??false;
-const allowed=(s,o,y)=>!!o&&(!o.city||s.region==='paris')&&y>=(o.since??1884)&&(s.region!=='village'||y>=(o.ruralSince??1884))&&(!o.requires||s.objects.some(e=>e.purchase?.id===o.requires&&e.year<y));
+const water=(s,y)=>houseHistory(s,y).some(e=>e.id==='water'&&e.year<y)??false;
+const allowed=(s,o,y)=>!!o&&(!o.city||s.region==='paris')&&y>=(o.since??1884)&&(s.region!=='village'||y>=(o.ruralSince??1884))&&(!o.requires||localObject(s,o.requires,y));
 const present=(s,id,y)=>{const p=get(s,id);return !!p?.stats&&Number.isInteger(p.birthYear)&&p.birthYear<=y&&(p.deathYear===null||p.deathYear>=y)};
 const targetPresent=(s,id,y)=>{const p=get(s,id);return present(s,id,y)||!!(p?.role==='Conjoint'&&Number.isInteger(p.birthYear)&&p.birthYear<=y&&p.joinedYear<=y&&(p.unionEnd??Infinity)>=y&&(p.deathYear===null||p.deathYear>=y));};
 function price(s,o,y){return o.cost+(o.travel&&s.region==='village'?2:0)+(war(y)&&o.cost>0?1:0)}

@@ -1,3 +1,4 @@
+import {houseHistory,homeKey,familyKey} from './lignees.mjs';
 // Effets ludiques (non statistiques) de faits déjà documentés dans
 // SOURCES-ACTUALITE.md et des acquisitions du catalogue. Aucun effet
 // rétrospectif ; conserver les historiques de paie, budget et activités.
@@ -9,10 +10,13 @@ export const householdHas=(s,id,p=null)=>s.objects.some(o=>{
  if(o.purchase?.id!==id||o.year>=s.year)return false;
  const owner=get(s,o.ownerId);
  if(!owner||owner.deathYear!==null)return false;
+ if(s.lineage)return familyKey(s,owner)===(p?familyKey(s,p):homeKey(s));
  if(p?.id===owner.id)return true;
  return (!p||resident(p))&&resident(owner)&&(owner.role!=='Conjoint'||resident(get(s,owner.partnerId)));
 });
-const powered=s=>s.dwelling?.history.some(e=>e.id==='power'&&e.year<s.year);
+const powered=(s,p)=>s.lineage&&p
+ ?s.dwelling?.history.some(e=>(e.foyer??'p0')===familyKey(s,p)&&e.id==='power'&&e.year<s.year)
+ :houseHistory(s,s.year).some(e=>e.id==='power'&&e.year<s.year);
 export const equipmentDescriptions={
  sewing:'Machine à coudre : 2 points de temps domestique libérés chaque année.',
  washer:'Machine à laver : 4 points de temps domestique libérés, entretien courant simulé.',
@@ -24,7 +28,7 @@ export function equipment(s,p=null){
  const has=id=>householdHas(s,id,p),items=[];
  let time=0,maintenance=0,saving=0;
  if(has('sewing')){time+=2;items.push('sewing')}
- if(powered(s)){
+ if(powered(s,p)){
   if(has('washer')){time+=4;maintenance+=2;items.push('washer')}
   if(has('vacuum')){time+=2;maintenance+=2;items.push('vacuum')}
   if(has('fridge')){saving+=8;maintenance+=2;items.push('fridge')}

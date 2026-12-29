@@ -1,3 +1,4 @@
+import {residents,houseHistory,homeKey,homeAt} from './lignees.mjs';
 import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {priceAt,indexed} from './economie.mjs';
@@ -25,11 +26,12 @@ const options=[
 const lookup=id=>options.find(o=>o.id===id);
 export function rationPeriod(y){return y>=1940?'second':y>=1917&&y<=1918?'first':null}
 const wartime=y=>y>=1914&&y<=1918||y>=1940;
-const installed=(s,id,y)=>s.dwelling?.history.some(e=>e.id===id&&e.year<y)??false;
+const installed=(s,id,y)=>houseHistory(s,y).some(e=>e.id===id&&e.year<y)??false;
 const person=(s,id)=>s.family.find(p=>p.id===id);
 const eligible=(s,o,y)=>!!o&&(!o.garden||installed(s,'garden',y))&&(!o.peace||!wartime(y))&&(!o.ration||!!rationPeriod(y));
 const actorAllowed=(s,id,y)=>{const p=person(s,id);return !!p?.stats&&p.birthYear<=y&&(p.id==='p0'||y-p.birthYear>=6)&&(p.deathYear===null||p.deathYear>=y)};
 export function foodResidents(s){
+ if(s.lineage)return residents(s);
  return s.family.filter(p=>p.deathYear===null&&p.birthYear!==null&&p.birthYear<=s.year&&(p.role==='Conjoint'?!p.unionEnd&&person(s,p.partnerId)?.residence!=='leave':p.residence!=='leave'));
 }
 export function foodBudget(s,count,houseFood){
@@ -37,7 +39,7 @@ export function foodBudget(s,count,houseFood){
  const childSaving=priceAt(s,Math.min(count,children)*20);
  const base=priceAt(s,count*(!indexed(s)&&s.year>=1940?85:65))-childSaving;
  const gardenSaving=Math.min(base,Math.max(0,priceAt(s,-houseFood)));
- const pantry=s.food?.history.some(e=>e.id==='preserve'&&e.year===s.year-1)?Math.min(priceAt(s,10),base-gardenSaving):0;
+ const pantry=s.food?.history.some(e=>e.id==='preserve'&&e.year===s.year-1&&homeAt(s,e.year)===homeKey(s))?Math.min(priceAt(s,10),base-gardenSaving):0;
  return {base,childSaving,gardenSaving,pantrySaving:pantry,total:base-gardenSaving-pantry};
 }
 const menus=[

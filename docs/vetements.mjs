@@ -1,3 +1,4 @@
+import {localObject} from './lignees.mjs';
 import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -6,7 +7,7 @@ import {leisure} from './loisirs.mjs';
 
 const person=(s,id)=>s.family.find(p=>p.id===id);
 const present=(p,y)=>p?.stats&&p.birthYear<=y&&(p.deathYear===null||p.deathYear>=y);
-const machine=(s,y)=>s.objects.some(o=>o.purchase?.id==='sewing'&&o.year<y);
+const machine=(s,y)=>localObject(s,'sewing',y);
 const scarce=y=>y>=1914&&y<=1918||y>=1940;
 const labels={reuse:'Retourner une veste usée',make:'Confectionner un vêtement',mend:'Raccommoder',sunday:'Préparer les habits du dimanche',work:'Renforcer la tenue de travail',pass:'Transmettre à un enfant plus jeune'};
 const effects={reuse:{bienetre:3,liens:2},make:{bienetre:4},mend:{bienetre:2},sunday:{liens:4},work:{energie:4},pass:{liens:5}};

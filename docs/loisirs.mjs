@@ -1,3 +1,4 @@
+import {localObject} from './lignees.mjs';
 import {recoveryStatus} from './convalescence.mjs';
 import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
@@ -68,7 +69,7 @@ function available(s,o,y,actor,draft=false){
  if(o.when&&!o.when(y,s.region))return false;
  if(o.when&&y>=1914&&y<=1918&&actor.sex==='m'&&1914-actor.birthYear>=20&&1914-actor.birthYear<=40)return false;
  if(o.region&&o.region!==s.region||y<(o.since??1884)||s.region==='village'&&y<(o.ruralSince??1884)||o.peace&&war(y)||ageAt(actor,y)<(o.minAge??0))return false;
- if(o.object&&!s.objects.some(x=>x.purchase?.id===o.object&&x.year<y))return false;
+ if(o.object&&!localObject(s,o.object,y))return false;
  if(o.paid&&!draft){
   // The game has no detailed employment contracts. Qualified wage earners
   // with a recorded salary in this year are the eligibility proxy.

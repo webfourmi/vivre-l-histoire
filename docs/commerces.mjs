@@ -1,6 +1,7 @@
+import {houseHistory} from './lignees.mjs';
 import {produitsV0123} from './regles-v0123.mjs';
 import {statAfter} from './equilibre.mjs';
-import {funds,adjustFunds,monetary,priceUnits} from './ressources.mjs';
+import {funds,adjustFunds,monetary,monetarySince,priceUnits} from './ressources.mjs';
 import {priceAt,indexed} from './economie.mjs';
 import {formatMoney} from './monnaie.mjs';
 import {careerStatus} from './carrieres.mjs';
@@ -80,9 +81,9 @@ function offer(s,year,index,table=goods){
  const series=id==='bike'?(year<1905?155:year>=1920?70:100):id==='radio'&&year>=1935?80:100;
  const legacy=Math.round(base*factor*freight*series/1000000);
  const price=indexed(s,year)?priceAt(s,base*freight*series/10000,year):legacy;
- const reserve=monetary(s)&&year>=s.treasury.from?price/priceUnits(s,1,year):Math.max(1,Math.ceil(legacy/5));
+ const reserve=monetary(s)&&year>=monetarySince(s)?price/priceUnits(s,1,year):Math.max(1,Math.ceil(legacy/5));
  const shortage=(year>=1941&&['boots','coat','scarf','hat','camera','radio','bike'].includes(id))||(war&&['bike','camera'].includes(id))||(extra.scarce&&(war||year>=1940&&year<=1945));
- const noPower=!!extra.power&&!s.dwelling?.history.some(e=>e.id==='power'&&e.year<year);
+ const noPower=!!extra.power&&!houseHistory(s,year).some(e=>e.id==='power'&&e.year<year);
  const reason=shortage?'En rupture cette année':noPower?'Logement non raccordé à l’électricité':null;
  return {id,label,index,category:groups[group],shop:(region==='paris'?city:rural)[group],price,reserve,stat,gain,story,since,missing:!!reason,reason,requiresPower:!!extra.power,newArrival:year===since};
 }
@@ -139,7 +140,7 @@ export function validateMarket(s){
  for(const o of s.objects){
   if(!Object.hasOwn(o,'purchase')){if(o.id.startsWith('achat-'))return false;continue}
   const x=check(o.purchase,o.year,o.originId,produitsV0123);
-  if(!x||o.id!=='achat-'+o.year||o.label!==x.label||o.purchase.cost!==(o.purchase.mode==='cash'||monetary(s)&&o.year>=s.treasury.from?x.price:x.reserve))return false;
+  if(!x||o.id!=='achat-'+o.year||o.label!==x.label||o.purchase.cost!==(o.purchase.mode==='cash'||monetary(s)&&o.year>=monetarySince(s)?x.price:x.reserve))return false;
  }
  if(s.objects.length-seen.size>63)return false;
  return !Object.hasOwn(s,'order')||!!(!s.ended&&s.order?.year===s.year&&check(s.order,s.year,s.order.actorId));

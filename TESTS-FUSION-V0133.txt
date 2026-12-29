@@ -1,0 +1,15 @@
+29/12/2026 — validation de fusion V0.12.4 à V0.13.3
+PR 52 : https://github.com/webfourmi/vivre-l-histoire/pull/52
+Base main confirmée : 3ab0276394358099feb3ef7678801fc0b2d4c374
+Arbres distants identiques aux arbres locaux testés :
+9683ac8 -> 56a328ef6f37c88a120d30cb5a17493f0938416f / 362b56a411fa23831ad59c05717f47d0eb17f83a
+fbca9aa -> 25e7bc2ea8a3074f3f434c42119190594879d3eb / 3a26f14b516e5276e111ed5b878924fd7296dc3e
+ffe7871 -> ab5a3b69612522d78c2564648a90e112b6e50d34 / b5216fe9cce9d552c71691e8e44177916d816cf9
+cb92b72 -> 04060f64afb99956767e8dfbfc07c4ce8f424457 / 32926054fcd8b03bdd23483642ea98800a2df110
+fae799f -> 6a1471d5c8cf3cc40b1dacad323e979ddf839023 / 6e2cd99da8d5fb77e7903ee5d5e00fb80281a7dd
+PR mergeable=true, head attendu vérifié. Fusion confirmée : f347d4119cea3dcfd3f751c3f28e8e12f6277adc.
+Main docs/index.html version V0.13.3 et SHA identique : 986a3b20859b3dbebd79315911b8ed60c807f014
+Main docs/sw.js cache vivre-histoire-github-shell-v0133-20261229-1, SHA identique : 555a80c29d313395ffa76b267e33a9e401c01316
+Workflow Pages (dynamic) 52480295049 completed/success : build, deploy et report-build-status réussis.
+https://github.com/webfourmi/vivre-l-histoire/actions/runs/52480295049
+Suite locale finale : 364/364, 64/64 lignées, 3968 tours, 0 écart de caisse, 0 import échoué ; TESTS-V0133.txt et TESTS-PARCOURS-MOTEUR-V0133.json. Pas de test physique ni de recette mobile navigateur à cause du binaire Chromium manquant. Publication attestée par GitHub Pages ; URL non inspectée sur un navigateur réel.
