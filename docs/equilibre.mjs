@@ -43,5 +43,5 @@ export function dailyRhythm(s,person,echoes,load=null){
 }
 export function budgetDiagnosis(model){
  const b=model?.budget;if(!b)return null;
- return {flow:b.total-b.spent,debt:Math.max(0,-b.balance),previousDebt:Math.max(0,-b.opening),shortfall:Math.max(0,b.spent-b.total)};
+ return {flow:b.total+(b.aid??0)-b.spent,debt:Math.max(0,-b.balance),previousDebt:Math.max(0,-b.opening),shortfall:Math.max(0,b.spent-b.total-(b.aid??0))};
 }

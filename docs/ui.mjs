@@ -26,7 +26,7 @@ import {food,planFood,foodSources} from './alimentation.mjs';
 import {leisure,planLeisure,leisureSources} from './loisirs.mjs';
 import {market,planOrder,shopPeriod,shopSources} from './commerces.mjs';
 import {housing,planHousing,sourcesMaison} from './logement.mjs';
-import {partnerOptions,adultOptions,residence,childProfile,childOptions,shares,forecast,budgetMode,budgetOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
+import {partnerOptions,adultOptions,residence,childProfile,childOptions,shares,forecast,budgetMode,budgetOptions,availableBudgetOptions,budgetPolicy,setBudgetPolicy,reliefOptions,rates,timeUse,timeOptions,extraJobs,selected,planHome} from './foyer.mjs';
 import {loveState,loveChoice,loveLabels,prospects} from './sentiments.mjs';
 import {relatives,mailState,mailOptions,mailText} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -183,6 +183,7 @@ else title(s,'Commencer une nouvelle vie');
 let form=el('form'),g=el('div','grid');
 let sex=field(g,'Personnage',select([['f','Femme'],['m','Homme']])),region=field(g,'Lieu de naissance',select([['paris','Paris, quartier populaire'],['village','Village rural français']])),wealth=field(g,'Milieu familial',select([['modeste','Modeste'],['aise','Relativement à l’aise']]));
 form.append(g);
+const budgetType=field(form,'Simulation du foyer',select([['historical','Historique · dépenses essentielles'],['sandbox','Mode libre · charges facultatives']]));
 const riskMode=field(form,'Aléas historiques',select(Object.entries(riskModes)));
 para(form,'Les maladies et accidents affectent le quotidien. Le mode avec décès possibles peut entraîner la perte d’un proche ; la saga reste jouable.','muted');
 const preview=r?el('img','birth-preview'):img;
@@ -201,7 +202,7 @@ sex.addEventListener('change',reroll);region.addEventListener('change',()=>{rero
 para(form,'Naissance en 1884. Les prix et salaires suivent des indices historiques reconstitués. Les noms proposés sont des évocations, modifiables librement (40 caractères au total, nom de famille de 24 maximum). Dans l’enfance, certains choix passent par ta famille.','muted');
 let start=el('button','','Commencer');start.type='submit';form.append(start);
 let error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
-form.addEventListener('submit',e=>{e.preventDefault();try{let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=setRiskMode(enableBalance(activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity)))),riskMode.value);notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
+form.addEventListener('submit',e=>{e.preventDefault();try{let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=setRiskMode(enableBalance(activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity)))),riskMode.value);r=setBudgetPolicy(r,budgetType.value);notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
 let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · '+lastYear(r):r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
 addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
 a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Quatre chapitres, de 1884 à 1945. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
@@ -446,7 +447,7 @@ function resourcesPage(){
  }
  p.append(resourcesPanel(r));
  const b=el('div','house-status');title(b,'Argent du foyer','h3');
- para(b,budgetMode(r)==='off'?'Budget annuel inactif. Les achats sont payés dans la caisse ; les charges courantes restent indicatives.':'Les contributions des revenus et toutes les dépenses du foyer utilisent cette caisse. Les achats personnels utilisent ton épargne.');
+ para(b,budgetMode(r)==='off'?'Budget annuel inactif : en mode historique, les parents assurent les charges essentielles de l’enfance hors de la caisse jouable ; en mode libre, les charges sont facultatives.':'Les contributions des revenus et toutes les dépenses du foyer utilisent cette caisse. Les achats personnels utilisent ton épargne.');
  b.append(btn('Gérer les revenus et les charges',()=>go('household'),'secondary'));
  const actor=activePerson(r);
  if(!r.ended&&r.age>=18&&actor.cash>0){
@@ -483,6 +484,7 @@ function annualBudget(model){
  box.append(metrics);
  if(model.budget){
   const b=model.budget,diagnosis=budgetDiagnosis(model);
+  if(b.aid)para(box,'Entraide en nature · '+formatMoney(b.aid)+' de charges couvertes.','muted');
   if(b.balance<0)para(box,model.money?'Déficit reporté dans la caisse.':'Déficit reporté · jusqu’à 4 points de réserves en moins.','error');
   para(box,'Caisse familiale · solde estimé '+formatMoney(b.balance)+' (apports '+formatMoney(b.total)+' · dépenses '+formatMoney(b.spent)+')','cash-estimate');
   if(diagnosis.flow<0){para(box,'Charges non couvertes par les revenus de l’année : '+formatMoney(diagnosis.shortfall)+(diagnosis.debt?' · déficit cumulé : '+formatMoney(diagnosis.debt):''),'muted');box.append(btn('Revoir revenus et charges',()=>go('household'),'secondary'))}
@@ -1681,10 +1683,13 @@ function household(){
   if(t.free<0)para(time,'Surcharge prévue · baisse d’énergie, de bien-être et de liens.','error');
   para(time,'Priorité annuelle · repos (rythme équilibré : +12 énergie et +5 santé), famille ou couple (+4 liens). Le repos ordinaire est automatique.','muted');
   options(time,'time',f.id,timeOptions(r,f));p.append(time);
-  const mode=budgetMode(r),budget=fold('Budget familial · '+(mode==='off'?'facultatif':mode==='flex'?'ajustable':rates[mode]+' %'),true);
+  const mode=budgetMode(r),budget=fold('Budget familial · '+(mode==='off'?(budgetPolicy(r)==='historical'?'pris en charge par les parents':'mode libre'):mode==='flex'?'ajustable':rates[mode]+' %'),true);
   para(budget,'Choisis la part des salaires et appoints versée à la caisse commune. Le reste demeure dans les épargnes personnelles. Ce réglage est reconduit chaque année.','muted');
   para(budget,'En mode ajustable, la moitié des revenus adultes va au foyer. Si nécessaire, le reste des revenus de l’année couvre les factures et le déficit antérieur, au prorata des revenus disponibles. L’épargne passée et les parts individuelles choisies restent intactes.','muted');
-  options(budget,'budget',f.id,budgetOptions);
+  para(budget,budgetPolicy(r)==='historical'?'Mode historique : les charges essentielles ne peuvent pas être suspendues.':'Mode libre : les charges peuvent être suspendues ; le déficit déjà contracté reste présent.','muted');
+  if(budgetPolicy(r)==='sandbox'&&monetary(r))budget.append(btn('Passer au budget historique',()=>{if(current()===r)updateFamily(setBudgetPolicy(r,'historical'))},'secondary'));
+  options(budget,'budget',f.id,availableBudgetOptions(r));
+  const aid=reliefOptions(r,f);if(aid.length){para(budget,'Une aide en nature du voisinage peut couvrir jusqu’à 20 % des charges, sans argent de poche, au plus une fois tous les trois ans.','muted');options(budget,'relief',f.id,aid);}
   const preview=forecast(r).budget;
   if(preview){title(budget,'Prévision pour '+r.year,'h3');showBudget(budget,preview)}
   else para(budget,'Aucune dépense automatique. Le solde antérieur reste conservé.');
@@ -1698,6 +1703,7 @@ function household(){
   para(box,(monetary(r)?'Solde avant charges ':'Solde précédent ')+formatMoney(b.opening)+' · apports '+formatMoney(b.total));
   para(box,Object.entries(b.bills).map(([k,v])=>k+' '+formatMoney(v)).join(' · '),'muted');
   box.append(el('strong','', 'Dépenses '+formatMoney(b.spent)+' · solde '+formatMoney(b.balance)));if(b.prepaid)para(box,'Combustible déjà payé et déduit · '+formatMoney(b.prepaid),'muted');
+  if(b.aid)para(box,'Entraide en nature · '+formatMoney(b.aid)+' de charges couvertes.','muted');
   if(b.balance<0)para(box,monetary(r)?'Le déficit est reporté dans la caisse familiale.':'Le déficit est reporté et coûte 4 points de réserves cette année.','error');
  }
  if(r.home?.years.length){

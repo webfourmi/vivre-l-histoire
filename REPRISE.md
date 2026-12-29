@@ -607,3 +607,6 @@ Complexité haute, Sol élevé. Fixture synthétique V0.12.3 (actualités, achat
 
 ## V0.13.0 — santé, énergie et temps (29/12/2026)
 Complexité haute, Sol élevé. Récupération annuelle automatique, repos volontaire amélioré, capacité de travail réduite si jauges faibles (pourcentages de simulation), trace dans la paie compatible avec l'ancien barème, loisirs/actualité dans le temps. 357/357 tests ; 64 lignées et 3 968 tours, énergie <20 : 191 relevés (4,8 %) contre 2 467 (62,2 %) à l'audit, aucune santé à zéro dans ces parcours, zéro erreur de validation/import/caisse. Pas de garantie pour toute partie humaine. Reprise V0.13.1 : distinction budget historique et mode libre, entraide bounded, cohérence du foyer.
+
+## V0.13.1 — budget familial (29/12/2026)
+Complexité haute, Sol élevé. Mode historique et mode libre distingués dès la naissance ; mode historique non suspendable à l'âge adulte, anciennes suspensions conservées en mode libre, bascule prospective vers l'historique sans remise à zéro de caisse. Enfance du fondateur : charges prises en charge par parents hors caisse jouable (pas encore un moteur des parents). Entraide en nature, plafonnée à 20 % des dépenses et au déficit, 3 ans entre aides. 359/359 tests; syntaxe UI vérifiée. Reprise V0.13.2 : unifier âge scolaire, spécialités professionnelles avec effets mesurables, sans recalcul rétroactif.
