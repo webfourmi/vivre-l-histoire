@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.15.2, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.15.4, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -321,3 +321,15 @@ Recette reproductible avec Node 24, depuis la racine du dépôt
 Dans Ma vie, sous les actions prévues, « Mes envies et préoccupations » propose dès six ans une activité liée aux goûts du personnage, un souci éventuel (santé, fatigue, finances, espace ou liens) et un projet d’achat ou de logement. Le projet peut se poursuivre plusieurs années tant qu’il reste disponible. La somme affichée se réfère au catalogue de l’année et aux fonds actuels avant charges ; caisse et épargne ne sont pas cumulées.
 
 Une envie réalisée apporte 2 points de bien-être supplémentaires. Un projet effectivement payé et réalisé en apporte 3. La prévision annuelle tient compte de ces bonus, dans la limite de 100. Aucune pénalité pour une envie ignorée, aucun déblocage de fonds ou paiement automatique. Ces mécanismes sont fictifs et s’appliquent aux vies avec gestion des foyers. Ils réutilisent les dates de disponibilité et les coûts existants.
+
+### V0.15.3 — Budget du foyer
+
+La difficulté économique est indépendante du risque de décès. Le budget équilibré aide les adultes disponibles sans revenu par de petits services, dans la limite de leurs capacités. La gestion stricte laisse ces démarches au joueur. Les montants, aides et durées de remboursement sont des règles de jeu. Les indices historiques restent inchangés. Dans Gérer les ressources, on peut constituer une épargne de projet, la récupérer et échelonner une dette.
+
+### V0.15.4 — Vie professionnelle
+
+Dans **Études et métier**, une fois la formation achevée, la fiche du personnage affiche le revenu prévu, le dernier revenu, l’expérience et la réputation dans ce métier. Les 50 métiers ont chacun une situation qui alterne avec une proposition du secteur. Le choix reste facultatif et la validation de l’année reste dans Ma vie.
+
+Une mission rapporte 8 % de plus cette année. Rendre service ajoute 6 points de réputation l’année suivante. La réputation commence à 25 et chaque année rémunérée rapporte 3 points. Trois années rémunérées et 40 points permettent de négocier une augmentation de 10 %. Pour les métiers compatibles, à partir de 21 ans, investir 1 500 F d’épargne personnelle permet de s’installer à son compte. Le gain de 25 % remplace alors la hausse négociée. Les changements prennent effet l’année suivante. L’événement d’installation existant conserve ses conditions propres et ne propose pas un deuxième investissement.
+
+En cas d’interruption, la recherche d’un emploi à temps plein peut être complétée par un remplacement à 50 % du revenu. L’autre voie, les travaux temporaires à 60 %, exclut ce remplacement. La reconversion conserve le métier pendant les études et ouvre une nouvelle progression une fois la formation achevée. Les pourcentages, seuils et situations sont des choix ludiques.

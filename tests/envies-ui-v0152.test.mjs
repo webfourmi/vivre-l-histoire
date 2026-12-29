@@ -35,3 +35,27 @@ test('envies accessibles dans Ma vie et raccourci vers la bonne saison',async()=
  assert.ok(root.walk().some(n=>n.textContent.includes('saisons')||n.textContent.includes('Saison')));
  assert.equal(JSON.parse(data.get('vivre-histoire-v01')).runs[0].year,1890);
 });
+
+import {enableBalance} from '../docs/equilibre.mjs';
+test('Gérer les ressources · changer de difficulté, emprunter et contrôler la caisse sans changer d’année',async()=>{
+ const root=new Node('main'),data=new Map();
+ let s=enableLineage(setBudgetPolicy(enableBalance(activateTreasury(activateEconomy(E.create('Louise','f','paris','aise')))),'historical'));
+ s.sideStory.seed=s.relations.seed='budget-ui';
+ while(s.year<1904)s=E.choose(s,s.year,E.currentEvent(s).choices.findIndex(c=>E.available(s,c)&&!c.familyAction));
+ data.set('vivre-histoire-v01',JSON.stringify({runs:[s],active:s.id}));
+ globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ globalThis.document={querySelector:q=>root,createElement:t=>new Node(t),addEventListener(){},createTextNode:t=>Object.assign(new Node('#text'),{textContent:t})};
+ globalThis.window={addEventListener(){},scrollTo(){}};
+ Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:false}});
+ await import('../docs/ui.mjs?budget-0154');
+ const saved=()=>JSON.parse(data.get('vivre-histoire-v01')).runs[0];
+ const click=text=>{const b=root.walk().find(n=>n.tagName==='button'&&n.textContent===text);assert.ok(b,text);b.click()};
+ click('Reprendre ma vie');click('Gérer les ressources');
+ const select=root.walk().find(n=>n.tagName==='select'&&n.children.some(o=>o.value==='strict'));
+ select.value='soft';select.handlers.change();
+ assert.equal(saved().difficulty,'soft');click('Emprunter');
+ const after=saved(),debt=E.activePerson(after).debt;
+ assert.ok(debt>0);assert.equal(after.treasury.cash,s.treasury.cash+debt);
+ assert.equal(after.year,1904);assert.ok(E.validate(after));
+ assert.ok(!root.walk().some(n=>n.textContent==='Emprunter'));
+});

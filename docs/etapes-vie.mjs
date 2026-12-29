@@ -35,7 +35,7 @@ export function paceOptions(s,id=s.actorId){
  if(s.ended||id!==s.actorId||!present(p))return [];
  const mode=workMode(s,id),previous=workMode(s,id,s.year-1);
  return workModes.filter(m=>validWorkChoice(s,p,s.year,m)).map(m=>({mode:m,label:workLabels[m],
-  selected:mode===m,blocked:m==='retired'&&!!s.careerEvents?.entries.some(e=>e.actorId===id&&e.year===s.year),
+  selected:mode===m,blocked:m==='retired'&&[...(s.careerEvents?.entries??[]),...(s.trade??[])].some(e=>e.actorId===id&&e.year===s.year),
   percent:{full:100,reduced:50,retired:0}[m],previous}));
 }
 export function setWorkMode(s,year,actorId,mode){

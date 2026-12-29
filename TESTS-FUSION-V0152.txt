@@ -1,0 +1,15 @@
+29 décembre 2026 · Vivre l’Histoire V0.15.2
+https://github.com/webfourmi/vivre-l-histoire/pull/56
+Base GitHub 177785bdbde8d7f155448fa49a7b8e289e8ae07e
+V0.15.2 · a4b0cf235e62935cd6d2353f9d89639223e77505 local et ece97604b3b9fe4560f03669538965b147ee2837 distant
+Arbre final de la branche vérifié 2990ccb27757a19874b8e1beb1ccdd60011121f4
+Fusion main d3233489772bb71af2140bdbfe4c1349b9db61aa
+Fichiers identiques à main après fusion
+docs/index.html fa7636529dc1dd50dc5417cdf53fe3e5ae08b725
+docs/sw.js 5c3a29ffac6f170683bff844a066abe6ce8b1499
+docs/envies.mjs 97139c145b7cfa79d53fd026aacbd714907cd672
+docs/engine.mjs f4f2211e92b79a78b9d2b3b6c822913e61c5aad6
+docs/ui.mjs 5ce03c10e064b468f6a5a25aea516ced46632d76
+https://github.com/webfourmi/vivre-l-histoire/actions/runs/52497702348
+GitHub Pages · build, report-build-status et deploy réussis.
+Interface testée avec le DOM de recette (saison ciblée et passage d'année non déclenché). Aucun essai physique Android ni essai manuel sur le site public pour cette version.

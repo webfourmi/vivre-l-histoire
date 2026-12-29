@@ -119,6 +119,8 @@ export function finishMoves(s,plans,echoes){
  }
  for(const p of returns){
   const all=accounts(s),from=all.find(a=>a.id===p.id),to=all.find(a=>a.id===familyKey(s,p));
+  const saved=from.treasury.transactions.reduce((v,t)=>['reserveProject','releaseProject'].includes(t.kind)?v-t.amount:v,0);
+  if(saved)changeCash(homeView(s,from),saved,'releaseProject');
   const balance=from.treasury.cash;
   if(balance){
    moveMoney(s,from,to,balance,'return');

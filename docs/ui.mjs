@@ -1,3 +1,5 @@
+import {tradeView,takeTradeAction,tradeLabels} from './profession.mjs';
+import {level,levels,difficulty,envelope,loanLimit,manageMoney} from './finances.mjs';
 import {desires} from './envies.mjs';
 import {personality,affinity,childWishes} from './personnalites.mjs';
 import {enableCircle,dated,remembered,rites,commemorate} from './proches.mjs';
@@ -192,6 +194,8 @@ let form=el('form'),g=el('div','grid');
 let sex=field(g,'Personnage',select([['f','Femme'],['m','Homme']])),region=field(g,'Lieu de naissance',select([['paris','Paris, quartier populaire'],['village','Village rural français']])),wealth=field(g,'Milieu familial',select([['modeste','Modeste'],['aise','Relativement à l’aise']]));
 form.append(g);
 const budgetType=field(form,'Simulation du foyer',select([['historical','Historique · dépenses essentielles'],['sandbox','Mode libre · charges facultatives']]));
+const economyLevel=field(form,'Difficulté économique',select(levels));
+budgetType.addEventListener('change',()=>{economyLevel.disabled=budgetType.value==='sandbox'});
 const riskMode=el('fieldset','risk-choice');
 riskMode.append(el('legend','','Quel mode de jeu souhaites-tu ?'));
 const choices=[];
@@ -221,7 +225,7 @@ sex.addEventListener('change',reroll);region.addEventListener('change',()=>{rero
 para(form,'Naissance en 1884. Les prix et salaires suivent des indices historiques reconstitués. Les noms proposés sont des évocations, modifiables librement (40 caractères au total, nom de famille de 24 maximum). Dans l’enfance, certains choix passent par ta famille.','muted');
 let start=el('button','','Commencer');start.type='submit';form.append(start);
 let error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
-form.addEventListener('submit',e=>{e.preventDefault();try{const mode=choices.find(o=>o.checked);if(!mode)throw Error('Choisis un mode de jeu pour commencer.');let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=setRiskMode(enableBalance(activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity)))),mode.value);r=enableCircle(enableLineage(setBudgetPolicy(r,budgetType.value)));notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
+form.addEventListener('submit',e=>{e.preventDefault();try{const mode=choices.find(o=>o.checked);if(!mode)throw Error('Choisis un mode de jeu pour commencer.');let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=setRiskMode(enableBalance(activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity)))),mode.value);r=enableCircle(enableLineage(setBudgetPolicy(r,budgetType.value)));if(budgetType.value==='historical')r=difficulty(r,economyLevel.value);notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
 let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · '+lastYear(r):r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
 addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
 a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Quatre chapitres, de 1884 à 1945. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
@@ -232,7 +236,8 @@ function careerEventPanel(r){
  const panel=fold('Événement professionnel · '+(record?careerRecordText(record).title:event.title),!!record||view.startsWith('jobs'),'work-offer');
  if(record){
   const words=careerRecordText(record);
-  put(panel,el('div','kicker','Événement professionnel · enregistré'),el('p','',words.choice),el('p','',words.reply));
+  const replacement=record.eventId==='chomage'&&record.choice===0&&r.trade?.some(t=>t.year===r.year&&t.actorId===r.actorId&&t.action==='search');
+  put(panel,el('div','kicker','Événement professionnel · enregistré'),el('p','',words.choice),el('p','',replacement?'Un remplacement a permis de retrouver une partie du revenu.':words.reply));
   if(words.cost)para(panel,'Investissement : '+formatMoney(words.cost),'muted');
   return panel;
  }
@@ -454,6 +459,49 @@ function resourcesPanel(r){
  root.append(grid);if(view!=='resources')root.append(btn('Gérer les ressources',()=>go('resources'),'path-link'));
  return root;
 }
+function financePanel(r,update){
+ const box=el('section','house-status finance-panel'),p=activePerson(r),pot=envelope(r);
+ title(box,'Budget et projets','h3');
+ if(budgetPolicy(r)==='historical'){
+  const mode=field(box,'Difficulté économique',select(levels));mode.value=level(r);
+  mode.addEventListener('change',()=>update(()=>difficulty(r,mode.value)));
+  para(box,'En mode équilibré, les adultes sans emploi ni formation peuvent faire de petits travaux pour combler un manque en budget flexible. Le mode accompagné réduit aussi les charges courantes de 20 %. Le mode exigeant désactive ce dépannage. Le réglage des décès reste indépendant.','muted');
+ }else para(box,'Mode libre · les aides de difficulté économique sont désactivées.','muted');
+ const project=desires(r)?.project;
+ const act=(a,v)=>update(()=>manageMoney(r,r.year,r.actorId,a,v));
+ function payment(label,max,action,amount){
+  const row=el('div','money-control'),n=el('input');n.type='number';n.min='1';n.max=String(max);n.step='1';n.value=String(Math.min(max,amount));n.required=true;
+  field(row,label+' (F)',n);row.append(btn(action[0],()=>act(action[1],Number(n.value)),'secondary'));box.append(row);
+ }
+ if(pot.amount||project){
+  title(box,'Épargne du foyer','h3');
+  if(pot.amount){
+   para(box,pot.label+' · '+formatMoney(pot.amount)+' mis de côté, hors de la caisse disponible.');
+   box.append(btn('Remettre cette somme en caisse',()=>act('release'),'secondary'));
+  }
+  if(project&&(!pot.amount||project.label===pot.label)){
+   const remaining=Math.max(0,project.cost-pot.amount),max=Math.min(r.treasury.cash,remaining),bar=el('progress');
+   bar.max=project.cost;bar.value=Math.min(project.cost,pot.amount);bar.setAttribute('aria-label','Épargne pour '+project.label);
+   para(box,project.label+' · '+formatMoney(pot.amount)+' sur '+formatMoney(project.cost));box.append(bar);
+   if(max>0)payment('Montant à réserver',max,['Mettre de côté','save'],Math.ceil(project.cost/4));
+   if(!remaining||pot.amount)box.append(btn(project.kind==='object'?'Consulter la boutique':'Voir le logement',()=>go(project.view),'secondary'));
+  }
+  para(box,'L’argent réservé est protégé des dépenses courantes. Remets-le en caisse pour financer ton projet. Les prix peuvent évoluer.','muted');
+ }
+ if(r.age>=18){
+  title(box,'Crédit et remboursement','h3');
+  para(box,'Épargne personnelle · '+formatMoney(p.cash)+' · Dette · '+formatMoney(p.debt));
+  if(!p.debt&&p.loanYear!==r.year){
+   para(box,'Prêt fictif sans intérêts, versé à la caisse et dû par ton personnage. Plafond de '+formatMoney(loanLimit(r))+'. Un quart du prêt, arrondi au franc supérieur, sera prélevé chaque fin d’année sur ton épargne disponible, dès cette année. Le reliquat sera reporté.','muted');
+   payment('Emprunt pour le foyer',loanLimit(r),['Emprunter','borrow'],Math.min(loanLimit(r),Math.max(1,r.treasury.cash<0?-r.treasury.cash:priceAt(r,50))));
+  }else if(p.debt){
+   if(p.installment)para(box,'Prochaine échéance · jusqu’à '+formatMoney(Math.min(p.installment,p.debt))+' sur ton épargne après les dépenses. Le manque sera reporté.');
+   else box.append(btn('Rembourser jusqu’à '+formatMoney(Math.ceil(p.debt/4))+' par an',()=>act('schedule'),'secondary'));
+   if(p.cash)payment('Versement immédiat',Math.min(p.debt,p.cash),['Rembourser maintenant','pay'],Math.ceil(p.debt/4));
+  }else para(box,'Prêt soldé · nouvel emprunt possible l’année prochaine.');
+ }
+ return box;
+}
 function resourcesPage(){
  const r=current();if(!r)return go('home');const p=section('Mes ressources');
  p.append(btn('Retour à ma vie',()=>go('game'),'secondary'));
@@ -465,6 +513,7 @@ function resourcesPage(){
   return;
  }
  p.append(resourcesPanel(r));
+ if(r.lineage&&!r.ended)p.append(financePanel(r,update));
  const b=el('div','house-status');title(b,'Argent du foyer','h3');
  para(b,r.lineage&&budgetMode(r)==='off'?'Mode libre · charges et apports courants suspendus.':budgetMode(r)==='off'?'Budget annuel inactif : en mode historique, les parents assurent les charges essentielles de l’enfance hors de la caisse jouable ; en mode libre, les charges sont facultatives.':'Les contributions des revenus et toutes les dépenses du foyer utilisent cette caisse. Les achats personnels utilisent ton épargne.');
  b.append(btn('Gérer les revenus et les charges',()=>go('household'),'secondary'));
@@ -484,7 +533,7 @@ function resourcesPage(){
  p.append(stock);
  const log=fold('Mouvements de caisse',true,'resource-log');
  para(log,'Clôture précédente et conversion · '+formatMoney(r.treasury.converted+r.treasury.previous),'muted');
- const types={gift:'Aide entre foyers',return:'Regroupement de caisses',action:'Décision ou projet du foyer',budget:'Revenus et charges courantes',deposit:'Versement d’épargne',fuel:'Achat de combustible'};
+ const types={reserveProject:'Épargne du projet',releaseProject:'Épargne débloquée',loan:'Prêt reçu',gift:'Aide entre foyers',return:'Regroupement de caisses',action:'Décision ou projet du foyer',budget:'Revenus et charges courantes',deposit:'Versement d’épargne',fuel:'Achat de combustible'};
  for(const t of r.treasury.transactions.slice(-12).reverse()){
   const line=el('div','resource-movement');
   put(line,el('span','',t.year+' · '+types[t.kind]),el('strong',t.amount<0?'negative':'positive',(t.amount>0?'+':'')+formatMoney(t.amount)));log.append(line);
@@ -503,6 +552,16 @@ function annualBudget(model){
  box.append(metrics);
  if(model.budget){
   const b=model.budget,diagnosis=budgetDiagnosis(model);
+  const casual=b.incomes.reduce((sum,x)=>sum+(x.casual??0),0);
+  if(casual)para(box,'Petits travaux de dépannage inclus · +'+formatMoney(casual)+' contre un peu d’énergie.','muted');
+  if(model.money){
+   const remaining=model.projected?model.balance:b.balance-model.committed;
+   if(remaining<0||b.spent&&remaining<b.spent/12){
+    const warning=el('div','money-alert');
+    put(warning,el('strong','',remaining<0?'Risque de découvert':'Moins d’un mois de charges en caisse'),el('p','',remaining<0?'Il manquerait '+formatMoney(-remaining)+' après les dépenses prévues.':'Marge estimée de '+formatMoney(remaining)+' après les dépenses prévues.'),btn('Examiner mon budget',()=>go('resources'),'secondary'));
+    box.append(warning);
+   }
+  }
   if(b.aid)para(box,'Entraide en nature · '+formatMoney(b.aid)+' de charges couvertes.','muted');
   if(b.balance<0)para(box,model.money?'Déficit reporté dans la caisse.':'Déficit reporté · jusqu’à 4 points de réserves en moins.','error');
   para(box,'Caisse familiale · solde estimé '+formatMoney(b.balance)+' (apports '+formatMoney(b.total)+' · dépenses '+formatMoney(b.spent)+')','cash-estimate');
@@ -1792,6 +1851,8 @@ function household(){
   para(box,(monetary(r)?'Solde avant charges ':'Solde précédent ')+formatMoney(b.opening)+' · apports '+formatMoney(b.total));
   para(box,Object.entries(b.bills).map(([k,v])=>k+' '+formatMoney(v)).join(' · '),'muted');
   box.append(el('strong','', 'Dépenses '+formatMoney(b.spent)+' · solde '+formatMoney(b.balance)));if(b.prepaid)para(box,'Combustible déjà payé et déduit · '+formatMoney(b.prepaid),'muted');
+  const casual=b.incomes.reduce((sum,x)=>sum+(x.casual??0),0);
+  if(casual)para(box,'Petits travaux de dépannage inclus · +'+formatMoney(casual)+' contre un peu d’énergie.','muted');
   if(b.aid)para(box,'Entraide en nature · '+formatMoney(b.aid)+' de charges couvertes.','muted');
   if(b.balance<0)para(box,monetary(r)?'Le déficit est reporté dans la caisse familiale.':'Le déficit est reporté et coûte 4 points de réserves cette année.','error');
  }
@@ -2017,9 +2078,10 @@ function desirePanel(r){
  if(d.concern){const c=el('div','desire-concern');put(c,el('strong','','Ce qui me préoccupe'),el('p','',d.concern.text),btn(d.concern.label,()=>go(d.concern.view),'secondary'));box.append(c)}
  if(d.wish){const w=d.wish,c=el('div','desire-item');put(c,el('strong','','Mon envie de cette année'),el('p','opening-fiction','« '+w.text+' »'),el('p','muted',w.planned?(w.view==='relations'?'✓ Réalisée cette année':'✓ Activité prévue, à confirmer'):w.blocked?'Indisponible pour le moment · tu peux passer.':'Bien-être +2 si réalisée'),btn(w.action,()=>w.season?goSeason(w.season):go(w.view),'secondary'));box.append(c)}
  if(d.project){
-  const p=d.project,c=el('div','desire-item'),sum=Math.max(p.cash,p.personal??0),bar=el('progress');
+  const p=d.project,pot=envelope(r),reserved=pot.label===p.label?pot.amount:0,c=el('div','desire-item'),sum=Math.max(p.cash,p.personal??0),bar=el('progress');
   bar.max=Math.max(1,p.cost);bar.value=Math.min(bar.max,sum);bar.setAttribute('aria-label','Somme disponible pour '+p.label);
   put(c,el('strong','','Un projet qui me tient à cœur'),el('p','',p.label),el('p','muted','Coût actuel · '+formatMoney(p.cost)),bar,el('p','muted',p.planned?'✓ Projet prévu · règlement en fin d’année':sum>=p.cost?'Le montant est disponible avant les charges.':'Il manque '+formatMoney(p.cost-sum)+' avant les charges.'));
+  if(reserved)para(c,'Épargne réservée à ce projet · '+formatMoney(reserved)+' à débloquer dans le budget.');
   if(p.personal!==null)para(c,'Caisse '+formatMoney(p.cash)+' · Épargne personnelle '+formatMoney(p.personal)+' (financements distincts).','muted');
   put(c,btn('Voir le projet',()=>go(p.view),'secondary'),btn('Gérer mon budget',()=>go('resources'),'secondary'));box.append(c);
  }
@@ -2263,6 +2325,9 @@ function pathHistory(r,f,path,year){
   const words=careerRecordText(e);
   trade.push([e.year,words.title,words.choice]);
  }
+ for(const e of r.trade??[])if(e.actorId===f.id&&['raise','independent','search'].includes(e.action)){
+  trade.push([e.year,tradeLabels[e.action],jobName(jobs.find(j=>j.id===e.jobId),f.sex)]);
+ }
  function timeline(label,entries,empty){
   const d=fold(label+(entries.length?' · '+entries.length+' étape'+(entries.length===1?'':'s'):''),false,'path-history');
   if(!entries.length)para(d,empty,'muted');
@@ -2276,6 +2341,51 @@ function pathHistory(r,f,path,year){
  }
  return [timeline('Parcours scolaire et orientation',school,'Les apprentissages et les décisions d’orientation de ce personnage apparaîtront ici.'),
   timeline('Parcours professionnel',trade,'Aucune inscription à une formation professionnelle pour le moment.')];
+}
+function professionalPanel(r,career){
+ const v=tradeView(r);
+ if(!v)return null;
+ const card=el('div','path-state trade-panel');
+ const launching=v.current==='independent'||r.careerEvents?.entries.some(t=>t.year===r.year&&t.actorId===r.actorId&&careerRecordText(t).enterprise);
+ const status=v.current==='search'?'En remplacement':v.unemployed?'En recherche d’emploi':v.owner?'À mon compte':launching?'Installation en cours':'En poste';
+ title(card,'Vie professionnelle · '+status,'h3');
+ const last=career.records.at(-1);
+ if(last)para(card,'Dernier revenu · '+formatMoney(last.amount)+' en '+last.year,'muted');
+ const meter=el('progress','course-progress');
+ meter.max=100;meter.value=v.score;meter.setAttribute('aria-label','Réputation professionnelle');
+ put(card,el('strong','','Réputation professionnelle · '+v.score+'/100'),meter);
+ para(card,'+3 par année rémunérée dans ce métier. Une reconversion ouvre un nouveau parcours.','muted');
+ if(v.owner||v.raised)para(card,v.owner?'Activité indépendante · +25 %':'Augmentation acquise · +10 %','house-effect');
+ if(!v.current&&v.unemployed)para(card,'Si tu ne trouves pas de remplacement, aucun salaire ne sera versé pour ce métier cette année.','muted');
+ if(v.current){
+  const effect={search:'50 % de la rémunération habituelle cette année.',extra:'Le supplément de 8 % est compris dans la prévision.',service:'+6 de réputation l’an prochain.',raise:'+10 % dès l’an prochain dans cet emploi.',independent:'Investissement de '+formatMoney(1500)+'. Hausse de 25 % dès l’an prochain.'};
+  para(card,tradeLabels[v.current]+' · '+effect[v.current],'house-effect');
+ }else if(v.waiting)para(card,'Consulte l’interruption d’activité ci-dessous pour choisir comment retrouver du travail.');
+ else{
+  para(card,'Un choix facultatif pour '+r.year,'kicker');
+  para(card,v.unemployed?'Une place se libère pour quelques mois.':v.scene);
+  const plans=v.options.filter(o=>['raise','independent'].includes(o.id));
+  const projects=fold(plans.length===1?plans[0].label:'Salaire et installation à mon compte',false);
+  for(const o of v.options){
+   const later=['raise','independent'].includes(o.id);
+   const target=later?projects:card;
+   const button=btn(o.label,()=>{
+    if(current()!==r)return;
+    try{updateFamily(takeTradeAction(r,r.year,r.actorId,o.id))}
+    catch(error){notice=error.message;render()}
+   },'secondary');
+   button.disabled=!!o.blocked;
+   target.append(button);
+   para(target,(o.cost?'Coût personnel de '+formatMoney(o.cost)+' · épargne de '+formatMoney(activePerson(r).cash)+' · ':'')+o.effect+(o.blocked?' · '+o.blocked:''),'muted');
+  }
+  if(plans.length)card.append(projects)
+ }
+ if(v.history.length){
+  const log=fold('Décisions dans ce métier ('+v.history.length+')');
+  for(const t of [...v.history].reverse())para(log,t.year+' · '+tradeLabels[t.action]);
+  card.append(log);
+ }
+ return card;
 }
 function professions(){
  const r=current();if(!r){go('home');return}
@@ -2312,6 +2422,12 @@ function professions(){
  if(f.track!=='enfance'&&(training||work))para(state,'Orientation du récit · '+trackName(f.track),'muted');
  if(project)para(state,'Projet professionnel · '+project);
  p.append(state);
+ if(career&&!r.ended){
+  const panel=professionalPanel(r,career);if(panel)p.append(panel);
+ }else if(!engaged&&!r.ended&&age>=18&&extraJobs(r,f).length){
+  state.append(btn('Chercher un travail sans formation',()=>go('household'),'secondary'));
+ }
+ const offer=careerEventPanel(r);if(offer)p.append(offer);
  const next=el('div','path-next'),actions=el('div','path-actions');
  next.append(el('strong','',r.ended?'Fin du chapitre':'Prochaine étape'));
  if(r.ended)para(next,'Tu peux consulter ton parcours et les métiers. Les inscriptions sont closes.');
@@ -2336,14 +2452,14 @@ function professions(){
  next.append(actions);p.append(next);
  p.append(infoControls(p));
  if(future)p.append(future);
- const offer=careerEventPanel(r);if(offer)p.append(offer);
  const [school,professional]=pathHistory(r,f,path,year);
  put(p,school,professional);
  const paid=(r.professional?.entries??[]).filter(e=>e.actorId===f.id);
  if(career||paid.length){
   const paylog=fold('Historique des revenus professionnels');
   if(career?.factors.business>100)para(paylog,'Activité indépendante · +25 % de revenu de base');
-  if(career&&career.factors.event!==100)para(paylog,'Événement de cette année · '+career.factors.event+' % du revenu habituel');
+  if(r.trade?.some(t=>t.actorId===f.id&&t.year===r.year&&t.action==='search'))para(paylog,'Remplacement · 50 % du revenu habituel');
+  else if(career&&career.factors.event!==100)para(paylog,'Événement de cette année · '+career.factors.event+' % du revenu habituel');
   if(!r.ended&&work&&r.careerEvents?.entries.some(e=>e.actorId===f.id&&e.jobId===work.jobId&&e.startYear===work.year&&e.year===r.year&&careerRecordText(e).enterprise))para(paylog,'Activité indépendante lancée · bonus à partir de l’année prochaine.');
   if(!paid.length)para(paylog,'Aucun revenu professionnel enregistré.');
   for(const entry of [...paid].reverse())para(paylog,entry.year+' · '+jobName(jobs.find(j=>j.id===entry.jobId),f.sex)+' · +'+formatMoney(entry.amount));

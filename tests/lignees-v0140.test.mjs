@@ -68,7 +68,9 @@ test('départ à la clôture, logement sans raccordement et caisse distincte, ve
  const duplicate=structuredClone(n);duplicate.lineage.others.push(duplicate.lineage.others[0]);assert.ok(!E.validate(duplicate));
 });
 test('retour avec déficit, conservation et absence de double imputation',()=>{
- let s=E.switchPerson(depart(),id);s=step(s);assert.ok(s.treasury.cash<0);
+ let s=E.switchPerson(depart(),id);
+ // Ici on teste précisément le report du découvert, sans les petits travaux de dépannage.
+ s.difficulty='strict';s=step(s);assert.ok(s.treasury.cash<0);
  const ref=step(s),t=planHome(s,s.year,id,'residence',id,'stay');
  const n=step(t);assert.equal(homeKey(n),'p0');assert.equal(acc(n,id).treasury.cash,0);
  assert.equal(sum(n),sum(ref));assert.equal(n.treasury.cash,sum(ref));
