@@ -1,3 +1,4 @@
+import {responses,validTendency} from './personnalites.mjs';
 import {dailyScene} from './scenes-vie.mjs';
 import {circleDraw,recordLoss,validateCircle} from './proches.mjs';
 import {homeKey,homeTitle,familyKey,finishMoves,focusHouse,hasDraft,validateLineage} from './lignees.mjs';
@@ -24,7 +25,7 @@ import {settleLeisure,validateLeisure} from './loisirs.mjs';
 import {settleOrder,validateMarket,maxPurchases} from './commerces.mjs';
 import {settleHousing,validateHousing} from './logement.mjs';
 import {settleHome,validateHome,timeUse} from './foyer.mjs';
-import {validateLove} from './sentiments.mjs';
+import {validateLove,romanticProfile} from './sentiments.mjs';
 import {mailOptions,mailState,mailText,validateMail} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
 import {wartimeEvent,shortages} from './occupation.mjs';
@@ -100,7 +101,8 @@ export function currentEvent(s){
  if(!scene)return event;
  // Les trois parcours de 1897 doivent rester un vrai choix d’orientation.
  const choices=!s.lineage||(s.year===1897&&s.actorId==='p0')?event.choices:[...event.choices,scene.choice];
- return {...event,scene,choices};
+ const spouse=partnerOf(s);
+ return {...event,scene,choices:responses(s,choices,living(spouse)?romanticProfile(s,spouse):null)};
 }
 function annualEvent(s){
  const base=storyEvent(s);
@@ -298,6 +300,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
   apply(n,{reserve:-cost});echoes.push('Pénuries · Foyer −'+amountText(n,cost)+'.');
  }
  apply(n,choice.delta);
+ if(choice.notes)echoes.push(...choice.notes);
  if(choice.later)n.pending.push({...structuredClone(choice.later),actorId:n.actorId});
  if(choice.object)addObject(n,choice.object);
  if(choice.track)n.track=choice.track;
@@ -397,7 +400,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  finishMoves(n,residencePlans,echoes);
  if(n.lineage)for(const g of n.lineage.gifts.filter(e=>e.year===year&&e.kind==='gift'))echoes.push('Solidarité · '+homeTitle(n,g.from)+' → '+homeTitle(n,g.to)+' · '+formatMoney(g.amount)+'.');
  if(monetary(n))echoes.push('Caisse familiale · variation annuelle '+formatMoney(n.treasury.cash-state.treasury.cash)+' · solde '+formatMoney(n.treasury.cash)+'.');
- n.journal.push({year,...(n.lineage?{foyer:homeKey(n)}:{}),title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
+ n.journal.push({year,...(choice.tendency?{tendency:choice.tendency}:{}),...(n.lineage?{foyer:homeKey(n)}:{}),title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
  n.year++;
  if(n.year<=lastYear(n))for(const member of n.family){
   if(!member.stats||!living(member))continue;
@@ -521,7 +524,7 @@ function validateV3(s){
  }
  const a=activePerson(s);if(!canPlay(s,a)||s.age!==personAge(s,a)||s.name!==a.name||s.sex!==a.sex||s.track!==a.track||!personal.every(k=>a.stats[k]===s.stats[k]))return false;
  const aliveOn=(p,year)=>p?.birthYear!==null&&p.birthYear<=year&&(p.deathYear===null||p.deathYear>=year);
- if(!Array.isArray(s.journal)||s.journal.length!==s.year-START||!s.journal.every((j,i)=>{const p=person(s,j?.actorId);return j&&p?.stats&&j.year===START+i&&aliveOn(p,j.year)&&(p.id==='p0'||j.year-p.birthYear>=6)&&j.actorName===p.name&&str(j.title)&&str(j.choice)&&str(j.reply)&&Array.isArray(j.echoes)&&j.echoes.every(x=>str(x))&&j.changes&&keys.every(k=>Number.isInteger(j.changes[k])&&Math.abs(j.changes[k])<=100)}))return false;
+ if(!Array.isArray(s.journal)||s.journal.length!==s.year-START||!s.journal.every((j,i)=>{const p=person(s,j?.actorId);return j&&(!Object.hasOwn(j,'tendency')||(s.lineage&&j.year>=s.lineage.from&&validTendency(j.tendency)))&&p?.stats&&j.year===START+i&&aliveOn(p,j.year)&&(p.id==='p0'||j.year-p.birthYear>=6)&&j.actorName===p.name&&str(j.title)&&str(j.choice)&&str(j.reply)&&Array.isArray(j.echoes)&&j.echoes.every(x=>str(x))&&j.changes&&keys.every(k=>Number.isInteger(j.changes[k])&&Math.abs(j.changes[k])<=100)}))return false;
  if(!validateLineage(s,validateHome)||!validateActuality(s))return false;
  if(Object.hasOwn(s,'sideStory')){
   const side=s.sideStory;

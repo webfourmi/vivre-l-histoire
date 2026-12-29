@@ -647,3 +647,9 @@ PR 54 fusionnée dans main 3099d04d55e38342b903f918048cb78482c45782. GitHub Page
 
 Ouverture illustrée, réponse contextuelle pour les foyers actifs, quatre repères et accès fixe sur téléphone. Préservation des indices historiques et de l’orientation. 383 tests réussis, dont le double appui, la crue de 1910 et la reprise. Résultats dans TESTS-V0150.txt.
 Reprendre dans le moteur des décisions, les relations et les fiches pour la V0.15.1. Tester la stabilité des personnalités, l’import et les parcours complets avant la fusion commune.
+
+## 29 décembre 2026 · V0.15.1 · complexité haute, Astra élevé conseillé
+
+Personnalités, goûts, aspirations et craintes. Effets de caractère prévus dans les décisions, compatibilité des rencontres, réactions du conjoint et souhaits des enfants. Sans réécriture des échanges existants. Cache du jeu V0151.
+Résultats de recette dans TESTS-V0151.txt (388/388), TESTS-PARCOURS-V0151.json (64 vies, 3 968 tours, 359 réponses contextuelles, aucun échec d’import ni écart de caisse) et TESTS-REPRISE-V0151.txt (8 sauvegardes fictives issues du moteur V0.14.1).
+Prochain point de reprise · fusion commune sur main, contrôle GitHub Pages et vérification de la version servie. Complexité moyenne, Sol moyen conseillé. Aucune V0.15.2 engagée.
