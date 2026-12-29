@@ -17,23 +17,31 @@ export function effectiveGain(s,key,value,delta){
 export function statAfter(s,key,value,delta){
  return Math.max(0,Math.min(100,value+effectiveGain(s,key,value,delta)));
 }
-// Routine duties are not an extra action; occasional leisure can replenish these
-// temporary indicators later in the same resolution. No forced loss of knowledge.
-export function dailyRhythm(s,person,echoes){
+// Game rules, not medical or historical measures. Capacity is sampled before
+// annual decisions and stored with payroll to keep older receipts valid.
+export function vitalityPercent(s,p){
+ if(!balanced(s)||!p?.stats)return 100;
+ const v=Math.min(p.stats.sante,p.stats.energie);
+ return v<10?40:v<25?70:v<40?85:100;
+}
+export function dailyRhythm(s,person,echoes,load=null){
  if(!balanced(s)||!person?.stats||s.year-person.birthYear<6)return;
- const age=s.year-person.birthYear;
- const fatigue=age<14?4:age>=55?7:6;
- const changes={energie:-fatigue,bienetre:-3,liens:-2};
+ const age=s.year-person.birthYear,free=load?.free??65;
+ // Ordinary sleep/rest is part of every year, no paid activity required.
+ const recovery=Math.round(Math.max(0,free)*.12)+(person.stats.energie<35?6:2);
+ const effort=age<14?3:age>=55?5:4;
+ const changes={energie:recovery-effort,bienetre:person.stats.bienetre<35?1:-1,liens:-1};
+ if(person.stats.sante<65&&free>=15)changes.sante=person.stats.sante<30?8:4;
  const bill=s.home?.years.findLast(x=>x.year===s.year)?.budget;
  if(bill&&bill.total<bill.spent&&bill.balance<0){changes.bienetre-=2;changes.energie-=2}
  const actual=[];
  for(const[k,d]of Object.entries(changes)){
   const before=person.stats[k];person.stats[k]=statAfter(s,k,before,d);
-  if(before!==person.stats[k])actual.push(({energie:'énergie',bienetre:'bien-être',liens:'relations'})[k]+' −'+(before-person.stats[k]));
+  if(before!==person.stats[k])actual.push(({sante:'santé',energie:'énergie',bienetre:'bien-être',liens:'relations'})[k]+' '+(person.stats[k]>before?'+':'−')+Math.abs(person.stats[k]-before));
  }
- if(actual.length)echoes.push('Rythme quotidien · '+actual.join(' · ')+'. Les loisirs et rencontres peuvent compenser ces efforts.');
+ if(actual.length)echoes.push('Rythme quotidien · '+actual.join(' · ')+'. Repos ordinaire et contraintes de l’année.');
 }
 export function budgetDiagnosis(model){
  const b=model?.budget;if(!b)return null;
- return {flow:b.total-b.spent,debt:Math.max(0,-b.balance),previousDebt:Math.max(0,-b.opening),shortfall:Math.max(0,b.spent-b.total)};
+ return {flow:b.total+(b.aid??0)-b.spent,debt:Math.max(0,-b.balance),previousDebt:Math.max(0,-b.opening),shortfall:Math.max(0,b.spent-b.total-(b.aid??0))};
 }

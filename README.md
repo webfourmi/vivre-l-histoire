@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.12.3, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.13.3, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -269,3 +269,9 @@ V0.12.1 : convalescence dans Ma vie, Hygiène et soins et Mon foyer, choix de re
 V0.12.2 : catalogue enrichi de 16 acquisitions illustrées (32 au total), filtres par commerce/catégorie/nouveautés/acquis, disponibilité selon Paris ou village, raccordement électrique et pénuries ; nouveaux loisirs et lessive à la machine débloqués après achat. Hygiène et soins : accès historique, pharmacie, hôpital, infirmière-visiteuse, prévention, assurances sociales, soin du conjoint consigné. Prix et dates de disponibilité dans les deux lieux fictifs restent des conventions du jeu. Voir SOURCES-COMMERCES.md et SOURCES-HYGIENE.md.
 
 V0.12.3 : « Vivre l’actualité » propose un événement historique documenté pour chacune des 62 années, une scène locale Paris/village et deux réponses spécifiques ou observation sans gain. Réponse préparée et remplaçable, événement consigné automatiquement dans le journal lors de la validation de chaque année ; les anciennes années restent intactes. Voir SOURCES-ACTUALITE.md.
+
+V0.12.4 : archives de référence V0.12.3, validation des états avant écriture et génération des identités indépendante du nouvel identifiant à l'import.
+V0.13.0 : rythme quotidien récupérable, repos volontaire, capacités de travail réduites selon les jauges, temps des loisirs et de l'actualité ; taux fictifs de simulation.
+V0.13.1 : budget historique obligatoire pour les foyers adultes, mode libre choisi séparément, aide en nature conditionnelle ; les anciens budgets suspendus sont conservés.
+V0.13.2 : seuil scolaire commun, spécialisation après trois années rémunérées (organisation ou responsabilités) et effets sur temps et revenus.
+V0.13.3 : objets domestiques utiles dans la durée (couture, lessive, aspiration, froid) selon propriété, électricité et année d'achat ; actualité de 1910, 1931 et 1936 reliée aux déplacements, dépenses et congés. Les effets chiffrés sont des conventions ludiques, pas des mesures historiques. Sources déjà documentées : SOURCES-ACTUALITE.md, SOURCES-COMMERCES.md, SOURCES-ECONOMIE.md. Pas de nouveau modèle de foyer indépendant ni de parents actifs avant une évolution distincte.

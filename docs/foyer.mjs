@@ -1,3 +1,5 @@
+import {equipment,contextTime,contextSavings} from './vie-quotidienne.mjs';
+import {specialtyAt} from './specialites.mjs';
 import {recoveryStatus,recoveryPay,recoveryPercent,recoveryTime} from './convalescence.mjs';
 import {balanced,statAfter} from './equilibre.mjs';
 import {assistanceTime,settleAutonomy} from './autonomie.mjs';
@@ -42,8 +44,26 @@ export function extraJobs(s,p){
 }
 export const selected=(s,kind,id)=>s.home?.plans.find(e=>e.kind===kind&&e.id===id)?.value;
 export const rates={off:0,half:50,most:75,all:100,flex:50};
-export const budgetOptions=Object.entries(rates).map(([id,v])=>option(id,id==='flex'?'Ajuster aux dépenses · 50 à 100 %':v?v+' % des revenus adultes':'Suspendre le budget'));
-export const budgetMode=s=>s.home?.plans.find(e=>e.kind==='budget')?.value??s.home?.mode??(monetary(s)&&s.age>=18?'flex':'off');
+export const budgetOptions=Object.entries(rates).map(([id,v])=>option(id,id==='flex'?'Ajuster aux dépenses · 50 à 100 %':v?v+' % des revenus adultes':'Mode libre · aucune charge courante'));
+export const budgetPolicy=s=>s.home?.policy??(monetary(s)&&balanced(s)&&s.home?.mode!=='off'&&!s.home?.plans.some(e=>e.kind==='budget'&&e.value==='off')?'historical':'sandbox');
+export const availableBudgetOptions=s=>budgetOptions.filter(o=>o.id!=='off'||budgetPolicy(s)==='sandbox');
+export function setBudgetPolicy(s,policy){
+ if(s.ended||!monetary(s)||!['historical','sandbox'].includes(policy)||policy==='sandbox'&&(s.year!==1884||s.journal.length||s.home?.policy))throw Error('Mode de budget indisponible.');
+ const n=structuredClone(s);n.home??={plans:[],years:[]};n.home.policy=policy;
+ if(policy==='historical'){delete n.home.mode;n.home.plans=n.home.plans.filter(e=>e.kind!=='budget'||e.value!=='off')}
+ else n.home.mode='off';
+ return n;
+}
+export const budgetMode=s=>{
+ const mode=s.home?.plans.find(e=>e.kind==='budget')?.value??s.home?.mode;
+ if(budgetPolicy(s)==='historical'){
+  // During the founder's childhood, parents cover essentials outside the
+  // playable account. A child successor does not suspend an existing household.
+  if(!s.family.some(p=>p.stats&&living(p)&&p.birthYear<=s.year-18&&p.residence!=='leave')&&s.age<18)return 'off';
+  return mode&&mode!=='off'?mode:'flex';
+ }
+ return mode??(monetary(s)&&s.age>=18?'flex':'off');
+};
 const adults=s=>s.family.filter(p=>living(p)&&p.stats&&s.year-p.birthYear>=18);
 const children=(s,p)=>s.family.filter(c=>living(c)&&c.parents.includes(p.id)&&c.birthYear<=s.year&&s.year-c.birthYear<18);
 const priorities=[option('rest','Préserver mon énergie'),option('family','Temps en famille',0,12),option('couple','Temps à deux',0,10)];
@@ -91,7 +111,8 @@ function settleAdults(s,lines,echoes){
 }
 export function timeUse(s,p){
  const {training,work}=occupation(s,p.id);
- const main=busy(s,p)?90:(work?Math.round(({full:40,reduced:20,retired:0}[workMode(s,p.id)])*recoveryPercent(s,p.id)/100):0)+(training?(work?25:38):0);
+ const school=balanced(s)&&s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)?20:0;
+ const main=busy(s,p)?90:school+(work?Math.round(Math.max(0,({full:40,reduced:20,retired:0}[workMode(s,p.id)])+(workMode(s,p.id)==='retired'?0:(specialtyAt(s,p.id)?.time??0)))*recoveryPercent(s,p.id)/100):0)+(training?(work?25:38):0);
  const extra=extraJobs(s,p).find(o=>o.id===selected(s,'extra',p.id)&&!o.blocked)?.time??0;
  const relief=partnerWork(s,p)?.relief??0;
  const care=Math.max(0,Math.min(75,children(s,p).reduce((v,c)=>{
@@ -102,7 +123,10 @@ export function timeUse(s,p){
  const focus=timeOptions(s,p).find(o=>o.id===selected(s,'time',p.id))?.time??0;
  const elder=assistanceTime(s,p.id);
  const recovery=recoveryTime(s,p);
- return {main,extra,care,couple,focus,elder,recovery,free:100-main-extra-care-couple-focus-elder-recovery};
+ const leisure=balanced(s)?(s.leisure?.plans??(s.leisure?.plan?[s.leisure.plan]:[])).filter(e=>e.actorId===p.id).length*2:0;
+ const civic=balanced(s)&&s.actualite?.plan?.actorId===p.id&&s.actualite.plan.choiceId!=='observe'?2:0;
+ const domestic=balanced(s)&&s.year-p.birthYear>=18?Math.max(0,8-equipment(s,p).time):0,context=contextTime(s,p);
+ return {main,extra,care,couple,focus,elder,recovery,leisure,civic,domestic,context,free:100-main-extra-care-couple-focus-elder-recovery-leisure-civic-domestic-context};
 }
 export function housingCharge(s,bill,year=s.year,host=foodResidents(s).some(p=>p.residence==='host')){
  const gross=priceAt(s,(s.region==='paris'?120:70)+bill,year);
@@ -113,7 +137,12 @@ export function expenses(s){
  const house=housing(s);
  const school=people.filter(p=>s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)).length;
  const unexpected=seededRandom(sideSeed(s)+'|foyer|'+s.year)()<.18?90:0;
- return {logement:Math.max(0,housingCharge(s,house.bill)-(fuelStock(s)?.cost??0)),alimentation:foodBudget(s,people.length,house.food).total,école:priceAt(s,school*25),imprévu:priceAt(s,unexpected)};
+ const gear=equipment(s),baseFood=foodBudget(s,people.length,house.food).total,unplanned=priceAt(s,unexpected);
+ return {logement:Math.max(0,housingCharge(s,house.bill)-(fuelStock(s)?.cost??0)),alimentation:Math.max(0,baseFood-gear.saving),école:priceAt(s,school*25),imprévu:unplanned-contextSavings(s,unplanned),...(gear.maintenance?{entretien:gear.maintenance}:{})};
+}
+export function reliefOptions(s,p){
+ if(!monetary(s)||budgetPolicy(s)!=='historical'||budgetMode(s)==='off'||!p?.stats||s.year-p.birthYear<18||p.stats.liens<45||s.treasury.cash>=Object.values(expenses(s)).reduce((a,b)=>a+b,0)||(s.home?.years??[]).some(e=>e.year>=s.year-2&&e.budget?.aid))return [];
+ return [option('ask','Demander une aide en nature (si déficit confirmé)')];
 }
 const previous=s=>s.home?.years.findLast(b=>b.budget)?.budget?.balance??0;
 export function forecast(s){
@@ -124,7 +153,7 @@ export function forecast(s){
  return settleHome(n,[]);
 }
 function account(s,lines,echoes,narrativePay=0){
- const mode=budgetMode(s);if(!monetary(s)||mode!=='off'||s.home.mode!==undefined||s.home.plans.some(e=>e.kind==='budget'))s.home.mode=mode;
+ const mode=budgetMode(s);if(budgetPolicy(s)==='historical'&&mode==='off'){delete s.home.mode;}else if(!monetary(s)||mode!=='off'||s.home.mode!==undefined||s.home.plans.some(e=>e.kind==='budget'))s.home.mode=mode;
  if(mode==='off')return null;
  const bills=expenses(s),opening=monetary(s)?s.treasury.cash:previous(s);
  const incomes=[];
@@ -153,10 +182,13 @@ function account(s,lines,echoes,narrativePay=0){
  }
  const total=incomes.reduce((n,x)=>n+x.contribution,0);
  const spent=Object.values(bills).reduce((a,b)=>a+b,0);
- const balance=opening+total-spent;
- if(monetary(s))changeCash(s,total-spent);else if(balance<0)adjustFunds(s,-4);
+ const ask=s.home.plans.find(e=>e.kind==='relief'&&e.value==='ask'),eligible=ask&&reliefOptions(s,member(s,ask.actorId)).length;
+ const aid=eligible?Math.max(0,Math.min(Math.floor(spent*.2),spent-total-opening)):0;
+ const balance=opening+total+aid-spent;
+ if(aid)echoes.push('Entraide du voisinage · aide en nature évaluée à '+formatMoney(aid)+' ; dépenses essentielles uniquement.');
+ if(monetary(s))changeCash(s,total+aid-spent);else if(balance<0)adjustFunds(s,-4);
  echoes.push('Caisse familiale · solde '+formatMoney(balance)+(balance<0?(monetary(s)?' · déficit reporté.':' · réserves −4.'):'.'));
- return {bills,opening,incomes,total,spent,balance,...(monetary(s)?{adjustment:opening-previous(s),prepaid:Math.min(housingCharge(s,housing(s).bill),fuelStock(s)?.cost??0)}:{})};
+ return {bills,opening,incomes,total,spent,balance,...(aid?{aid}:{}),...(monetary(s)?{adjustment:opening-previous(s),prepaid:Math.min(housingCharge(s,housing(s).bill),fuelStock(s)?.cost??0)}:{})};
 }
 function validBudget(b,s,opening){
  if(!b||b.opening!==opening||!Array.isArray(b.incomes)||b.incomes.length>s.family.length||!b.bills)return false;
@@ -166,7 +198,7 @@ function validBudget(b,s,opening){
   ids.add(x.id);
  }
  return Object.values(b.bills).every(amount)&&b.total===b.incomes.reduce((n,x)=>n+x.contribution,0)&&
- b.spent===Object.values(b.bills).reduce((a,b)=>a+b,0)&&b.balance===opening+b.total-b.spent;
+ b.spent===Object.values(b.bills).reduce((a,b)=>a+b,0)&&b.balance===opening+b.total+(b.aid??0)-b.spent&&(!Object.hasOwn(b,'aid')||amount(b.aid)&&b.aid>0&&b.aid<=Math.floor(b.spent*.2)&&b.aid<=Math.max(0,b.spent-opening-b.total));
 }
 export function childProfile(s,c){
  const rng=seededRandom(sideSeed(s)+'|enfant|'+c.id);
@@ -208,14 +240,15 @@ export const shares=[option('keep','Garder son revenu'),option('half','Verser la
 function youth(s,p){
  return p.role==='Enfant'&&s.year-p.birthYear>=schoolEnd(s.year);
 }
-const groups={spouse:['home','part','trade','craft'],residence:['stay','leave','host'],support:['gift'],child:childIds,share:shares.map(o=>o.id),budget:Object.keys(rates),time:priorities.map(o=>o.id),extra:['cours','atelier','saison','courses','couture','jardin','reparation','journees','services']};
+const groups={spouse:['home','part','trade','craft'],residence:['stay','leave','host'],support:['gift'],child:childIds,share:shares.map(o=>o.id),budget:Object.keys(rates),relief:['ask'],time:priorities.map(o=>o.id),extra:['cours','atelier','saison','courses','couture','jardin','reparation','journees','services']};
 function choices(s,kind,p,actor){
  if(kind==='spouse'&&actor.partnerId===p.id)return partnerOptions(s,actor);
  if(kind==='residence'||kind==='support')return adultOptions(s,p,actor,kind);
  if(kind==='child')return childOptions(s,p,actor);
  if(kind==='share'&&youth(s,p)&&p.parents.includes(actor.id))return shares;
  if(p===actor&&s.year-p.birthYear>=18){
-  if(kind==='budget')return budgetOptions;
+  if(kind==='budget')return availableBudgetOptions(s);
+  if(kind==='relief')return reliefOptions(s,p);
   if(kind==='time')return timeOptions(s,p);
  }
  if(kind==='extra'&&p.id===actor.id)return extraJobs(s,p);
@@ -266,7 +299,7 @@ export function settleHome(s,echoes,narrativePay=0){
    echoes.push(p.name+' · '+o.label+(o.pay?' +'+formatMoney(o.pay):'')+'.');
   }
   if(e.kind==='time'){
-   if(o.id==='rest')p.stats.energie=cap(p.stats.energie+5);
+   if(o.id==='rest'){p.stats.energie=cap(p.stats.energie+(balanced(s)?12:5));if(balanced(s))p.stats.sante=cap(p.stats.sante+5);}
    else p.stats.liens=cap(p.stats.liens+4);
    echoes.push(p.name+' · '+o.label+'.');
   }
@@ -301,21 +334,23 @@ export function validateHome(s){
  const h=s.home;
  if(!h||!Array.isArray(h.plans)||!Array.isArray(h.years)||h.years.length>62||h.plans.length>s.family.length*8)return false;
  if(h.mode!==undefined&&!Object.hasOwn(rates,h.mode))return false;
+ if(h.policy!==undefined&&(!monetary(s)||!['historical','sandbox'].includes(h.policy)||h.policy==='historical'&&h.mode==='off'))return false;
  const seen=new Set();
  for(const e of h.plans){
   const p=member(s,e.id),a=member(s,e.actorId),key=e.kind==='budget'?'budget':e.kind+'|'+e.id;
   if(s.ended||!living(p)||!living(a)||!a.stats||e.year!==s.year||seen.has(key)||!Object.hasOwn(groups,e.kind)||!groups[e.kind].includes(e.value))return false;
+  if(e.kind==='budget'&&h.policy==='historical'&&e.value==='off')return false;
   if(e.kind==='extra'&&['journees','services'].includes(e.value)&&!balanced(s,e.year))return false;
-  if(['extra','time','budget'].includes(e.kind)&&(p!==a||s.year-p.birthYear<18))return false;
+  if(['extra','time','budget','relief'].includes(e.kind)&&(p!==a||s.year-p.birthYear<18))return false;
   if(['child','share'].includes(e.kind)&&(!p.stats||!p.parents.includes(a.id)||p.birthYear>s.year))return false;
   if(e.kind==='spouse'&&(p.role!=='Conjoint'||p.partnerId!==a.id))return false;
   if(['support','residence'].includes(e.kind)&&!adultOptions(s,p,a,e.kind).some(o=>o.id===e.value))return false;
   seen.add(key);
  }
- let year=1883,opening=0;
+ let year=1883,opening=0,lastAid=1881;
  for(const b of h.years){
   if(!Number.isInteger(b.year)||b.year<=year||b.year>=s.year||!Array.isArray(b.lines)||b.lines.length>s.family.length*10)return false;
-  year=b.year;if(b.budget){const modern=monetary(s)&&b.year>=s.treasury.from;const adj=modern?b.budget.adjustment:0;if(modern&&(!amount(b.budget.prepaid)||b.budget.prepaid>Math.max(0,-(s.treasury.transactions.find(t=>t.year===b.year&&t.kind==='fuel')?.amount??0))))return false;if(!Number.isSafeInteger(adj)||Math.abs(adj)>1000000000||!validBudget(b.budget,s,opening+adj))return false;opening=b.budget.balance}
+  year=b.year;if(b.budget?.aid){if(year-lastAid<3)return false;lastAid=year;}if(b.budget){const modern=monetary(s)&&b.year>=s.treasury.from;const adj=modern?b.budget.adjustment:0;if(modern&&(!amount(b.budget.prepaid)||b.budget.prepaid>Math.max(0,-(s.treasury.transactions.find(t=>t.year===b.year&&t.kind==='fuel')?.amount??0))))return false;if(!Number.isSafeInteger(adj)||Math.abs(adj)>1000000000||!validBudget(b.budget,s,opening+adj))return false;opening=b.budget.balance}
   for(const l of b.lines)if(!member(s,l.id)||!Object.hasOwn(groups,l.kind)||typeof l.label!=='string'||l.label.length>160||!amount(l.amount))return false;
  }
  return true;

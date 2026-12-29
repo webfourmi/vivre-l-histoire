@@ -1,3 +1,4 @@
+import {schoolEnd} from './metiers.mjs';
 import {extraNews} from './actualite-data.mjs';
 import {wartimeNews} from './occupation.mjs';
 const c=(label,reply,delta={},more={})=>({label,reply,delta,...more});
@@ -227,7 +228,7 @@ export function interwarEvent(state){
   return {...base,choices};
  }
  const [title,action]=youthTopics[year];
- const school=age<14;
+ const school=age<schoolEnd(year);
  const choices=[
  c(action,"Tu construis tes connaissances à travers le monde qui t'entoure.",{savoir:7,liens:4},{object:year===1925?"Dessin d'enfant de 1925":undefined}),
  school?c("Poursuivre les activités scolaires avec l'aide des proches","Tu continues d'apprendre, sans te substituer au travail des adultes.",{savoir:8,habilete:3}):

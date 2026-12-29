@@ -1,3 +1,4 @@
+import {produitsV0123} from './regles-v0123.mjs';
 import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,monetary,priceUnits} from './ressources.mjs';
 import {priceAt,indexed} from './economie.mjs';
@@ -69,9 +70,9 @@ export function shopPeriod(y){
  if(y>=1919)return 'Le catalogue circule de main en main. Chacun a marqué une page à son goût.';
  return 'La boutique présente ses marchandises en vitrine. On s’arrête pour en détailler les prix.';
 }
-function offer(s,year,index){
+function offer(s,year,index,table=goods){
  const region=s.region;
- const [id,label,base,stat,gain,story,first=1884,category,extra={}]=goods[index],group=category??Math.floor(index/4);
+ const [id,label,base,stat,gain,story,first=1884,category,extra={}]=table[index],group=category??Math.floor(index/4);
  const since=region==='village'?Math.max(first,extra.ruralSince??first):first;
  const war=year>=1914&&year<=1918;
  const factor=year>=1940?170:year>=1930&&year<1936?115:war?140:100;
@@ -129,15 +130,15 @@ export function settleOrder(s,echoes){
 }
 export function validateMarket(s){
  const seen=new Set();
- function check(e,year,actorId){
-  const p=get(s,actorId),i=goods.findIndex(x=>x[0]===e?.id);
+ function check(e,year,actorId,table=goods){
+  const p=get(s,actorId),i=table.findIndex(x=>x[0]===e?.id);
   if(!p?.stats||p.birthYear>year||p.id!=='p0'&&year-p.birthYear<6||p.deathYear!==null&&p.deathYear<year||i<0||!['cash','reserve'].includes(e.mode)||seen.has(e.id))return null;
-  const x=offer(s,year,i);if(year<x.since||x.missing)return null;
+  const x=offer(s,year,i,table);if(year<x.since||x.missing)return null;
   seen.add(e.id);return x;
  }
  for(const o of s.objects){
   if(!Object.hasOwn(o,'purchase')){if(o.id.startsWith('achat-'))return false;continue}
-  const x=check(o.purchase,o.year,o.originId);
+  const x=check(o.purchase,o.year,o.originId,produitsV0123);
   if(!x||o.id!=='achat-'+o.year||o.label!==x.label||o.purchase.cost!==(o.purchase.mode==='cash'||monetary(s)&&o.year>=s.treasury.from?x.price:x.reserve))return false;
  }
  if(s.objects.length-seen.size>63)return false;

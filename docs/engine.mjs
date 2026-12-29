@@ -1,8 +1,10 @@
+import {equipment,contextTime} from './vie-quotidienne.mjs';
+import {validateSpecialties,specialtyAt} from './specialites.mjs';
 import {settleActuality,validateActuality} from './actualite.mjs';
 import {initializeRecovery,settleRecovery,validateRecovery,recoveryPay} from './convalescence.mjs';
 import {riskEvent,riskLabels,validateRisks} from './aleas.mjs';
 import {validateChronicles} from './chroniques.mjs';
-import {balanced,statAfter,dailyRhythm,validateBalance} from './equilibre.mjs';
+import {balanced,statAfter,dailyRhythm,validateBalance,vitalityPercent} from './equilibre.mjs';
 import {settleAutonomy,validateAutonomy} from './autonomie.mjs';
 import {validateLifeStages,workMode} from './etapes-vie.mjs';
 import {settleFamilyEvent,validateFamilyEvents} from './famille-fetes.mjs';
@@ -18,7 +20,7 @@ import {settleFood,validateFood} from './alimentation.mjs';
 import {settleLeisure,validateLeisure} from './loisirs.mjs';
 import {settleOrder,validateMarket,maxPurchases} from './commerces.mjs';
 import {settleHousing,validateHousing} from './logement.mjs';
-import {settleHome,validateHome} from './foyer.mjs';
+import {settleHome,validateHome,timeUse} from './foyer.mjs';
 import {validateLove} from './sentiments.mjs';
 import {mailOptions,mailState,mailText,validateMail} from './correspondance.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -27,7 +29,7 @@ import {validateLifeGoals} from './bilan.mjs';
 import {educationOptions,goalAvailable,aspirations,validateEducation} from './education.mjs';
 import {careerEventFor,careerChoiceAvailable,validateCareerEvents} from './evenements-metiers.mjs';
 import {annualPayroll,validateProfessional,careerStatus} from './carrieres.mjs';
-import {validateVocations,occupation,jobName} from './metiers.mjs';
+import {validateVocations,occupation,jobName,schoolEnd} from './metiers.mjs';
 import {registerAnnual,registerPersonal,registerTransmission,resolveLongStory,validateLongStory} from './long-story.mjs';
 import {validateRelations} from './relations.mjs';
 import {sideSeed,personalEventFor,personalChoiceAvailable,personalEventById,fitsYear} from './personal-events.mjs';
@@ -155,7 +157,7 @@ function addObject(s,label){s.objects.push({id:'o-'+s.year+'-'+s.objects.length,
 function progressChildren(s){
  for(const p of s.family)if(p.stats&&living(p)&&p.id!==s.actorId&&p.birthYear<=s.year&&p.role==='Enfant'){
   const age=s.year-p.birthYear;
-  if(age>=6&&age<=(s.year>=1936?14:13))p.stats.savoir=statAfter(s,"savoir",p.stats.savoir,3);
+  if(age>=6&&age<schoolEnd(s.year))p.stats.savoir=statAfter(s,"savoir",p.stats.savoir,3);
   if(age>=1)p.stats.liens=clamp(p.stats.liens+1);
  }
 }
@@ -165,7 +167,7 @@ function createPartner(s,p){
  const key=legacy?'spouse':'spouse-'+p.id+'-'+s.year;
  const female=p.sex==='m';
  const birth=legacy?1885:Math.max(START,Math.min(s.year-21,p.birthYear+1));
- const rng=seededRandom(s.id+'-'+key),sex=female?'f':'m';
+ const rng=seededRandom(sideSeed(s)+'-'+key),sex=female?'f':'m';
  const identity=makeIdentity(generateGiven(sex,birth,s.region,rng),generateSurname(s.region,rng));
  const q=enrich({id:key,...identity,role:'Conjoint',birthYear:birth,sex:female?'f':'m',parents:[],stats:null,track:null,war:null,joinedYear:s.year},{partnerId:p.id});
  p.partnerId=q.id;s.family.push(q);
@@ -177,7 +179,7 @@ export function childIdentity(s,givenName){
  const father=p.sex==='m'?p:q;
  // No surname inferred from old display names; unknown stays unknown.
  const surname=father.surname??'';
- const rng=seededRandom(s.id+'-'+p.id+'-'+year);
+ const rng=seededRandom(sideSeed(s)+'-'+p.id+'-'+year);
  const identity=makeIdentity(givenName??generateGiven(sex,Math.min(year,1939),s.region,rng),surname);
  return {...identity,sex,year};
 }
@@ -270,6 +272,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  const event=currentEvent(state),choice=event?.choices[index];if(!available(state,choice))throw Error("Choix indisponible");
  if(successorId!==undefined&&(choice.familyAction!=='death'||!successorCandidates(state).some(q=>q.id===successorId)))throw Error('Ce personnage ne peut pas poursuivre le récit.');
  const n=initializeRecovery(structuredClone(state)),echoes=[],before={...n.stats},p=activePerson(n),actorName=p.name,actorId=p.id;
+ const capacities=new Map(n.family.map(q=>[q.id,vitalityPercent(n,q)]));
  for(const q of n.pending.filter(q=>q.year===year)){
   applyToPerson(n,person(n,q.actorId),q.delta);echoes.push((q.actorId===n.actorId?'':person(n,q.actorId).name+' : ')+q.text);
  }
@@ -297,12 +300,13 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  const earns=choice.estate?.kind==='earn';
  let narrativePay=0;
  if(!earns||!career||career.paused&&workMode(n,p.id)!=='retired'){
-  if(earns&&balanced(n)&&n.home)narrativePay=recoveryPay(n,p.id,choice.estate.amount);
+  if(earns&&balanced(n)&&n.home)narrativePay=Math.round(recoveryPay(n,p.id,choice.estate.amount)*(capacities.get(p.id)??100)/100);
   else applyEstate(n,p,earns?{...choice.estate,amount:recoveryPay(n,p.id,choice.estate.amount)}:choice.estate,echoes);
  }
- for(const e of annualPayroll(n)){
+ for(const e of annualPayroll(n,capacities)){
   const member=person(n,e.actorId),work=occupation(n,e.actorId).work;
   echoes.push(member.name+' · Revenu professionnel ('+jobName(work.job,member.sex)+') : '+(e.amount?'+'+formatMoney(e.amount):'interruption cette année')+'.');
+  const spec=specialtyAt(n,e.actorId);if(spec&&n.specialties?.some(x=>x.actorId===e.actorId&&x.year===year))echoes.push(member.name+' · nouvelle spécialité : '+spec.label+'.');
   if(e.promoted)echoes.push(member.name+' · Promotion : '+e.promoted+' (nouveau revenu lors du prochain tour travaillé).');
  }
  saveStats(n);
@@ -332,7 +336,10 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
   }
  }
  for(const e of n.lifeStages?.work??[])if(e.year===year)echoes.push(person(n,e.actorId).name+' · '+({full:'Reprise du rythme habituel',reduced:'Activité réduite à mi-temps (simulation)',retired:'Retrait du travail rémunéré, sans pension automatique'}[e.mode])+'.');
- settleAutonomy(n,echoes);settleHome(n,echoes,narrativePay);dailyRhythm(n,p,echoes);settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);settleRecovery(n,echoes);settleActuality(n,echoes,(target,delta)=>applyToPerson(n,target,delta));sync(n);
+ const loads=new Map(n.family.filter(q=>q.stats&&living(q)).map(q=>[q.id,timeUse(n,q)]));
+ settleAutonomy(n,echoes);settleHome(n,echoes,narrativePay);const equipmentUsed=equipment(n,p);if(equipmentUsed.time)echoes.push('Équipement du foyer · '+equipmentUsed.time+' points de temps domestique libérés.');
+ if(contextTime(state,p))echoes.push('Contexte · crue de Paris, temps de déplacement supplémentaire : '+contextTime(state,p)+' points.');
+ dailyRhythm(n,p,echoes,loads.get(p.id));settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);settleRecovery(n,echoes);settleActuality(n,echoes,(target,delta)=>applyToPerson(n,target,delta));sync(n);
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
@@ -370,7 +377,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
   const job=occupation(n,member.id).work;
   if(job?.finish===n.year)echoes.push(n.year+' · '+member.name+' termine sa formation et exerce le métier suivant — '+jobName(job.job,member.sex)+'.');
  }
- for(const q of n.family)if(q.stats&&living(q)&&q.career==='enfance'&&personAge(n,q)>=14)q.career='inconnu';
+ for(const q of n.family)if(q.stats&&living(q)&&q.career==='enfance'&&personAge(n,q)>=schoolEnd(n.year))q.career='inconnu';
  if(n.year===1914)beginWar(n);
  if(n.year===1919)for(const p of n.family)if(p.war==='mobilise')p.war='retour-attendu';
  n.ended=n.year===lastYear(n)+1;
@@ -542,7 +549,7 @@ function validateV3(s){
  const archive=s.objects.find(o=>o.id==='courrier-1945'),story=mailState(s);
  if(Boolean(archive)!==Boolean(s.ended&&s.chapter1940&&story.sent.length))return false;
  if(archive&&(archive.year!==1945||archive.originId!==((story.a.deathYear??Infinity)<1945?s.journal.at(-1).actorId:story.a.id)||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
- return validateChronicles(s)&&validateAutonomy(s)&&validateLifeStages(s)&&validateFamilyEvents(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
+ return validateSpecialties(s)&&validateChronicles(s)&&validateAutonomy(s)&&validateLifeStages(s)&&validateFamilyEvents(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
 export function importRun(existing,raw){if(raw.length>250000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}
