@@ -1,3 +1,4 @@
+import {equipment,contextTime} from './vie-quotidienne.mjs';
 import {validateSpecialties,specialtyAt} from './specialites.mjs';
 import {settleActuality,validateActuality} from './actualite.mjs';
 import {initializeRecovery,settleRecovery,validateRecovery,recoveryPay} from './convalescence.mjs';
@@ -336,7 +337,9 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  }
  for(const e of n.lifeStages?.work??[])if(e.year===year)echoes.push(person(n,e.actorId).name+' · '+({full:'Reprise du rythme habituel',reduced:'Activité réduite à mi-temps (simulation)',retired:'Retrait du travail rémunéré, sans pension automatique'}[e.mode])+'.');
  const loads=new Map(n.family.filter(q=>q.stats&&living(q)).map(q=>[q.id,timeUse(n,q)]));
- settleAutonomy(n,echoes);settleHome(n,echoes,narrativePay);dailyRhythm(n,p,echoes,loads.get(p.id));settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);settleRecovery(n,echoes);settleActuality(n,echoes,(target,delta)=>applyToPerson(n,target,delta));sync(n);
+ settleAutonomy(n,echoes);settleHome(n,echoes,narrativePay);const equipmentUsed=equipment(n,p);if(equipmentUsed.time)echoes.push('Équipement du foyer · '+equipmentUsed.time+' points de temps domestique libérés.');
+ if(contextTime(state,p))echoes.push('Contexte · crue de Paris, temps de déplacement supplémentaire : '+contextTime(state,p)+' points.');
+ dailyRhythm(n,p,echoes,loads.get(p.id));settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);settleRecovery(n,echoes);settleActuality(n,echoes,(target,delta)=>applyToPerson(n,target,delta));sync(n);
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);

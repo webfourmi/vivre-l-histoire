@@ -1,6 +1,7 @@
+import {equipment,contextTime,contextSavings} from './vie-quotidienne.mjs';
 import {specialtyAt} from './specialites.mjs';
 import {recoveryStatus,recoveryPay,recoveryPercent,recoveryTime} from './convalescence.mjs';
-import {balanced,statAfter,vitalityPercent} from './equilibre.mjs';
+import {balanced,statAfter} from './equilibre.mjs';
 import {assistanceTime,settleAutonomy} from './autonomie.mjs';
 import {workMode,recordResidence} from './etapes-vie.mjs';
 import {amountText,funds,adjustFunds,monetary,changeCash,fuelStock} from './ressources.mjs';
@@ -124,7 +125,8 @@ export function timeUse(s,p){
  const recovery=recoveryTime(s,p);
  const leisure=balanced(s)?(s.leisure?.plans??(s.leisure?.plan?[s.leisure.plan]:[])).filter(e=>e.actorId===p.id).length*2:0;
  const civic=balanced(s)&&s.actualite?.plan?.actorId===p.id&&s.actualite.plan.choiceId!=='observe'?2:0;
- return {main,extra,care,couple,focus,elder,recovery,leisure,civic,free:100-main-extra-care-couple-focus-elder-recovery-leisure-civic};
+ const domestic=balanced(s)&&s.year-p.birthYear>=18?Math.max(0,8-equipment(s,p).time):0,context=contextTime(s,p);
+ return {main,extra,care,couple,focus,elder,recovery,leisure,civic,domestic,context,free:100-main-extra-care-couple-focus-elder-recovery-leisure-civic-domestic-context};
 }
 export function housingCharge(s,bill,year=s.year,host=foodResidents(s).some(p=>p.residence==='host')){
  const gross=priceAt(s,(s.region==='paris'?120:70)+bill,year);
@@ -135,7 +137,8 @@ export function expenses(s){
  const house=housing(s);
  const school=people.filter(p=>s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)).length;
  const unexpected=seededRandom(sideSeed(s)+'|foyer|'+s.year)()<.18?90:0;
- return {logement:Math.max(0,housingCharge(s,house.bill)-(fuelStock(s)?.cost??0)),alimentation:foodBudget(s,people.length,house.food).total,école:priceAt(s,school*25),imprévu:priceAt(s,unexpected)};
+ const gear=equipment(s),baseFood=foodBudget(s,people.length,house.food).total,unplanned=priceAt(s,unexpected);
+ return {logement:Math.max(0,housingCharge(s,house.bill)-(fuelStock(s)?.cost??0)),alimentation:Math.max(0,baseFood-gear.saving),école:priceAt(s,school*25),imprévu:unplanned-contextSavings(s,unplanned),...(gear.maintenance?{entretien:gear.maintenance}:{})};
 }
 export function reliefOptions(s,p){
  if(!monetary(s)||budgetPolicy(s)!=='historical'||budgetMode(s)==='off'||!p?.stats||s.year-p.birthYear<18||p.stats.liens<45||s.treasury.cash>=Object.values(expenses(s)).reduce((a,b)=>a+b,0)||(s.home?.years??[]).some(e=>e.year>=s.year-2&&e.budget?.aid))return [];

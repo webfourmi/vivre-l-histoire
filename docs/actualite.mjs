@@ -1,3 +1,4 @@
+import {historicalLeisureBonus} from './vie-quotidienne.mjs';
 import {actualitesV0123} from './regles-v0123.mjs';
 import {news} from './content.mjs';
 import {scenes} from './actualite-data.mjs';
@@ -32,6 +33,7 @@ export function settleActuality(s,echoes,apply){
  const record=s.actualite.plan??{year:s.year,actorId:s.actorId,choiceId:'observe'},info=actualityRecord(s,record);
  if(!info)throw Error('Événement d’actualité invalide.');
  apply(personAt(s,record.actorId,s.year),info.choice.delta);
+ const bonus=historicalLeisureBonus(s,record);if(bonus){apply(personAt(s,record.actorId,s.year),{energie:bonus});echoes.push('Contexte · Les congés payés préparés avec l’actualité contribuent à la récupération (+3 énergie avant plafond).');}
  const prior=archiveFor(s,record);
  const snapshot=prior?.echo===info.echo?{}:{snapshot:{choiceId:record.choiceId,title:info.title,label:info.label,reply:info.reply,echo:info.echo}};
  s.actualite.history.push({...record,...snapshot});s.actualite.plan=null;

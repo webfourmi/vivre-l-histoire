@@ -1,3 +1,4 @@
+import {equipment,equipmentDescriptions,contextNotes} from './vie-quotidienne.mjs';
 import {specialtyOptions,selectSpecialty} from './specialites.mjs';
 import {actuality,planActuality} from './actualite.mjs';
 import {recoveryStatus,recoveryMembers,recoveryModes,planRecovery,recoverySource,recoveryPay} from './convalescence.mjs';
@@ -1460,6 +1461,7 @@ function shops(){
     const card=el('article','shop-item');
     put(card,el('div','shop-place',x.shop),merchandise(x),el('h3','',x.label));
     if(x.since>1884)para(card,(x.newArrival?'Nouveau cette année · ':'')+'Au catalogue depuis '+x.since,'shop-arrival');
+    if(equipmentDescriptions[x.id])para(card,equipmentDescriptions[x.id]+' Effet à partir de l’année suivant l’achat, si disponible au foyer ; règles simulées.','muted');
     if(x.owner){para(card,'Dans la famille · '+x.owner,'house-effect');grid.append(card);continue}
     if(x.missing){para(card,x.reason??'En rupture cette année','shop-missing');if(x.reason==='Logement non raccordé à l’électricité')card.append(btn('Voir le raccordement',()=>go('dwelling'),'secondary'));if(x.index>=16)para(card,x.story,'muted');grid.append(card);continue}
     card.append(el('strong','shop-price',formatMoney(x.price)));
@@ -1675,12 +1677,12 @@ function household(){
  if(!r.ended&&r.age>=18){
   const t=timeUse(r,f),time=fold('Mon temps · '+(t.free<0?'surcharge de '+(-t.free)+' %':t.free+' % libres'),true);
   const bar=el('div','time-budget');
-  for(const [key,label] of Object.entries({main:'Métier et formation',extra:'Activité complémentaire',care:'Enfants',couple:'Couple',focus:'Temps choisi',elder:'Aide à un proche / autonomie',recovery:'Convalescence et aide aux proches',leisure:'Loisirs des saisons',civic:'Actualité'})){
+  for(const [key,label] of Object.entries({main:'Métier et formation',extra:'Activité complémentaire',care:'Enfants',couple:'Couple',focus:'Temps choisi',elder:'Aide à un proche / autonomie',recovery:'Convalescence et aide aux proches',leisure:'Loisirs des saisons',civic:'Actualité',domestic:'Tâches domestiques',context:'Contraintes historiques'})){
    if(!t[key])continue;
    const cell=el('div','house-line'),meter=el('meter');meter.max=100;meter.value=t[key];meter.setAttribute('aria-label',label);
    put(cell,el('span','',label),meter,el('strong','',t[key]+' %'));bar.append(cell);
   }
-  time.append(bar);
+  time.append(bar);const gear=equipment(r,f);if(gear.items.length)para(time,'Équipements en service · '+gear.time+' points de temps libérés. '+gear.items.map(id=>equipmentDescriptions[id]).join(' '),'muted');
   if(t.free<0)para(time,'Surcharge prévue · baisse d’énergie, de bien-être et de liens.','error');
   para(time,'Priorité annuelle · repos (rythme équilibré : +12 énergie et +5 santé), famille ou couple (+4 liens). Le repos ordinaire est automatique.','muted');
   options(time,'time',f.id,timeOptions(r,f));p.append(time);
@@ -1782,7 +1784,8 @@ function annualHistory(r){
  link(a,n.url,'Source historique');
  for(const ref of n.extra||[]){a.append(el('div','source-link'));link(a.lastChild,ref.url,ref.label)}
  put(a,el('h3','','Dans ton quotidien'),el('p','',n.scene));
- para(a,'Une scène fictive inspirée du fait historique. Elle sera vécue et inscrite au journal à la fin de l’année, même sans choix. '+(r.age<6?'Les adultes agissent pour toi. ':'')+'Les effets sont simulés, sans dépense ni action saisonnière.','muted');
+ para(a,'Une scène fictive inspirée du fait historique. Elle sera vécue et inscrite au journal à la fin de l’année, même sans choix. '+(r.age<6?'Les adultes agissent pour toi. ':'')+'Les effets sont simulés, sans coût direct ni action saisonnière supplémentaire.','muted');
+ for(const note of contextNotes(r))para(a,note,'house-effect');
  if(n.plan)para(a,'Réponse prévue · '+r.family.find(p=>p.id===n.plan.actorId).name+' : '+n.selected.label,'decision-status');
  for(const option of n.options){
   const cell=el('div','actuality-option'),chosen=n.plan?.choiceId===option.id&&n.plan.actorId===r.actorId;
@@ -2112,7 +2115,7 @@ function professions(){
   if(!r.ended){
    para(state,career.mode==='retired'?'Retiré du travail rémunéré · aucune pension automatique.':career.paused?'Revenu du métier suspendu pendant la mobilisation.':'Revenu prévu en '+year+' · '+formatMoney(career.pay)+(career.mode==='reduced'?' · activité réduite':''));
    if(!career.paused&&career.capacity<100)para(state,'Capacité de travail liée aux jauges en début d’année : '+career.capacity+' % du revenu prévu. Le repos permet de récupérer.','house-effect');
-   if(!career.paused&&career.recoveryPercent<100){para(state,'Convalescence · '+formatMoney(career.pay)+' au lieu de '+formatMoney(career.normalPay)+' cette année.','house-effect');state.append(btn('Adapter ma reprise',()=>go('care'),'secondary'));}
+   if(!career.paused&&career.recoveryPercent<100){para(state,'Convalescence et capacité de travail · '+formatMoney(career.pay)+' au lieu de '+formatMoney(career.normalPay)+' cette année.','house-effect');state.append(btn('Adapter ma reprise',()=>go('care'),'secondary'));}
    if(paceOptions(r).length)state.append(btn('Adapter mon rythme de travail',()=>go('life-stages'),'secondary'));
    if(career.grade.next!==null)para(state,'Prochaine promotion après '+yearsText(career.grade.next-career.experience)+' de travail rémunéré.','muted');
    else para(state,'Dernier échelon atteint.','muted');

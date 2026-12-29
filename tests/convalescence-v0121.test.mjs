@@ -33,10 +33,10 @@ test('accident grave : salaire qualifié une seule fois, choix réversible, temp
  s=target(s,d=>d?.personId===s.actorId&&d.severity==='grave'&&d.kind!=='tb');
  s=play(s);const baseline=structuredClone(s.professional);
  const r=recoveryStatus(s);assert.equal(r.grave,true);assert.equal(r.percent,75);assert.deepEqual(r.seasons,['Hiver','Printemps']);
- assert.equal(careerStatus(s).pay,Math.round(careerStatus(s).normalPay*.75));
+ assert.equal(careerStatus(s).pay,Math.round(Math.round(careerStatus(s).normalPay*.75)*careerStatus(s).capacity/100));
  const rest=planRecovery(s,s.year,s.actorId,'rest');
  assert.equal(recoveryStatus(s).mode,'adapt');assert.equal(recoveryStatus(rest).percent,45);
- assert.equal(careerStatus(rest).pay,Math.round(careerStatus(rest).normalPay*.45));
+ assert.equal(careerStatus(rest).pay,Math.round(Math.round(careerStatus(rest).normalPay*.45)*careerStatus(rest).capacity/100));
  assert.ok(timeUse(rest,E.activePerson(rest)).recovery>timeUse(s,E.activePerson(s)).recovery);
  assert.ok(extraJobs(rest,E.activePerson(rest)).every(o=>o.blocked));
  assert.deepEqual(rest.professional,baseline);

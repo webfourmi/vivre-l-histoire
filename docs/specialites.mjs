@@ -28,7 +28,7 @@ function describe(work,type){
 }
 export function specialtyOptions(s,id=s.actorId){
  const work=jobsAt(s,id,s.year);
- if(s.ended||!work||workMode(s,id)==='retired'||specialtyAt(s,id)||experience(s,id,work,s.year)<3)return [];
+ if(s.ended||!work||s.year>=1914&&s.year<=1918&&s.family.find(p=>p.id===id)?.war!==null||workMode(s,id)==='retired'||specialtyAt(s,id)||experience(s,id,work,s.year)<3)return [];
  return types.map(t=>describe(work,t));
 }
 export function selectSpecialty(s,year,id,type){

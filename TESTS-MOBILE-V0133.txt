@@ -1,0 +1,1 @@
+Recette mobile V0.13.3 : non exécutée, /usr/bin/chromium est un lanceur sans binaire /usr/lib/chromium/chromium ; Playwright ne dispose pas non plus de son navigateur par défaut. Script scripts/recette-mobile-v0133.cjs prêt à relancer. Aucune validation physique Android. Tests PWA simulés inclus dans les 364 tests Node.
