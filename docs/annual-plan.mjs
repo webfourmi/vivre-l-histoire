@@ -26,7 +26,7 @@ export function annualPlan(s,index){
   for(const p of recoveryMembers(s))add('care','Convalescence',p.name+' · '+recoveryModes[p.mode],0,'Revoir la convalescence','Revenu de travail : '+p.percent+' % si concerné');
   for(const p of plannedHome(s))add(p.child?'children':'household',p.child?'Enfants':'Foyer',p.label,0,p.child?'Revoir les enfants':'Revoir le foyer',p.name+(p.blocked?' · disponibilité à vérifier':'')+' · effets variables');
   const h=s.dwelling?.plan&&housing(s).plan;
-  if(h)add('dwelling','Logement',h.label,h.cost,'Revoir le projet de logement',h.relocation?h.rooms+' pièce'+(h.rooms===1?'':'s')+' après déménagement':'');
+  if(h)add('dwelling','Logement',h.label,h.cost,'Revoir le projet de logement',h.relocation?h.rooms+' pièce'+(h.rooms===1?'':'s')+' après déménagement':h.roomsAdded||h.id==='move'?(housing(s).rooms+(h.roomsAdded??1))+' pièces après travaux':'');
   const o=s.order&&market(s).order;
   if(o)add('shops','Commande',o.label,o.mode==='reserve'?o.reserve:0,'Revoir la commande',o.payer,o.mode==='cash'?o.price:0);
   const a=s.autonomy?.plan&&autonomy(s).plan;if(a)add('autonomy','Autonomie',a.label,0,'Revoir l’aide',a.helper+' → '+a.target+' · '+a.time+' % du temps');

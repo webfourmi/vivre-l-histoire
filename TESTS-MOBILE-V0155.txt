@@ -1,0 +1,4 @@
+Recette sur navigateur mobile préparée dans scripts/recette-mobile-v0155.cjs (320, 360, 390 et 430 px, projet de logement, confirmation annuelle, reprise hors ligne).
+Exécution locale bloquée par le lanceur Chromium : /usr/lib/chromium/chromium introuvable. Aucun résultat de rendu réel à ces largeurs.
+Le test d’interface sous DOM simulé et les tests du cache hors ligne sont inclus dans TESTS-V0155.txt.
+À relancer avec CHROMIUM_PATH=/chemin/vers/chromium node scripts/recette-mobile-v0155.cjs dans un environnement équipé de Chromium.

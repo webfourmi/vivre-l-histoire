@@ -22,6 +22,13 @@ function catalog(s){
   work('power','Installer la lumière électrique',16,'Un tour de bouton et la pièce s’éclaire. On garde une lampe à pétrole pour les coupures.','bienetre',6,{since:connectionYears(s.region).power}),
   work('move',city?'Louer un appartement plus grand':'Louer une maison plus grande',12,'Les draps roulés et les caisses franchissent la porte. Une pièce de plus permet de dormir à l’écart de la table familiale.','bienetre',6,{bill:20}),
   work('own','Acheter le logement familial',40,'La famille conserve soigneusement son acte de vente. Il faudra désormais assurer les réparations.','bienetre',8,{bill:-35}),
+  work('kitchen','Aménager la cuisine',18,'Un plan de travail et des étagères permettent de préparer le repas sans occuper la table familiale.','habilete',4,{requires:['stove'],food:-4}),
+  work('pantry','Aménager un garde-manger',12,'Les bocaux et les provisions sont rangés à l’abri de la chaleur.','bienetre',3,{food:-6}),
+  work('washroom','Aménager un coin de toilette avec eau courante',25,'Une cuvette, un miroir et un rideau séparent la toilette des travaux de cuisine.','bienetre',5,{requires:['water']}),
+  work('draught','Réparer les fenêtres et calfeutrer les portes',18,'Le vent passe moins sous les portes. On brûle moins de combustible.','energie',4,{bill:-8}),
+  work('salon','Meubler un petit salon',20,'Une table basse et quelques fauteuils permettent de recevoir les proches.','liens',4,{minRooms:3}),
+  work('extension',city?'Aménager une pièce supplémentaire attenante':'Faire construire une pièce supplémentaire',60,'Les travaux donnent une pièce de plus au foyer. Son entretien se rajoute aux charges.','bienetre',6,{requires:['own'],roomsAdded:1,bill:12}),
+  work('extension2',city?'Aménager une deuxième pièce attenante':'Agrandir de nouveau la maison',80,'Une deuxième extension offre davantage d’intimité à une famille nombreuse.','bienetre',6,{requires:['extension'],roomsAdded:1,bill:12}),
   ...city?[]:[
    work('garden','Cultiver un potager',5,'Les poireaux passent l’hiver en terre. Une partie de la récolte rejoint la soupe familiale.','habilete',3,{food:-10}),
    work('hens','Aménager un poulailler',7,'Chaque matin, on remplit l’abreuvoir et on cherche les œufs dans la paille.','habilete',3,{food:-5})
@@ -58,14 +65,20 @@ function initial(s){
  const baseRooms=(city?1:2)+(rich?2:0);
  return {city,rich,baseRooms,rooms:baseRooms,sector:addresses(city)[1],items:new Set(rich?['stove','bed','desk']:[]),bill:0,food:0};
 }
-function allowed(h,o,y){
- return !h.items.has(o.id)&&!(o.id==='move'&&h.items.has('own'))&&(!o.since||y>=o.since);
+function lockReason(h,o,y){
+ if(h.items.has(o.id)||o.id==='move'&&h.items.has('own'))return 'Projet déjà réalisé ou indisponible.';
+ if(o.since&&y<o.since)return 'Réseau prévu en '+o.since;
+ if(o.requires?.some(k=>!h.items.has(k)))return 'Préalable : '+o.requires.filter(k=>!h.items.has(k)).map(k=>({stove:'poêle en fonte',water:'eau courante',own:'devenir propriétaire',extension:'premier agrandissement'}[k])).join(', ');
+ if(o.minRooms&&h.rooms<o.minRooms)return 'Il faut au moins '+o.minRooms+' pièces.';
+ return null;
 }
+function allowed(h,o,y){return !lockReason(h,o,y)}
 function equip(h,o){
  if(o.relocation){h.rooms=o.rooms;h.sector=o}
  else{
   h.items.add(o.id);
-  if(o.id==='move')h.rooms++
+  if(o.id==='move')h.rooms++;
+  h.rooms+=o.roomsAdded??0;
  }
  h.bill+=o.bill??0;h.food+=o.food??0;
 }
@@ -111,7 +124,16 @@ export function housing(s){
  ];
  if(has('garden'))scenes.push('Le panier de légumes rentre de la cour. On met de côté les plus beaux haricots pour les semis.');
  if(has('hens'))scenes.push('Un œuf est encore tiède dans le nid. On le glisse dans un bol pour le rapporter à la cuisine.');
- const projects=h.options.map(o=>({...o,locked:!allowed(h,o,year)}));
+ if(has('kitchen')||has('pantry'))features.push(['Cuisine',[has('kitchen')?'Plan de travail et étagères':'',has('pantry')?'Garde-manger':''].filter(Boolean).join(' · ')]);
+ if(has('washroom'))features.push(['Toilette','Coin de toilette aménagé avec eau courante']);
+ if(has('draught'))features.push(['Protection du froid','Portes et fenêtres calfeutrées']);
+ if(has('salon'))features.push(['Accueil','Mobilier de salon']);
+ if(has('kitchen'))scenes.push('Les bols restent sur les étagères. Le repas se prépare sur son propre plan de travail.');
+ if(has('pantry'))scenes.push('On descend au garde-manger chercher un bocal de légumes.');
+ if(has('washroom'))scenes.push('Derrière le rideau, chacun peut faire sa toilette à l’abri des regards.');
+ if(has('draught'))scenes.push('Le vent souffle dehors. Les fenêtres réparées laissent passer moins de froid.');
+ if(has('extension'))scenes.push('La nouvelle pièce permet de séparer une partie des couchages de la vie commune.');
+ const projects=h.options.map(o=>({...o,reason:lockReason(h,o,year),locked:!allowed(h,o,year)}));
  if(h.history.some(e=>e.relocation))scenes.unshift(h.sector.story);
  const plan=projects.find(o=>o.id===s.dwelling?.plan?.id);
  return {...h,name,features,scenes,story:scenes[(year-1884)%scenes.length],projects,plan};
@@ -141,4 +163,16 @@ export function settleHousing(s,echoes){
  actor.stats[o.stat]=statAfter(s,o.stat,actor.stats[o.stat],o.gain);
  s.dwelling.history.push({id:o.id,year:s.year,...(s.lineage?{foyer:homeKey(s)}:{})});
  echoes.push('Logement · '+o.label+' (−'+amountText(s,o.cost)+'). '+o.story);
+}
+
+// Distribution indicative des usages des pièces, et non plan architectural.
+// Les meubles restent portables lorsque le foyer change de quartier.
+export function roomLayout(h){
+ const has=id=>h.items.has(id),rooms=[];
+ rooms.push({id:'living',title:h.rooms===1?'Pièce commune · tous les usages':'Cuisine et pièce commune',items:[has('stove')?'Poêle en fonte':'Cheminée',has('water')?'Robinet':'Seaux et bassine',has('kitchen')?'Plan de travail':'Table commune',has('pantry')?'Garde-manger':'',has('power')?'Éclairage électrique':'Lampe à pétrole',h.rooms===1?(has('bed')?'Deux lits':'Lit et paillasse'):'',h.rooms===1&&has('desk')?'Petit bureau':'',has('washroom')?'Coin toilette séparé':'',has('salon')&&h.rooms<3?'Fauteuils et table de réception':''].filter(Boolean)});
+ let remain=h.rooms-1;
+ if(remain>0){rooms.push({id:'sleep',title:'Chambre familiale',items:[has('bed')?'Deux lits':'Lit et paillasse',has('desk')?'Petit bureau':'',has('draught')?'Fenêtres réparées':''].filter(Boolean)});remain--;}
+ if(remain>0&&has('salon')){rooms.push({id:'salon',title:'Salon',items:['Fauteuils','Table de réception']});remain--;}
+ for(let i=0;i<remain;i++)rooms.push({id:'spare'+i,title:'Pièce supplémentaire '+(i+1),items:['Couchage ou espace de travail']});
+ return rooms;
 }

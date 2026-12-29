@@ -633,3 +633,20 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .trade-panel button{margin:8px 0 0}
 .trade-panel button+p{margin:4px 0 10px}
 .trade-panel .fold{margin-top:10px}
+
+/* V0.15.5 : répartition des pièces et inventaire du foyer */
+.evolving-house{border:1px solid var(--line);border-radius:12px;padding:14px;background:#f8f2e5;color:#352c21;margin:14px 0}
+.evolving-house h3{margin:0 0 12px}
+.house-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.house-overview-cell{display:grid;gap:4px;padding:8px;text-align:center;border:1px solid #d5c7ad;border-radius:8px;background:#fffaf0;overflow-wrap:anywhere}
+.house-overview-cell strong{font-size:clamp(.85rem,3vw,1.1rem);color:#445a42}
+.house-overview-cell span{font-size:.77rem}
+.home-rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;padding:8px;background:#c9b797;border-radius:6px;border:2px solid #887356}
+.home-room{background:#fffbf2;padding:10px;border:2px solid #a48a6b;border-radius:3px;min-width:0}
+.home-room.living{background:#f4e3c6}
+.home-room.salon{background:#efe2c7}
+.home-room h4,.home-yard h4{margin:0 0 8px;font-size:1rem}
+.room-items{padding-left:17px;margin:0;font-size:.86rem;overflow-wrap:anywhere}
+.home-yard{background:#e5e9d8;border:1px solid #a5b095;border-radius:6px;padding:10px;margin-top:8px}
+.home-yard p{margin:0}
+.evolving-house button{margin-top:12px;min-height:44px;width:100%}

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../docs/engine.mjs';
+import {planOrder} from '../docs/commerces.mjs';
 
 // Minimal DOM harness exercising the actual UI event handlers, not layout rendering.
 class Node {
@@ -18,6 +19,7 @@ class Node {
 test('préparer et modifier les travaux depuis Ma vie, puis les retrouver dans le journal',async()=>{
  const root=new Node('main'),data=new Map();
  let state=E.create('Louise','f','village','modeste');
+ state=planOrder(state,state.year,state.actorId,'basket','reserve');
  data.set('vivre-histoire-v01',JSON.stringify({runs:[state],active:state.id}));
  globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
  globalThis.document={querySelector:q=>root,createElement:t=>new Node(t),addEventListener(){},createTextNode:t=>Object.assign(new Node('#text'),{textContent:t})};
@@ -30,6 +32,9 @@ test('préparer et modifier les travaux depuis Ma vie, puis les retrouver dans l
  button('Reprendre ma vie').click();
  button('Mon logement').click();
  assert.ok(get('interior village modeste'));
+ assert.ok(get('evolving-house'));assert.equal(get('home-rooms').children.length,2);
+ assert.ok(!get('home-rooms').walk().some(n=>n.textContent==='Panier en osier'));
+ assert.ok(root.walk().some(n=>n.textContent==='Équiper mon logement à la boutique'));
  const project=name=>root.walk().find(n=>n.className==='house-project'&&n.children[0].textContent===name).lastChild;
  assert.ok(project('Faire venir l’eau dans la cuisine').disabled);
  project('Cultiver un potager').click();
@@ -51,5 +56,7 @@ test('préparer et modifier les travaux depuis Ma vie, puis les retrouver dans l
  button('Mon foyer · enfants, temps et budget').click();
  button('Mon logement').click();
  assert.ok(root.walk().some(n=>n.textContent==='1884 · Aménager un coin pour écrire'));
+ assert.ok(get('home-rooms').walk().some(n=>n.textContent==='Petit bureau'));
+ assert.ok(get('home-rooms').walk().some(n=>n.textContent==='Panier en osier'));
  assert.ok(E.validate(saved()));
 });
