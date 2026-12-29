@@ -1,0 +1,80 @@
+{
+  "parentFoyer": {
+    "year": 1884,
+    "family": [
+      {
+        "id": "p1",
+        "birthYear": null,
+        "stats": false
+      },
+      {
+        "id": "p2",
+        "birthYear": null,
+        "stats": false
+      },
+      {
+        "id": "p0",
+        "birthYear": 1884,
+        "stats": true
+      }
+    ],
+    "residents": [
+      "p0"
+    ],
+    "mode": "off"
+  },
+  "suspendBudget": {
+    "year": 1902,
+    "normalCharges": 179,
+    "normalCash": 41,
+    "offCharges": 0,
+    "offCash": 220,
+    "offPersists": "off",
+    "validBoth": true
+  },
+  "importNames": {
+    "year": 1908,
+    "original": "Suzanne Caron",
+    "afterImports": [
+      "Yvonne Caron",
+      "Louise Caron",
+      "Marguerite Caron",
+      "Marcelle Caron",
+      "Renée Caron",
+      "Suzanne Caron",
+      "Germaine Caron",
+      "Paulette Caron",
+      "Juliette Caron",
+      "Simone Caron"
+    ],
+    "sameSeed": true
+  },
+  "scolarite": {
+    "year": 1922,
+    "age": 13,
+    "schoolEnd": 13,
+    "narrative": [
+      "Demander comment les nouvelles circulent",
+      "Poursuivre les activités scolaires avec l'aide des proches",
+      "Jouer, lire et retrouver des forces"
+    ],
+    "valid": true
+  },
+  "textRevision": {
+    "validBefore": true,
+    "validWhenOnlyTextChanges": false,
+    "validAfterRestoring": true
+  },
+  "zeroVitals": {
+    "year": 1905,
+    "validZeroState": true,
+    "job": "vente",
+    "refDeath": 0.006607338844404231,
+    "workPay": 382,
+    "freeLeisureAvailable": 5,
+    "freeLeisurePerformed": 4,
+    "endingHealth": 0,
+    "endingEnergy": 6,
+    "validAfter": true
+  }
+}

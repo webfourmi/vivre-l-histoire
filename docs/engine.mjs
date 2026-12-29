@@ -165,7 +165,7 @@ function createPartner(s,p){
  const key=legacy?'spouse':'spouse-'+p.id+'-'+s.year;
  const female=p.sex==='m';
  const birth=legacy?1885:Math.max(START,Math.min(s.year-21,p.birthYear+1));
- const rng=seededRandom(s.id+'-'+key),sex=female?'f':'m';
+ const rng=seededRandom(sideSeed(s)+'-'+key),sex=female?'f':'m';
  const identity=makeIdentity(generateGiven(sex,birth,s.region,rng),generateSurname(s.region,rng));
  const q=enrich({id:key,...identity,role:'Conjoint',birthYear:birth,sex:female?'f':'m',parents:[],stats:null,track:null,war:null,joinedYear:s.year},{partnerId:p.id});
  p.partnerId=q.id;s.family.push(q);
@@ -177,7 +177,7 @@ export function childIdentity(s,givenName){
  const father=p.sex==='m'?p:q;
  // No surname inferred from old display names; unknown stays unknown.
  const surname=father.surname??'';
- const rng=seededRandom(s.id+'-'+p.id+'-'+year);
+ const rng=seededRandom(sideSeed(s)+'-'+p.id+'-'+year);
  const identity=makeIdentity(givenName??generateGiven(sex,Math.min(year,1939),s.region,rng),surname);
  return {...identity,sex,year};
 }

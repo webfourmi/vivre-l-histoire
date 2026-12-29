@@ -1,3 +1,4 @@
+import {risquesV0123} from './regles-v0123.mjs';
 import {historicalQuotients,olderQuotients} from './mortalite-data.mjs';
 import {seededRandom} from './names.mjs';
 import {occupation} from './metiers.mjs';
@@ -78,7 +79,7 @@ export function validateRisks(s){
   const p=s.family.find(q=>q.id===e?.personId);
   if(!p||!Number.isInteger(e.year)||e.year<=previous||e.year>=s.year||!Number.isInteger(p.birthYear)||p.birthYear>e.year||p.deathYear!==null&&p.deathYear<e.year||!Object.hasOwn(riskLabels,e.kind)||!Object.hasOwn(riskModes,e.mode)||!['modere','grave','fatal'].includes(e.severity))return false;
   if((e.kind==='fatal')!==(e.severity==='fatal')||e.kind==='fatal'&&(e.mode!=='historical'||p.deathYear!==e.year)||e.kind==='protected'&&(e.mode!=='historical'||e.severity!=='grave')||e.kind==='flu'&&e.year!==1918||e.kind==='shortage'&&(e.year<1940||e.year>1944))return false;
-  if(!s.journal[e.year-1884]?.echoes.includes('Aléa · '+riskLabels[e.kind]+' · '+p.name+'.'))return false;
+  if(!s.journal[e.year-1884]?.echoes.includes('Aléa · '+(risquesV0123[e.kind]??riskLabels[e.kind])+' · '+p.name+'.'))return false;
   previous=e.year;
  }
  return true;
