@@ -163,7 +163,9 @@ function account(s,lines,echoes,narrativePay=0,parents=[]){
  const mode=budgetMode(s);if(budgetPolicy(s)==='historical'&&mode==='off'){delete s.home.mode;}else if(!monetary(s)||mode!=='off'||s.home.mode!==undefined||s.home.plans.some(e=>e.kind==='budget'))s.home.mode=mode;
  if(mode==='off')return null;
  for(const w of wardCare(s))if(w.home===homeKey(s))echoes.push(w.guardian+' prend en charge les repas et la scolarité de '+w.child.name+'.');
- const bills=expenses(s),opening=monetary(s)?s.treasury.cash:previous(s);
+ const bills=expenses(s),modern=s.lineage&&balanced(s)&&budgetPolicy(s)==='historical';
+ if(modern&&s.difficulty==='soft')for(const k of Object.keys(bills))bills[k]=Math.round(bills[k]*.8);
+ const opening=monetary(s)?s.treasury.cash:previous(s);
  const incomes=parents.map(p=>({id:p.id,pay:p.selected.pay,bonus:0,contribution:p.selected.pay}));
  for(const p of s.family.filter(p=>living(p)&&resident(s,p)&&((p.stats&&(s.year-p.birthYear>=18||youth(s,p)))||p.houseJob))){
   const pay=lines.find(l=>l.id===p.id&&l.kind==='spouse')?.amount??s.professional?.entries.find(e=>e.actorId===p.id&&e.year===s.year)?.amount??(p.id===s.actorId?narrativePay:0);
@@ -188,8 +190,26 @@ function account(s,lines,echoes,narrativePay=0,parents=[]){
    capacity-=available;need-=extra;
   }
  }
- const total=incomes.reduce((n,x)=>n+x.contribution,0);
  const spent=Object.values(bills).reduce((a,b)=>a+b,0);
+ // Petits services occasionnels en mode flexible, seulement pour combler un manque.
+ // Aucun cumul avec une rémunération, une formation ou un travail déjà choisi.
+ if(modern&&mode==='flex'&&s.difficulty!=='strict'){
+  let gap=Math.max(0,spent-opening-incomes.reduce((a,x)=>a+x.contribution,0));
+  for(const x of incomes){
+   if(!gap)break;
+   const p=member(s,x.id),age=s.year-p.birthYear;
+   if(!p.stats||age<18||age>=65||busy(s,p)||x.pay||x.bonus||p.stats.energie<15||p.stats.sante<15||
+     selected(s,'share',p.id)||selected(s,'time',p.id)||selected(s,'extra',p.id)||workMode(s,p.id)!=='full'||recoveryStatus(s,p.id))continue;
+   const {work,training}=occupation(s,p.id);if(work||training)continue;
+   const time=Math.min(24,Math.max(0,timeUse(s,p).free-10));
+   const part=Math.min(gap,Math.floor(earnings(s,260)*time/24));
+   if(!part)continue;
+   x.bonus=x.contribution=x.casual=part;gap-=part;
+   p.stats.energie=cap(p.stats.energie-Math.ceil(5*part/Math.max(1,earnings(s,260))));
+   echoes.push(p.name+' · petits services pour les dépenses essentielles · +'+formatMoney(part)+'.');
+  }
+ }
+ const total=incomes.reduce((n,x)=>n+x.contribution,0);
  const ask=s.home.plans.find(e=>e.kind==='relief'&&e.value==='ask'),eligible=ask&&reliefOptions(s,member(s,ask.actorId)).length;
  const aid=eligible?Math.max(0,Math.min(Math.floor(spent*.2),spent-total-opening)):0;
  const balance=opening+total+aid-spent;
@@ -203,6 +223,7 @@ function validBudget(b,s,opening){
  const ids=new Set();
  for(const x of b.incomes){
   if(!member(s,x.id)||ids.has(x.id)||![x.pay,x.bonus,x.contribution].every(amount)||x.contribution>x.pay+x.bonus)return false;
+  if(Object.hasOwn(x,'casual')&&(!amount(x.casual)||x.casual!==x.bonus||x.casual!==x.contribution||x.pay))return false;
   ids.add(x.id);
  }
  return Object.values(b.bills).every(amount)&&b.total===b.incomes.reduce((n,x)=>n+x.contribution,0)&&

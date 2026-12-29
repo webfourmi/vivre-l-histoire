@@ -1,3 +1,4 @@
+import {validFinances,payDebts} from './finances.mjs';
 import {settleDesires,validateDesires} from './envies.mjs';
 import {responses,validTendency} from './personnalites.mjs';
 import {dailyScene} from './scenes-vie.mjs';
@@ -246,7 +247,7 @@ function settleDeath(s,p,echoes,successorId,historical=false){
  if(historical&&(!s.circle||record.status!=='settled'))Object.assign(record,{status:'pending',reason:'Succession liée à un aléa : droits de cette époque non modélisés, patrimoine conservé en attente.',paidDebt:0,heirs:[]});
  if(successorId!==undefined)record.successorId=successorId;
  if(p.birthYear===null)record.reason='Souvenir familial remis sans prélèvement sur la caisse commune. Aucun patrimoine individuel comptabilisé.';
- p.deathYear=s.year;
+ delete p.installment;p.deathYear=s.year;
  if(record.status==='settled'){
   p.cash=0;p.debt=0;
   for(const h of record.heirs)person(s,h.personId).cash+=h.cash;
@@ -359,6 +360,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  if(contextTime(state,p))echoes.push('Contexte · crue de Paris, temps de déplacement supplémentaire : '+contextTime(state,p)+' points.');
  dailyRhythm(n,p,echoes,loads.get(p.id));settleHousing(n,echoes);settleOrder(n,echoes);settleCare(n,echoes);settleFood(n,echoes);settleTravel(n,echoes);settleInfo(n,echoes);settleLeisure(n,echoes);settleClothes(n,echoes);settleVisit(n,echoes);settleFamilyEvent(n,echoes);settleRecovery(n,echoes);settleActuality(n,echoes,(target,delta)=>applyToPerson(n,target,delta));sync(n);
  const desires=settleDesires(state,n,delta=>applyToPerson(n,p,delta),echoes);
+ payDebts(n,echoes);
  progressChildren(n);
  let nextActor=null;
  if(choice.familyAction==='widow')settleDeath(n,partnerOf(n,p),echoes);
@@ -588,7 +590,7 @@ function validateV3(s){
  const archive=s.objects.find(o=>o.id==='courrier-1945'),story=mailState(s);
  if(Boolean(archive)!==Boolean(s.ended&&s.chapter1940&&story.sent.length))return false;
  if(archive&&(archive.year!==1945||archive.originId!==((story.a.deathYear??Infinity)<1945?s.journal.at(-1).actorId:story.a.id)||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
- return validateSpecialties(s)&&validateChronicles(s)&&validateAutonomy(s)&&validateLifeStages(s)&&validateFamilyEvents(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
+ return validFinances(s)&&validateSpecialties(s)&&validateChronicles(s)&&validateAutonomy(s)&&validateLifeStages(s)&&validateFamilyEvents(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
 export function importRun(existing,raw){if(raw.length>750000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}

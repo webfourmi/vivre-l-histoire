@@ -664,3 +664,12 @@ Base publiée 177785bdbde8d7f155448fa49a7b8e289e8ae07e. Complexité moyenne, Sol
 Envie annuelle selon les goûts, préoccupations contextuelles et projet d'achat ou de logement à poursuivre, dès six ans dans les vies avec gestion des foyers. Les coûts sont issus des catalogues existants. Récompenses limitées au bien-être, accordées lors du règlement effectif, aucun débit nouveau et aucune pénalité pour une envie ignorée.
 Tests : TESTS-V0152.txt (395/395), TESTS-REPRISE-V0152.txt (8 sauvegardes V0.15.1), TESTS-PARCOURS-V0152.json (64/64 vies et 3 968 tours, 1 068 envies réalisées, pas d'écart de caisse ni d'échec d'import). Les profils de simulation ne suivent pas les suggestions d'achat, les achats et annulations sont testés séparément.
 Prochain point de reprise : vérifier l'arbre Git distant, fusionner la PR V0.15.2 et contrôler Pages. Vérifier l'onglet Ma vie à partir de six ans, le cache et le bouton fixe sur Android physique. Aucune V0.15.3 engagée.
+
+## 29 décembre 2026 · Publication V0.15.2
+
+PR 56 fusionnée sur main d3233489772bb71af2140bdbfe4c1349b9db61aa. Déploiement Pages 52497702348 réussi ; voir TESTS-FUSION-V0152.txt. Reprise exacte depuis cette révision. Contrôle physique Android et affichage réel du panneau à partir de six ans à effectuer. Aucune autre version lancée.
+
+## V0.15.3 — Équilibre du foyer
+Complexité haute, Astra élevé conseillé pour les règles et la reprise de parties. Interface de gestion de complexité moyenne, Sol moyen conseillé.
+398/398 tests réussis dans TESTS-V0153.txt. 64 parcours simulés, sans écart de projection ni échec d’import dans TESTS-PARCOURS-V0153.json. Les années adultes à découvert passent de 597 à 337 sur 703 en récit minimal et de 75 à 57 sur 678 en famille active. Le déficit reste possible.
+Reprise précise en V0.15.4 dans carrieres.mjs et la vue métier de ui.mjs. Relier négociation et retour à l’emploi à la paie, vérifier l’historique puis fusionner ensemble.

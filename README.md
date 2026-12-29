@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.15.2, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.15.3, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -321,3 +321,7 @@ Recette reproductible avec Node 24, depuis la racine du dépôt
 Dans Ma vie, sous les actions prévues, « Mes envies et préoccupations » propose dès six ans une activité liée aux goûts du personnage, un souci éventuel (santé, fatigue, finances, espace ou liens) et un projet d’achat ou de logement. Le projet peut se poursuivre plusieurs années tant qu’il reste disponible. La somme affichée se réfère au catalogue de l’année et aux fonds actuels avant charges ; caisse et épargne ne sont pas cumulées.
 
 Une envie réalisée apporte 2 points de bien-être supplémentaires. Un projet effectivement payé et réalisé en apporte 3. La prévision annuelle tient compte de ces bonus, dans la limite de 100. Aucune pénalité pour une envie ignorée, aucun déblocage de fonds ou paiement automatique. Ces mécanismes sont fictifs et s’appliquent aux vies avec gestion des foyers. Ils réutilisent les dates de disponibilité et les coûts existants.
+
+### V0.15.3 — Budget du foyer
+
+La difficulté économique est indépendante du risque de décès. Le budget équilibré aide les adultes disponibles sans revenu par de petits services, dans la limite de leurs capacités. La gestion stricte laisse ces démarches au joueur. Les montants, aides et durées de remboursement sont des règles de jeu. Les indices historiques restent inchangés. Dans Gérer les ressources, on peut constituer une épargne de projet, la récupérer et échelonner une dette.
