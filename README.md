@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.14.0, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.14.1, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -287,3 +287,13 @@ Les nouvelles vies utilisent directement les foyers. Pour une partie en cours, o
 Les parents de la première génération ne sont pas jouables. Leurs métiers, âges, revenus et indispositions sont des paramètres de jeu fictifs. Leur vie après 1901 reste hors champ. Le calendrier, le lieu de départ et le catalogue à un exemplaire de chaque article restent communs à la lignée. Une seule branche programme les activités d’une année à la fois.
 
 Vérifications reproductibles avec `node --test` et `node scripts/audit-lignees-v0140.mjs`. Les parties d’essai sont synthétiques.
+
+## V0.14.1 — Le cycle de la vie
+
+À chaque nouvelle vie, choisir **Sans décès aléatoires** ou **Avec décès possibles**. Le choix du budget reste indépendant. Dans une partie existante, ouvrir **Ma vie → Santé, accidents et risques de l’époque**, sélectionner le mode et appuyer sur **Appliquer le mode**. Les nouveaux calculs ne concernent que les années à venir.
+
+Les parents continuent de vieillir après 1901. Le carnet de famille conserve les portraits et dates des proches disparus et les hommages. L’année suivant une perte, choisir un geste gratuit ou une participation financière facultative. Les mineurs sans parents sont accueillis jusqu’à leurs 18 ans. Voir SOURCES-ALEAS.md pour les données et les limites.
+
+Pour avancer, appuyer sur **Voir la décision de l’année** (ou **Choisir mon orientation**), puis **Aller aux réponses**. Sélectionner une réponse et vérifier le choix. **Passer en…** se trouve avant le détail de la prévision. Une naissance ou une branche de récit demande sa propre confirmation.
+
+Recette reproductible avec `node --test` et `node scripts/audit-proches-v0141.mjs`.

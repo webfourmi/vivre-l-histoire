@@ -1,5 +1,6 @@
 import {risquesV0123} from './regles-v0123.mjs';
-import {historicalQuotients,olderQuotients} from './mortalite-data.mjs';
+import {elderQuotients} from './aines-data.mjs';
+import {historicalQuotients} from './mortalite-data.mjs';
 import {seededRandom} from './names.mjs';
 import {occupation} from './metiers.mjs';
 import {workMode} from './etapes-vie.mjs';
@@ -17,9 +18,9 @@ export const riskSources=[
 export const riskModes={gentle:'Aléas sans décès',historical:'Aléas avec décès possibles'};
 export const riskLabels={infant:'Maladie de la petite enfance',infection:'Maladie infectieuse',flu:'Grippe de 1918',tb:'Tuberculose',diphtheria:'Diphtérie',accident:'Accident domestique',work:'Accident lié au travail',street:'Accident de déplacement',shortage:'Affaiblissement en période de pénuries',fatal:'Décès inattendu',protected:'Épreuve grave · lignée protégée'};
 export function historicalMortality(year,sex,age){
- if(!Number.isInteger(year)||year<1884||year>1945||!['m','f'].includes(sex)||!Number.isInteger(age)||age<0||age>year-1884)return null;
+ if(!Number.isInteger(year)||year<1884||year>1945||!['m','f'].includes(sex)||!Number.isInteger(age)||age<0||age>92)return null;
  const n=age===0?1:age<5?4:5;
- const q=age<50?historicalQuotients[sex][year-1884][age<5?(age===0?0:1):Math.floor(age/5)+1]:olderQuotients[sex][year-1934][Math.floor((age-50)/5)];
+ const q=age<50?historicalQuotients[sex][year-1884][age<5?(age===0?0:1):Math.floor(age/5)+1]:elderQuotients[sex][year-1884][Math.floor((age-50)/5)];
  return {probability:1-(1-q)**(1/n),quotient:q,years:n,ageGroup:age===0?'Moins d’un an':age<5?'1–4 ans':Math.floor(age/5)*5+'–'+(Math.floor(age/5)*5+4)+' ans'};
 }
 export function riskMembers(s){

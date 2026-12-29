@@ -142,6 +142,6 @@ export function validateMarket(s){
   const x=check(o.purchase,o.year,o.originId,produitsV0123);
   if(!x||o.id!=='achat-'+o.year||o.label!==x.label||o.purchase.cost!==(o.purchase.mode==='cash'||monetary(s)&&o.year>=monetarySince(s)?x.price:x.reserve))return false;
  }
- if(s.objects.length-seen.size>63)return false;
+ if(s.objects.length-seen.size>63+(s.circle?2:0))return false;
  return !Object.hasOwn(s,'order')||!!(!s.ended&&s.order?.year===s.year&&check(s.order,s.year,s.order.actorId));
 }

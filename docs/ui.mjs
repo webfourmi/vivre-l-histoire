@@ -1,3 +1,6 @@
+import {enableCircle,dated,remembered,rites,commemorate} from './proches.mjs';
+import {wardCare} from './lignees.mjs';
+import {historicalMortality} from './aleas.mjs';
 import {homeKey,homeTitle,accounts,homeView,residents,enableLineage,parentsView,planParent,childhood,hasDraft,giftOptions,sendGift,familyKey} from './lignees.mjs';
 import {equipment,equipmentDescriptions,contextNotes} from './vie-quotidienne.mjs';
 import {specialtyOptions,selectSpecialty} from './specialites.mjs';
@@ -187,8 +190,19 @@ let form=el('form'),g=el('div','grid');
 let sex=field(g,'Personnage',select([['f','Femme'],['m','Homme']])),region=field(g,'Lieu de naissance',select([['paris','Paris, quartier populaire'],['village','Village rural français']])),wealth=field(g,'Milieu familial',select([['modeste','Modeste'],['aise','Relativement à l’aise']]));
 form.append(g);
 const budgetType=field(form,'Simulation du foyer',select([['historical','Historique · dépenses essentielles'],['sandbox','Mode libre · charges facultatives']]));
-const riskMode=field(form,'Aléas historiques',select(Object.entries(riskModes)));
-para(form,'Les maladies et accidents affectent le quotidien. Le mode avec décès possibles peut entraîner la perte d’un proche ; la saga reste jouable.','muted');
+const riskMode=el('fieldset','risk-choice');
+riskMode.append(el('legend','','Quel mode de jeu souhaites-tu ?'));
+const choices=[];
+for(const [id,label,description] of [
+ ['gentle','Sans décès aléatoires','Maladies et accidents restent possibles. Seuls tes choix de récit peuvent entraîner un décès.'],
+ ['historical','Avec décès possibles','Tes parents, tes enfants, ton entourage et toi pouvez mourir. Sans successeur jouable, ton personnage est protégé.']
+]){
+ const card=el('label'),radio=el('input'),copy=el('span');
+ radio.type='radio';radio.name='life-risk';radio.value=id;radio.required=true;
+ choices.push(radio);put(copy,el('strong','',label),el('small','',description));put(card,radio,copy);riskMode.append(card);
+}
+para(riskMode,'Tu pourras changer de mode en cours de partie, dans Santé, accidents et risques de l’époque.','muted');
+form.prepend?form.prepend(riskMode):form.append(riskMode);
 const preview=r?el('img','birth-preview'):img;
 function updatePreview(){
  const c=postcardFor(1884,region.value);
@@ -205,7 +219,7 @@ sex.addEventListener('change',reroll);region.addEventListener('change',()=>{rero
 para(form,'Naissance en 1884. Les prix et salaires suivent des indices historiques reconstitués. Les noms proposés sont des évocations, modifiables librement (40 caractères au total, nom de famille de 24 maximum). Dans l’enfance, certains choix passent par ta famille.','muted');
 let start=el('button','','Commencer');start.type='submit';form.append(start);
 let error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
-form.addEventListener('submit',e=>{e.preventDefault();try{let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=setRiskMode(enableBalance(activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity)))),riskMode.value);r=enableLineage(setBudgetPolicy(r,budgetType.value));notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
+form.addEventListener('submit',e=>{e.preventDefault();try{const mode=choices.find(o=>o.checked);if(!mode)throw Error('Choisis un mode de jeu pour commencer.');let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=setRiskMode(enableBalance(activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity)))),mode.value);r=enableCircle(enableLineage(setBudgetPolicy(r,budgetType.value)));notice='';if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
 let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · '+lastYear(r):r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
 addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
 a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Quatre chapitres, de 1884 à 1945. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
@@ -592,7 +606,8 @@ function yearGuide(r,history){
   if(r.age<6)para(box,'Tu choisis pour le foyer. Les adultes s’occupent des achats, des repas et du courrier.','muted');
   const draft=draftFor(r);
   box.append(btn(draft?'Revoir mon choix de '+r.year:orientation?'Choisir mon orientation':'Voir la décision de '+r.year,()=>jumpTo(confirmation??decision),'annual-link'));
-  para(box,draft?'Choix préparé · '+draft.label+' · à confirmer.':'Décision annuelle à choisir.','decision-status');
+  const finalStep=draft?.type==='child'?'Confirmer la naissance':draft?.type==='branch'?'Confirmer la branche':advance;
+  para(box,draft?'Étape 2 sur 2 · « '+draft.label+' » à confirmer. Appuie sur « '+finalStep+' ».':'Étape 1 sur 2 · Choisis une réponse à la décision annuelle pour débloquer « '+advance+' ». Les activités sont facultatives.','decision-status');
   if(history){const a=actuality(r);box.append(btn('Vivre l’actualité de '+r.year,()=>jumpTo(history),'path-link'));para(box,a.title+' · '+(a.plan?'Réponse prévue':'Une scène à découvrir (facultative)'),'decision-status');}
  const recovery=recoveryPanel(r);if(recovery)box.append(recovery);
   box.append(annualBudget(model),btn('Gérer les ressources',()=>go('resources'),'path-link'));
@@ -625,6 +640,7 @@ function yearGuide(r,history){
   const infos=rememberedFold(r,'year-infos','Époque et parcours',false,'year-infos');
   infos.append(btn('Les étapes de ma vie · '+(stages(r)?.band??''),()=>go('life-stages'),'path-link'),economyPanel(r),moneyPanel(r,currency(r.year).changes.length>0));box.append(infos);
   put(decision,el('div','kicker','Décision annuelle · '+r.year));
+  decision.append(btn('Aller aux réponses',()=>jumpTo(main.querySelector?.('.choice-intro')??decision),'secondary skip-story'));
   if(orientation)decision.append(el('strong','','Ton orientation · études, atelier ou foyer'));
  }
  return {box,domains,model,decision,open,fill,advance,list,setConfirmation:node=>{confirmation=node}};
@@ -1716,7 +1732,7 @@ function parentsPanel(r){
 }
 function household(){
  const r=current();if(!r)return go('home');
- const f=activePerson(r),p=section('Mon foyer');if(childhood(r))p.append(parentsPanel(r));if(!r.ended||r.lineage)p.append(lineagePanel(r));p.append(standardPanel(r),economyPanel(r));
+ const f=activePerson(r),p=section('Mon foyer');if(parentsView(r).length)p.append(parentsPanel(r));if(!r.ended||r.lineage)p.append(lineagePanel(r));p.append(standardPanel(r),economyPanel(r));
  p.append(btn('Mon logement',()=>go('dwelling'),'path-link'),btn('Les commerces',()=>go('shops'),'path-link'));
  para(p,Math.min(r.year,lastYear(r))+' · '+f.name,'kicker');
  const recovery=recoveryPanel(r);if(recovery)p.append(recovery);
@@ -1904,6 +1920,29 @@ function recoveryPanel(r){
  para(panel,'Les durées, indices et pourcentages sont des règles de jeu, non des statistiques de guérison.','muted');link(panel,recoverySource[1],recoverySource[0]);
  return panel;
 }
+function bereavementPanel(r,latest=false){
+ const records=r.circle.events;
+ const box=fold(latest?'En souvenir de '+remembered(r,records.at(-1)).name:'Registre des proches · '+records.length,latest,'memories');
+ if(!records.length)para(box,'Les portraits, les dates de décès et les hommages seront conservés ici.','muted');
+ for(const e of (latest?records.slice(-1):records.slice().reverse())){
+  const q=remembered(r,e),card=el('article','lineage-card'),body=el('div'),row=el('div','memory-person');
+  put(row,portraitImage(q,e.year,'',r.family),body);
+  body.append(el('strong','',q.name));para(body,q.role+' · '+q.birthYear+' – '+e.year+' · '+(e.year-q.birthYear)+' ans','muted');
+  card.append(row);
+  const object=r.objects.find(o=>o.id==='memoire-'+e.id);
+  if(object)para(card,'Souvenir transmis · '+object.label);
+  if(e.rite)para(card,e.rite.cost?'Hommage · '+formatMoney(e.rite.cost):'Hommage avec les proches');
+  if(e===records.at(-1)&&rites(r).length){
+   para(card,'Un seul hommage cette année · liens +2. Les frais sont simulés et prélevés immédiatement sur la caisse du foyer suivi.','muted');
+   for(const o of rites(r)){
+    const b=btn(o.label,()=>{if(current()===r)updateFamily(commemorate(r,r.year,r.actorId,o.id))},'secondary');
+    b.disabled=!!o.blocked;card.append(b);
+   }
+  }
+  box.append(card);
+ }
+ return box;
+}
 function riskPanel(r){
  const panel=rememberedFold(r,'risks','Santé, accidents et risques de l’époque',false,'risk-panel');
  if(r.ended){const log=riskLog(r);if(log)panel.append(log);return panel;}
@@ -1915,12 +1954,20 @@ function riskPanel(r){
  const change=btn('Appliquer le mode',()=>{
   try{
    if(modes.value==='off'||current()!==r)return;
-   const next=setRiskMode(r,modes.value);notice='';
+   const next=enableCircle(setRiskMode(r,modes.value));notice='';
    if(save(runs.map(x=>x.id===r.id?next:x),r.id)){pendingDecision=null;lastOutcome=false;render()}else render();
   }catch(e){notice=e.message;render()}
- },'secondary');change.disabled=modes.value==='off'||modes.value===r.risks?.mode;
- modes.addEventListener('change',()=>{change.disabled=modes.value==='off'||modes.value===r.risks?.mode;explanation.textContent=modes.value==='historical'?'Des proches peuvent décéder, y compris les enfants. Si le personnage actif n’a aucun successeur jouable, une épreuve grave le remplace.':modes.value==='gentle'?'Des épreuves peuvent affecter la santé, l’énergie et le bien-être. Aucun décès aléatoire.':'Aucun nouvel aléa automatique.'});
+ },'secondary');change.disabled=modes.value==='off'||!!r.circle&&modes.value===r.risks?.mode;
+ modes.addEventListener('change',()=>{change.disabled=modes.value==='off'||!!r.circle&&modes.value===r.risks?.mode;explanation.textContent=modes.value==='historical'?'Des proches peuvent décéder, y compris les enfants. Si le personnage actif n’a aucun successeur jouable, une épreuve grave le remplace.':modes.value==='gentle'?'Des épreuves peuvent affecter la santé, l’énergie et le bien-être. Aucun décès aléatoire.':'Aucun nouvel aléa automatique.'});
+ if(!r.circle)para(panel,'Pour inclure tes parents et ton entourage à partir de cette année, choisis ton mode puis appuie sur « Appliquer le mode ». Le passé reste inchangé.');
  row.append(explanation,change);panel.append(row);
+ if(r.circle){
+  for(const p of r.family.filter(p=>p.birthYear===null&&living(p))){
+   const age=r.year-dated(r,p).birthYear;
+   para(panel,p.name+' · '+age+' ans (âge simulé) · mortalité de référence '+percentRisk(historicalMortality(r.year,p.sex,age).probability),'muted');
+  }
+  panel.append(btn('Registre des proches',()=>go('family'),'secondary'));
+ }
  if(r.risks)para(panel,'Un incident au maximum par année. Le tirage n’est révélé qu’après validation de l’année. Les accidents et maladies non mortels sont des conventions ludiques. Une convalescence peut limiter les activités et revenus des années suivantes.','muted');
  const people=riskMembers(r);
  title(panel,'Repères démographiques de '+r.year,'h3');
@@ -1946,17 +1993,18 @@ function riskPanel(r){
 }
 function game(){let r=current();if(!r){go('home');return}
 let p=section(),line=el('div','yearline'),who=el('div','year-person');put(who,el('h2','',r.name),el('p','muted',(r.region==='paris'?'Paris':'Village rural')+' · '+(r.ended?'Chapitre terminé':r.age+(r.age===1?' an':' ans'))),el('span','portrait-caption','Portrait illustratif'));if(!r.ended)who.append(el('p','year-occupation',jobSummary(r,activePerson(r))));put(line,el('span','year',r.ended?String(lastYear(r)):String(r.year)),portraitImage(activePerson(r),r.year,'hero-portrait',r.family),who);p.append(line,infoControls(p));
-if(r.lineage&&!r.ended&&(childhood(r)||r.lineage.others.length))p.append(btn(childhood(r)?'Le travail de mes parents':homeTitle(r)+' · gérer les foyers',()=>go('household'),'path-link'));
+if(r.lineage&&!r.ended&&(parentsView(r).length||r.lineage.others.length))p.append(btn(childhood(r)?'Le travail de mes parents':homeTitle(r)+' · gérer les foyers',()=>go('household'),'path-link'));
 if(r.actorId!=='p0')para(p,'Génération '+generationOf(r,activePerson(r))+' · Le calendrier de la famille continue.','muted');
 if(lastOutcome&&r.journal.length)p.append(yearRecap(r));
+if(rites(r).length)p.append(bereavementPanel(r,true));
+for(const w of wardCare(r))para(p,w.child.name+' · accueil chez '+w.guardian+' jusqu’à 18 ans. Repas et scolarité pris en charge.','muted');
 const livingNow=livingStandard(r);
 if(livingNow.current!==livingNow.previous)p.append(btn('Niveau de vie · '+livingNow.previous+' → '+livingNow.current,()=>go('dwelling'),'secondary'));
 const e=r.ended?null:currentEvent(r),history=r.ended?null:annualHistory(r);
 const guide=r.ended?null:yearGuide(r,history),rest=[];
 if(guide)p.append(guide.box,guide.decision);
 if(e)p.append(annualAmbience(r,e));
-if(history)p.append(history);
-p.append(riskPanel(r));
+if(r.ended)p.append(riskPanel(r));
 const profile=el('details','life-profile'),profileTitle=el('summary','','Fiche du personnage');
 profileTitle.append(el('span','profile-job',jobSummary(r,activePerson(r))));
 profile.append(profileTitle);rest.push(profile);
@@ -2022,6 +2070,11 @@ if(selected){
  const summary=el('div','year-confirm');
  put(summary,el('strong','','Ton choix · '+e.choices[selected.index].label),el('p','','La confirmation clôture '+r.year+' pour toute la famille.'));
  const projection=annualPlan(r,selected.index);
+ if(selected.type==='annual'){
+  para(summary,'Étape 2 sur 2 · Valider mon année','kicker');
+  if(projection.money)para(summary,'Caisse prévue · '+formatMoney(projection.balance),'muted');
+  put(summary,btn(guide.advance,()=>playChoice(selected.index),'advance-year'),btn('Modifier mon choix',cancelDecision,'secondary'));
+ }else para(summary,'Après confirmation · '+guide.advance);
  const effects=netEffects(r,projection.changes);
  const changes=el('div','projected-effects');
  put(changes,el('h3','','Bilan personnel prévu · '+r.name));
@@ -2029,8 +2082,6 @@ if(selected){
  para(changes,'Prévision de l’année entière, y compris les activités prévues et les plafonds.'+(r.risks?' Hors aléas imprévisibles.':''),'muted');
  summary.append(changes,annualBudget(projection),planList(projection,true));
  if(guide.list.children.length)summary.append(btn('Revoir les activités de '+r.year,()=>jumpTo(guide.list.parentElement??guide.box),'secondary'));
- if(selected.type==='annual')put(summary,btn(guide.advance,()=>playChoice(selected.index),'advance-year'),btn('Modifier mon choix',cancelDecision,'secondary'));
- else para(summary,'Après confirmation · '+guide.advance);
  p.append(summary);guide.setConfirmation(summary);if(focusDecision&&selected.type==='annual')jumpTo(summary);
 }
 if(selected?.type==='branch'){
@@ -2065,7 +2116,7 @@ if(selected?.type==='child'){
  form.addEventListener('submit',event=>{event.preventDefault();const index=selected.index;try{childIdentity(r,given.value);playChoice(index,given.value)}catch(e){error.textContent=e.message;error.hidden=false}});
  panel.append(form);p.append(panel);guide.setConfirmation(panel);if(focusDecision)jumpTo(panel);
 }
-focusDecision=false;para(p,'Les décisions confirmées sont enregistrées automatiquement.','muted');p.append(guide.domains,...rest);if(r.family.some(f=>f.id!==r.actorId&&canPlay(r,f))){p.append(btn('Changer de personnage dans la famille',()=>go('family'),'secondary'));}}
+focusDecision=false;para(p,'Les décisions confirmées sont enregistrées automatiquement.','muted');if(history)p.append(history);p.append(riskPanel(r),guide.domains,...rest);if(r.family.some(f=>f.id!==r.actorId&&canPlay(r,f))){p.append(btn('Changer de personnage dans la famille',()=>go('family'),'secondary'));}}
 function jobSummary(r,f){
  const {work,training}=occupation(r,f.id);
  if(training)return 'En formation · '+jobName(training.job,f.sex)+' ('+training.finish+')';
@@ -2562,7 +2613,8 @@ function family(){
  let r=current();if(!r){go('home');return}
  let p=section('Carnet de famille'),root=r.family.find(f=>f.id==='p0');
  para(p,(r.ended?'Prochaine année du foyer : ':'Année du foyer : ')+r.year+' · Les âges affichés suivent le calendrier de la partie.','muted');
- para(p,portraitNotice+' Les dates de naissance inconnues ne sont pas inventées.','muted');
+ para(p,portraitNotice+(r.circle?' Les années de naissance des deux premiers parents sont simulées.':' Les dates de naissance inconnues ne sont pas inventées.'),'muted');
+ if(r.circle)p.append(bereavementPanel(r));
  p.append(btn('Les étapes de ma vie',()=>go('life-stages'),'path-link'),btn('Autonomie et aide aux proches',()=>go('autonomy'),'path-link'),btn('Mes enfants · éducation et avenir',()=>go('children'),'path-link'),btn('Fêtes et événements familiaux',()=>go('family-events'),'path-link'),btn('Gérer mon foyer',()=>go('household'),'secondary'));
  const mail=mailPanel(r);if(mail)p.append(mail);
  p.append(btn('Exporter l’arbre en SVG',()=>exportPortraitTree(r),'secondary'));
@@ -2572,10 +2624,10 @@ function family(){
   for(const f of people){
    let a=el('article','person'+(f.id===r.actorId?' you':'')+(!living(f)?' deceased':''));
    if(r.lineage&&f.birthYear!==null&&living(f))para(a,homeTitle(r,familyKey(r,f)),'muted');
-   const age=personAge(r,f);put(a,portraitImage(f,r.year,'family-portrait',r.family),el('strong','',f.name),el('div','muted',roleLabel(f)+(age!==null?' · '+age+' ans':'')));
+   const visible=dated(r,f),age=personAge(r,visible);put(a,portraitImage(visible,r.year,'family-portrait',r.family),el('strong','',f.name),el('div','muted',roleLabel(f)+(age!==null?' · '+age+' ans':'')));
    if(f.id===r.actorId)a.append(el('span','tag playing','Personnage joué'));
    const parent=parentsView(r).find(x=>x.id===f.id);if(parent)para(a,parent.job+' · '+parent.age+' ans (fiction)','muted');
-   if(f.birthYear!==null)para(a,'Né'+(f.sex==='f'?'e':'')+' en '+f.birthYear,'muted');
+   if(visible.birthYear!==null)para(a,'Né'+(f.sex==='f'?'e':'')+' en '+visible.birthYear,'muted');
    if(!living(f))para(a,'Décès en '+f.deathYear+' (fiction)','muted');
    else if(f.war)para(a,f.war==='mobilise'?'Mobilisé (fiction)':f.war==='retour-attendu'?'Retour attendu (fiction)':'Démobilisé (fiction)','muted');
    const spouse=partnerOf(r,f);if(f.unionEnd)para(a,'Union avec '+spouse.name+' · '+f.joinedYear+' – '+f.unionEnd,'muted');else if(spouse)para(a,'Conjoint : '+spouse.name+(!living(spouse)?' (décès)':''),'muted');
@@ -2584,7 +2636,7 @@ function family(){
    if(f.id!==r.actorId&&canPlay(r,f))a.append(btn('Suivre '+f.name,()=>{try{const next=switchPerson(current(),f.id);notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))go('game');else render()}catch(e){notice=e.message;render()}},'secondary'));
    else if(f.role==='Enfant'&&living(f)&&!canPlay(r,f))para(a,'Jouable à 6 ans','muted');
    if(f.stats){const project=careerProject(r,f.id);if(project)para(a,'Projet professionnel · '+project,'muted');}
-   a.append(btn('Bilan de '+f.name,()=>goBilan(f.id),'secondary'),portraitHistory(f,r.year,r.family));
+   a.append(btn('Bilan de '+f.name,()=>goBilan(f.id),'secondary'),portraitHistory(visible,r.year,r.family));
    g.append(a)
   }p.append(g);
  };

@@ -41,7 +41,11 @@ test('orientation, modification du choix et double validation sans saut dâ€™annÃ
  choices()[0].click();
  assert.deepEqual(saved(),before);
  assert.equal(choices()[0]['aria-pressed'],'true');
+ const confirmation=root.walk().find(n=>n.className==='year-confirm');
  const stale=button('Passer en 1898');
+ const sequence=confirmation.children.map(n=>n.className);
+ assert.ok(sequence.indexOf('advance-year')>=0&&sequence.indexOf('advance-year')<sequence.indexOf('projected-effects'));
+ assert.equal(root.walk().filter(n=>n.className==='advance-year').length,1);
  button('Modifier mon choix').click();
  stale.click();
  assert.deepEqual(saved(),before);

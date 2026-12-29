@@ -10,7 +10,8 @@ import {sideSeed} from './personal-events.mjs';
 const slots=Object.freeze([
  {id:'npc:friend',age:6,role:'Camarade',base:45},
  {id:'npc:neighbor',age:14,role:'Voisinage',base:40},
- {id:'npc:acquaintance',age:21,role:'Connaissance',base:35}
+ {id:'npc:acquaintance',age:21,role:'Connaissance',base:35},
+ {id:'npc:work',age:14,role:'Collègue',base:40}
 ]);
 export const relationActions=Object.freeze([
  Object.freeze({id:'news',label:'Échanger des nouvelles',reply:'Un échange de nouvelles entretient le lien.',delta:8,min:0}),
@@ -45,6 +46,17 @@ function roleOf(p,q,year){
 function existsOn(p,year){
  return (p.birthYear===null||p.birthYear<year||p.id==='p0'&&p.birthYear===year)&&(p.joinedYear===undefined||p.joinedYear<=year);
 }
+function currentSlot(s,actorId,slot,year){
+ let id=slot.id;
+ for(const e of s.circle?.events??[]){
+  if(e.year>=year)break;
+  if(e.owner===actorId&&e.id===id){
+   if(slot.id==='npc:friend')return null;
+   id=slot.id+':'+(e.year+1);
+  }
+ }
+ return id;
+}
 function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
  const p=get(s,actorId);if(!p?.stats||p.birthYear===null||p.birthYear>year||p.deathYear!==null&&p.deathYear<year)return null;
  const q=get(s,targetId);
@@ -54,15 +66,17 @@ function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
   return {id:q.id,key:[p.id,q.id].sort().join('|'),name:q.name,role,base,family:true,dead:q.deathYear!==null&&q.deathYear<year};
  }
  if(typeof targetId==='string'&&targetId.startsWith('local:'))return acquaintances(s,actorId,year).get(targetId)??null;
- const slot=slots.find(x=>x.id===targetId);if(!slot||year-p.birthYear<slot.age)return null;
- const rng=seededRandom(seed+'|relations|'+actorId+'|'+slot.id);
+ const slot=slots.find(x=>x.id===targetId||targetId?.startsWith(x.id+':'));
+ if(!slot||currentSlot(s,actorId,slot,year)!==targetId||year-p.birthYear<slot.age)return null;
+ if(slot.id==='npc:work'&&(!s.circle||year<s.circle.from||!s.professional?.entries.some(e=>e.actorId===actorId&&e.year<year&&e.amount>0)))return null;
+ const rng=seededRandom(seed+'|relations|'+actorId+'|'+targetId);
  const sex=rng()<.5?'f':'m',birth=Math.max(1800,Math.min(1939,p.birthYear+Math.floor(rng()*5)-2));
  const identity=generateIdentity(sex,birth,s.region,rng);
  // Separate stream keeps all existing identities and names unchanged.
  const palette=historicalPalette(s.region,Math.max(1884,p.birthYear+6),seed+'|faces|'+actorId);
  const offset=Math.floor(seededRandom(seed+'|faces|'+actorId)()*palette.length);
  const face=palette[(offset+slots.indexOf(slot))%palette.length];
- return {id:slot.id,sex,birthYear:birth,face,key:actorId+'|'+slot.id,name:identity.name,role:slot.id==='npc:friend'?(year-p.birthYear<14?'Camarade':'Connaissance d’enfance'):slot.role,base:slot.base,family:false,dead:false};
+ return {id:targetId,sex,birthYear:birth,face,key:actorId+'|'+targetId,name:identity.name,role:slot.id==='npc:friend'?(year-p.birthYear<14?'Camarade':'Connaissance d’enfance'):slot.role,base:slot.base,family:false,dead:false};
 }
 function pairMatches(target,entry){
  return target.family?[entry.actorId,entry.targetId].sort().join('|')===target.key:entry.actorId+'|'+entry.targetId===target.key;
@@ -92,7 +106,7 @@ function scoreAt(target,year,entries){
 export function relationTargets(s,actorId=s.actorId){
  const year=Math.min(s.year,lastYear(s)),p=get(s,actorId);if(!p?.stats)return [];
  const entries=s.relations?.entries??[];
- return [...s.family.map(q=>q.id),...slots.map(x=>x.id)]
+ return [...s.family.map(q=>q.id),...slots.map(x=>currentSlot(s,actorId,x,year)).filter(Boolean)]
  .filter(id=>!get(s,id)?.unionEnd).map(id=>targetAt(s,actorId,id,year)).filter(Boolean)
  .concat([...acquaintances(s,actorId,year).values()])
  .map(t=>({...t,score:scoreAt(t,year,entries),last:entries.findLast(e=>pairMatches(t,e))??null}));

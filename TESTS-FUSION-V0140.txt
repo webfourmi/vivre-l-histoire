@@ -1,0 +1,14 @@
+29/12/2026 — Vivre l’Histoire V0.14.0
+https://github.com/webfourmi/vivre-l-histoire/pull/53
+Base main f347d4119cea3dcfd3f751c3f28e8e12f6277adc
+Local ea5012b, distant 2e98d0ba63e95c7d3def7acff0d84b7c4a73451d
+Arbre identique ff1d44d83e5fab779d16da2b297de8930333d044
+Fusion main 6d525bd02889bfe27a54e62aa80d143cfb8f52b0
+Comparaison à main après fusion, SHA des blobs conformes
+docs/index.html 8efab5ee71f7c5c88c198851b7d5caf89e9539df
+docs/sw.js 7b0e457bfe5f891fea9b0500453fa389938029d6
+docs/lignees.mjs 6eef51c47717fed7969d68c400869b71c9d227b4
+https://github.com/webfourmi/vivre-l-histoire/actions/runs/52482671170
+pages build and deployment — completed success, build, report-build-status et deploy réussis.
+Chrome distant https://webfourmi.github.io/vivre-l-histoire/
+Accueil V0.14.0, Installation et sauvegardes, Informations d’installation accessibles, Mode hors ligne prêt, retour accueil réussi. Ni mode avion réel ni installation physique testés.
