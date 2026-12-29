@@ -1,3 +1,4 @@
+import {affinity} from './personnalites.mjs';
 import {historicalFace} from './portraits-historiques.mjs';
 // Fiction familiale. La cadence, les seuils et les lieux sont des conventions de jeu.
 import {seededRandom,generateIdentity} from './names.mjs';
@@ -30,6 +31,11 @@ function candidate(s,p,e){
  const oldFace=Math.floor(rng()*3);
  const face=e.portraitVersion===2?historicalFace(s.region,e.year,sideSeed(s)+'|coeur|'+p.id+'|'+e.year+'|'+e.place):oldFace;
  return {...identity,id:'coeur-'+p.id+'-'+e.year,sex,birthYear,trade,character,situation,face,family:false,preference:rng()<.5?'date':'letter',interest:25+Math.floor(rng()*26)};
+}
+export function romanticProfile(s,p){
+ if(!p?.id.startsWith('coeur-')||p.character)return p;
+ const meet=(s.love??[]).find(e=>e.action==='meet'&&'coeur-'+e.actorId+'-'+e.year===p.id);
+ return meet?{...p,character:candidate(s,get(s,meet.actorId),meet).character}:p;
 }
 const unionAt=(s,id,y)=>s.family.find(q=>q.role==='Conjoint'&&q.partnerId===id&&q.joinedYear<=y&&(q.unionEnd??Infinity)>=y&&(q.deathYear??Infinity)>=y);
 const rows=(s,id)=>(s.love??[]).filter(e=>e.actorId===id);
@@ -64,7 +70,8 @@ function replay(s,p,history,validate=false){
    text=place+' · '+story;
   }else if(['date','letter'].includes(e.action)){
    const likes=state.contact.preference===e.action;
-   state.mine=Math.min(100,state.mine+20);state.theirs=Math.min(100,state.theirs+(likes?27:16));
+   const bond=e.affinityVersion===1?affinity(s,p,state.contact,e.year):null;
+   state.mine=Math.min(100,state.mine+20);state.theirs=Math.min(100,state.theirs+(likes?27:16)+(bond?.bonus??0));
    if(e.action==='letter'){
     const notes=[
      '« J’ai gardé le souvenir de notre première conversation. »',
@@ -80,6 +87,7 @@ function replay(s,p,history,validate=false){
      'Un orage vous oblige à partager le même abri. Vous évoquez vos familles.','Vous échangez vos livres préférés et convenez de les rapporter dimanche.'];
     text=walks[dates++%walks.length]+(likes?' Le retour paraît bien court.':' La conversation reste prudente.');
    }
+  if(bond?.bonus)text+=' '+bond.text+' (attirance +'+bond.bonus+').';
   }else if(e.action==='declare'){
    if(state.theirs>=60){state.stage='couple';text='« Moi aussi, j’attendais ce moment. » Vous décidez de vous fréquenter.'}
    else text='« Laisse-moi encore un peu de temps. » Vous restez en contact, sans engagement.';
@@ -107,6 +115,7 @@ export function loveChoice(s,year,id,action,place){
  const state=loveState(s);
  if(!state.actions.includes(action))throw Error('Décision sentimentale indisponible.');
  const n=structuredClone(s),p=get(n,id),entry={year,actorId:id,action};
+ if(s.lineage&&['letter','date'].includes(action))entry.affinityVersion=1;
  if(action==='meet'){
   if(!venues(n).some(v=>v[0]===place))throw Error('Lieu indisponible.');
   entry.place=place;entry.portraitVersion=2;
@@ -129,6 +138,7 @@ export function validateLove(s){
  let year=1883;const seen=new Set();
  for(const e of s.love??[]){
   const p=get(s,e?.actorId);
+  if(Object.hasOwn(e,'affinityVersion')&&(e.affinityVersion!==1||!['date','letter'].includes(e.action)||!s.lineage||e.year<s.lineage.from))return false;
   if(Object.hasOwn(e,'portraitVersion')&&(e.action!=='meet'||e.portraitVersion!==2))return false;
   if(!p?.stats||!Number.isInteger(e.year)||e.year<year||e.year>Math.min(s.year,lastYear(s))||seen.has(p.id+':'+e.year))return false;
   seen.add(p.id+':'+e.year);year=e.year;

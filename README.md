@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.14.1, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.15.1, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -297,3 +297,21 @@ Les parents continuent de vieillir après 1901. Le carnet de famille conserve le
 Pour avancer, appuyer sur **Voir la décision de l’année** (ou **Choisir mon orientation**), puis **Aller aux réponses**. Sélectionner une réponse et vérifier le choix. **Passer en…** se trouve avant le détail de la prévision. Une naissance ou une branche de récit demande sa propre confirmation.
 
 Recette reproductible avec `node --test` et `node scripts/audit-proches-v0141.mjs`.
+
+## V0.15.0 — Une année plus immersive
+
+L’ouverture rapproche la carte postale, le journal local et une situation fictive. Les vies avec gestion des foyers disposent d’une réponse contextuelle supplémentaire, sauf pour l’orientation de 1897. Elle compte comme décision annuelle. La réaction à l’actualité et les quatre activités saisonnières restent facultatives. Les notices et sources des nouvelles sont dans SOURCES-ACTUALITE.md.
+
+Sur téléphone, la barre au-dessus du menu conduit aux réponses, puis permet de passer à l’année suivante. Pour une naissance ou un changement de branche elle renvoie à la confirmation détaillée.
+
+## V0.15.1 — Des personnages avec une personnalité
+
+« Mon caractère » s’ouvre sous les indicateurs du personnage. Le carnet de famille donne accès aux autres profils. Les goûts, le caractère d’origine et les souhaits des enfants sont stables à l’import. Dès six ans, trois choix dans la même direction parmi les cinq derniers choix marquants du personnage peuvent faire évoluer son tempérament. Les réactions personnelles et celles du conjoint sont comprises dans les effets annoncés. Les souhaits des enfants apparaissent avec les activités possibles.
+
+Dans Vie sociale, une affinité favorable peut augmenter l’attirance de 2 ou 4 points par lettre ou rendez-vous. Les échanges plus anciens conservent leurs effets. Comme la nouvelle réponse de l’année, ces mécanismes s’appliquent aux vies avec gestion des foyers. Les traits et les réactions sont fictifs.
+
+Recette reproductible avec Node 24, depuis la racine du dépôt
+
+- `node --test`
+- `node scripts/audit-quotidien-v0151.mjs`
+- `node scripts/reprise-v0151.mjs /chemin/vers/revision-0141` avec une copie de la révision GitHub 3099d04 contenant docs/.

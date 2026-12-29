@@ -638,3 +638,18 @@ PR 53 fusionnée sur main 6d525bd02889bfe27a54e62aa80d143cfb8f52b0. Déploiement
 Base publiée 6d525bd02889bfe27a54e62aa80d143cfb8f52b0. Complexité haute pour la mortalité, les liens, les comptes et les sauvegardes, recommandation Astra élevé. Complexité moyenne pour les écrans et la recette, recommandation Sol moyen. Choix obligatoire du mode à la création, application volontaire sur les anciennes vies. Le bouton de passage annuel se trouve sous la décision choisie, avant le détail des prévisions. Le raccourci « Aller aux réponses » suit le titre de la décision.
 TESTS-V0141.txt, 380/380 tests réussis, contrôle de syntaxe et git diff --check réussis. TESTS-PARCOURS-V0141.json, 64/64 vies et 3 968 tours simulés, 62 décès des parents initiaux, 67 décès de contacts, 150 hommages et une situation d’enfant confié. Aucun échec d’import final ou écart de caisse. Ces résultats illustrent les parcours de recette. Les règles et limites sont dans SOURCES-ALEAS.md. Aucune sauvegarde de joueur utilisée.
 Reprise exacte de la publication demandée, comparer l’arbre Git distant à l’arbre testé, fusionner v0.14.1-proches puis vérifier Pages, le cache et le choix du mode. Vérifier la validation de la première année sur le site. Le test physique Android reste à faire.
+
+## Publication V0.14.1 — 29/12/2026
+
+PR 54 fusionnée dans main 3099d04d55e38342b903f918048cb78482c45782. GitHub Pages 52487249534 réussi. Voir TESTS-FUSION-V0141.txt. Test Chrome distant de mise à jour depuis la V0.14.0, démarrage avec choix explicite, bouton visible et passage de 1884 à 1885 réussis. Reprise éventuelle sur appareil Android physique, Sol faible. Ouvrir Installation et sauvegardes, vérifier V0.14.1, tester le passage annuel sur une copie de partie et la reprise en mode avion sans vider les données. Aucun lot supplémentaire engagé.
+
+## 29 décembre 2026 · V0.15.0 · complexité haute, Astra élevé conseillé
+
+Ouverture illustrée, réponse contextuelle pour les foyers actifs, quatre repères et accès fixe sur téléphone. Préservation des indices historiques et de l’orientation. 383 tests réussis, dont le double appui, la crue de 1910 et la reprise. Résultats dans TESTS-V0150.txt.
+Reprendre dans le moteur des décisions, les relations et les fiches pour la V0.15.1. Tester la stabilité des personnalités, l’import et les parcours complets avant la fusion commune.
+
+## 29 décembre 2026 · V0.15.1 · complexité haute, Astra élevé conseillé
+
+Personnalités, goûts, aspirations et craintes. Effets de caractère prévus dans les décisions, compatibilité des rencontres, réactions du conjoint et souhaits des enfants. Sans réécriture des échanges existants. Cache du jeu V0151.
+Résultats de recette dans TESTS-V0151.txt (388/388), TESTS-PARCOURS-V0151.json (64 vies, 3 968 tours, 359 réponses contextuelles, aucun échec d’import ni écart de caisse) et TESTS-REPRISE-V0151.txt (8 sauvegardes fictives issues du moteur V0.14.1).
+Prochain point de reprise · fusion commune sur main, contrôle GitHub Pages et vérification de la version servie. Complexité moyenne, Sol moyen conseillé. Aucune V0.15.2 engagée.

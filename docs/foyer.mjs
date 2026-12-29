@@ -1,3 +1,5 @@
+import {childProfile} from './personnalites.mjs';
+export {childProfile};
 import {wardCare,settleParents,homeView,homeKey,homeTitle,residents,familyKey} from './lignees.mjs';
 import {equipment,contextTime,contextSavings} from './vie-quotidienne.mjs';
 import {specialtyAt} from './specialites.mjs';
@@ -205,11 +207,6 @@ function validBudget(b,s,opening){
  }
  return Object.values(b.bills).every(amount)&&b.total===b.incomes.reduce((n,x)=>n+x.contribution,0)&&
  b.spent===Object.values(b.bills).reduce((a,b)=>a+b,0)&&b.balance===opening+b.total+(b.aid??0)-b.spent&&(!Object.hasOwn(b,'aid')||amount(b.aid)&&b.aid>0&&b.aid<=Math.floor(b.spent*.2)&&b.aid<=Math.max(0,b.spent-opening-b.total));
-}
-export function childProfile(s,c){
- const rng=seededRandom(sideSeed(s)+'|enfant|'+c.id);
- const pick=arr=>arr[Math.floor(rng()*arr.length)];
- return {trait:pick(['Curiosité','Patience','Indépendance','Sociabilité']),taste:pick(['lecture','musique','nature','dessin']),skill:pick(['savoir','habilete','liens']),wish:pick(['study','practice','help'])};
 }
 const childIds=['care','nurse','play','read','help','study','practice','student','stand','leave','stay'];
 export function childOptions(s,c,p){
