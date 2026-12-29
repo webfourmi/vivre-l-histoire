@@ -1,3 +1,4 @@
+import {desires} from './envies.mjs';
 import {personality,affinity,childWishes} from './personnalites.mjs';
 import {enableCircle,dated,remembered,rites,commemorate} from './proches.mjs';
 import {wardCare} from './lignees.mjs';
@@ -621,6 +622,7 @@ function yearGuide(r,history){
    b.append(el('small','',plan?.recoveryBlocked?'À revoir':plan?'✓ Prévu':'À choisir'));strip.append(b);
   }box.append(strip);
   box.append(planList(model));
+  const wants=desirePanel(r);if(wants)box.append(wants);
 
   if(training)para(box,'Formation en cours · '+jobName(training.job,r.sex)+' · fin en '+training.finish,'training-note');
   {
@@ -2008,6 +2010,20 @@ function characterSheet(r,person){
 function bondText(r,c){
  const bond=affinity(r,activePerson(r),romanticProfile(r,c));
  return bond.text+(r.lineage&&bond.bonus&&!c.joinedYear?' · Attirance +'+bond.bonus+' par lettre ou rendez-vous':'');
+}
+function desirePanel(r){
+ const d=desires(r);if(!d||!d.wish&&!d.concern&&!d.project)return null;
+ const box=rememberedFold(r,'envies','Mes envies et préoccupations',true,'desire-panel');
+ if(d.concern){const c=el('div','desire-concern');put(c,el('strong','','Ce qui me préoccupe'),el('p','',d.concern.text),btn(d.concern.label,()=>go(d.concern.view),'secondary'));box.append(c)}
+ if(d.wish){const w=d.wish,c=el('div','desire-item');put(c,el('strong','','Mon envie de cette année'),el('p','opening-fiction','« '+w.text+' »'),el('p','muted',w.planned?(w.view==='relations'?'✓ Réalisée cette année':'✓ Activité prévue, à confirmer'):w.blocked?'Indisponible pour le moment · tu peux passer.':'Bien-être +2 si réalisée'),btn(w.action,()=>w.season?goSeason(w.season):go(w.view),'secondary'));box.append(c)}
+ if(d.project){
+  const p=d.project,c=el('div','desire-item'),sum=Math.max(p.cash,p.personal??0),bar=el('progress');
+  bar.max=Math.max(1,p.cost);bar.value=Math.min(bar.max,sum);bar.setAttribute('aria-label','Somme disponible pour '+p.label);
+  put(c,el('strong','','Un projet qui me tient à cœur'),el('p','',p.label),el('p','muted','Coût actuel · '+formatMoney(p.cost)),bar,el('p','muted',p.planned?'✓ Projet prévu · règlement en fin d’année':sum>=p.cost?'Le montant est disponible avant les charges.':'Il manque '+formatMoney(p.cost-sum)+' avant les charges.'));
+  if(p.personal!==null)para(c,'Caisse '+formatMoney(p.cash)+' · Épargne personnelle '+formatMoney(p.personal)+' (financements distincts).','muted');
+  put(c,btn('Voir le projet',()=>go(p.view),'secondary'),btn('Gérer mon budget',()=>go('resources'),'secondary'));box.append(c);
+ }
+ para(box,'Ces envies sont facultatives. Un projet réalisé apporte 3 points de bien-être supplémentaires. Aucun montant ne sera réservé automatiquement.','muted');return box;
 }
 function opening(r,scene){
  const wrap=el('div','year-opening'),story=el('div','opening-story'),strip=el('div','opening-stats');
