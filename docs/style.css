@@ -650,3 +650,8 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .home-yard{background:#e5e9d8;border:1px solid #a5b095;border-radius:6px;padding:10px;margin-top:8px}
 .home-yard p{margin:0}
 .evolving-house button{margin-top:12px;min-height:44px;width:100%}
+
+.inbox{border-left:4px solid #886539;background:#faf3e4;color:#33291d;overflow-wrap:anywhere}
+.inbox .message-body{font:italic 1.08rem/1.5 Georgia,serif;padding:8px 0}
+.inbox button{min-height:44px;width:100%;margin:5px 0;white-space:normal}
+.inbox button+.muted{margin:0 0 8px}

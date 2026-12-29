@@ -81,7 +81,14 @@ function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
 function pairMatches(target,entry){
  return target.family?[entry.actorId,entry.targetId].sort().join('|')===target.key:entry.actorId+'|'+entry.targetId===target.key;
 }
-function scoreAt(target,year,entries){
+function scoreAt(target,year,entries,inbox=[]){
+ const initial=ordinaryScore(target,year,entries);
+ if(!inbox.length||target.visits)return initial;
+ const since=entries.findLast(e=>e.year<=year&&pairMatches(target,e))?.year??1883;
+ // Les réponses de cette année prennent effet au prochain tour, après les échanges ordinaires.
+ return inbox.reduce((score,e)=>e.year>=since&&e.year<year&&e.bond&&pairMatches(target,e)?clamp(score+e.bond):score,initial);
+}
+function ordinaryScore(target,year,entries){
  const last=entries.findLast(e=>e.year<=year&&pairMatches(target,e));
  if(target.visits){
   // Visits settle after the social action of the same year.
@@ -109,7 +116,7 @@ export function relationTargets(s,actorId=s.actorId){
  return [...s.family.map(q=>q.id),...slots.map(x=>currentSlot(s,actorId,x,year)).filter(Boolean)]
  .filter(id=>!get(s,id)?.unionEnd).map(id=>targetAt(s,actorId,id,year)).filter(Boolean)
  .concat([...acquaintances(s,actorId,year).values()])
- .map(t=>({...t,score:scoreAt(t,year,entries),last:entries.findLast(e=>pairMatches(t,e))??null}));
+ .map(t=>({...t,score:scoreAt(t,year,entries,s.inbox),last:entries.findLast(e=>pairMatches(t,e))??null}));
 }
 export function localStanding(s,actor=s.actorId){
  return reputation(s.relations?.entries??[],actor);
@@ -176,7 +183,7 @@ export function validateRelations(s){
    if(same.some(x=>x.quotaLevel!==undefined&&x.quotaLevel!==e.quotaLevel)||same.some(x=>pairMatches(target,x)))return false;
    if(same.filter(x=>!!get(s,x.targetId)===target.family).length>=limitFor(e.quotaLevel))return false;
   }
-  const before=scoreAt(target,e.year,checked);
+  const before=scoreAt(target,e.year,checked,s.inbox);
   if(e.before!==before||before<action.min||action.max!==undefined&&before>action.max||e.after!==clamp(before+action.delta))return false;
   if(action.local){
    if(e.year>=1914&&e.year<=1918&&p.sex==='m'&&1914-p.birthYear>=20&&1914-p.birthYear<=40)return false;

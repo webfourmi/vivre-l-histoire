@@ -1,3 +1,4 @@
+import {incoming,answerMessage,messageText} from './nouvelles.mjs';
 import {tradeView,takeTradeAction,tradeLabels} from './profession.mjs';
 import {level,levels,difficulty,envelope,loanLimit,manageMoney} from './finances.mjs';
 import {desires} from './envies.mjs';
@@ -681,6 +682,7 @@ function yearGuide(r,history){
    b.append(el('small','',plan?.recoveryBlocked?'À revoir':plan?'✓ Prévu':'À choisir'));strip.append(b);
   }box.append(strip);
   box.append(planList(model));
+  const message=inboxPanel(r);if(message)box.append(message);
   const wants=desirePanel(r);if(wants)box.append(wants);
 
   if(training)para(box,'Formation en cours · '+jobName(training.job,r.sex)+' · fin en '+training.finish,'training-note');
@@ -2720,6 +2722,33 @@ function chroniclePanel(r){
  if(log)card.append(log);
  return card;
 }
+function inboxPanel(r){
+ const m=incoming(r);
+ if(!m)return null;
+ const panel=fold((m.answer?'Réponse à ':'Un mot de ')+m.name+' · '+m.title,!m.answer,'inbox');
+ para(panel,m.body,'message-body');
+ if(m.answer){
+  para(panel,m.answer.label+' · '+m.answer.reply,'house-effect');
+  return panel;
+ }
+ para(panel,'Répondre est facultatif. Tes actions de famille et de quartier restent disponibles.','muted');
+ m.options.forEach((a,i)=>{
+  const effects=[];
+  if(a.cost)effects.push(formatMoney(a.cost)+' sur ton épargne personnelle');
+  if(a.bond)effects.push('Affinité '+(a.bond>0?'+':'')+a.bond+' l’an prochain');
+  for(const [k,d] of Object.entries(a.delta))effects.push(labels[k]+' '+(d>0?'+':'')+d);
+  for(const [k,d] of Object.entries(a.child))effects.push(m.name+' · '+labels[k]+' +'+d);
+  const b=btn(a.label,()=>{
+   if(current()!==r)return;
+   try{updateFamily(answerMessage(r,m,i))}catch(e){notice=e.message;render()}
+  },i===2?'secondary':'side-choice');
+  b.disabled=activePerson(r).cash<a.cost;
+  if(b.disabled)effects.push('Épargne insuffisante');
+  panel.append(b);
+  if(effects.length)para(panel,effects.join(' · '),'muted');
+ });
+ return panel;
+}
 function relations(){
  const r=current();if(!r){go('home');return}
  const p=section('Vie sociale'),targets=relationTargets(r),year=Math.min(r.year,lastYear(r));
@@ -2735,6 +2764,17 @@ function relations(){
   p.append(quotas);para(p,'Deux budgets d’actions indépendants pour le foyer. Selon ton niveau Relations ('+quota.level+'/100), 1 action par groupe, 2 dès 60, 3 dès 80. Un échange par lien et par an.','muted');
  }
  if(records.length)para(p,'Interactions de cette année ('+records.length+')','muted');
+ const message=inboxPanel(r);if(message)p.append(message);
+ const received=(r.inbox??[]).filter(e=>e.actorId===r.actorId&&e.year<r.year);
+ if(received.length){
+  const log=fold('Courrier et invitations · '+received.length);
+  for(const e of received.reverse()){
+   const m=messageText(r,e);
+   log.append(el('strong','',m.year+' · '+m.name+' · '+m.title));
+   para(log,m.body);para(log,m.answer.label+' · '+m.answer.reply,'muted');
+  }
+  p.append(log);
+ }
  const chronicles=chroniclePanel(r);if(chronicles)p.append(chronicles);
  const localPlaces=targets.some(t=>t.visits)?district(r).history:[];
  let focusCard=null;

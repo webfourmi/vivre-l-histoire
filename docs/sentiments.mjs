@@ -167,3 +167,9 @@ export function prospects(s){
  if(!loveState(s).actions.includes('meet'))return [];
  return venues(s).map(([place,label])=>({place,label,contact:candidate(s,p,{year:s.year,place,portraitVersion:2})}));
 }
+
+// Retrouver la personne fiancée avant la première décision amoureuse de l’année.
+export function engagedBefore(s,id,year){
+ const state=replay(s,get(s,id),rows(s,id).filter(e=>e.year<year));
+ return state.stage==='engaged'?state.contact:null;
+}

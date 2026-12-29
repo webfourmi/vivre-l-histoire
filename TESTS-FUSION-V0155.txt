@@ -1,0 +1,17 @@
+29 décembre 2026 · Vivre l’Histoire V0.15.5
+https://github.com/webfourmi/vivre-l-histoire/pull/58
+Base GitHub 0f0d532705f5ac3fcf39b358e29af23ff8ed0fe9
+V0.15.5 · 97246327ebd84626837cc4e70b464bde5266461f local et 4c3992084c3d1ec4ff178bb3d04bb2a742f687c5 distant
+Arbre final de la branche vérifié 84be09df89e71517279e437ac50f9d66e022341c
+Fusion main 71bf2c01be93d5d58e2133c672eaf4426dcfb97d
+Fichiers identiques à main après fusion
+docs/index.html 30ed81bd88f3e65e302d2889548658ae276a5f6e
+docs/sw.js df7b2b9ebeb0e49acfb7072928a4edc412f89c1d
+docs/logement.mjs e8488fd37a39f26e3d076800848add2a8ba9a57c
+docs/ui.mjs 11a2473ce7ecd8bf622cb4260e840e4f7ccec4ae
+docs/style.css d099ea9cdec17a22685b89bc0a0d3ee131c0891d
+docs/envies.mjs 0336039765b3cb25bf23c745899b3c74f90633ef
+docs/annual-plan.mjs 85e91796bc1e422ae6e3add473893a22ab844173
+https://github.com/webfourmi/vivre-l-histoire/actions/runs/52570547590
+GitHub Pages · build, report-build-status et deploy réussis.
+406 tests, 64 parties simulées, 654 projets réalisés, 96 extensions, 8 reprises de parties. Hors ligne simulé. Recette réelle mobile bloquée par l’absence du binaire Chromium.

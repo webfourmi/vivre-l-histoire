@@ -687,3 +687,12 @@ Fusion nº 57 sur main au commit 0f0d532705f5ac3fcf39b358e29af23ff8ed0fe9. Contr
 Complexité moyenne à haute. Sol moyen conseillé pour l’interface et les tests, Astra élevé pour l’audit des règles de budget, des foyers et de la migration, Sol faible pour la publication.
 Vue des pièces et inventaire par foyer, sept nouveaux projets, extensions après achat, une décision de logement par an. Effets de budget à l’année suivante. Les cartes postales existantes sont conservées ; les seuils et coûts nouveaux sont ludiques, pas des relevés historiques. 406 tests réussis, huit reprises de sauvegardes V0.15.4, 64 vies/3 968 tours simulés dont 655 plans, 654 réalisations et 96 extensions. Aucun écart de projection ni échec d’import. Résultats dans TESTS-V0155.txt, TESTS-REPRISE-V0155.txt et TESTS-PARCOURS-V0155.json. Recette mobile prête mais bloquée par le binaire Chromium absent (TESTS-MOBILE-V0155.txt).
 Prochain point de reprise : contrôler les fichiers et l’arbre après fusion, puis le déploiement Pages. Après publication, relancer la recette mobile sur un navigateur équipé et vérifier une sauvegarde physique Android.
+
+## Publication V0.15.5
+Fusion nº 58 sur main au commit 71bf2c01be93d5d58e2133c672eaf4426dcfb97d, sept fichiers contrôlés, déploiement GitHub Pages 52570547590 réussi, résultats dans TESTS-FUSION-V0155.txt.
+Prochain point : tester la V0.15.5 sur téléphone avec une sauvegarde existante, ouvrir Mon logement et confirmer un projet d’extension, puis relancer hors ligne. Aucune autre version engagée.
+
+## V0.15.6 — Des relations vivantes
+Complexité haute pour la cohérence des liens et des sauvegardes, Astra élevé conseillé. Sol moyen pour les panneaux sur mobile.
+411 tests sur 411 réussis, dont les réponses depuis Ma vie, la lecture dans Vie sociale, les affinités, les quotas, la fratrie, les fiançailles et les imports. Voir TESTS-V0156.txt.
+Reprise en V0.15.7 dans le règlement annuel de engine.mjs et le journal de ui.mjs. Relier des choix de 1897 et les réponses dans inbox aux conséquences ultérieures, puis vérifier les deux versions ensemble avant fusion.
