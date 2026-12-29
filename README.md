@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.15.6, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.15.7, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -343,3 +343,11 @@ Sept projets supplémentaires permettent d’aménager une cuisine, un garde-man
 ### V0.15.6 — Des relations vivantes
 
 Un mot d’un proche peut arriver dans Ma vie et Vie sociale. Les deux vues partagent la même réponse. Chaque personnage peut répondre à une sollicitation par année ou la laisser passer, sans prendre sur les actions de famille ou de quartier. Les effets sur les jauges sont immédiats et ceux sur l’affinité commencent l’année suivante. Accepter une demande en mariage utilise la décision sentimentale de l’année. Les conseils aux enfants améliorent une compétence sans les inscrire à une formation. L’aide financière entre frère et sœur est prélevée sur l’épargne personnelle et versée au destinataire. Les scènes sont fictives.
+
+### V0.15.7 — Conséquences durables
+
+Une orientation prise en 1897 peut servir en 1914 et laisser une trace en 1930 chez les enfants âgés d’au moins six ans. Les choix de correspondance, d’entraide ou de repos en 1914 peuvent renforcer cette transmission. Les conseils adressés à un enfant lui servent de nouveau cinq ans plus tard. Certaines lettres, réconciliations et aides à un parent laissent également un souvenir.
+
+Après un don entre frère et sœur, au moins trois ans doivent passer avant une possible aide en retour. Si les deux proches sont vivants, le bénéficiaire peut prendre le relais une fois, pendant une période de guerre ou après une année éprouvante pour la personne aidante. Cette aide ponctuelle soulage la fatigue et améliore le bien-être. L’accueil temporaire d’un enfant ne modifie ni sa résidence ni son foyer.
+
+Le détail est dans Journal, rubrique « D’une génération à l’autre ». Ma vie signale les conséquences de cette année. Les gains sont plafonnés, les effets ne sont pas rétroactifs et les délais sont des règles de jeu. Aucun métier ni aucune formation ne sont imposés à la génération suivante.

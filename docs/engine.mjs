@@ -1,3 +1,4 @@
+import {resolveTraces,validTraces} from './traces.mjs';
 import {validInbox,messageText} from './nouvelles.mjs';
 import {validTrade,tradeLabels} from './profession.mjs';
 import {validFinances,payDebts} from './finances.mjs';
@@ -337,12 +338,14 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
   echoes.push(person(n,e.actorId).name+' · '+m.title+' · '+m.name+' · '+m.answer.label+(e.cost?' (−'+formatMoney(e.cost)+')':'')+'. '+m.answer.reply);
  }
  registerAnnual(n,event,choice);
- echoes.push(...resolveLongStory(n,year,(target,delta)=>{
+ const applyMemory=(target,delta)=>{
   const prior={...target.stats,reserve:n.stats.reserve};
   applyToPerson(n,target,delta);
   const after={...target.stats,reserve:n.stats.reserve};
   return Object.fromEntries(Object.keys(delta).map(k=>[k,after[k]-prior[k]]));
- }));
+ };
+ echoes.push(...resolveLongStory(n,year,applyMemory));
+ const traces=resolveTraces(n,applyMemory,echoes);
  if(n.mail){
   const story=mailState(n);
   if(story.last.year===year)echoes.push(mailText(n,story.last).title+'.');
@@ -411,7 +414,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  finishMoves(n,residencePlans,echoes);
  if(n.lineage)for(const g of n.lineage.gifts.filter(e=>e.year===year&&e.kind==='gift'))echoes.push('Solidarité · '+homeTitle(n,g.from)+' → '+homeTitle(n,g.to)+' · '+formatMoney(g.amount)+'.');
  if(monetary(n))echoes.push('Caisse familiale · variation annuelle '+formatMoney(n.treasury.cash-state.treasury.cash)+' · solde '+formatMoney(n.treasury.cash)+'.');
- n.journal.push({year,...(desires?{desires}:{}),...(choice.tendency?{tendency:choice.tendency}:{}),...(n.lineage?{foyer:homeKey(n)}:{}),title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
+ n.journal.push({year,...(traces.length?{traces}:{}),...(desires?{desires}:{}),...(choice.tendency?{tendency:choice.tendency}:{}),...(n.lineage?{foyer:homeKey(n)}:{}),title:event.title,choice:choice.label,reply:choice.reply,actorId,actorName,echoes,changes:Object.fromEntries(keys.map(k=>[k,n.stats[k]-before[k]]))});
  n.year++;
  if(n.year<=lastYear(n))for(const member of n.family){
   if(!member.stats||!living(member))continue;
@@ -597,7 +600,7 @@ function validateV3(s){
  const archive=s.objects.find(o=>o.id==='courrier-1945'),story=mailState(s);
  if(Boolean(archive)!==Boolean(s.ended&&s.chapter1940&&story.sent.length))return false;
  if(archive&&(archive.year!==1945||archive.originId!==((story.a.deathYear??Infinity)<1945?s.journal.at(-1).actorId:story.a.id)||archive.label!=='Lettres de '+story.a.name+' et '+story.b.name))return false;
- return validInbox(s)&&validFinances(s)&&validTrade(s)&&validateSpecialties(s)&&validateChronicles(s)&&validateAutonomy(s)&&validateLifeStages(s)&&validateFamilyEvents(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
+ return validInbox(s)&&validTraces(s)&&validFinances(s)&&validTrade(s)&&validateSpecialties(s)&&validateChronicles(s)&&validateAutonomy(s)&&validateLifeStages(s)&&validateFamilyEvents(s)&&validateClothes(s)&&validateInfo(s)&&validateTravel(s)&&validateCare(s)&&validateFood(s)&&validateLeisure(s)&&validateMarket(s)&&validateHousing(s)&&validateHome(s)&&validateLongStory(s)&&validateVocations(s)&&validateCareerEvents(s)&&validateProfessional(s)&&validateEducation(s)&&validateLifeGoals(s);
 }
 export function importRun(existing,raw){if(raw.length>750000)throw Error("Fichier trop volumineux");const s=migrate(JSON.parse(raw));const n=structuredClone(s);n.id=id();return [...existing,n];}
 export function exportBackup(runs){return {format:'vivre-histoire-backup',version:1,runs:structuredClone(runs)}}
