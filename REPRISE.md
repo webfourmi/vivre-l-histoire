@@ -722,3 +722,4 @@ Reprise précise après ce commit — comparer l’arbre envoyé à GitHub, fusi
 ## Lot 2 — V0.17.1
 V0.17.0 : 23 tests réussis, interactions équilibrées et courriers renouvelés, rencontres 16 ans. V0.17.1 : 13 tests réussis, choix parentaux selon l’âge et rotation des choix.
 Reprise : fratrie démographique et réserve vestimentaire (V0.17.2–3).
+V0.17.2 : fratries démographiques (6 tests ciblés), dont parcours avec caisse, risques et changement de personnage. Reprise : réserve vestimentaire puis audit complet et fusion.

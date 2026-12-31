@@ -15,7 +15,7 @@ test('affinité ralentie, conflits, ancienne action de même année conservée',
 });
 test('courriers uniques y compris ignorés, sauvegardes valides',()=>{
  let s=enableSocial(E.create('Louise','f','village','aise')),seen=new Set();
- while(!s.ended){const m=incoming(s);if(m){const key=m.targetId+'|'+m.body;assert.ok(!seen.has(key),key);seen.add(key);if(s.year%2)s=answerMessage(s,m,0);}s=go(s);assert.ok(E.validate(s),String(s.year))}
+ while(!s.ended){const m=incoming(s);if(m){const key=m.targetId+'|'+m.body;assert.ok(!seen.has(key),key);seen.add(key);if(s.year%2)s=answerMessage(s,m,m.options[0].cost>E.activePerson(s).cash?2:0);}s=go(s);assert.ok(E.validate(s),String(s.year))}
  assert.ok(seen.size>2);assert.ok(s.inbox.some(x=>x.ignored));
 });
 test('première rencontre à 16 ans, candidats proches en âge, pas de fiançailles précoces',()=>{
@@ -30,4 +30,33 @@ test('parentalité : choix dès l’enfance, rotation, orientation puis autonomi
  const choices=()=>actionsFor(relationTargets(s).find(t=>t.id==='p1'),s);
  const first=choices();assert.ok(first.some(a=>a.delta<0));s=resolveRelation(s,s.year,s.actorId,'p1',first[0].id);assert.ok(E.validate(s));s=go(s);
  assert.notDeepEqual(choices().map(x=>x.id),first.map(x=>x.id));s=at(1890,s);assert.ok(choices().every(a=>a.lo===6));s=at(1900,s);assert.ok(choices().every(a=>a.lo===16));assert.ok(E.validate(s));
+});
+
+test('fratries variables, naissances espacées, journal et sauvegarde cohérents',()=>{
+ const sizes=new Set();
+ for(let i=0;i<16;i++){
+  let s=enableSocial(E.create('Louise','f',i%2?'village':'paris','aise'));s.sideStory.seed='fratrie-test-'+i;
+  while(s.year<1902){s=go(s);assert.ok(E.validate(s),'seed '+i+' '+s.year);}
+  const siblings=s.family.filter(p=>p.demographic);sizes.add(siblings.length);
+  assert.ok(siblings.every((p,i)=>p.birthYear-(siblings[i-1]?.birthYear??1884)>=2));
+  if(siblings.length){const b=structuredClone(s);b.family.find(p=>p.demographic).birthYear++;assert.equal(E.validate(b),false)}
+ }
+ assert.ok(sizes.size>=3);
+});
+test('fratrie en mode foyer historique, risques, changement de personnage et réimport',async()=>{
+ const {activateEconomy}=await import('../docs/economie.mjs');const {activateTreasury}=await import('../docs/ressources.mjs');
+ const {enableBalance}=await import('../docs/equilibre.mjs');const {enableCircle}=await import('../docs/proches.mjs');
+ const {enableLineage}=await import('../docs/lignees.mjs');const {setRiskMode}=await import('../docs/aleas.mjs');
+ const {setBudgetPolicy}=await import('../docs/foyer.mjs');
+ let switched=0;
+ for(let i=0;i<5;i++){
+  let s=E.create('Louise','f','village','aise');s.sideStory.seed='famille-complete-'+i;
+  s=enableSocial(enableCircle(enableLineage(setBudgetPolicy(setRiskMode(enableBalance(activateTreasury(activateEconomy(s))),'historical'),'historical'))));
+  while(s.year<1910){
+   s=go(s);assert.ok(E.validate(s),'foyer '+i+' '+s.year);
+   const child=s.family.find(p=>p.demographic&&E.canPlay(s,p));if(child&&s.actorId==='p0'&&s.year<1902){s=E.switchPerson(s,child.id);switched++;assert.ok(E.validate(s));}
+  }
+  assert.ok(E.validate(E.importRun([],JSON.stringify(s))[0]));
+ }
+ assert.ok(switched>0);
 });
