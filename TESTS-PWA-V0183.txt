@@ -1,0 +1,13 @@
+✔ manifest installability metadata, assets exist, PNG dimensions, SVG preserved (34.631622ms)
+✔ service worker precaches all application modules, serves offline and leaves other caches intact (732.814132ms)
+✔ SVG tree is exported as vector markup with escaped family names and generations (20.201384ms)
+✔ private-site manifest requests credentials and remains installable (11.659366ms)
+✔ GitHub Pages app starts and caches within a repository subdirectory, not the shared origin root (10.243022ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1210.797654

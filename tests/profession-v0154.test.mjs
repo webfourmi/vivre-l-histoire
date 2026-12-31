@@ -22,8 +22,8 @@ function ready(s,id){
  }
  throw Error('Option absente '+id);
 }
-test('50 métiers ont une situation propre et un service adapté au secteur',()=>{
- assert.equal(jobs.length,50);assert.equal(new Set(jobs.map(j=>taskFor(j).scene)).size,50);
+test('54 métiers ont une situation propre et un service adapté au secteur',()=>{
+ assert.equal(jobs.length,54);assert.equal(new Set(jobs.map(j=>taskFor(j).scene)).size,54);
  for(const j of jobs)assert.ok(taskFor(j).service&&taskFor(j).scene);
 });
 test('mission et réputation sont exclusives, paie et journal concordent après import',()=>{

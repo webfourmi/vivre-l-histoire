@@ -6,7 +6,7 @@ import {sideSeed} from './personal-events.mjs';
 
 // Scènes fictives et paramètres de jeu, non des reconstitutions de contrats.
 const c=(label,reply,delta={},percent=100,cost=0,enterprise=false)=>({label,reply,delta,percent,cost,enterprise});
-const e=(id,title,text,choices,sector=null)=>({id,title,text,choices,sector});
+const e=(id,title,text,choices,sector=null,jobIds=null)=>({id,title,text,choices,sector,jobIds});
 export const careerEvents=Object.freeze([
  e('atelier','Une commande délicate','Un client propose un ouvrage qui mettrait ton savoir-faire à l’épreuve.',[
   c('Accepter la commande','Le travail supplémentaire se paie, mais demande de l’attention.',{habilete:5,energie:-5,reputation:3},120),
@@ -32,6 +32,18 @@ export const careerEvents=Object.freeze([
  e('commande-art','Une occasion de montrer ton travail','Une personne de ton réseau souhaite faire connaître ton activité.',[
   c('Saisir cette occasion','Tu travailles à une présentation soignée.',{reputation:6,energie:-5},120),
   c('Continuer à développer ton style','Tu expérimentes sans pression.',{savoir:4,habilete:4})],'Arts et presse'),
+ e('audition-danse','Une audition exigeante','La compagnie propose une audition pour une nouvelle distribution.',[
+  c('Tenter l’audition','Les répétitions demandent du temps ; le travail sur scène est remarqué.',{habilete:4,energie:-9,reputation:5},115),
+  c('Préserver mon rythme','Tu travailles ton répertoire sans précipiter une nouvelle candidature.',{bienetre:3,energie:3},95)],'Arts et presse',['danse']),
+ e('role-theatre','Un rôle à apprendre','Une troupe propose un rôle plus long. Les répétitions s’enchaînent.',[
+  c('Accepter le rôle','L’expérience enrichit ton interprétation, mais fatigue.',{savoir:4,energie:-8,reputation:5},120),
+  c('Garder mon engagement actuel','Tu consolides ta place dans la troupe.',{liens:3,bienetre:2})],'Arts et presse',['theatre']),
+ e('recital-chant','Un nouveau récital','Un organisateur te propose un programme plus difficile.',[
+  c('Préparer le récital','Tu approfondis ton répertoire malgré la fatigue.',{habilete:5,energie:-7,reputation:5},115),
+  c('Préserver ma voix','Tu choisis de ne pas multiplier les engagements.',{bienetre:3,energie:4},90)],'Arts et presse',['chant']),
+ e('tournage-cinema','Un tournage difficile','On te propose plusieurs prises pour un rôle plus important, au prix de longues répétitions.',[
+  c('Accepter le tournage','Le travail est remarqué mais les journées sont longues.',{habilete:4,energie:-9,reputation:6},120),
+  c('Refuser cet engagement','La rémunération de l’année est moins élevée, mais tu gardes du temps.',{bienetre:3,energie:4},85)],'Arts et presse',['cinema']),
  e('quai','Des commandes au port','Un changement d’activité au port modifie le rythme du travail.',[
   c('Accepter un surcroît de travail à terre','Tu contribues à la préparation des tâches.',{habilete:4,energie:-4},120),
   c('Aider à organiser le travail','Tu privilégies les liens professionnels.',{liens:5,reputation:3})],'Marine'),
@@ -67,7 +79,7 @@ export function eventAt(s,id=s.actorId,year=s.year){
  const rng=seededRandom((s.careerEvents?.seed??sideSeed(s))+'|metier-v1|'+id+'|'+work.year+'|'+year);
  if(rng()>=0.48)return null;
  const pool=careerEvents.filter(e=>{
-  if(e.sector&&e.sector!==work.job.sector)return false;
+  if(e.sector&&e.sector!==work.job.sector||e.jobIds&&!e.jobIds.includes(work.jobId))return false;
   if(e.id==='entreprise'&&(year===1939||year>=1945||!independent.has(work.jobId)||year-p.birthYear<21||year-work.finish<3||businessAt(s,id,work,year)))return false;
   if(e.id==='chomage'&&(work.job.sector==='Administration'||work.job.sector==='Enseignement'))return false;
   return !past.some(r=>r.eventId===e.id&&year-r.year<4);

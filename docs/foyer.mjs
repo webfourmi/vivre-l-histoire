@@ -1,3 +1,4 @@
+import {careerLife,youthRules} from './career-life.mjs';
 import {childProfile} from './personnalites.mjs';
 export {childProfile};
 import {wardCare,settleParents,homeView,homeKey,homeTitle,residents,familyKey} from './lignees.mjs';
@@ -117,7 +118,7 @@ export function timeUse(s,p){
  const {training,work}=occupation(s,p.id);
  const school=balanced(s)&&s.year-p.birthYear>=6&&s.year-p.birthYear<schoolEnd(s.year)?20:0;
  const main=busy(s,p)?90:school+(work?Math.round(Math.max(0,({full:40,reduced:20,retired:0}[workMode(s,p.id)])+(workMode(s,p.id)==='retired'?0:(specialtyAt(s,p.id)?.time??0)))*recoveryPercent(s,p.id)/100):0)+(training?(work?25:38):0);
- const extra=extraJobs(s,p).find(o=>o.id===selected(s,'extra',p.id)&&!o.blocked)?.time??0;
+ const extra=(extraJobs(s,p).find(o=>o.id===selected(s,'extra',p.id)&&!o.blocked)?.time??0)+(careerLife(s)?childOptions(s,p,p).find(o=>o.id===selected(s,'child',p.id)&&!o.blocked)?.load??0:0);
  const relief=partnerWork(s,p)?.relief??0;
  const care=Math.max(0,Math.min(75,children(s,p).reduce((v,c)=>{
   const o=childOptions(s,c,p).find(a=>a.id===selected(s,'child',c.id));
@@ -167,7 +168,7 @@ function account(s,lines,echoes,narrativePay=0,parents=[]){
  if(modern&&s.difficulty==='soft')for(const k of Object.keys(bills))bills[k]=Math.round(bills[k]*.8);
  const opening=monetary(s)?s.treasury.cash:previous(s);
  const incomes=parents.map(p=>({id:p.id,pay:p.selected.pay,bonus:0,contribution:p.selected.pay}));
- for(const p of s.family.filter(p=>living(p)&&resident(s,p)&&((p.stats&&(s.year-p.birthYear>=18||youth(s,p)))||p.houseJob))){
+ for(const p of s.family.filter(p=>living(p)&&resident(s,p)&&((p.stats&&(s.year-p.birthYear>=18||youth(s,p)||careerLife(s)&&lines.some(l=>l.id===p.id&&l.kind==='child'&&l.amount>0)))||p.houseJob))){
   const pay=lines.find(l=>l.id===p.id&&l.kind==='spouse')?.amount??s.professional?.entries.find(e=>e.actorId===p.id&&e.year===s.year)?.amount??(p.id===s.actorId?narrativePay:0);
   const bonus=lines.filter(l=>l.id===p.id&&['extra','child'].includes(l.kind)).reduce((n,l)=>n+l.amount,0);
   const gross=pay+bonus;
@@ -231,15 +232,16 @@ function validBudget(b,s,opening){
 }
 const childIds=['care','nurse','play','read','help','study','practice','student','stand','leave','stay'];
 export function childOptions(s,c,p){
- if(!living(c)||!c.stats||!c.parents.includes(p.id)||busy(s,c)||s.lineage&&familyKey(s,c)!==homeKey(s))return [];
- const age=s.year-c.birthYear,{work,training}=occupation(s,c.id);
+ if(!living(c)||!c.stats||!p||!living(p)||busy(s,c)||s.lineage&&familyKey(s,c)!==homeKey(s))return [];
+ const age=s.year-c.birthYear,{work,training}=occupation(s,c.id),modern=careerLife(s),self=c.id===p.id;
+ if(!(c.parents.includes(p.id)||modern&&self&&age>=6&&age<18))return [];
  if(age<0)return [];
  const items=[];
- function add(id,label,pay,time,cost,delta){
+ function add(id,label,pay,time,cost,delta,load=0){
   const o=option(id,label,recoveryPay(s,c.id,earnings(s,pay)),time);
   if(cost<0)cost=-recoveryPay(s,c.id,-cost);
   const match=childProfile(s,c).wish===id;
-  items.push({...o,cost,delta,note:[cost?(cost>0?'Coût −'+amountText(s,cost):'Gain +'+amountText(s,-cost)):'',match?'Souhait de l’enfant':'',...Object.entries(delta).map(([k,v])=>({savoir:'Instruction',sante:'Santé',liens:'Liens',energie:'Énergie',bienetre:'Bien-être',habilete:'Savoir-faire'}[k])+' '+(v>0?'+':'')+v)].filter(Boolean).join(' · ')});
+  items.push({...o,cost,delta,load,...(modern&&age<18&&pay>0?{blocked:c.stats.energie<16||c.stats.sante<20}:{}),note:[cost?(cost>0?'Coût −'+amountText(s,cost):'Gain +'+amountText(s,-cost)):'',match?'Souhait de l’enfant':'',...Object.entries(delta).map(([k,v])=>({savoir:'Instruction',sante:'Santé',liens:'Liens',energie:'Énergie',bienetre:'Bien-être',habilete:'Savoir-faire'}[k])+' '+(v>0?'+':'')+v)].filter(Boolean).join(' · ')});
  }
  if(age<4){
   add('care','Soins et repas à la maison',0,8,1,{sante:5,liens:4});
@@ -250,12 +252,19 @@ export function childOptions(s,c,p){
  }else{
   if(age<schoolEnd(s.year)){
    add('read',c.stats.savoir<30?'Reprendre les leçons difficiles':'Découvrir de nouveaux livres',0,5,1,{savoir:7,bienetre:2});
-   add('help',s.region==='village'?'Aider au potager après les leçons':'Aider à la maison après les leçons',0,0,-2,{habilete:3,energie:-2});
+   add('help',s.region==='village'?'Aider au potager après les leçons':'Aider à la maison après les leçons',0,0,modern?0:-2,{habilete:3,energie:-2},modern?4:0);
   }else if(!work&&age<=20){
    if(!training)add('study','Financer la poursuite des études',0,4,5,{savoir:9,bienetre:3});
-   add('practice',training?'Pratique rémunérée en formation':s.region==='village'?'Apprentissage agricole':'Apprentissage en atelier',age<16?70:120,2,0,{habilete:6,energie:-4});
-   if(!training&&age>=16&&!selected(s,'extra',c.id))add('student','Emploi de jeune aide',age<18?180:250,0,0,{habilete:4,energie:-7});
-   if(!training)add('help','Aider la famille en nature',0,0,-4,{liens:3,habilete:3});
+   if(modern&&age<18){
+    const pre1892=s.year<1892,post1936=s.year>=1936;
+    add('practice',training?'Pratique rémunérée en formation':s.region==='village'?'Apprentissage agricole encadré':'Apprentissage en atelier de jour',age<16?55:100,2,0,{habilete:5,energie:pre1892?-7:-5},training?10:17);
+    if(!training&&!selected(s,'extra',c.id))add('student',s.region==='village'?'Aide rémunérée de jour à la ferme':'Aide rémunérée de jour chez un commerçant',age<16?(post1936?75:pre1892?105:90):155,0,0,{habilete:3,energie:pre1892?-12:-8,bienetre:-4,savoir:-2},age<16?27:33);
+    if(!training)add('help','Aider la famille en nature',0,0,0,{liens:3,habilete:3},5);
+   }else{
+    add('practice',training?'Pratique rémunérée en formation':s.region==='village'?'Apprentissage agricole':'Apprentissage en atelier',age<16?70:120,2,0,{habilete:6,energie:-4});
+    if(!training&&age>=16&&!selected(s,'extra',c.id))add('student','Emploi de jeune aide',age<18?180:250,0,0,{habilete:4,energie:-7});
+    if(!training)add('help','Aider la famille en nature',0,0,-4,{liens:3,habilete:3});
+   }
   }else add('stand','Accompagner ses projets',0,3,1,{liens:5,bienetre:3});
  }
  return items;
@@ -317,7 +326,7 @@ export function settleHome(s,echoes,narrativePay=0){
    if(o.cost>funds(s)){echoes.push(p.name+' · réserves insuffisantes pour '+o.label+'.');continue}
    adjustFunds(s,-o.cost);
    const profile=childProfile(s,p);
-   for(const [k,v] of Object.entries(o.delta))p.stats[k]=statAfter(s,k,p.stats[k],v+(profile.skill===k?2:0));
+   for(const [k,v] of Object.entries(o.delta))p.stats[k]=statAfter(s,k,p.stats[k],v+(profile.skill===k&&(!careerLife(s)||v>0)?2:0));
    if(profile.wish===o.id){p.stats.bienetre=statAfter(s,'bienetre',p.stats.bienetre,4);p.stats.liens=cap(p.stats.liens+3)}
    if(o.id==='student'&&profile.wish==='study'){p.stats.bienetre=cap(p.stats.bienetre-4);p.stats.liens=cap(p.stats.liens-2)}
    p.cash+=o.pay;lines.push({id:p.id,kind:e.kind,label:o.label,amount:o.pay});
@@ -336,7 +345,7 @@ export function settleHome(s,echoes,narrativePay=0){
  }
  if(narrativePay){
   const actor=member(s,s.actorId);
-  const casual=lines.some(l=>l.id===actor.id&&l.kind==='extra'&&extraJobs(s,actor).some(o=>o.regular&&o.label===l.label));
+  const casual=lines.some(l=>l.id===actor.id&&(l.kind==='extra'&&extraJobs(s,actor).some(o=>o.regular&&o.label===l.label)||careerLife(s)&&l.kind==='child'&&l.amount>0));
   if(casual){narrativePay=0;echoes.push('Le revenu courant réalisé remplace le revenu générique de cette décision.')}
   else{actor.cash+=narrativePay;echoes.push('Revenu du récit : +'+formatMoney(narrativePay)+'.')}
  }
@@ -376,7 +385,8 @@ export function validateHome(s){
   if(e.kind==='budget'&&h.policy==='historical'&&e.value==='off')return false;
   if(e.kind==='extra'&&['journees','services'].includes(e.value)&&!balanced(s,e.year))return false;
   if(['extra','time','budget','relief'].includes(e.kind)&&(p!==a||s.year-p.birthYear<18))return false;
-  if(['child','share'].includes(e.kind)&&(!p.stats||!p.parents.includes(a.id)||p.birthYear>s.year))return false;
+  if(['child','share'].includes(e.kind)&&(!p.stats||!(p.parents.includes(a.id)||e.kind==='child'&&careerLife(s)&&p===a&&s.year-p.birthYear>=6&&s.year-p.birthYear<18)||p.birthYear>s.year))return false;
+  if(e.kind==='child'&&p===a&&!['read','help','study','practice','student','stand'].includes(e.value))return false;
   if(e.kind==='spouse'&&(p.role!=='Conjoint'||p.partnerId!==a.id))return false;
   if(['support','residence'].includes(e.kind)&&!adultOptions(s,p,a,e.kind).some(o=>o.id===e.value))return false;
   seen.add(key);

@@ -12,7 +12,7 @@ const commissions={
  medecine:'Un confrère absent cherche quelqu’un pour sa tournée de campagne.',dentiste:'Un cabinet voisin propose une matinée de consultations.',sage:'Une collègue demande un relais pour ses visites aux jeunes mères.',infirmerie:'Une garde reste à prendre au dispensaire.',pharmacie:'Une officine demande un remplacement le jour du marché.',
  instituteur:'Des parents demandent des leçons pour préparer le certificat d’études.',professeur:'Des candidats souhaitent réviser avant les examens.',precepteur:'Une fratrie cherche des leçons de calcul.',piano:'Une chanteuse cherche un accompagnement pour sa répétition.',dessin:'Des apprentis souhaitent apprendre la perspective.',
  poste:'Les colis s’accumulent à la veille des fêtes.',gendarme:'La foire réclame une patrouille de renfort.',mairie:'Les registres communaux doivent être recopiés.',telegraphe:'Les dépêches s’accumulent au bureau.',facteur:'Une tournée rurale reste à couvrir.',
- photo:'Une noce souhaite un portrait de groupe.',peinture:'Un aubergiste veut une nouvelle enseigne.',musique:'Il manque un musicien au bal du village.',ecriture:'Un éditeur demande une nouvelle pour son almanach.',journal:'La rédaction cherche une chronique du marché.',
+ photo:'Une noce souhaite un portrait de groupe.',peinture:'Un aubergiste veut une nouvelle enseigne.',musique:'Il manque un musicien au bal du village.',danse:'Une troupe prépare un nouveau ballet et recherche un interprète.',theatre:'Une troupe de théâtre cherche quelqu’un pour reprendre un rôle.',chant:'Un comité de concert cherche une voix pour son programme.',cinema:'Un studio prépare une scène et cherche un interprète.',ecriture:'Un éditeur demande une nouvelle pour son almanach.',journal:'La rédaction cherche une chronique du marché.',
  peche:'Une auberge commande la prise du matin.',marin:'Un équipage cherche du renfort pour une traversée.',charpente:'Un bateau a besoin de nouvelles membrures.',voiles:'Un patron de barque apporte sa voile déchirée.',filets:'Des mailles ont cédé au retour de pêche.',
  domestique:'Une maison reçoit pour les fêtes.',cuisine:'Un banquet se prépare à la salle des fêtes.',cocher:'Des voyageurs attendent une voiture à la gare.',linge:'Un hôtel envoie une pile de draps.',coiffure:'Une future mariée demande un essai de coiffure.'
 };
@@ -22,7 +22,19 @@ const mentoring={
 const opportunities={
  Artisanat:'Une commande doit être livrée avant la foire.',Agriculture:'La ferme voisine manque de bras pour la saison.',Commerce:'Le marché attire une foule inhabituelle.',Industrie:'Un atelier voisin cherche du renfort.',Santé:'Le service du dimanche reste à assurer.',Enseignement:'Des familles demandent des leçons pendant les vacances.',Administration:'Un collègue absent laisse du travail en attente.','Arts et presse':'Un comité prépare une fête de bienfaisance.',Marine:'Le port s’anime au retour des bateaux.',Services:'Une famille prépare une réception.'
 };
-export const taskFor=job=>({scene:commissions[job.id],service:mentoring[job.sector]});
+const artistServices={danse:'Accompagner un jeune danseur en répétition',theatre:'Faire répéter un partenaire de scène',chant:'Aider un élève à travailler son répertoire',cinema:'Aider une recrue à préparer une scène'};
+export const taskFor=job=>({scene:commissions[job.id],service:artistServices[job.id]??mentoring[job.sector]});
+export function artContext(id,year){
+ if(id==='cinema')return year<1907?'Les films courts circulent notamment dans les foires et les projections itinérantes.':year<1929?'Les studios et les salles se développent : le jeu repose sur le geste et le regard.':'Le cinéma parlant se développe : voix, diction et prise de son transforment le travail.';
+ if(id==='chant')return year<1920?'Cafés-concerts, salles lyriques et concerts constituent des débouchés possibles.':'Concerts et music-halls restent présents ; la radiodiffusion ouvre progressivement de nouveaux débouchés.';
+ if(id==='danse')return year<1914?'Les ballets, les théâtres et les compagnies offrent des engagements.':'Troupes, ballets et spectacles de scène offrent des engagements irréguliers.';
+ if(id==='theatre')return 'Les troupes, les théâtres et les tournées permettent de jouer des rôles variés.';
+ return null;
+}
+export function artistExperience(id,experience){
+ const stages={danse:['Danse en corps de ballet','Interprète confirmé','Interprète expérimenté'],theatre:['Petits rôles','Rôles réguliers','Interprète expérimenté'],chant:['Premiers récitals','Engagements réguliers','Artiste expérimenté'],cinema:['Figuration et petits rôles','Rôles réguliers','Interprète expérimenté']};
+ return stages[id]?.[experience>=8?2:experience>=3?1:0]??null;
+}
 const same=(e,id,work)=>e.actorId===id&&e.startYear===work.year&&e.jobId===work.jobId;
 export const tradeLabels={extra:'Mission rémunérée',service:'Service rendu',raise:'Augmentation négociée',independent:'Installation à mon compte',search:'Remplacement trouvé'};
 export function tradeFactors(s,id,work,year){
@@ -56,7 +68,7 @@ function at(s,id,year){
    if(canBeIndependent(work.jobId))options.push({id:'independent',label:'M’installer à mon compte',effect:'+25 % dès l’an prochain, en remplacement de la hausse salariale',cost:1500,reason:reason||(year-person.birthYear<21?'Accessible à 21 ans.':'')});
   }
  }
- return {work,score,owner,raised,current,history,waiting,unemployed,scene:(year-work.finish)%2?opportunities[work.job.sector]:task.scene,options};
+ return {work,score,owner,raised,current,history,waiting,unemployed,scene:(year-work.finish)%2&&!artistServices[work.jobId]?opportunities[work.job.sector]:task.scene,options};
 }
 export function tradeView(s){
  if(s.ended)return null;

@@ -33,7 +33,7 @@ test('les six repères sont sourcés et chaque année possède deux décors et d
  assert.equal(postcardAlbum(s.journal,s.region).length,25);assert.equal(lifeSummary(s).knownAge,61);assert.equal(lineageTimeline(s).filter(e=>e.id.startsWith('war-')).length,6);
  assert.throws(()=>E.continue1940(s));assert.throws(()=>step(s));
 });
-test('les 50 métiers conservent leurs revenus et les dix secteurs donnent une option professionnelle',()=>{
+test('les 54 métiers conservent leurs revenus et les dix secteurs donnent une option professionnelle',()=>{
  const start=until(E.create('Camille','f','paris','aise'),1930),options=new Set();
  for(const j of jobs){
   const n=structuredClone(start);if(j.sex==='m'){n.sex=E.activePerson(n).sex='m';n.family.find(p=>p.id==='spouse').sex='f'}

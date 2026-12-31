@@ -1,3 +1,4 @@
+import {validateCareerLife,careerLife} from './career-life.mjs';
 import {siblingProposal,validSibling} from './fratries.mjs';
 import {validateSocial} from './social-rules.mjs';
 import {annualSetback} from './revers.mjs';
@@ -325,7 +326,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  const earns=choice.estate?.kind==='earn';
  let narrativePay=0;
  if(!earns||!career||career.paused&&workMode(n,p.id)!=='retired'){
-  if(earns&&balanced(n)&&n.home)narrativePay=Math.round(recoveryPay(n,p.id,choice.estate.amount)*(capacities.get(p.id)??100)/100);
+  if(earns&&n.home&&(balanced(n)||careerLife(n)&&n.home.plans.some(e=>e.kind==='child'&&e.id===p.id)))narrativePay=Math.round(recoveryPay(n,p.id,choice.estate.amount)*(capacities.get(p.id)??100)/100);
   else applyEstate(n,p,earns?{...choice.estate,amount:recoveryPay(n,p.id,choice.estate.amount)}:choice.estate,echoes);
  }
  for(const e of annualPayroll(n,capacities)){
@@ -510,7 +511,7 @@ export function transferObject(s,objectId,toId){
 }
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
- if(s&&(!validateTreasury(s)||!validateBalance(s)||!validateLivingRhythm(s)||!validateSocial(s)))return false;
+ if(s&&(!validateTreasury(s)||!validateBalance(s)||!validateLivingRhythm(s)||!validateSocial(s)||!validateCareerLife(s)))return false;
  if(s&&Object.hasOwn(s,'economyFrom')&&(!Number.isInteger(s.economyFrom)||s.economyFrom<1884||s.economyFrom>Math.min(s.year,1945)))return false;
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
  if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;

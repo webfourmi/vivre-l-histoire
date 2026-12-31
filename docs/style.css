@@ -658,3 +658,29 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .family-traces{border-left:4px solid var(--green);overflow-wrap:anywhere}
 .family-traces .entry{border-bottom:1px solid var(--line);padding:10px 0}
 .family-traces h3{font-size:1.04rem;line-height:1.35}
+
+/* V0.18.2 — contraste des choix facultatifs et du perfectionnement */
+.path-state:not(.trade-panel) button.secondary{background:#fffaf0;color:#263a34;border-color:#dcc18c}
+.path-state:not(.trade-panel) button.secondary:disabled{background:#e5ddcb;color:#51483b;opacity:1}
+.path-state:not(.trade-panel) .kicker{color:#dcc18c}
+.trade-panel{background:#fffaf0;color:#252d27;border:1px solid #c8bda2;border-left:4px solid #263a34;border-radius:10px;margin:12px 0}
+.trade-panel h3{color:#263a34}
+.trade-panel .kicker{color:#70523c}
+.trade-panel .muted,.trade-panel .fold .muted{color:#51483b}
+.trade-panel .house-effect{color:#263a34;font-weight:650}
+.trade-panel button.secondary,.work-offer button.secondary{background:#fffaf0;color:#263a34;border-color:#52644f}
+.trade-panel button:disabled,.work-offer button:disabled,.education-panel button:disabled{background:#e9e1d1;color:#51483b;border-color:#9c8d75;opacity:1}
+.trade-panel .fold{background:#f7f1df;color:#252d27}
+.trade-panel .fold summary{color:#263a34}
+.trade-panel button:focus-visible,.work-offer button:focus-visible{outline:3px solid #a54f2b;outline-offset:3px}
+
+
+/* V0.18.3 — illustrations de chaque métier, format compact sur mobile. */
+.job-picture{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;border:1px solid #aa987b;background:#e6d9bd}
+.job-state-image{max-width:384px;margin:12px auto}
+.job-card .job-summary{display:grid;grid-template-columns:clamp(72px,24vw,110px) minmax(0,1fr) 12px;align-items:center;gap:10px;list-style:none;padding:2px 0}
+.job-summary::-webkit-details-marker{display:none}
+.job-summary::after{content:"›";font-size:1.35rem;line-height:1;color:#70523c}
+.job-card[open] .job-summary::after{content:"⌄"}
+.job-summary-words{min-width:0;overflow-wrap:anywhere}
+.job-summary-words>span{line-height:1.3}

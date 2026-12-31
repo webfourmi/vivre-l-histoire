@@ -15,7 +15,7 @@ const rates=Object.freeze({
  medecine:1000,dentiste:900,sage:650,infirmerie:550,pharmacie:850,
  instituteur:650,professeur:850,precepteur:550,piano:500,dessin:500,
  poste:550,gendarme:650,mairie:600,telegraphe:650,facteur:500,
- photo:600,peinture:450,musique:450,ecriture:500,journal:650,
+ photo:600,peinture:450,musique:450,ecriture:500,journal:650,danse:450,theatre:480,chant:460,cinema:520,
  peche:450,marin:550,charpente:600,voiles:450,filets:350,
  domestique:350,cuisine:450,cocher:450,linge:350,coiffure:450
 });

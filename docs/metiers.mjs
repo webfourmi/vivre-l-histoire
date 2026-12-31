@@ -1,3 +1,4 @@
+import {careerLife} from './career-life.mjs';
 import {workMode} from './etapes-vie.mjs';
 import {funds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -62,6 +63,10 @@ const rows=[
  ['photo','Photographe','technique','Réaliser des portraits et des vues de rue.'],
  ['peinture','Artiste peintre','art','Travailler la couleur et exposer ses tableaux.'],
  ['musique','Musicien|Musicienne','art','Répéter et se produire devant un public.'],
+ ['danse','Danseur|Danseuse','art','Travailler la technique, les répétitions et les auditions pour rejoindre une troupe de danse ou un ballet.',{course:'Formation chorégraphique et répétitions',age:14,years:4,knowledge:10,skill:16,reserve:8}],
+ ['theatre','Comédien|Comédienne','art','Apprendre la diction, l’interprétation et le jeu scénique auprès d’une troupe ou d’un cours dramatique.',{course:'Formation dramatique et jeu sur scène',age:15,years:3,knowledge:22,skill:10,reserve:6}],
+ ['chant','Chanteur|Chanteuse','art','Apprendre la technique vocale, la diction et le répertoire pour les concerts, théâtres et cafés-concerts.',{course:'Technique vocale et répertoire',age:15,years:4,knowledge:14,skill:12,reserve:8}],
+ ['cinema','Acteur de cinéma|Actrice de cinéma','art','Interpréter des rôles devant la caméra et apprendre les usages du tournage.',{course:'Jeu devant la caméra et pratique du tournage',age:16,years:3,knowledge:16,skill:10,reserve:8,from:1896}],
  ['ecriture','Écrivain|Écrivaine','lettres','Écrire et proposer des manuscrits.'],
  ['journal','Journaliste','lettres','Recueillir des témoignages et écrire pour la presse.']]],
 ['Marine',[
@@ -82,6 +87,7 @@ export const jobs=Object.freeze(rows.flatMap(([sector,list])=>list.map(([id,name
  return Object.freeze({id,names,sector,course,age,years,knowledge,skill,reserve,description,...extra});
 })));
 const index=new Map(jobs.map(j=>[j.id,j]));
+export const jobsForYear=y=>jobs.filter(j=>(j.from??1884)<=y);
 export const jobName=(job,sex)=>job.names.split('|')[sex==='f'?1:0]??job.names.split('|')[0];
 export const schoolEnd=y=>y>=1936?14:13;
 export const pathFor=(s,id=s.actorId)=>(s.vocations??[]).filter(e=>e.actorId===id).map(e=>({...e,job:index.get(e.jobId),finish:e.year+index.get(e.jobId).years})).map((e,i,list)=>({...e,interrupted:list[i+1]?.year<e.finish}));
@@ -91,9 +97,10 @@ export function occupation(s,id=s.actorId){
 }
 export function access(s,j){
  const p=s.family.find(p=>p.id===s.actorId),st=s.stats,errors=[],age=Math.max(j.age,schoolEnd(s.year));
- const away=j.sector==='Marine'||(j.sector==='Agriculture'&&s.region==='paris')||(s.region==='village'&&['Santé','Industrie','Administration'].includes(j.sector));
+ const away=j.sector==='Marine'||(j.sector==='Agriculture'&&s.region==='paris')||(s.region==='village'&&(['Santé','Industrie','Administration'].includes(j.sector)||['danse','theatre','chant','cinema'].includes(j.id)));
  const need=j.reserve+(away?5:0);
  if(s.ended)errors.push('Chapitre terminé');
+ if(s.year<(j.from??1884))errors.push('Métier proposé à partir de '+j.from);
  if(workMode(s)!=='full')errors.push('Reprendre le métier à temps normal avant une formation');
  if(p.war==='mobilise')errors.push('Mobilisation en cours');
  if(j.sex&&p.sex!==j.sex)errors.push('Recrutement fermé à ton personnage à cette époque');
@@ -111,7 +118,9 @@ export function access(s,j){
 export function enroll(s,year,actorId,jobId){
  const j=index.get(jobId);
  if(!j||s.year!==year||s.actorId!==actorId||access(s,j).errors.length)throw Error('Formation indisponible pour ce personnage cette année.');
- const n=structuredClone(s);n.vocations??=[];n.vocations.push({year,actorId,jobId});return n;
+ const n=structuredClone(s);n.vocations??=[];n.vocations.push({year,actorId,jobId});
+ if(careerLife(s))n.family.find(p=>p.id===actorId).careerSector=j.sector;
+ return n;
 }
 export function validateVocations(s){
  if(!Object.hasOwn(s,'vocations'))return true;
@@ -120,7 +129,7 @@ export function validateVocations(s){
  for(const e of s.vocations){
   if(!e||!Number.isInteger(e.year)||e.year<year||e.year>Math.min(s.year,lastYear(s)))return false;
   const j=index.get(e.jobId),p=s.family.find(q=>q.id===e.actorId);
-  if(!j||!p?.stats||workMode(s,p.id,e.year)!=='full'||e.year-p.birthYear<Math.max(j.age,schoolEnd(e.year))||e.year+j.years>lastYear(s)||p.deathYear!==null&&p.deathYear<e.year||j.sex&&p.sex!==j.sex)return false;
+  if(!j||!p?.stats||workMode(s,p.id,e.year)!=='full'||e.year<(j.from??1884)||e.year-p.birthYear<Math.max(j.age,schoolEnd(e.year))||e.year+j.years>lastYear(s)||p.deathYear!==null&&p.deathYear<e.year||j.sex&&p.sex!==j.sex)return false;
   if(seen.has(p.id+':'+e.year)||last.get(p.id)===j.id)return false;
   seen.add(p.id+':'+e.year);last.set(p.id,j.id);year=e.year;
  }

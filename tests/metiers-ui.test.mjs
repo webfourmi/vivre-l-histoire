@@ -45,6 +45,7 @@ test('Études et métier depuis accueil et Ma vie, filtres, annulation et inscri
  button('Accueil').click();button('Études et métier').click();
  assert.equal(cards().length,5);assert.ok(edit().hidden);
  assert.ok(cards().every(n=>n.walk().some(t=>t.textContent.startsWith('Commerce ·'))));
+ assert.ok(cards().every(n=>n.walk().some(t=>t.tagName==='img'&&t.src.startsWith('cartes/metiers/'))));
  const query=root.walk().find(n=>n.type==='search');query.value='DENTISTE';query.handlers.input();assert.equal(cards().length,0);
  query.value='vendeur';query.handlers.input();assert.equal(cards().length,1);
  button('Choisir cette formation').click();button('Annuler').click();assert.equal(saved().vocations,undefined);
@@ -56,6 +57,7 @@ test('Études et métier depuis accueil et Ma vie, filtres, annulation et inscri
  assert.ok(root.walk().some(n=>n.textContent.includes('Revenu de départ')));
  button('Annuler le changement').click();assert.deepEqual(saved(),before);
  assert.ok(cards().every(n=>n.walk().some(t=>t.textContent.startsWith('Commerce ·'))));
+ assert.ok(cards().every(n=>n.walk().some(t=>t.tagName==='img'&&t.src.startsWith('cartes/metiers/'))));
  // Progression par les véritables contrôles annuels.
  button('Ma vie').click();
  for(let i=0;i<3;i++){const choice=root.walk().find(n=>n.className==='choice'&&!n.disabled);assert.ok(choice);choice.click();root.walk().find(n=>n.className==='advance-year').click()}
@@ -63,6 +65,12 @@ test('Études et métier depuis accueil et Ma vie, filtres, annulation et inscri
  assert.ok(root.walk().some(n=>n.textContent.includes('Revenu professionnel')));
  button('Mon parcours scolaire et professionnel').click();
  assert.ok(root.walk().some(n=>n.textContent.includes('1 an d’expérience')));
+ assert.ok(root.walk().some(n=>n.className?.includes('job-state-image')&&n.src==='cartes/metiers/vente.webp'));
  assert.ok(root.walk().some(n=>n.textContent.includes('Historique des revenus professionnels')));
+ assert.ok(root.walk().some(n=>n.textContent.includes('Perfectionnement dans ce métier')));
+ assert.ok(root.walk().some(n=>n.textContent==='Projet actuel · Commerce'));
+ const previousYear=saved().year;button('S’exercer à la vente et aux stocks').click();
+ assert.equal(saved().education.at(-1).action,'career-practice');assert.equal(saved().education.at(-1).jobId,'vente');
+ assert.equal(saved().year,previousYear);assert.ok(E.validate(saved()));
 
 });
