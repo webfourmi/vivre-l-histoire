@@ -13,7 +13,7 @@ import {settleActuality,validateActuality} from './actualite.mjs';
 import {initializeRecovery,settleRecovery,validateRecovery,recoveryPay} from './convalescence.mjs';
 import {riskEvent,riskLabels,validateRisks} from './aleas.mjs';
 import {validateChronicles} from './chroniques.mjs';
-import {balanced,statAfter,dailyRhythm,validateBalance,vitalityPercent} from './equilibre.mjs';
+import {balanced,statAfter,dailyRhythm,validateBalance,validateLivingRhythm,vitalityPercent} from './equilibre.mjs';
 import {settleAutonomy,validateAutonomy} from './autonomie.mjs';
 import {validateLifeStages,workMode} from './etapes-vie.mjs';
 import {settleFamilyEvent,validateFamilyEvents} from './famille-fetes.mjs';
@@ -492,7 +492,7 @@ export function transferObject(s,objectId,toId){
 }
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
- if(s&&(!validateTreasury(s)||!validateBalance(s)))return false;
+ if(s&&(!validateTreasury(s)||!validateBalance(s)||!validateLivingRhythm(s)))return false;
  if(s&&Object.hasOwn(s,'economyFrom')&&(!Number.isInteger(s.economyFrom)||s.economyFrom<1884||s.economyFrom>Math.min(s.year,1945)))return false;
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
  if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;

@@ -1,3 +1,7 @@
+// Activation prospective: no historical receipts or existing scores are rewritten.
+export const livingRhythm=s=>Number.isInteger(s.lifeFrom)&&s.year>=s.lifeFrom;
+export const enableLivingRhythm=s=>s.ended||Number.isInteger(s.lifeFrom)?s:{...s,lifeFrom:s.year};
+export const validateLivingRhythm=s=>!Object.hasOwn(s,'lifeFrom')||Number.isInteger(s.lifeFrom)&&s.lifeFrom>=1884&&s.lifeFrom<=Math.min(s.year,1945);
 // Fictional game tuning, never a rewrite of a player's previous life.
 export const balanced=(s,year=s.year)=>Number.isInteger(s.balanceFrom)&&year>=s.balanceFrom;
 export function enableBalance(s){

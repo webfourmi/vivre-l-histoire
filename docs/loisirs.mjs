@@ -1,3 +1,6 @@
+import {seasonalGrowth} from './seasonal-growth.mjs';
+import {seededRandom} from './names.mjs';
+import {sideSeed} from './personal-events.mjs';
 import {localObject} from './lignees.mjs';
 import {recoveryStatus} from './convalescence.mjs';
 import {statAfter} from './equilibre.mjs';
@@ -53,7 +56,7 @@ const recoveryOptions=[
 ];
 const strenuous=new Set(['sharedTools','bike','season-sow','season-harvest','holiday','leave','feast','guinguette','fair','july-ball','parade-19','harvest']);
 export const recoveryLeisureBlocked=(s,o,y,actor)=>{const r=recoveryStatus(s,actor.id,y);return !!r&&r.seasons.includes(o.season)&&(r.grave||r.mode==='rest')&&strenuous.has(o.id);};
-const options=[...recoveryOptions,...objectActivities,...usual.map(o=>({...o,...localDates[o.id]})),...festivities];
+const options=[...seasonalGrowth,...recoveryOptions,...objectActivities,...usual.map(o=>({...o,...localDates[o.id]})),...festivities];
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
 const ageAt=(p,y)=>y-p.birthYear;
@@ -63,6 +66,7 @@ export const leisureSeasons=['Hiver','Printemps','Été','Automne'];
 const seasonIndex=e=>leisureSeasons.indexOf(lookup(e.id)?.season);
 export const leisurePlans=s=>[...(s.leisure?.plans??(s.leisure?.plan?[s.leisure.plan]:[]))].sort((a,b)=>seasonIndex(a)-seasonIndex(b));
 function available(s,o,y,actor,draft=false){
+ if(o.until&&y>o.until||o.warOnly&&!war(y)||o.maxAge!==undefined&&actor&&ageAt(actor,y)>o.maxAge)return false;
  if(!actor?.stats||actor.birthYear>y||actor.deathYear!==null&&actor.deathYear<y||actor.id!=='p0'&&ageAt(actor,y)<6)return false;
  if(o.recoveryOnly&&!recoveryStatus(s,actor.id,y)?.seasons.includes(o.season))return false;
  if(o.sector&&sectorAt(s,y)!==o.sector)return false;
@@ -85,11 +89,32 @@ export function leisure(s){
  const history=(s.leisure?.history??[]).map(e=>({...lookup(e.id),...e,name:get(s,e.actorId).name}));
  const plans=leisurePlans(s).map(e=>({...lookup(e.id),...e,name:get(s,e.actorId).name,recoveryBlocked:recoveryLeisureBlocked(s,lookup(e.id),y,get(s,e.actorId))}));
  const plannedCost=plans.reduce((sum,e)=>sum+(e.recoveryBlocked?0:e.cost),0);
- const offers=options.filter(o=>available(s,o,y,actor)).map(o=>{
+ let offers=options.filter(o=>available(s,o,y,actor)).map(o=>{
   const room=Math.max(0,reserve-plannedCost+(plans.find(p=>p.season===o.season&&!p.recoveryBlocked)?.cost??0));
   const recoveryBlocked=recoveryLeisureBlocked(s,o,y,actor);
   return {...o,blocked:room<o.cost||recoveryBlocked,recoveryBlocked,room};
  });
+ if(Number.isInteger(s.lifeFrom)&&y>=s.lifeFrom){
+  const age=ageAt(actor,y),recent=(s.leisure?.history??[]).filter(e=>e.actorId===actor.id&&e.year>=y-3);
+  const compatible=o=>{
+   if(o.skill&&actor.stats[o.skill]<o.threshold)return false;
+   if(age<4&&!o.id.startsWith('growth-'))return ['walk','winter','picnic','season-shade'].includes(o.id);
+   if(age<12&&['salon','sharedTools','season-harvest','season-knit','leave'].includes(o.id))return false;
+   if(actor.war==='mobilise'&&war(y)&&!o.recoveryOnly)return ['growth-war-letter','growth-war-spring','growth-war-summer','growth-war-autumn','reading','winter','season-shade','walk'].includes(o.id);
+   return true;
+  };
+  const rank=o=>seededRandom(sideSeed(s)+'|season|'+actor.id+'|'+y+'|'+o.id)()-2*recent.filter(e=>e.id===o.id).length+(o.id.startsWith('growth-')?.35:0);
+  const visible=offers.filter(compatible);
+  const chosen=new Set(plans.filter(p=>p.actorId===actor.id).map(p=>p.id));
+  offers=leisureSeasons.flatMap(season=>{
+   const group=visible.filter(o=>o.season===season),sorted=group.slice().sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
+   const featured=group.filter(o=>chosen.has(o.id)||o.special||o.recoveryOnly||o.date?.includes(String(y))||o.id==='leave'&&y===1936);
+   const free=sorted.find(o=>!o.blocked&&o.cost===0);
+   return [...new Map([...featured,...(free?[free]:[]),...sorted].map(o=>[o.id,o])).values()].slice(0,Math.max(4,featured.length+1));
+  });
+  // Previously planned legacy activities remain visible and cancellable.
+  for(const plan of plans)if(plan.actorId===actor.id&&!offers.some(o=>o.id===plan.id))offers.push({...plan,blocked:plan.recoveryBlocked,room:reserve});
+ }
  const calendar=offers.filter(o=>o.date).sort((a,b)=>a.month-b.month);
  return {year:y,reserve,committed,remaining:Math.max(0,reserve-plannedCost),plannedCost,offers,calendar,history,plans,war:war(y)};
 }
@@ -126,7 +151,9 @@ export function settleLeisure(s,echoes){
    echoes.push('Loisirs · '+o.season+' · '+o.title+' reporté, fonds ou conditions insuffisants. Aucun débit.');continue;
   }
   adjustFunds(s,-o.cost);
-  for(const [k,v]of Object.entries(o.delta))p.stats[k]=statAfter(s,k,p.stats[k],v);
+  const repeats=Number.isInteger(s.lifeFrom)&&s.year>=s.lifeFrom?s.leisure.history.filter(h=>h.actorId===p.id&&h.id===o.id&&h.year>=s.year-3).length:0;
+  for(const [k,v]of Object.entries(o.delta))p.stats[k]=statAfter(s,k,p.stats[k],v>0&&repeats?Math.max(1,Math.floor(v/(1+repeats))):v);
+  if(repeats)echoes.push('Loisirs · activité familière : bénéfices réduits par la répétition récente.');
   s.leisure.history.push({...e,cost:o.cost});
   echoes.push(p.name+' · '+o.season+' · '+(o.date?o.date+' · ':'')+o.title+' · '+(o.cost?'−'+amountText(s,o.cost):'gratuit')+'. '+o.story);
  }

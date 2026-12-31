@@ -702,3 +702,9 @@ Complexité haute pour la transmission, la relecture des événements et la comp
 Les effets croisant 1897, 1914 et 1930, les conseils aux enfants, les souvenirs et les retours d’aide sont calculés dans traces.mjs. Les entrées du journal contiennent les variations effectivement appliquées. Les anciens journaux sont conservés sans rattrapage.
 415 tests réussis dans TESTS-V0157.txt. Les 40 reprises depuis 9724632 et 2ad234d conservent les parties et permettent le tour suivant (TESTS-REPRISE-V0157.txt). Simulation de 64 vies et 3 968 tours dans TESTS-PARCOURS-V0157.json, avec 1 684 réponses et 355 conséquences différées. Aucun écart de caisse ni échec d’import. Interface et cache hors ligne simulés. Pas de test sur téléphone physique.
 Reprise précise après ce commit — comparer l’arbre envoyé à GitHub, fusionner les deux versions vers main, vérifier le déploiement Pages puis consulter Ma vie, Vie sociale et Journal sur téléphone avec une sauvegarde personnelle.
+
+## V0.16.0 — Lot 1, phase 1
+- Base vérifiée : main 0dae337 (V0.15.7). Branche lot1-v016.
+- Catalogue saisonnier renouvelé par âge, année, région, contexte historique, possessions et seuils de compétence ; un choix gratuit par saison dans les parcours testés. Rotation déterministe et répétitions moins rentables. Activation prospective `lifeFrom` dans l'interface, aucune remise à zéro.
+- Tests : `TESTS-V0160.txt`, 19/19.
+- Reprise : V0.16.1, ajouter des revers annuels contextuels non mortels, indépendants du système de mortalité existant, sans les révéler dans la prévision.
