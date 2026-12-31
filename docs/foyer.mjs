@@ -318,7 +318,7 @@ export function settleHome(s,echoes,narrativePay=0){
    adjustFunds(s,-o.cost);
    const profile=childProfile(s,p);
    for(const [k,v] of Object.entries(o.delta))p.stats[k]=statAfter(s,k,p.stats[k],v+(profile.skill===k?2:0));
-   if(profile.wish===o.id){p.stats.bienetre=cap(p.stats.bienetre+4);p.stats.liens=cap(p.stats.liens+3)}
+   if(profile.wish===o.id){p.stats.bienetre=statAfter(s,'bienetre',p.stats.bienetre,4);p.stats.liens=cap(p.stats.liens+3)}
    if(o.id==='student'&&profile.wish==='study'){p.stats.bienetre=cap(p.stats.bienetre-4);p.stats.liens=cap(p.stats.liens-2)}
    p.cash+=o.pay;lines.push({id:p.id,kind:e.kind,label:o.label,amount:o.pay});
    echoes.push(p.name+' · '+o.label+(o.pay?' +'+formatMoney(o.pay):'')+'.');

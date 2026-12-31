@@ -1,3 +1,4 @@
+import {leisure} from '../docs/loisirs.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../docs/engine.mjs';
@@ -33,7 +34,7 @@ test('accueil sans doublon, saison et confirmation actualisées, quatre groupes 
  assert.ok(!get('resource-panel'));assert.equal(root.walk().filter(n=>n.className==='annual-budget').length,1);
  get('choice').click();button('Mon année au fil des saisons').click();
  const action=t=>{const b=root.walk().find(n=>n['aria-label']?.endsWith(' · '+t));assert.ok(b,t);b.click()};
- for(const [name,title] of [['Hiver','Une soirée de lecture'],['Printemps','Promenade du dimanche'],['Été','Prendre un moment à l’ombre'],['Automne','Échanger les habits avant le froid']]){button(name).click();action(title);}
+ for(const name of ['Hiver','Printemps','Été','Automne']){button(name).click();const o=leisure(saved()).offers.find(x=>x.season===name&&!x.blocked&&x.cost===0);assert.ok(o,name);action(o.title);}
  assert.ok(root.walk().some(n=>n.textContent==='4/4 activités prévues'));
  button('Retour à ma vie').click();assert.ok(get('year-confirm'));assert.equal(get('year-confirm').walk().filter(n=>n.className==='plan-row').length,4);
  const optional=get('fold optional-list');optional.open=true;

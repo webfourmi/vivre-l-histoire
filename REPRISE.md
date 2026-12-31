@@ -713,3 +713,8 @@ Reprise précise après ce commit — comparer l’arbre envoyé à GitHub, fusi
 - Revers annuels contextuels non mortels, déterministes et non révélés à la prévision ; malus d'instruction et de savoir-faire en cas de maladie/accident à partir de six ans ; journal avec conséquences réelles.
 - Tests : `TESTS-V0161.txt`, 13/13. Anciens modes de risque préservés.
 - Reprise : V0.16.2, rééquilibrer les gains des trois jauges et évaluer des parcours longs avec loisirs, tester la PWA et fusionner.
+
+## V0.16.2 — Lot 1 terminé
+- Rendements décroissants pour instruction, savoir-faire et bien-être, rythme quotidien plus fluctuant, gains des activités répétées réduits. Pas de remise à zéro, les sauvegardes historiques restent valides.
+- 421 tests Node réussis (`TESTS-V0162.txt`). 12 parcours complets, 744 années validées, modes doux/historique, Paris/village (`TESTS-PARCOURS-V0162.txt`). Test PWA hors ligne réussi ; recette visuelle Chromium non exécutable sur cet environnement (binaire absent), voir `TESTS-MOBILE-V0162.txt`.
+- Prochain point de reprise : lot 2, V0.17.0, mémoire des interactions de PNJ, affinités plus lentes et choix pouvant les diminuer, puis parents, fratries et réserve de vêtements. Attendre la validation du lot 2.

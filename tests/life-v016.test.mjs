@@ -34,3 +34,22 @@ test('revers annuels stables, non mortels, hors prévision, visibles dans le jou
  assert.ok(!forecast.journal.at(-1).echoes.some(e=>e.startsWith('Revers · ')));
  for(const [k,v] of Object.entries(event.delta))assert.equal(actual.stats[k],Math.max(0,forecast.stats[k]+v));
 });
+import {statAfter} from '../docs/equilibre.mjs';
+import {enableBalance} from '../docs/equilibre.mjs';
+test('gains ralentis sans effacer les acquis et vraies baisses possibles',()=>{
+ const s=at(1900);for(const k of ['savoir','habilete','bienetre']){
+  assert.ok(statAfter(s,k,30,8)>30);assert.ok(statAfter(s,k,75,8)<83);
+  assert.equal(statAfter(s,k,92,3),92);assert.equal(statAfter(s,k,92,-7),85);
+ }
+ assert.equal(statAfter(s,'sante',50,8),58);assert.equal(statAfter(s,'energie',50,8),58);
+});
+test('parcours d’apprentissage : accès aux études supérieures encore atteignable sans saturation précoce',()=>{
+ let s=enableLivingRhythm(enableBalance(E.create('Louise','f','paris','aise')));
+ s.sideStory.seed="learning-v016-fixed";
+ while(s.year<1902){
+  for(const season of leisureSeasons){const o=leisure(s).offers.filter(o=>o.season===season&&!o.blocked).sort((a,b)=>(b.delta.savoir??0)-(a.delta.savoir??0))[0];if(o)s=planLeisure(s,s.year,s.actorId,o.id);}
+  const choices=E.currentEvent(s).choices;const i=choices.map((c,i)=>({c,i})).filter(({c})=>E.available(s,c)).sort((a,b)=>(b.c.delta.savoir??0)-(a.c.delta.savoir??0))[0].i;
+  s=E.choose(s,s.year,i);assert.ok(E.validate(s));
+ }
+ assert.ok(s.stats.savoir>=55,JSON.stringify(s.stats));assert.ok(s.stats.savoir<95,JSON.stringify(s.stats));
+});

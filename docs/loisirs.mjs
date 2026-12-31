@@ -108,7 +108,7 @@ export function leisure(s){
   const chosen=new Set(plans.filter(p=>p.actorId===actor.id).map(p=>p.id));
   offers=leisureSeasons.flatMap(season=>{
    const group=visible.filter(o=>o.season===season),sorted=group.slice().sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
-   const featured=group.filter(o=>chosen.has(o.id)||o.special||o.recoveryOnly||o.date?.includes(String(y))||o.id==='leave'&&y===1936);
+   const featured=group.filter(o=>chosen.has(o.id)||o.special||o.recoveryOnly||o.object||o.sector||o.date?.includes(String(y))||o.id==='leave'&&y===1936);
    const free=sorted.find(o=>!o.blocked&&o.cost===0);
    return [...new Map([...featured,...(free?[free]:[]),...sorted].map(o=>[o.id,o])).values()].slice(0,Math.max(4,featured.length+1));
   });

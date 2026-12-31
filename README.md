@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.15.7, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.16.2, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -351,3 +351,10 @@ Une orientation prise en 1897 peut servir en 1914 et laisser une trace en 1930 c
 Après un don entre frère et sœur, au moins trois ans doivent passer avant une possible aide en retour. Si les deux proches sont vivants, le bénéficiaire peut prendre le relais une fois, pendant une période de guerre ou après une année éprouvante pour la personne aidante. Cette aide ponctuelle soulage la fatigue et améliore le bien-être. L’accueil temporaire d’un enfant ne modifie ni sa résidence ni son foyer.
 
 Le détail est dans Journal, rubrique « D’une génération à l’autre ». Ma vie signale les conséquences de cette année. Les gains sont plafonnés, les effets ne sont pas rétroactifs et les délais sont des règles de jeu. Aucun métier ni aucune formation ne sont imposés à la génération suivante.
+
+## V0.16.0–0.16.2 — Moteur de vie
+
+- Sélection saisonnière renouvelée au fil des années, selon l’âge, le lieu, les objets, la compétence et les repères historiques. Les activités n’ont pas toutes vocation à revenir chaque année ; les répétitions récentes réduisent les gains.
+- Revers ordinaires non mortels, déterministes et indépendants du choix de mortalité ; événements exceptionnels exclus de la prévision annuelle.
+- Gains d’instruction, savoir-faire et bien-être progressifs, plus difficiles à haut niveau, sans réécriture du passé. Les anciennes parties adoptent les nouvelles règles à l’ouverture pour leurs prochaines décisions.
+- Les scènes et coefficients sont des conventions ludiques, pas des taux historiques.

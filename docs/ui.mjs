@@ -1205,6 +1205,7 @@ function seasonsPage(){
  const details=fold('Détail des dépenses de la saison',false);details.append(charges);card.append(details);
  p.append(card);
  const activities=fold('Activités de la saison',true,'season-activities');
+ if(r.lifeFrom!==undefined)para(activities,'Propositions renouvelées chaque année ; effets indicatifs selon tes jauges et les activités récentes.','muted');
  para(activities,row.plan?'Prévu pour '+row.name.toLowerCase()+' · '+row.plan.title:'Une activité de loisirs facultative pour cette saison.');
  function change(id){
   if(current()!==r)return;
@@ -1442,7 +1443,7 @@ function leisurePage(){
  }
  if(!r.ended){
   title(status,m.plans.length+'/4 activités prévues','h3');
-  if(r.lifeFrom!==undefined)para(status,'Les propositions se renouvellent selon ton âge, les années et tes dernières activités. Les gains sont réduits si tu répètes souvent le même loisir.','muted');
+  if(r.lifeFrom!==undefined)para(status,'Les propositions se renouvellent selon ton âge, les années et tes dernières activités. Les gains affichés sont indicatifs : ils diminuent avec la répétition et lorsque tes jauges sont déjà élevées.','muted');
   para(status,'Une activité facultative par saison. Total prévu · '+amountText(r,m.plannedCost)+' · Fonds non engagés · '+amountText(r,m.remaining)+'.');
   for(const plan of m.plans){
    const line=el('div','plan-row');put(line,el('strong','',plan.season+' · '+plan.title+' · '+plan.name),btn('Annuler le loisir · '+plan.season,()=>change(null,plan.season),'secondary'));status.append(line);
@@ -1628,7 +1629,7 @@ function dwelling(){
  const list=el('dl','house-features');
  for(const [name,value] of h.features)put(list,el('dt','',name),el('dd','',value));
  info.append(list);
- if(!r.ended&&h.sector.id!=='origin')info.append(btn(h.sector.id==='comfort'?'Loisir · Recevoir les voisins au salon':'Loisir · La veillée des réparations',()=>go('leisure'),'secondary'));
+ if(!r.ended&&h.sector.id!=='origin'){const o=leisure(r).offers.find(o=>o.id===(h.sector.id==='comfort'?'salon':'sharedTools'));info.append(btn(o?'Loisir · '+o.title:'Voir les loisirs de cette année',()=>go('leisure'),'secondary'));}
  put(intro,photo,info);page.append(intro);
  const layout=el('section','evolving-house');
  title(layout,'Ma maison au fil des années','h3');
@@ -2057,11 +2058,11 @@ function bereavementPanel(r,latest=false){
 function riskPanel(r){
  const panel=rememberedFold(r,'risks','Santé, accidents et risques de l’époque',false,'risk-panel');
  if(r.ended){const log=riskLog(r);if(log)panel.append(log);return panel;}
- const modes=select([['off','Aléas non activés'],...Object.entries(riskModes)]);
+ const modes=select([['off','Aléas de santé non activés'],...Object.entries(riskModes)]);
  modes.value=r.risks?.mode??'off';
  if(r.risks)modes.children[0].disabled=true;
  const row=el('div','risk-mode');field(row,'Mode de jeu',modes);
- const explanation=el('p','muted',r.risks?riskModes[r.risks.mode]:'Les anciennes parties ne changent pas sans ton accord.');
+ const explanation=el('p','muted',r.risks?riskModes[r.risks.mode]:'Les tirages de santé et de décès des anciennes parties ne changent pas sans ton accord.');
  const change=btn('Appliquer le mode',()=>{
   try{
    if(modes.value==='off'||current()!==r)return;
@@ -2069,7 +2070,7 @@ function riskPanel(r){
    if(save(runs.map(x=>x.id===r.id?next:x),r.id)){pendingDecision=null;lastOutcome=false;render()}else render();
   }catch(e){notice=e.message;render()}
  },'secondary');change.disabled=modes.value==='off'||!!r.circle&&modes.value===r.risks?.mode;
- modes.addEventListener('change',()=>{change.disabled=modes.value==='off'||!!r.circle&&modes.value===r.risks?.mode;explanation.textContent=modes.value==='historical'?'Des proches peuvent décéder, y compris les enfants. Si le personnage actif n’a aucun successeur jouable, une épreuve grave le remplace.':modes.value==='gentle'?'Des épreuves peuvent affecter la santé, l’énergie et le bien-être. Aucun décès aléatoire.':'Aucun nouvel aléa automatique.'});
+ modes.addEventListener('change',()=>{change.disabled=modes.value==='off'||!!r.circle&&modes.value===r.risks?.mode;explanation.textContent=modes.value==='historical'?'Des proches peuvent décéder, y compris les enfants. Si le personnage actif n’a aucun successeur jouable, une épreuve grave le remplace.':modes.value==='gentle'?'Des épreuves peuvent affecter la santé, l’énergie et le bien-être. Aucun décès aléatoire.':'Aucun tirage de maladie ou de décès ; les revers ordinaires restent possibles.'});
  if(!r.circle)para(panel,'Pour inclure tes parents et ton entourage à partir de cette année, choisis ton mode puis appuie sur « Appliquer le mode ». Le passé reste inchangé.');
  row.append(explanation,change);panel.append(row);
  if(r.circle){
@@ -2175,7 +2176,7 @@ if(r.ended)profile.append(btn(districtName(r),()=>go('visits'),'path-link'),btn(
 const currentCareer=careerStatus(r);if(currentCareer&&!r.ended)activity.append(el('span','tag',currentCareer.mode==='retired'?'Retrait du métier · aucun salaire':currentCareer.paused?'Revenu du métier suspendu':currentCareer.grade.name+' · '+formatMoney(currentCareer.pay)+' / an'));
 if(r.age>=14)activity.append(btn('Voir mon patrimoine',()=>go('estate'),'secondary'));
 if(!r.ended&&r.family.some(f=>f.parents.includes(r.actorId)&&living(f)&&personAge(r,f)>=6&&personAge(r,f)<=20))activity.append(btn('Éducation des enfants',()=>go('children'),'secondary'));profile.append(activity);
-let g=el('div','stats');for(let [k,label]of Object.entries(labels)){if(k==='reserve'&&monetary(r))continue;let cell=el('div','stat');put(cell,el('strong','',String(r.stats[k])),el('span','',label));let b=el('div','bar'),i=el('i');i.style.width=r.stats[k]+'%';b.append(i);cell.append(b);g.append(cell)}profile.append(g);para(profile,'Indices de simulation de 0 à 100. Les réserves sont communes au foyer. Les autres indices sont personnels.','muted');
+let g=el('div','stats');for(let [k,label]of Object.entries(labels)){if(k==='reserve'&&monetary(r))continue;let cell=el('div','stat');put(cell,el('strong','',String(r.stats[k])),el('span','',label));let b=el('div','bar'),i=el('i');i.style.width=r.stats[k]+'%';b.append(i);cell.append(b);g.append(cell)}profile.append(g);para(profile,'Indices de simulation de 0 à 100. Les réserves sont communes au foyer. Les autres indices sont personnels. Les gains sont progressifs et les épreuves peuvent faire reculer les jauges.','muted');
 profile.append(put(el('div','row'),btn('Mes relations',()=>go('relations'),'secondary'),btn('Mes objectifs et mon bilan',()=>goBilan(r.actorId),'secondary')));
 const mail=mailPanel(r);if(mail)rest.push(mail);
 if(guide&&mail){
