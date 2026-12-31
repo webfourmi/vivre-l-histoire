@@ -1,3 +1,5 @@
+import {leisure} from '../docs/loisirs.mjs';
+import {enableLivingRhythm} from '../docs/equilibre.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../docs/engine.mjs';
@@ -43,13 +45,13 @@ test('mobile : décision et scène réunies, saisons directes, objectif, retour 
  get('season-strip').children[2].click();
  assert.equal(get('season-plan-summary').children.find(n=>n.tagName==='button'&&n.textContent==='Été')['aria-pressed'],'true');
  assert.equal(get('fold season-budget').open,false);
- const action=root.walk().find(n=>n['aria-label']?.endsWith(' · Prendre un moment à l’ombre'));assert.ok(action);action.click();
+ const summer=leisure(enableLivingRhythm(saved())).offers.find(o=>o.season==='Été'&&!o.blocked&&o.cost===0);assert.ok(summer);const action=root.walk().find(n=>n['aria-label']?.endsWith(' · '+summer.title));assert.ok(action);action.click();
  globalThis.lastScroll=null;button('Retour à ma vie').click();
  assert.equal(globalThis.lastScroll,null);assert.ok(get('year-confirm'));
  assert.ok(get('season-strip').children[2].className.includes('planned'));
  button('Revoir mon choix de 1890').click();assert.equal(globalThis.lastScroll,'year-confirm');
  button('Passer en 1891').click();
- assert.equal(saved().year,1891);assert.equal(saved().leisure.history.length,1);assert.ok(get('year-recap').walk().some(n=>n.textContent.includes('Prendre un moment à l’ombre')));
+ assert.equal(saved().year,1891);assert.equal(saved().leisure.history.length,1);assert.ok(get('year-recap').walk().some(n=>n.textContent.includes(summer.title)));
  assert.equal(get('fold last').open,false);assert.equal(get('calendar-progress').walk().find(n=>n.tagName==='progress').value,7);assert.ok(E.validate(saved()));
 });
 

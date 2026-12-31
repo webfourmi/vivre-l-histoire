@@ -1,0 +1,27 @@
+✔ activation prospective, import stable, no rewriting history or scores (70.596089ms)
+✔ seasonal offers change with age, region, year and historical opportunities (873.512976ms)
+✔ planned seasonal activity survives reload and is charged only at settlement (12.877516ms)
+✔ loisirs locaux, saisonniers et restrictions de guerre (491.12865ms)
+✔ les loisirs sont remplaçables et gratuits ou payants une seule fois après confirmation (31.240964ms)
+✔ le logement et les achats passent avant les loisirs (8.631745ms)
+✔ la bicyclette et la radio débloquent des activités seulement après acquisition (111.753874ms)
+✔ les congés payés sont proposés dès 1936 aux personnages rémunérés dans leur métier (132.127125ms)
+✔ imports et fins de chapitre (176.16168ms)
+✔ manifest installability metadata, assets exist, PNG dimensions, SVG preserved (30.826771ms)
+✔ service worker precaches all application modules, serves offline and leaves other caches intact (937.9541ms)
+✔ SVG tree is exported as vector markup with escaped family names and generations (42.27607ms)
+✔ private-site manifest requests credentials and remains installable (38.533119ms)
+✔ GitHub Pages app starts and caches within a repository subdirectory, not the shared origin root (9.014135ms)
+✔ quatre choix, remplacement et annulation indépendants, coût total et historique annuel (155.613282ms)
+✔ les réserves cumulées bloquent une autre activité payante mais pas un choix gratuit (17.059602ms)
+✔ prévision spécifique à chaque saison si la décision annuelle réduit les fonds (7.391877ms)
+✔ ancien projet unique préservé dans sa saison ; les sauvegardes ne sont pas modifiées à la lecture (10.517553ms)
+✔ le changement de personnage ne crée pas une deuxième place dans la saison (120.367182ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1893.84391

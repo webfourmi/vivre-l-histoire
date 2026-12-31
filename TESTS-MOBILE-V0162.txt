@@ -1,0 +1,3 @@
+Recette réelle à 320, 360, 390 et 430 px préparée dans scripts/recette-mobile-v0162.cjs.
+Exécution empêchée : le lanceur /usr/bin/chromium existe mais son exécutable /usr/lib/chromium/chromium est absent (code 127).
+La suite DOM automatisée (saisons, loisirs, navigation, confirmation et sauvegardes) et le test de cache PWA hors ligne sont passés dans TESTS-V0162.txt. La recette visuelle sur navigateur réel reste à effectuer.

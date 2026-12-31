@@ -1,0 +1,21 @@
+✔ tables INED annuelles 1884–1945, deux sexes, groupes et conversion (22.904308ms)
+✔ activation prospective, mode sans décès et prévision sans surprise (59.002543ms)
+✔ fondateur protégé si aucun héritier jouable, pas de décès des parents d’âge inconnu (3.883653ms)
+✔ décès d’un enfant, sauvegarde et patrimoine laissés en attente (71.056125ms)
+✔ décès du personnage et transmission de la narration au proche jouable, sans héritage inventé (91.68882ms)
+✔ portrait contextuel stable, palette élargie, identité et nom inchangés à travers le temps (9.109519ms)
+✔ activation prospective, sauvegarde inchangée et progrès décroissants sans perte des acquis (181.6402ms)
+✔ efforts du quotidien, loisirs et prévision exacte sur une copie (7.878735ms)
+✔ travail courant, sans double revenu générique et avec versement au budget réel (99.008991ms)
+✔ activation prospective, import stable, no rewriting history or scores (59.344993ms)
+✔ seasonal offers change with age, region, year and historical opportunities (513.812503ms)
+✔ planned seasonal activity survives reload and is charged only at settlement (17.635056ms)
+✔ revers annuels stables, non mortels, hors prévision, visibles dans le journal (11.403204ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1596.593512

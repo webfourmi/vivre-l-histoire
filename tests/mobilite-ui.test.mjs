@@ -39,7 +39,7 @@ test('comparer deux logements et rejoindre le nouveau secteur',async()=>{
  button('Mon logement').click();
  assert.ok(get('fold standard-panel').walk().some(n=>n.textContent.includes('Adresse actuelle · Place de la Mairie')));
  assert.ok(!panel().walk().some(n=>n['aria-label']?.endsWith(' · Place de la Mairie')));
- button('Loisir · Recevoir les voisins au salon').click();
- assert.ok(root.walk().some(n=>n.textContent==='Recevoir les voisins au salon'));
+ button('Voir les loisirs de cette année').click();
+ assert.ok(root.walk().some(n=>n.textContent==='Mes loisirs et mes vacances'));
  assert.ok(E.validate(saved()));
 });
