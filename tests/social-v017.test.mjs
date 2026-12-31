@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../docs/engine.mjs';
 import {enableSocial} from '../docs/social-rules.mjs';
-import {relationTargets,resolveRelation} from '../docs/relations.mjs';
+import {relationTargets,resolveRelation,actionsFor} from '../docs/relations.mjs';
 import {incoming,answerMessage} from '../docs/nouvelles.mjs';
 import {prospects,loveChoice,loveState} from '../docs/sentiments.mjs';
 const go=s=>E.choose(s,s.year,E.currentEvent(s).choices.findIndex(c=>!c.familyAction&&E.available(s,c))===-1?E.currentEvent(s).choices.findIndex(c=>E.available(s,c)):E.currentEvent(s).choices.findIndex(c=>!c.familyAction&&E.available(s,c)));
@@ -10,8 +10,8 @@ const at=(y,s=E.create('Louise','f','village','aise'))=>{while(s.year<y)s=go(s);
 test('affinité ralentie, conflits, ancienne action de même année conservée',()=>{
  let s=at(1905);s=resolveRelation(s,s.year,s.actorId,'p1','trust');s=enableSocial(s);
  assert.equal(s.socialFrom,1906);assert.ok(E.validate(s));s=go(s);
- const t=relationTargets(s).find(t=>t.id==='p1');s=resolveRelation(s,s.year,s.actorId,'p1','disagree');
- assert.equal(s.relations.entries.at(-1).after,t.score-9);assert.ok(E.validate(s));
+ const t=relationTargets(s).find(t=>t.id==='p1');s=resolveRelation(s,s.year,s.actorId,'p1',actionsFor(t,s).find(a=>a.delta<0).id);
+ assert.equal(s.relations.entries.at(-1).after,t.score-10);assert.ok(E.validate(s));
 });
 test('courriers uniques y compris ignorés, sauvegardes valides',()=>{
  let s=enableSocial(E.create('Louise','f','village','aise')),seen=new Set();
@@ -23,4 +23,11 @@ test('première rencontre à 16 ans, candidats proches en âge, pas de fiançail
  s=go(s);const places=prospects(s);assert.ok(places.length);assert.ok(places.every(p=>s.year-p.contact.birthYear>=16&&s.year-p.contact.birthYear<=17));
  s=loveChoice(s,s.year,s.actorId,'meet',places[0].place);assert.ok(E.validate(s));s=go(s);
  assert.throws(()=>loveChoice(s,s.year,s.actorId,'engage'));assert.ok(loveState(s).contact);
+});
+
+test('parentalité : choix dès l’enfance, rotation, orientation puis autonomie',()=>{
+ let s=enableSocial(E.create('Louise','f','village','aise'));
+ const choices=()=>actionsFor(relationTargets(s).find(t=>t.id==='p1'),s);
+ const first=choices();assert.ok(first.some(a=>a.delta<0));s=resolveRelation(s,s.year,s.actorId,'p1',first[0].id);assert.ok(E.validate(s));s=go(s);
+ assert.notDeepEqual(choices().map(x=>x.id),first.map(x=>x.id));s=at(1890,s);assert.ok(choices().every(a=>a.lo===6));s=at(1900,s);assert.ok(choices().every(a=>a.lo===16));assert.ok(E.validate(s));
 });

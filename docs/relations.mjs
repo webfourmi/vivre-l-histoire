@@ -25,9 +25,28 @@ export const coupleActions=Object.freeze([
  {id:'couple-reconcile',label:'Apaiser une tension',reply:'Vous prenez le temps de vous écouter.',delta:15,min:0,max:59,couple:true}
 ]);
 const isCouple=t=>t?.role==='Conjoint'||t?.role==='Conjointe';
-export const actionsFor=(t,s)=>[...(isCouple(t)?coupleActions:[]),...relationActions,...(s&&socialRules(s)?conflicts:[])];
+const isParent=t=>t?.role==='Mère'||t?.role==='Père';
+const parentActions=[
+ ['hug',0,5,'Faire un câlin','Un moment tendre rassure.',6],['play-parent',0,5,'Jouer avec son parent','Le jeu laisse un souvenir heureux.',7],['tantrum',0,5,'Faire un caprice','Le parent se fatigue et perd patience.',-6],['story-parent',0,5,'Écouter une histoire','Une histoire partagée crée de la complicité.',6],
+ ['school-talk',6,10,'Raconter sa journée d’école','Le parent découvre les petites joies de la journée.',8],['homework-help',6,10,'Demander de l’aide pour comprendre','Le parent prend le temps d’expliquer.',7],['sulk',6,10,'Bouder après une remarque','Le dialogue devient difficile.',-7],['small-gift',6,10,'Fabriquer un petit cadeau','Le geste touche le parent.',9],
+ ['future-talk',11,15,'Parler de son avenir','Le parent écoute ses aspirations.',9],['help-home',11,15,'Aider aux tâches du foyer','L’effort contribue à la confiance.',7],['argue-rule',11,15,'Contester une règle familiale','Le ton monte et laisse une tension.',-9],['share-friend',11,15,'Présenter un camarade','Le parent apprend à connaître son entourage.',6],
+ ['independence',16,20,'Négocier davantage d’autonomie','Chacun expose ses attentes.',8],['career-parent',16,20,'Discuter de son orientation','Le parent entend ses projets.',9],['defy',16,20,'Refuser sèchement un conseil','La conversation tourne au désaccord.',-10],['take-duty',16,20,'Assumer une responsabilité familiale','Le parent apprécie cette maturité.',8],
+ ['adult-visit',21,49,'Prendre le temps de rendre visite','Une visite entretient la proximité.',8],['share-life',21,49,'Partager ses projets de vie','Le parent se sent associé à son avenir.',9],['dismiss',21,49,'Écarter un avis avec froideur','Le parent se sent rejeté.',-10],['help-parents',21,49,'Proposer une aide concrète','Le soutien renforce la solidarité.',8],
+ ['care-parent',50,100,'Veiller au confort de son parent','Le parent apprécie cette présence.',9],['memories-parent',50,100,'Évoquer des souvenirs de famille','Les souvenirs rapprochent les générations.',8],['neglect',50,100,'Repousser une demande de soutien','Le parent ressent une forme d’abandon.',-12],['family-story',50,100,'Transmettre une histoire familiale','Le passé trouve une nouvelle place.',7]
+].map(([id,lo,hi,label,reply,delta])=>({id,lo,hi,label,reply,delta,min:0,parent:true}));
+const parentEligible=(t,s,y,age,a)=>isParent(t)&&socialRules(s,y)&&a.parent&&age>=a.lo&&age<=a.hi;
+export function actionsFor(t,s){
+ if(s&&socialRules(s)&&isParent(t)){
+  const a=parentActions.filter(a=>parentEligible(t,s,s.year,s.age,a));
+  const pos=a.filter(a=>a.delta>0),negative=a.find(a=>a.delta<0);
+  // Two of the three positive choices rotate annually; the negative choice remains available.
+  return [pos[s.year%pos.length],pos[(s.year+1)%pos.length],negative].filter(Boolean);
+ }
+ if(s&&s.age<6&&socialRules(s))return [];
+ return [...(isCouple(t)?coupleActions:[]),...relationActions,...(s&&socialRules(s)?conflicts:[])];
+}
 const conflicts=[{id:'disagree',label:'Exprimer un désaccord sans ménagement',reply:'Les mots blessent et la conversation s’interrompt.',delta:-9,min:0},{id:'break-promise',label:'Ne pas tenir une promesse',reply:'La déception laisse une trace dans votre relation.',delta:-12,min:35}];
-const actions=new Map([...relationActions,...coupleActions,...neighbourActions,...conflicts].map(a=>[a.id,a]));
+const actions=new Map([...relationActions,...coupleActions,...neighbourActions,...conflicts,...parentActions].map(a=>[a.id,a]));
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const clamp=n=>Math.max(0,Math.min(100,n));
 export const relationSeed=s=>s.relations?.seed??sideSeed(s);
@@ -144,7 +163,7 @@ export function relationQuota(s){
  return {level,limit,family,local,familyLeft:Math.max(0,limit-family),localLeft:Math.max(0,limit-local)};
 }
 export function relationAvailable(s,target,action){
- return !s.ended&&s.age>=6&&!!target&&!target.dead&&!!action&&target.score>=action.min&&(action.local||actionsFor(target,s).some(a=>a.id===action.id))&&
+ return !s.ended&&(s.age>=6||action?.parent&&socialRules(s))&&!!target&&!target.dead&&!!action&&target.score>=action.min&&(action.local||actionsFor(target,s).some(a=>a.id===action.id))&&
   (!action.couple||isCouple(target))&&(action.max===undefined||target.score<=action.max)&&
   (!action.local||localOptions(s,target).some(o=>o.id===action.id&&!o.reason))&&
   (target.family?relationQuota(s).familyLeft:relationQuota(s).localLeft)>0&&
@@ -179,7 +198,7 @@ export function validateRelations(s){
  for(const e of r.entries){
   if(!e||!Number.isInteger(e.year)||e.year<previous||e.year>Math.min(s.year,lastYear(s)))return false;
   const p=get(s,e.actorId),target=targetAt(s,e.actorId,e.targetId,e.year,r.seed),action=actions.get(e.actionId);
-  if(!p?.stats||e.year-p.birthYear<6||!target||target.dead||!action||action.couple&&!isCouple(target)||conflicts.includes(action)&&!socialRules(s,e.year))return false;
+  if(!p?.stats||!target||target.dead||!action||(e.year-p.birthYear<6&&!parentEligible(target,s,e.year,e.year-p.birthYear,action))||(action.parent&&!parentEligible(target,s,e.year,e.year-p.birthYear,action))||action.couple&&!isCouple(target)||conflicts.includes(action)&&!socialRules(s,e.year))return false;
   const same=checked.filter(x=>x.year===e.year);
   if(e.quotaLevel===undefined){
    if(same.length||r.multiFrom!==undefined&&e.year>r.multiFrom||action.couple)return false;

@@ -2766,7 +2766,7 @@ function relations(){
  para(p,year+' · Les affinités sont propres à chaque lien. Elles sont distinctes de ton indice général Relations.','muted');
  const records=(r.relations?.entries??[]).filter(e=>e.year===r.year),quota=relationQuota(r);
  if(r.ended)para(p,'Le chapitre est terminé : tu peux consulter les liens, sans nouvelle interaction.','muted');
- else if(r.age<6)para(p,'Tu pourras agir sur tes relations dès l’âge de six ans.','muted');
+ else if(r.age<6)para(p,socialRules(r)?'Les choix avec tes parents sont adaptés à ton âge. Les autres liens s’ouvrent à six ans.':'Tu pourras agir sur tes relations dès l’âge de six ans.','muted');
  else{
   const quotas=el('div','social-quotas');
   for(const [label,left] of [['Famille et conjoint',quota.familyLeft],['Quartier et entourage',quota.localLeft]]){
@@ -2823,7 +2823,7 @@ function relations(){
     if(localFocus===t.id)focusCard=card;
    }
    if(t.dead)para(card,'Le lien reste dans les souvenirs.','muted');
-   else if(!r.ended&&r.age>=6&&(t.family?quota.familyLeft:quota.localLeft)>0&&t.last?.year!==r.year){
+   else if(!r.ended&&(r.age>=6||actionsFor(t,r).length>0)&&(t.family?quota.familyLeft:quota.localLeft)>0&&t.last?.year!==r.year){
     const details=el('details','relation-actions');details.append(el('summary','','Interagir avec '+t.name));details.open=t.id===activePerson(r).partnerId;
     if(t.visits){
      para(details,'Effet immédiat · compte dans les actions du quartier.','muted');
@@ -2845,7 +2845,7 @@ function relations(){
      const b=btn(label,()=>{try{if(current()!==r)return;updateFamily(resolveRelation(r,r.year,r.actorId,t.id,action.id))}catch(e){notice=e.message;render()}},'secondary');b.disabled=!relationAvailable(r,t,action);if(socialRules(r))b.append(el('small','','Affinité '+t.score+' → '+Math.max(0,Math.min(100,t.score+bondGain(r,r.year,t.score,action.delta)))));details.append(b)
     }
     card.append(details);
-   }else if(!r.ended&&r.age>=6)para(card,t.last?.year===r.year?'Échange déjà réalisé cette année.':'Toutes les actions de ce groupe sont utilisées.','muted');
+   }else if(!r.ended&&(r.age>=6||actionsFor(t,r).length>0))para(card,t.last?.year===r.year?'Échange déjà réalisé cette année.':'Toutes les actions de ce groupe sont utilisées.','muted');
    list.append(card)
   }panel.append(list);if(key==='partner')lovePanel(r,panel);
   const ids=new Set(group.map(t=>t.id)),log=records.filter(e=>e.actorId===r.actorId?ids.has(e.targetId):e.targetId===r.actorId&&ids.has(e.actorId));
