@@ -55,6 +55,7 @@ import {localOptions,localStanding,contactAt,relationTargets,actionsFor,relation
 import {personalEventFor,personalChoiceAvailable,personalRecordText,contextReason} from './personal-events.mjs';
 import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from './portraits.mjs';
 import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
+import {historicalIllustration} from './illustrations-histoire.mjs';
 import {generateIdentity,generateGiven,makeIdentity,nameSources} from './names.mjs';
 import {news} from './content.mjs';
 import {chooseMail,continue1940,supportEducation,setAspiration,resolveCareerEvent,create,choose,available,validate,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,childrenOf,personAge,canPlay,switchPerson,canTransfer,transferObject,careers,living,generationOf,partnerOf,estateSummary,successionEstimate,successionDetails,successionPreview,successorCandidates,formatMoney,requirementText,successionSource,childIdentity,resolvePersonalEvent} from './engine.mjs';
@@ -1977,7 +1978,7 @@ function childrenPage(){
 function annualAmbience(r,event){
  const spread=el('div','story-spread'),sc=el('div','scene');
  put(sc,el('div','kicker','Scène de vie · fiction'),el('h2','',event.title),el('p','',event[r.region]));
- if(!event.scene){const card=postcardFor(r.year,r.region);if(card)spread.append(postcard(card,'scene-card'))}
+ const card=postcardFor(r.year,r.region);if(card)spread.append(postcard(card,'scene-card'));
  sc.append(btn('Explorer '+districtName(r).toLowerCase(),()=>go('visits'),'secondary'));
  const change=streetYears(r).find(([y])=>y===r.year);
  if(change&&r.year>1884)para(sc,'Dans la rue · '+change[1],'house-effect');
@@ -2152,13 +2153,14 @@ function desirePanel(r){
 }
 function opening(r,scene){
  const wrap=el('div','year-opening'),story=el('div','opening-story'),strip=el('div','opening-stats');
- const card=postcardFor(r.year,r.region);
+ const card=historicalIllustration(r.year);
  if(card){
-  const img=el('img');img.src=card.src;img.alt=card.alt+' · Reconstitution illustrée';
+  const img=el('img');img.src=card.src;img.alt=card.alt+' · '+card.caption;img.width=384;img.height=256;
   story.append(img);
  }
  const intro=el('div');
  put(intro,el('div','kicker','Dans le journal · '+r.year),el('strong','',scene.headline),el('p','',scene.local),el('p','opening-fiction',scene.text));
+ if(card)para(intro,card.caption,'postcard-origin');
  story.append(intro);
  for(const [name,value] of [['Santé',r.stats.sante],['Énergie',r.stats.energie],['Bien-être',r.stats.bienetre],[monetary(r)?'Caisse':'Réserves',cashText(r)]]){
   strip.append(put(el('div'),el('span','',name),el('strong','',String(value))));
