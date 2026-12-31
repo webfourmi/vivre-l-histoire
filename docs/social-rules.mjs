@@ -2,7 +2,7 @@
 export const socialRules=(s,y=s.year)=>Number.isInteger(s.socialFrom)&&y>=s.socialFrom;
 export const enableSocial=s=>{
  if(s.ended||Number.isInteger(s.socialFrom))return s;
- const played=[...(s.relations?.entries??[]),...(s.inbox??[]),...(s.love??[])].some(e=>e.year===s.year);
+ const played=s.clothes?.plan?.id==='pass'||[...(s.relations?.entries??[]),...(s.inbox??[]),...(s.love??[])].some(e=>e.year===s.year);
  return {...s,socialFrom:s.year+(played?1:0)};
 };
 export const validateSocial=s=>!Object.hasOwn(s,'socialFrom')||Number.isInteger(s.socialFrom)&&s.socialFrom>=1884&&s.socialFrom<=Math.min(s.year+1,1946);

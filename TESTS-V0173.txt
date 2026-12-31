@@ -1,0 +1,26 @@
+✔ manifest installability metadata, assets exist, PNG dimensions, SVG preserved (42.290511ms)
+✔ service worker precaches all application modules, serves offline and leaves other caches intact (805.395098ms)
+✔ SVG tree is exported as vector markup with escaped family names and generations (77.764332ms)
+✔ private-site manifest requests credentials and remains installable (71.132873ms)
+✔ GitHub Pages app starts and caches within a repository subdirectory, not the shared origin root (22.74303ms)
+✔ affinité ralentie, conflits, ancienne action de même année conservée (99.600642ms)
+✔ courriers uniques y compris ignorés, sauvegardes valides (570.582289ms)
+✔ première rencontre à 16 ans, candidats proches en âge, pas de fiançailles précoces (70.691194ms)
+✔ parentalité : choix dès l’enfance, rotation, orientation puis autonomie (39.16473ms)
+✔ fratries variables, naissances espacées, journal et sauvegarde cohérents (583.137514ms)
+✔ fratrie en mode foyer historique, risques, changement de personnage et réimport (735.719747ms)
+✔ brassière trop petite transférée automatiquement en réserve puis au cadet sans doublon (15.579793ms)
+✔ garde-robe, modification et confirmation annuelle (217.320097ms)
+✔ ancienne partie, préparation remplaçable, annulation et règlement unique (105.842792ms)
+✔ usure et reprise gratuite, historique falsifié refusé (26.421488ms)
+✔ transmission entre enfants, une seule pièce et propriétaires persistants (195.638516ms)
+✔ machine à coudre, formation, restrictions et fin de récit (244.393409ms)
+✔ une brassière trop petite se conserve et une veste usée peut être retournée à partir de 1941 (197.398794ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3021.347161

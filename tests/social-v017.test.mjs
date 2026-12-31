@@ -60,3 +60,14 @@ test('fratrie en mode foyer historique, risques, changement de personnage et ré
  }
  assert.ok(switched>0);
 });
+test('brassière trop petite transférée automatiquement en réserve puis au cadet sans doublon',async()=>{
+ const {wardrobe,planClothes}=await import('../docs/vetements.mjs');
+ let s=enableSocial(E.create('Louise','f','village','aise'));s.sideStory.seed='fratrie-test-0';
+ const make=wardrobe(s).offers.find(o=>o.id==='make'&&o.target==='p0'&&!o.blocked);assert.ok(make);
+ s=planClothes(s,s.year,s.actorId,make);s=go(s);assert.ok(wardrobe(s).items.some(o=>o.id==='made-1884'));
+ while(s.year<1887)s=go(s);
+ const w=wardrobe(s);assert.ok(!w.items.some(o=>o.id==='made-1884'));assert.equal(w.reserveItems.find(o=>o.id==='made-1884').storedAt,1887);
+ const pass=w.offers.find(o=>o.id==='pass'&&o.piece==='made-1884');
+ assert.ok(pass);s=planClothes(s,s.year,s.actorId,pass);s=go(s);assert.equal(wardrobe(s).items.find(o=>o.id==='made-1884')?.owner,pass.target);assert.ok(!wardrobe(s).reserveItems.some(o=>o.id==='made-1884'));
+ assert.ok(E.validate(s));
+});

@@ -40,9 +40,13 @@ test('rencontre, lettres, fiançailles, mariage et séparation depuis Ma vie',as
   root.walk().find(n=>n.className==='advance-year').click();
   button('Vie sociale').click();
  };
- for(const a of ['letter','date','letter','declare','engage']){
-  advance();button(loveLabels[a]).click();
- }
+ // The new progression requires enough reciprocal attraction rather than a fixed count of letters.
+ for(let i=0;i<8&&(loveState(saved()).mine<55||loveState(saved()).theirs<60);i++){advance();button(loveLabels[contact.preference]).click();}
+ assert.ok(loveState(saved()).theirs>=60);advance();button(loveLabels.declare).click();
+ assert.equal(loveState(saved()).stage,'couple');
+ for(let i=0;i<8&&loveState(saved()).theirs<75;i++){advance();button(loveLabels[contact.preference]).click();}
+ assert.ok(loveState(saved()).theirs>=75);advance();button(loveLabels.engage).click();
+ assert.equal(loveState(saved()).stage,'engaged');
  advance();button('Se marier').click();
  button('Annuler').click();assert.ok(!E.partnerOf(saved()));
  button('Se marier').click();button('Confirmer').click();

@@ -458,7 +458,7 @@ function resourcesPanel(r){
  tile('pantry','Provisions',f.budget.pantrySaving?'Bocaux en réserve':'Pas de stock conservé',f.budget.pantrySaving?formatMoney(f.budget.pantrySaving)+' économisés':'Préparer les conserves','food');
  tile('heat','Combustible',fuel?'1 lot de '+fuel.kind:'Aucun lot',h.items.has('stove')?'Poêle en fonte':'Cheminée','resources');
  tile('garden','Production',f.garden?'Potager':f.hens?'Poulailler':'Aucun équipement',f.garden&&f.hens?'Poulailler également installé':'Selon le logement','dwelling');
- tile('clothes','Vêtements',wardrobe(r).items.length+' tenues','Inventaire familial','clothes');
+ tile('clothes','Vêtements',(wardrobe(r).items.length+wardrobe(r).reserveItems.length)+' tenues','Inventaire familial','clothes');
  root.append(grid);if(view!=='resources')root.append(btn('Gérer les ressources',()=>go('resources'),'path-link'));
  return root;
 }
@@ -894,9 +894,15 @@ function wardrobePage(){
  if(!r.ended){
   para(status,'Une action par an pour la famille · '+amountText(r,m.reserve)+' après les autres projets.');
   if(m.plan)status.append(el('strong','','Prévu · '+m.plan.title),btn('Annuler le projet vestimentaire',()=>change(null),'secondary'));
-  para(status,'Les adultes s’occupent des plus petits. Les vêtements peuvent être repris après trois ans et les pièces confectionnées passer à un cadet.','muted');
+  para(status,'Les adultes s’occupent des plus petits. Les pièces devenues trop petites rejoignent automatiquement la réserve et peuvent être transmises à un cadet.','muted');
  }
  status.append(btn('Retour à ma vie',()=>go('game')),btn('Voir les commerces',()=>go('shops'),'secondary'));
+ if(socialRules(r)){
+  const reserveBox=el('div','house-status');title(reserveBox,'Réserve familiale · vêtements trop petits','h3');
+  if(!m.reserveItems.length)para(reserveBox,'Aucune pièce à transmettre pour le moment.','muted');
+  for(const item of m.reserveItems)para(reserveBox,item.name+' · anciennement à '+r.family.find(q=>q.id===item.owner).name+' · en réserve depuis '+item.storedAt);
+  p.append(reserveBox);
+ }
  const picker=field(p,'Pour qui ?',select(m.people.map(f=>[f.id,f.name+' · '+(m.year-f.birthYear)+' ans'])));
  picker.value=m.plan?.target??r.actorId;
  const inventory=el('div','house-status'),grid=el('div','leisure-grid');p.append(inventory,grid);

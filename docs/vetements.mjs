@@ -1,3 +1,5 @@
+import {socialRules} from './social-rules.mjs';
+import {keyAt} from './lignees.mjs';
 import {localObject} from './lignees.mjs';
 import {statAfter} from './equilibre.mjs';
 import {funds,adjustFunds,amountText} from './ressources.mjs';
@@ -8,6 +10,7 @@ import {leisure} from './loisirs.mjs';
 const person=(s,id)=>s.family.find(p=>p.id===id);
 const present=(p,y)=>p?.stats&&p.birthYear<=y&&(p.deathYear===null||p.deathYear>=y);
 const machine=(s,y)=>localObject(s,'sewing',y);
+const sizeLimit=x=>x.name==='Brassière de laine'?3:x.name==='Blouse d’enfant'?14:null;
 const scarce=y=>y>=1914&&y<=1918||y>=1940;
 const labels={reuse:'Retourner une veste usée',make:'Confectionner un vêtement',mend:'Raccommoder',sunday:'Préparer les habits du dimanche',work:'Renforcer la tenue de travail',pass:'Transmettre à un enfant plus jeune'};
 const effects={reuse:{bienetre:3,liens:2},make:{bienetre:4},mend:{bienetre:2},sunday:{liens:4},work:{energie:4},pass:{liens:5}};
@@ -35,11 +38,12 @@ function replay(s,y,events){
    if(e.id==='reuse')item.name='Veste retournée';
   }
  }
- return pieces.filter(x=>present(person(s,x.owner),y)).map(x=>{
-  const age=y-person(s,x.owner).birthYear;
-  const small=x.name==='Brassière de laine'&&age>=3||x.name==='Blouse d’enfant'&&age>=14;
-  return {...x,worn:y-x.since>=3,small};
- });
+ return pieces.map(x=>{
+  const owner=person(s,x.owner),age=y-owner.birthYear,limit=sizeLimit(x);
+  const small=limit!==null&&age>=limit,storeYear=Math.max(owner.birthYear+(limit??0),x.since,s.socialFrom??y);
+  const stored=socialRules(s,y)&&small&&(owner.deathYear===null||storeYear<=owner.deathYear);
+  return {...x,worn:y-x.since>=3,small,stored,...(stored?{storedAt:storeYear,home:keyAt(s,owner,storeYear)}:{})};
+ }).filter(x=>x.stored||present(person(s,x.owner),y));
 }
 function eligible(s,e,items){
  const y=e.year,p=person(s,e.target),actor=person(s,e.actorId);
@@ -50,6 +54,8 @@ function eligible(s,e,items){
  if(e.id==='pass'){
   if(!piece?.id.startsWith('made-')||piece.name==='Brassière de laine'&&y-p.birthYear>=3||piece.name==='Blouse d’enfant'&&y-p.birthYear>=14)return false;
   const donor=person(s,piece.owner);
+  if(socialRules(s,y))return piece.stored&&sizeLimit(piece)!==null&&y-p.birthYear<sizeLimit(piece)&&donor.birthYear<p.birthYear&&
+   donor.parents.length===2&&donor.parents.every(id=>p.parents.includes(id))&&piece.home===keyAt(s,p,y);
   return p.role==='Enfant'&&donor.role==='Enfant'&&y-p.birthYear<18&&donor.birthYear<p.birthYear&&donor.parents.some(id=>p.parents.includes(id));
  }
  if(e.piece!==null)return false;
@@ -83,7 +89,7 @@ export function wardrobe(s){
    else add(p,'pass',item.name+' de '+person(s,item.owner).name+' · Le foyer reprend les ourlets pour ajuster le vêtement.',item);
   }
  }
- return {year,items,people,offers,reserve,history:events.map(e=>describe(s,e)),plan:s.clothes?.plan?describe(s,s.clothes.plan):null};
+ return {year,items:items.filter(x=>!x.stored),reserveItems:items.filter(x=>x.stored),people,offers,reserve,history:events.map(e=>describe(s,e)),plan:s.clothes?.plan?describe(s,s.clothes.plan):null};
 }
 export function planClothes(s,year,actorId,choice){
  if(s.ended||s.year!==year||s.actorId!==actorId)throw Error('Choix périmé.');

@@ -34,7 +34,7 @@ test('entraide et suivi de la réputation dans Ma vie sociale',async()=>{
  button('Mon village').click();button('Mes connaissances du village · 1').click();
  assert.ok(button('Demander un coup de main').disabled);
  const offer=button('Ramasser les œufs');
- assert.match(offer.children[0].textContent,/Affinité 35 → 47/);
+ assert.match(offer.children[0].textContent,/Affinité 32 → 37/);
  offer.click();assert.equal(saved().relations.entries.at(-1).actionId,'offer');
  assert.ok(root.walk().some(n=>n.textContent.includes('Réputation locale · 55/100')));
  assert.ok(root.walk().some(n=>n.textContent.includes('Souvenirs de voisinage · 1')));
