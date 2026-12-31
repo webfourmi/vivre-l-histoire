@@ -743,3 +743,6 @@ V0.18.2 : apprentissage professionnel personnalisé selon le métier (formation 
 ## Lot 4 — V0.19.0, événements historiques illustrés
 - Catalogue thématique pour 62 années, associé au titre historique et à sa notice déjà sourcée. Les images fictives n’ont pas valeur de document d’archive ; aucune représentation d’attaque ou de persécution. La scène de vie conserve sa propre carte postale régionale.
 - Tests ciblés : 2/2 (`TESTS-V0190.txt`). Reprise : V0.19.1, insertion des illustrations dans les actualités et le journal ; intégrer les fichiers générés, cache et tests physiques des assets avant publication.
+
+## Lot 4 — V0.19.1, actualités et journal
+- L'actualité dépliable affiche son visuel, les sources et les réponses existantes ; album des actualités déjà vécues, y compris les anciennes parties (selon les reçus conservés). Aucune évolution du format de sauvegarde. Test DOM et catalogue : 2/2 (`TESTS-V0191.txt`). Reprise : V0.19.2, vues de rues par époque et conservation du schéma des réseaux.
