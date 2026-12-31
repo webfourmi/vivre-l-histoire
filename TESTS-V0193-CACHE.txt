@@ -1,0 +1,16 @@
+✔ les 62 actualités possèdent une illustration thématique explicitement fictive (34.349728ms)
+✔ la rue présente deux chronologies continues, sans révéler un visuel ultérieur (12.543518ms)
+✔ tous les fichiers d’illustration sont des WebP valides (113.283793ms)
+✔ manifest installability metadata, assets exist, PNG dimensions, SVG preserved (49.711437ms)
+✔ service worker precaches all application modules, serves offline and leaves other caches intact (213.514949ms)
+✔ SVG tree is exported as vector markup with escaped family names and generations (11.605836ms)
+✔ private-site manifest requests credentials and remains installable (4.795269ms)
+✔ GitHub Pages app starts and caches within a repository subdirectory, not the shared origin root (4.008845ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 645.937331

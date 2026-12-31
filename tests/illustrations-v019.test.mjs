@@ -19,3 +19,9 @@ test('la rue présente deux chronologies continues, sans révéler un visuel ult
  assert.equal(streetPhoto(1946,'paris'),null);assert.equal(streetPhoto(1920,'ailleurs'),null);
  for(let y=1884;y<=1945;y++)assert.notEqual(streetPhoto(y,'paris').src,streetPhoto(y,'village').src);
 });
+import fs from 'node:fs/promises';
+test('tous les fichiers d’illustration sont des WebP valides',async()=>{
+ for(const path of new Set([...historicalAssets,...streetPhotoAssets])){
+  const b=await fs.readFile(new URL('../docs/'+path,import.meta.url));assert.equal(b.toString('ascii',0,4),'RIFF',path);assert.equal(b.toString('ascii',8,12),'WEBP',path);
+ }
+});
