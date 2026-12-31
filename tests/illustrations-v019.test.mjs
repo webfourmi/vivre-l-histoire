@@ -9,3 +9,13 @@ test('les 62 actualités possèdent une illustration thématique explicitement f
  assert.equal(historicalIllustration(1883),null);assert.equal(historicalIllustration(1946),null);assert.equal(historicalIllustration('1936'),null);
  assert.ok(historicalAssets.length>=30);assert.equal(new Set(historicalAssets).size,historicalAssets.length);
 });
+import {streetPhoto,streetPhotoAssets} from '../docs/illustrations-rue.mjs';
+test('la rue présente deux chronologies continues, sans révéler un visuel ultérieur',()=>{
+ for(const region of ['paris','village']){
+  const seen=new Set();for(let y=1884;y<=1945;y++){const p=streetPhoto(y,region);assert.ok(p,y);assert.equal(p.region,region);assert.ok(p.since<=y);assert.ok(p.alt&&p.period);seen.add(p.src);}
+  assert.ok(seen.size>=9);
+ }
+ assert.equal(streetPhotoAssets.length,19);assert.equal(new Set(streetPhotoAssets).size,19);
+ assert.equal(streetPhoto(1946,'paris'),null);assert.equal(streetPhoto(1920,'ailleurs'),null);
+ for(let y=1884;y<=1945;y++)assert.notEqual(streetPhoto(y,'paris').src,streetPhoto(y,'village').src);
+});

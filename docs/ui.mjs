@@ -26,6 +26,7 @@ import {seasons,seasonSources} from './saisons.mjs';
 import {livingStandard,movingCosts} from './mobilite.mjs';
 import {streetView,streetYears,streetReferences} from './rues.mjs';
 import {streetSVG} from './rue-svg.mjs';
+import {streetPhoto} from './illustrations-rue.mjs';
 import {residentAt} from './habitants.mjs';
 import {district,districtName,planVisit} from './quartier.mjs';
 import {activateEconomy,indices,indexed,priceAt,wageAt,economySources} from './economie.mjs';
@@ -764,12 +765,15 @@ function streetPanel(r){
  function show(year){
   const v=streetView(r,year),today=year===v.end,live=today&&!r.ended;
   chooseYear.value=String(year);back.disabled=today;
-  const image=el('img','street-picture');
+  const scene=streetPhoto(year,r.region),photo=el('img','street-picture');
+  photo.src=scene.src;photo.alt=scene.alt+' · Évocation de '+scene.period;photo.width=384;photo.height=256;
+  const image=el('img','street-diagram');
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(streetSVG(v));
   image.alt=(v.city?'Boulevard':'Place du village')+' en '+year+' · '+(v.bus&&!v.occupied?(v.city?'autobus':'autocar'):'carriole')+(v.metro?', métro':'')+(v.auto?', automobile':', bicyclette')+(v.power?', lignes électriques':'');
   image.width=760;image.height=310;
-  display.replaceChildren();display.append(image);
-  para(display,(today?'Vue de '+year:'Souvenir de '+year+' · ta partie reste en '+v.end)+' · Illustration du jeu','muted');
+  display.replaceChildren();display.append(photo);
+  para(display,(today?'Vue de '+year:'Souvenir de '+year+' · ta partie reste en '+v.end)+' · Évocation fictive, '+scene.period,'muted');
+  const technical=fold('Schéma des transports et des réseaux en '+year,false,'street-technical');technical.append(image);display.append(technical);
   title(display,v.since+' · '+v.title,'h3');para(display,v.story);
   const items=el('div','street-items');
   function row(label,detail,view,button){

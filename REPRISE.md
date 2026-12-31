@@ -746,3 +746,7 @@ V0.18.2 : apprentissage professionnel personnalisé selon le métier (formation 
 
 ## Lot 4 — V0.19.1, actualités et journal
 - L'actualité dépliable affiche son visuel, les sources et les réponses existantes ; album des actualités déjà vécues, y compris les anciennes parties (selon les reçus conservés). Aucune évolution du format de sauvegarde. Test DOM et catalogue : 2/2 (`TESTS-V0191.txt`). Reprise : V0.19.2, vues de rues par époque et conservation du schéma des réseaux.
+
+## Lot 4 — V0.19.2, rues comparatives
+- 16 nouvelles vues photographiques (8 par région, même perspective), plus 3 cartes existantes pour les transitions : 19 scènes réparties par époque, toutes les années 1884–1945 accessibles dans la chronologie. La vue détaillée d'origine reste disponible, avec les réseaux, transports et raccordements spécifiques au foyer. Aucun effet sur la sauvegarde ni la simulation. Les planches sont des reconstitutions originales, non des archives.
+- 6/6 tests ciblés (`TESTS-V0192.txt`), dont 124 vues annuelles et consultation sans dépense. Reprise : V0.19.3, cache des images, tests des fichiers WebP, suite complète et fusion.

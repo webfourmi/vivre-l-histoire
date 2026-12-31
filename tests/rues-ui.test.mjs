@@ -30,14 +30,16 @@ test('La rue au fil des années, consultation sans dépense',async()=>{
  button('Reprendre ma vie').click();
  const before=saved();
  button('Explorer mon village').click();
- const img=()=>get('street-picture');
+ const img=()=>get('street-diagram');
+ assert.match(get('street-picture').src,/rues\/village-1935.webp$/);
  assert.match(img().alt,/1936.*autocar.*électriques/);
  const selector=get('street-controls').walk().find(n=>n.tagName==='select');
  selector.value='1884';selector.handlers.change();
+ assert.match(get('street-picture').src,/rues\/village-1884.webp$/);
  assert.match(img().alt,/1884.*carriole/);assert.doesNotMatch(img().alt,/électriques/);
  assert.equal(get('street-view').walk().filter(n=>n.tagName==='button').length,0);
  button('Revenir en 1936').click();
- assert.match(img().alt,/1936/);
+ assert.match(img().alt,/1936/);assert.match(get('street-picture').src,/rues\/village-1935.webp$/);
  button('Voir le projet électrique').click();
  assert.ok(root.walk().some(n=>n.textContent==='Installer la lumière électrique'));
  assert.deepEqual(saved(),before);
