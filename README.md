@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.18.3, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.19.3, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -361,3 +361,6 @@ Le détail est dans Journal, rubrique « D’une génération à l’autre ». M
 
 ### V0.18.3 — Vie professionnelle et jeunesse
 Quatre nouveaux métiers artistiques, apprentissage et travail des jeunes selon le calendrier scolaire, perfectionnement propre au métier choisi, contraste amélioré des décisions facultatives et 54 illustrations originales WebP hors connexion. Les changements sociaux et professionnels sont prospectifs ; les anciens reçus restent inchangés. Sources : SOURCES-ARTS-TRAVAIL-JEUNES.md.
+
+### V0.19.3 — Immersion historique illustrée
+Les 62 actualités annuelles ont une illustration thématique (16 nouvelles et réutilisation ciblée d’images existantes) ; elles apparaissent dans le tableau de l’année, l’actualité et le journal. Chaque rue dispose de vues photographiques par époque (16 nouvelles vues de perspective comparable, 3 cartes de transition) avec le schéma fonctionnel historique conservé. Les 32 nouvelles images WebP sont mises en cache hors ligne ; ce sont des reconstitutions originales, non des archives. Les dates, les faits documentés et les choix du moteur restent inchangés.

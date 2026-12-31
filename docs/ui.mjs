@@ -12,7 +12,7 @@ import {historicalMortality} from './aleas.mjs';
 import {homeKey,homeTitle,accounts,homeView,residents,enableLineage,parentsView,planParent,childhood,hasDraft,giftOptions,sendGift,familyKey} from './lignees.mjs';
 import {equipment,equipmentDescriptions,contextNotes,householdHas} from './vie-quotidienne.mjs';
 import {specialtyOptions,selectSpecialty} from './specialites.mjs';
-import {actuality,planActuality} from './actualite.mjs';
+import {actuality,planActuality,actualityRecord} from './actualite.mjs';
 import {recoveryStatus,recoveryMembers,recoveryModes,planRecovery,recoverySource,recoveryPay} from './convalescence.mjs';
 import {portraitSources} from './portraits-historiques.mjs';
 import {riskModes,riskLabels,riskMembers,riskProfile,riskText,riskSources,setRiskMode} from './aleas.mjs';
@@ -26,6 +26,7 @@ import {seasons,seasonSources} from './saisons.mjs';
 import {livingStandard,movingCosts} from './mobilite.mjs';
 import {streetView,streetYears,streetReferences} from './rues.mjs';
 import {streetSVG} from './rue-svg.mjs';
+import {streetPhoto} from './illustrations-rue.mjs';
 import {residentAt} from './habitants.mjs';
 import {district,districtName,planVisit} from './quartier.mjs';
 import {activateEconomy,indices,indexed,priceAt,wageAt,economySources} from './economie.mjs';
@@ -55,6 +56,7 @@ import {localOptions,localStanding,contactAt,relationTargets,actionsFor,relation
 import {personalEventFor,personalChoiceAvailable,personalRecordText,contextReason} from './personal-events.mjs';
 import {portraitFor,portraitTimeline,portraitNotice,collectPortraitData} from './portraits.mjs';
 import {postcards,postcardFor,postcardAlbum,postcardNotice} from './postcards.mjs';
+import {historicalIllustration} from './illustrations-histoire.mjs';
 import {generateIdentity,generateGiven,makeIdentity,nameSources} from './names.mjs';
 import {news} from './content.mjs';
 import {chooseMail,continue1940,supportEducation,setAspiration,resolveCareerEvent,create,choose,available,validate,migrate,importBackup,exportBackup,labels,currentEvent,activePerson,childrenOf,personAge,canPlay,switchPerson,canTransfer,transferObject,careers,living,generationOf,partnerOf,estateSummary,successionEstimate,successionDetails,successionPreview,successorCandidates,formatMoney,requirementText,successionSource,childIdentity,resolvePersonalEvent} from './engine.mjs';
@@ -763,12 +765,15 @@ function streetPanel(r){
  function show(year){
   const v=streetView(r,year),today=year===v.end,live=today&&!r.ended;
   chooseYear.value=String(year);back.disabled=today;
-  const image=el('img','street-picture');
+  const scene=streetPhoto(year,r.region),photo=el('img','street-picture');
+  photo.src=scene.src;photo.alt=scene.alt+' · Évocation de '+scene.period;photo.width=384;photo.height=256;
+  const image=el('img','street-diagram');
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(streetSVG(v));
   image.alt=(v.city?'Boulevard':'Place du village')+' en '+year+' · '+(v.bus&&!v.occupied?(v.city?'autobus':'autocar'):'carriole')+(v.metro?', métro':'')+(v.auto?', automobile':', bicyclette')+(v.power?', lignes électriques':'');
   image.width=760;image.height=310;
-  display.replaceChildren();display.append(image);
-  para(display,(today?'Vue de '+year:'Souvenir de '+year+' · ta partie reste en '+v.end)+' · Illustration du jeu','muted');
+  display.replaceChildren();display.append(photo);
+  para(display,(today?'Vue de '+year:'Souvenir de '+year+' · ta partie reste en '+v.end)+' · Évocation fictive, '+scene.period,'muted');
+  const technical=fold('Schéma des transports et des réseaux en '+year,false,'street-technical');technical.append(image);display.append(technical);
   title(display,v.since+' · '+v.title,'h3');para(display,v.story);
   const items=el('div','street-items');
   function row(label,detail,view,button){
@@ -1977,7 +1982,7 @@ function childrenPage(){
 function annualAmbience(r,event){
  const spread=el('div','story-spread'),sc=el('div','scene');
  put(sc,el('div','kicker','Scène de vie · fiction'),el('h2','',event.title),el('p','',event[r.region]));
- if(!event.scene){const card=postcardFor(r.year,r.region);if(card)spread.append(postcard(card,'scene-card'))}
+ const card=postcardFor(r.year,r.region);if(card)spread.append(postcard(card,'scene-card'));
  sc.append(btn('Explorer '+districtName(r).toLowerCase(),()=>go('visits'),'secondary'));
  const change=streetYears(r).find(([y])=>y===r.year);
  if(change&&r.year>1884)para(sc,'Dans la rue · '+change[1],'house-effect');
@@ -1986,12 +1991,30 @@ function annualAmbience(r,event){
  spread.append(sc);
  return spread;
 }
+function historyPicture(year){
+ const card=historicalIllustration(year);if(!card)return null;
+ const frame=el('figure','history-picture'),img=el('img');
+ img.src=card.src;img.alt=card.alt;img.width=384;img.height=256;img.loading='lazy';img.decoding='async';
+ put(frame,img,el('figcaption','postcard-origin',card.caption));return frame;
+}
+function actualityLog(r){
+ const records=r.actualite?.history??[];if(!records.length)return null;
+ const panel=fold('Actualités traversées · '+records.length,false,'album-cards historical-album');
+ for(const row of records.slice().reverse()){
+  const info=actualityRecord(r,row),entry=el('article','entry historical-entry');if(!info)continue;
+  const picture=historyPicture(row.year);if(picture)entry.append(picture);
+  put(entry,el('h3','',row.year+' · '+info.title),el('p','',info.label),el('p','muted',info.reply));panel.append(entry);
+ }
+ return panel;
+}
 let activeActualityPanel=null;
 function reopenActuality(){if(activeActualityPanel)jumpTo(activeActualityPanel);}
 function annualHistory(r){
  const n=actuality(r);if(!n)return null;
  const a=el('details','historical');a.uiFoldKey=[r.id,r.actorId,r.year,'actuality'].join('|');a.open=foldStates.get(a.uiFoldKey)??false;activeActualityPanel=a;
- put(a,el('summary','','Actualité · '+n.title),el('p','',n.text));
+ a.append(el('summary','','Actualité · '+n.title));
+ const picture=historyPicture(r.year);if(picture)a.append(picture);
+ a.append(el('p','',n.text));
  link(a,n.url,'Source historique');
  for(const ref of n.extra||[]){a.append(el('div','source-link'));link(a.lastChild,ref.url,ref.label)}
  put(a,el('h3','','Dans ton quotidien'),el('p','',n.scene));
@@ -2152,13 +2175,14 @@ function desirePanel(r){
 }
 function opening(r,scene){
  const wrap=el('div','year-opening'),story=el('div','opening-story'),strip=el('div','opening-stats');
- const card=postcardFor(r.year,r.region);
+ const card=historicalIllustration(r.year);
  if(card){
-  const img=el('img');img.src=card.src;img.alt=card.alt+' · Reconstitution illustrée';
+  const img=el('img');img.src=card.src;img.alt=card.alt+' · '+card.caption;img.width=384;img.height=256;
   story.append(img);
  }
  const intro=el('div');
  put(intro,el('div','kicker','Dans le journal · '+r.year),el('strong','',scene.headline),el('p','',scene.local),el('p','opening-fiction',scene.text));
+ if(card)para(intro,card.caption,'postcard-origin');
  story.append(intro);
  for(const [name,value] of [['Santé',r.stats.sante],['Énergie',r.stats.energie],['Bien-être',r.stats.bienetre],[monetary(r)?'Caisse':'Réserves',cashText(r)]]){
   strip.append(put(el('div'),el('span','',name),el('strong','',String(value))));
@@ -2924,7 +2948,7 @@ function memoryPanel(r){
  }
  return panel;
 }
-function journal(){let r=current();if(!r){go('home');return}let p=section('Album de la famille de '+r.family.find(f=>f.id==='p0').name);para(p,r.journal.length+(r.journal.length===1?' décision conservée. ':' décisions conservées. ')+'Les souvenirs de chaque génération restent accessibles.');if(!r.journal.length)para(p,'Ton histoire vient de commencer.');const mail=mailPanel(r,true);if(mail){mail.open=true;p.append(mail)}const traces=familyTraces(r);if(traces)p.append(traces);p.append(memoryPanel(r));const riskArchive=riskLog(r);if(riskArchive)p.append(riskArchive);const chronicles=chronicleLog(r);if(chronicles)p.append(chronicles);const familyLog=familyEventsLog(r);if(familyLog)p.append(familyLog);const stagesLog=lifeStagesLog(r);if(stagesLog)p.append(stagesLog);const aideLog=autonomyLog(r);if(aideLog)p.append(aideLog);if(r.education?.length){const panel=el('details','album-cards');panel.append(el('summary','','Éducation et aspirations ('+r.education.length+')'));for(const record of [...r.education].reverse()){const entry=el('article','entry');put(entry,el('h3','',String(record.year)),el('p','',educationRecordText(r,record)));if(record.kind==='support'){const effects=Object.entries(record.changes).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v);if(record.cost)effects.push('Coût −'+amountText(r,record.cost,record.year));para(entry,effects.join(' · '),'muted')}panel.append(entry)}p.append(panel)}if(r.careerEvents?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Événements professionnels ('+r.careerEvents.entries.length+')'));for(const record of [...r.careerEvents.entries].reverse()){const words=careerRecordText(record),entry=el('article','entry');put(entry,el('h3','',record.year+' · '+words.title),el('span','tag',r.family.find(f=>f.id===record.actorId).name),el('p','',words.choice),el('p','muted',words.reply));if(words.cost)para(entry,'Investissement : '+formatMoney(words.cost),'muted');panel.append(entry)}p.append(panel)}let cards=postcardAlbum(r.journal,r.region);if(cards.length){let cp=el('details','album-cards');put(cp,el('summary','','Cartes postales de ta vie ('+cards.length+')'));para(cp,'Les lieux et les scènes de famille illustrent les années traversées.','muted');let cg=el('div','postcard-grid');for(const card of cards)cg.append(postcard(card));cp.append(cg);p.append(cp);}if(r.sideStory?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Épisodes personnels ('+r.sideStory.entries.length+')'));for(const record of r.sideStory.entries.slice().reverse()){const words=personalRecordText(record),entry=el('article','entry');put(entry,el('h3','',record.year+' · '+words.title),el('span','tag',r.family.find(f=>f.id===record.actorId).name),el('p','',words.choice),el('p','muted',words.reply));const diff=Object.entries(record.changes).filter(([k,v])=>v&&!(k==='reserve'&&monetary(r))).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(diff)para(entry,diff,'muted');panel.append(entry)}p.append(panel)}if(r.relations?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Relations et rencontres ('+r.relations.entries.length+')'));for(const record of r.relations.entries.slice().reverse())panel.append(relationEntry(r,record));p.append(panel)}for(let j of r.journal.slice().reverse()){let d=el('article','entry');const header=el('div','journal-portrait-row'),words=el('div');const actor=r.family.find(f=>f.id===j.actorId);if(actor)header.append(portraitImage(actor,j.year,'journal-portrait',r.family));put(words,el('h3','',j.year+' · '+j.title),el('span','tag',j.actorName));header.append(words);put(d,header,el('p','',j.choice),el('p','muted',j.reply));for(let e of j.echoes)para(d,'Écho du passé : '+moneyText(e),'muted');p.append(d)}let a=section('Objets et souvenirs');if(!r.objects.length)para(a,'Ton carnet ne contient encore aucun objet.');for(let o of r.objects){let d=el('article','entry');put(d,el('h3','',o.year+' · '+o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+''+r.family.find(f=>f.id===t.from).name+' à '+r.family.find(f=>f.id===t.to).name,'muted');a.append(d)}a.append(btn('Exporter cette famille en JSON',()=>download(r),'secondary'))}
+function journal(){let r=current();if(!r){go('home');return}let p=section('Album de la famille de '+r.family.find(f=>f.id==='p0').name);para(p,r.journal.length+(r.journal.length===1?' décision conservée. ':' décisions conservées. ')+'Les souvenirs de chaque génération restent accessibles.');if(!r.journal.length)para(p,'Ton histoire vient de commencer.');const mail=mailPanel(r,true);if(mail){mail.open=true;p.append(mail)}const traces=familyTraces(r);if(traces)p.append(traces);p.append(memoryPanel(r));const illustratedNews=actualityLog(r);if(illustratedNews)p.append(illustratedNews);const riskArchive=riskLog(r);if(riskArchive)p.append(riskArchive);const chronicles=chronicleLog(r);if(chronicles)p.append(chronicles);const familyLog=familyEventsLog(r);if(familyLog)p.append(familyLog);const stagesLog=lifeStagesLog(r);if(stagesLog)p.append(stagesLog);const aideLog=autonomyLog(r);if(aideLog)p.append(aideLog);if(r.education?.length){const panel=el('details','album-cards');panel.append(el('summary','','Éducation et aspirations ('+r.education.length+')'));for(const record of [...r.education].reverse()){const entry=el('article','entry');put(entry,el('h3','',String(record.year)),el('p','',educationRecordText(r,record)));if(record.kind==='support'){const effects=Object.entries(record.changes).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v);if(record.cost)effects.push('Coût −'+amountText(r,record.cost,record.year));para(entry,effects.join(' · '),'muted')}panel.append(entry)}p.append(panel)}if(r.careerEvents?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Événements professionnels ('+r.careerEvents.entries.length+')'));for(const record of [...r.careerEvents.entries].reverse()){const words=careerRecordText(record),entry=el('article','entry');put(entry,el('h3','',record.year+' · '+words.title),el('span','tag',r.family.find(f=>f.id===record.actorId).name),el('p','',words.choice),el('p','muted',words.reply));if(words.cost)para(entry,'Investissement : '+formatMoney(words.cost),'muted');panel.append(entry)}p.append(panel)}let cards=postcardAlbum(r.journal,r.region);if(cards.length){let cp=el('details','album-cards');put(cp,el('summary','','Cartes postales de ta vie ('+cards.length+')'));para(cp,'Les lieux et les scènes de famille illustrent les années traversées.','muted');let cg=el('div','postcard-grid');for(const card of cards)cg.append(postcard(card));cp.append(cg);p.append(cp);}if(r.sideStory?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Épisodes personnels ('+r.sideStory.entries.length+')'));for(const record of r.sideStory.entries.slice().reverse()){const words=personalRecordText(record),entry=el('article','entry');put(entry,el('h3','',record.year+' · '+words.title),el('span','tag',r.family.find(f=>f.id===record.actorId).name),el('p','',words.choice),el('p','muted',words.reply));const diff=Object.entries(record.changes).filter(([k,v])=>v&&!(k==='reserve'&&monetary(r))).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+v).join(' · ');if(diff)para(entry,diff,'muted');panel.append(entry)}p.append(panel)}if(r.relations?.entries.length){const panel=el('details','album-cards');panel.append(el('summary','','Relations et rencontres ('+r.relations.entries.length+')'));for(const record of r.relations.entries.slice().reverse())panel.append(relationEntry(r,record));p.append(panel)}for(let j of r.journal.slice().reverse()){let d=el('article','entry');const header=el('div','journal-portrait-row'),words=el('div');const actor=r.family.find(f=>f.id===j.actorId);if(actor)header.append(portraitImage(actor,j.year,'journal-portrait',r.family));put(words,el('h3','',j.year+' · '+j.title),el('span','tag',j.actorName));header.append(words);put(d,header,el('p','',j.choice),el('p','muted',j.reply));for(let e of j.echoes)para(d,'Écho du passé : '+moneyText(e),'muted');p.append(d)}let a=section('Objets et souvenirs');if(!r.objects.length)para(a,'Ton carnet ne contient encore aucun objet.');for(let o of r.objects){let d=el('article','entry');put(d,el('h3','',o.year+' · '+o.label),el('p','muted','Détenteur : '+r.family.find(f=>f.id===o.ownerId).name));for(let t of o.transfers)para(d,t.year+' · '+(t.kind==='heritage'?'Succession : ':'Don : ')+''+r.family.find(f=>f.id===t.from).name+' à '+r.family.find(f=>f.id===t.to).name,'muted');a.append(d)}a.append(btn('Exporter cette famille en JSON',()=>download(r),'secondary'))}
 const roleLabel=f=>f.unionEnd?(f.deathYear?'Conjoint décédé':f.sex==='f'?'Ancienne conjointe':'Ancien conjoint'):f.role==='Fondateur'?(f.sex==='f'?'Fondatrice':'Fondateur'):f.role==='Conjoint'?(f.sex==='f'?'Conjointe':'Conjoint'):f.role;
 function updateFamily(next){notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))render();else render()}
 function family(){

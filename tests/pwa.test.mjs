@@ -1,4 +1,6 @@
 import {jobs} from '../docs/metiers.mjs';
+import {historicalAssets} from '../docs/illustrations-histoire.mjs';
+import {streetPhotoAssets} from '../docs/illustrations-rue.mjs';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,13 +26,15 @@ test('service worker precaches all application modules, serves offline and leave
  let pending;handlers.get('install')({waitUntil(p){pending=p}});await pending;
  handlers.get('activate')({waitUntil(p){pending=p}});await pending;assert.ok(claimed);assert.ok(storage.has('unrelated-cache'));assert.ok(!storage.has('vivre-histoire-github-shell-old'));
  const response=async(path,mode)=>{let response;handlers.get('fetch')({request:{method:'GET',url:scope+path,mode},respondWith(p){response=p}});return response?await response:undefined};
- const html=await response('','navigate');assert.match(html.toString(),/V0.18.3/);
+ const html=await response('','navigate');assert.match(html.toString(),/V0.19.3/);
  for(const file of ['seasonal-growth.mjs','revers.mjs','traces.mjs','nouvelles.mjs','profession.mjs','finances.mjs','envies.mjs','personnalites.mjs','scenes-vie.mjs','proches.mjs','aines-data.mjs','lignees.mjs','actualite.mjs','actualite-data.mjs','cartes/objets-epoques.webp','convalescence.mjs','aleas.mjs','mortalite-data.mjs','ui.mjs','chroniques.mjs','equilibre.mjs','carnet.mjs','autonomie.mjs','etapes-vie.mjs','famille-fetes.mjs','entraide.mjs','habitants.mjs','rue-svg.mjs','rues.mjs','quartier.mjs','economie.mjs','monnaie.mjs','cartes/monnaie.webp','vetements.mjs','annual-plan.mjs','information.mjs','cartes/information.webp','transports.mjs','cartes/transports.webp','hygiene.mjs','cartes/hygiene.webp','alimentation.mjs','cartes/alimentation.webp','foyer.mjs','fetes.mjs','loisirs.mjs','cartes/loisirs.webp','commerces.mjs','cartes/mercerie.webp','ressources.mjs','saisons.mjs','mobilite.mjs','logement.mjs','cartes/interieurs.webp','sentiments.mjs','engine.mjs','metiers.mjs','carrieres.mjs','evenements-metiers.mjs','education.mjs','bilan.mjs','correspondance.mjs','calendrier.mjs','occupation.mjs','personal-events.mjs','relations.mjs','long-story.mjs','names.mjs','postcards.mjs','portraits.mjs','legacy-v2.mjs','content.mjs','pwa.mjs','family-svg.mjs','style.css','manifest.webmanifest','icon-192.png','icon-512.png','illustration.svg'])assert.ok(await response(file,'cors'),file);
  for(const card of postcards)assert.ok(await response(card.src,'cors'),card.src);
  for(const file of await fs.readdir(new URL('entourage/',dist)))assert.ok(await response('entourage/'+file,'cors'),file);
  for(const src of portraitPaths)assert.ok(await response(src,'cors'),src);
  const hashes=new Set();for(const j of jobs){const path='cartes/metiers/'+j.id+'.webp',image=await response(path,'cors');assert.ok(image,path);assert.equal(image.toString('ascii',8,12),'WEBP');hashes.add(createHash('sha256').update(image).digest('hex'))}
  assert.equal(hashes.size,jobs.length,'une illustration différente par métier');assert.ok(await response('career-life.mjs','cors'));
+ const newHashes=new Set();for(const path of new Set([...historicalAssets,...streetPhotoAssets])){const image=await response(path,'cors');assert.ok(image,path);assert.equal(image.toString('ascii',8,12),'WEBP');if(/^cartes\/(histoire|rues)\//.test(path))newHashes.add(createHash('sha256').update(image).digest('hex'));}
+ assert.equal(newHashes.size,32);for(const path of ['illustrations-histoire.mjs','illustrations-rue.mjs'])assert.ok(await response(path,'cors'));
  assert.equal(networkCalls,0);assert.equal(await response('not-game-data.json','cors'),undefined);
  handlers.get('message')({data:{type:'ACTIVATE_UPDATE'}});assert.ok(skipped);
 });

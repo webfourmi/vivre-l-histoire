@@ -1,0 +1,14 @@
+✔ les 62 actualités possèdent une illustration thématique explicitement fictive (7.723202ms)
+✔ la rue présente deux chronologies continues, sans révéler un visuel ultérieur (1.615798ms)
+✔ La rue au fil des années, consultation sans dépense (186.917175ms)
+✔ 124 vues cohérentes avec les actions du jeu, sans modifier la partie (477.485691ms)
+✔ le réseau ne raccorde pas automatiquement le foyer et la vue ancienne reste fidèle (31.446209ms)
+✔ les découvertes en visite suivent les réseaux, les restrictions et le calendrier (69.189445ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1058.497137
