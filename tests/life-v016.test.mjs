@@ -24,3 +24,13 @@ test('planned seasonal activity survives reload and is charged only at settlemen
  let s=at(1903);const offer=leisure(s).offers.find(o=>!o.blocked&&o.id==='growth-cycle');assert.ok(offer);
  s=planLeisure(s,s.year,s.actorId,offer.id);assert.ok(E.validate(s));const n=turn(E.migrate(s));assert.ok(E.validate(n));assert.equal(n.leisure.history.at(-1).id,offer.id);
 });
+import {annualSetback} from '../docs/revers.mjs';
+test('revers annuels stables, non mortels, hors prévision, visibles dans le journal',()=>{
+ let s=at(1900);for(let i=0;i<100&&!annualSetback(s);i++)s.sideStory.seed='setback'+i;
+ const event=annualSetback(s);assert.ok(event);assert.deepEqual(annualSetback(E.importRun([],JSON.stringify(s))[0]),event);
+ const copy=structuredClone(s),i=E.currentEvent(s).choices.findIndex(c=>E.available(s,c));
+ const forecast=E.choose(s,s.year,i,undefined,undefined,{preview:true}),actual=E.choose(s,s.year,i);
+ assert.deepEqual(s,copy);assert.ok(E.validate(actual));assert.ok(actual.journal.at(-1).echoes.some(e=>e.startsWith('Revers · '+event.title)));
+ assert.ok(!forecast.journal.at(-1).echoes.some(e=>e.startsWith('Revers · ')));
+ for(const [k,v] of Object.entries(event.delta))assert.equal(actual.stats[k],Math.max(0,forecast.stats[k]+v));
+});

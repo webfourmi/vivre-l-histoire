@@ -2253,7 +2253,7 @@ if(selected){
  const changes=el('div','projected-effects');
  put(changes,el('h3','','Bilan personnel prévu · '+r.name));
  if(effects.length)changes.append(effectChips(effects));else para(changes,'Aucune variation nette des indices personnels.','muted');
- para(changes,'Prévision de l’année entière, y compris les activités prévues et les plafonds.'+(r.risks?' Hors aléas imprévisibles.':''),'muted');
+ para(changes,'Prévision de l’année entière, y compris les activités prévues et les plafonds.'+(r.risks||r.lifeFrom!==undefined?' Hors aléas imprévisibles.':''),'muted');
  summary.append(changes,annualBudget(projection),planList(projection,true));
  if(guide.list.children.length)summary.append(btn('Revoir les activités de '+r.year,()=>jumpTo(guide.list.parentElement??guide.box),'secondary'));
  p.append(summary);guide.setConfirmation(summary);if(focusDecision&&selected.type==='annual')jumpTo(summary);

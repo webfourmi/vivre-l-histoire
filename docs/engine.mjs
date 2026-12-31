@@ -1,3 +1,4 @@
+import {annualSetback} from './revers.mjs';
 import {resolveTraces,validTraces} from './traces.mjs';
 import {validInbox,messageText} from './nouvelles.mjs';
 import {validTrade,tradeLabels} from './profession.mjs';
@@ -13,7 +14,7 @@ import {settleActuality,validateActuality} from './actualite.mjs';
 import {initializeRecovery,settleRecovery,validateRecovery,recoveryPay} from './convalescence.mjs';
 import {riskEvent,riskLabels,validateRisks} from './aleas.mjs';
 import {validateChronicles} from './chroniques.mjs';
-import {balanced,statAfter,dailyRhythm,validateBalance,validateLivingRhythm,vitalityPercent} from './equilibre.mjs';
+import {balanced,statAfter,dailyRhythm,validateBalance,validateLivingRhythm,livingRhythm,vitalityPercent} from './equilibre.mjs';
 import {settleAutonomy,validateAutonomy} from './autonomie.mjs';
 import {validateLifeStages,workMode} from './etapes-vie.mjs';
 import {settleFamilyEvent,validateFamilyEvents} from './famille-fetes.mjs';
@@ -398,9 +399,16 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
     }
    }else{
     const severe=incident.severity==='grave';
-    if(target.stats)applyToPerson(n,target,{sante:severe?-24:-10,energie:severe?-20:-8,bienetre:severe?-10:-4});
+    if(target.stats)applyToPerson(n,target,{sante:severe?-24:-10,energie:severe?-20:-8,bienetre:severe?-10:-4,...(livingRhythm(n)&&year-target.birthYear>=6?{savoir:severe?-5:-2,habilete:severe?-4:-1}:{})});
     if(target.id!==p.id)applyToPerson(n,p,{energie:severe?-10:-4,bienetre:severe?-9:-3});
     echoes.push(severe?'Une épreuve grave demande du repos et perturbe les activités.':'L’incident pèse sur le quotidien.');
+   }
+  }else{
+   const setback=annualSetback(state);
+   if(setback){
+    const changes=applyMemory(p,setback.delta);
+    const detail=Object.entries(changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+v).join(' · ');
+    echoes.push('Revers · '+setback.title+' · '+p.name+'. '+setback.story+(detail?' '+detail+'.':''));
    }
   }
  }

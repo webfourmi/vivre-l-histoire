@@ -708,3 +708,8 @@ Reprise précise après ce commit — comparer l’arbre envoyé à GitHub, fusi
 - Catalogue saisonnier renouvelé par âge, année, région, contexte historique, possessions et seuils de compétence ; un choix gratuit par saison dans les parcours testés. Rotation déterministe et répétitions moins rentables. Activation prospective `lifeFrom` dans l'interface, aucune remise à zéro.
 - Tests : `TESTS-V0160.txt`, 19/19.
 - Reprise : V0.16.1, ajouter des revers annuels contextuels non mortels, indépendants du système de mortalité existant, sans les révéler dans la prévision.
+
+## V0.16.1 — Lot 1, phase 2
+- Revers annuels contextuels non mortels, déterministes et non révélés à la prévision ; malus d'instruction et de savoir-faire en cas de maladie/accident à partir de six ans ; journal avec conséquences réelles.
+- Tests : `TESTS-V0161.txt`, 13/13. Anciens modes de risque préservés.
+- Reprise : V0.16.2, rééquilibrer les gains des trois jauges et évaluer des parcours longs avec loisirs, tester la PWA et fusionner.
