@@ -7,3 +7,6 @@
 - Opéra national de Paris, histoire de l'École de danse : https://www.operadeparis.fr/artistes/ecole-de-danse/histoire — formation institutionnalisée des danseurs et enseignement aux enfants bien avant la période jouée.
 - BnF, notice du Concert Mayol : https://catalogue.bnf.fr/ark%3A/12148/cb125058074 — café-concert puis music-hall dans la période représentée.
 - Loi du 9 août 1936 (texte, ministère de l'Éducation nationale) : https://www.education.gouv.fr/sites/default/files/imported_files/document/loi_sur_l_instruction_primaire_obligatoire_du_9_aout_1936_569407.pdf — scolarité jusqu'à 14 ans et modification du Code du travail, avec disposition transitoire et exception maritime. Le moteur simplifie en appliquant le seuil à l'année entière et ne simule ni certificats anticipés ni dispositions particulières.
+
+## Illustrations des métiers
+Cartes postales fictives originales générées pour Vivre l’Histoire (style photographique sépia, personnages fictifs et matériel inspiré de la période), découpées en vignettes WebP de 384 × 256 pixels. Les visuels n’ont pas valeur de photographie d’archives ni de portrait du personnage joué ; ils illustrent son domaine d'activité.

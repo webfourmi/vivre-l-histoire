@@ -2451,6 +2451,12 @@ function professionalPanel(r,career){
  }
  return card;
 }
+function jobPicture(job,sex,variant=''){
+ const picture=el('img','job-picture'+(variant?' '+variant:''));
+ picture.src='cartes/metiers/'+job.id+'.webp';picture.alt='Illustration du métier : '+jobName(job,sex);
+ picture.loading='lazy';picture.width=384;picture.height=256;
+ return picture;
+}
 function professions(){
  const r=current();if(!r){go('home');return}
  const f=activePerson(r),year=Math.min(r.year,lastYear(r)),path=pathFor(r),{work,training}=occupation(r);
@@ -2461,6 +2467,7 @@ function professions(){
  const accessible=projectJobs(r).filter(j=>!access(r,j).errors.length).length;
  const summary=training?'En formation · '+jobName(training.job,f.sex):jobSummary(r,f);
  title(state,summary,'h3');
+ if(training||work)state.append(jobPicture((training??work).job,f.sex,'job-state-image'));
  if(training){
   const progress=el('progress','course-progress');
   progress.max=training.job.years;progress.value=year-training.year;
@@ -2561,8 +2568,8 @@ function professions(){
   for(const j of matching){
    const {errors,age,need,away}=access(r,j),ok=!errors.length;
    if(mode.value==='yes'&&!ok||mode.value==='no'&&ok||!normalize(j.names+' '+j.sector).includes(normalize(search.value.trim())))continue;
-   total++;const label=jobName(j,f.sex),d=el('details','job-card'),summary=el('summary');
-   put(summary,el('strong','',label),el('span',ok?'job-ok':'muted',(ok?'Accessible':errors[0])+' · '+yearsText(j.years)));d.append(summary);
+   total++;const label=jobName(j,f.sex),d=el('details','job-card'),summary=el('summary','job-summary'),words=el('div','job-summary-words');
+   put(words,el('strong','',label),el('span',ok?'job-ok':'muted',(ok?'Accessible':errors[0])+' · '+yearsText(j.years)));put(summary,jobPicture(j,f.sex),words);d.append(summary);
    para(d,j.description);para(d,j.sector+' · '+j.course+' · '+j.years+' ans');
    para(d,'Revenu de départ : '+formatMoney(wageAt(r,basePay(j.id),year))+' / an');
    const checks=el('ul','job-checks');
@@ -2606,9 +2613,13 @@ function professions(){
  const refs=fold('Règles du jeu et repères historiques');p.append(refs);
  para(refs,'Une inscription par année et par personnage. Les seuils financiers ne sont pas des frais. La formation commence à l’inscription et mène automatiquement au métier à la date indiquée.');
  para(refs,'Les salaires en francs sont simulés. Chaque année, la rémunération du métier remplace le revenu générique après la décision annuelle. Seules les années rémunérées comptent pour les promotions.');
+ para(refs,'Les illustrations des métiers sont des cartes postales fictives générées pour le jeu, et non des photographies d’archives.');
  para(refs,'Les durées, seuils et déplacements sont des règles de jeu. Les diplômes et recrutements sont simplifiés. Le modèle ne reproduit pas toutes les inégalités d’accès de l’époque.');
  for(const [name,url] of [
- ['Instruction primaire et loi de 1936','https://www.education.gouv.fr/sites/default/files/document/T%C3%A9l%C3%A9charger%20la%20loi%20sur%20l%26%23039%3Binstruction%20primaire%20obligatoire%20du%209%20ao%C3%BBt%201936-239916.pdf'],
+ ['Instruction primaire et loi de 1936','https://www.education.gouv.fr/sites/default/files/imported_files/document/loi_sur_l_instruction_primaire_obligatoire_du_9_aout_1936_569407.pdf'],
+ ['Travail des enfants et loi de 1892','https://www.archivespasdecalais.fr/encadrer-le-travail-des-enfants'],
+ ['Repères historiques du cinéma','https://histoiredesarts.culture.gouv.fr/Fiches-reperes/Cinema'],
+ ['Histoire de l’école de danse','https://www.operadeparis.fr/artistes/ecole-de-danse/histoire'],
  ['Population active et professions en 1906','https://www.bnsp.insee.fr/ark%3A/12148/bc6p06z1nr7.pdf#page=15'],
  ['Formation professionnelle et apprentissage','https://media.education.gouv.fr/file/77/9/20779.pdf'],
  ['Médecine, chirurgie dentaire et sages-femmes en 1892','https://education.persee.fr/doc/revin_1775-6014_1893_num_25_1_2916'],

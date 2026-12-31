@@ -673,3 +673,14 @@ summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .trade-panel .fold{background:#f7f1df;color:#252d27}
 .trade-panel .fold summary{color:#263a34}
 .trade-panel button:focus-visible,.work-offer button:focus-visible{outline:3px solid #a54f2b;outline-offset:3px}
+
+
+/* V0.18.3 — illustrations de chaque métier, format compact sur mobile. */
+.job-picture{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;border:1px solid #aa987b;background:#e6d9bd}
+.job-state-image{max-width:384px;margin:12px auto}
+.job-card .job-summary{display:grid;grid-template-columns:clamp(72px,24vw,110px) minmax(0,1fr) 12px;align-items:center;gap:10px;list-style:none;padding:2px 0}
+.job-summary::-webkit-details-marker{display:none}
+.job-summary::after{content:"›";font-size:1.35rem;line-height:1;color:#70523c}
+.job-card[open] .job-summary::after{content:"⌄"}
+.job-summary-words{min-width:0;overflow-wrap:anywhere}
+.job-summary-words>span{line-height:1.3}

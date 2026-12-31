@@ -1,6 +1,6 @@
 # Vivre l’Histoire
 
-Jeu de vie historique original, France 1884–1945. V0.17.3, édition GitHub Pages indépendante.
+Jeu de vie historique original, France 1884–1945. V0.18.3, édition GitHub Pages indépendante.
 
 - Hébergement statique : branche `main`, dossier `/docs`, sans construction Jekyll.
 - Installation Android : ouvrir le site HTTPS dans Chrome, puis **Installation et sauvegardes**, ou le menu de Chrome → Ajouter à l’écran d’accueil.
@@ -328,7 +328,7 @@ La difficulté économique est indépendante du risque de décès. Le budget éq
 
 ### V0.15.4 — Vie professionnelle
 
-Dans **Études et métier**, une fois la formation achevée, la fiche du personnage affiche le revenu prévu, le dernier revenu, l’expérience et la réputation dans ce métier. Les 50 métiers ont chacun une situation qui alterne avec une proposition du secteur. Le choix reste facultatif et la validation de l’année reste dans Ma vie.
+Dans **Études et métier**, une fois la formation achevée, la fiche du personnage affiche le revenu prévu, le dernier revenu, l’expérience et la réputation dans ce métier. Les 54 métiers possèdent chacun une situation et une illustration distincte ; les nouveaux parcours artistiques ont des scènes spécialisées. Le choix reste facultatif et la validation de l’année reste dans Ma vie.
 
 Une mission rapporte 8 % de plus cette année. Rendre service ajoute 6 points de réputation l’année suivante. La réputation commence à 25 et chaque année rémunérée rapporte 3 points. Trois années rémunérées et 40 points permettent de négocier une augmentation de 10 %. Pour les métiers compatibles, à partir de 21 ans, investir 1 500 F d’épargne personnelle permet de s’installer à son compte. Le gain de 25 % remplace alors la hausse négociée. Les changements prennent effet l’année suivante. L’événement d’installation existant conserve ses conditions propres et ne propose pas un deuxième investissement.
 
@@ -358,3 +358,6 @@ Le détail est dans Journal, rubrique « D’une génération à l’autre ». M
 - Revers ordinaires non mortels, déterministes et indépendants du choix de mortalité ; événements exceptionnels exclus de la prévision annuelle.
 - Gains d’instruction, savoir-faire et bien-être progressifs, plus difficiles à haut niveau, sans réécriture du passé. Les anciennes parties adoptent les nouvelles règles à l’ouverture pour leurs prochaines décisions.
 - Les scènes et coefficients sont des conventions ludiques, pas des taux historiques.
+
+### V0.18.3 — Vie professionnelle et jeunesse
+Quatre nouveaux métiers artistiques, apprentissage et travail des jeunes selon le calendrier scolaire, perfectionnement propre au métier choisi, contraste amélioré des décisions facultatives et 54 illustrations originales WebP hors connexion. Les changements sociaux et professionnels sont prospectifs ; les anciens reçus restent inchangés. Sources : SOURCES-ARTS-TRAVAIL-JEUNES.md.

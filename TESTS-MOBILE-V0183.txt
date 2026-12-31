@@ -1,0 +1,2 @@
+La recette DOM des parcours Études et métier, inscription, reconversion, choix professionnels et garde-robe, ainsi que le cache PWA hors ligne, est automatisée.
+Contrôle visuel sur vrai navigateur mobile non effectué : le lanceur Chromium est présent mais /usr/lib/chromium/chromium n'existe pas dans cet environnement. Les contrastes sont explicitement définis (fond crème, texte vert foncé ou brun foncé) ; cette vérification de code ne remplace pas une recette d'affichage.

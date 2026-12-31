@@ -1,4 +1,4 @@
-import {validateCareerLife} from './career-life.mjs';
+import {validateCareerLife,careerLife} from './career-life.mjs';
 import {siblingProposal,validSibling} from './fratries.mjs';
 import {validateSocial} from './social-rules.mjs';
 import {annualSetback} from './revers.mjs';
@@ -326,7 +326,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  const earns=choice.estate?.kind==='earn';
  let narrativePay=0;
  if(!earns||!career||career.paused&&workMode(n,p.id)!=='retired'){
-  if(earns&&balanced(n)&&n.home)narrativePay=Math.round(recoveryPay(n,p.id,choice.estate.amount)*(capacities.get(p.id)??100)/100);
+  if(earns&&n.home&&(balanced(n)||careerLife(n)&&n.home.plans.some(e=>e.kind==='child'&&e.id===p.id)))narrativePay=Math.round(recoveryPay(n,p.id,choice.estate.amount)*(capacities.get(p.id)??100)/100);
   else applyEstate(n,p,earns?{...choice.estate,amount:recoveryPay(n,p.id,choice.estate.amount)}:choice.estate,echoes);
  }
  for(const e of annualPayroll(n,capacities)){

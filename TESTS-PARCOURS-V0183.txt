@@ -1,0 +1,15 @@
+{
+  "trajectories": 8,
+  "years": 496,
+  "paidYouth": 10,
+  "school": 25,
+  "careerLearning": 103,
+  "arts": [
+    "danse",
+    "chant",
+    "theatre",
+    "cinema"
+  ],
+  "events": 88,
+  "imports": 104
+}
