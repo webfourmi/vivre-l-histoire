@@ -1,6 +1,8 @@
+import {siblingProposal,validSibling} from './fratries.mjs';
+import {validateSocial} from './social-rules.mjs';
 import {annualSetback} from './revers.mjs';
 import {resolveTraces,validTraces} from './traces.mjs';
-import {validInbox,messageText} from './nouvelles.mjs';
+import {validInbox,messageText,archiveUnanswered} from './nouvelles.mjs';
 import {validTrade,tradeLabels} from './profession.mjs';
 import {validFinances,payDebts} from './finances.mjs';
 import {settleDesires,validateDesires} from './envies.mjs';
@@ -334,6 +336,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  }
  for(const t of n.trade??[])if(t.year===year)echoes.push(person(n,t.actorId).name+' · '+tradeLabels[t.action]+'.');
  saveStats(n);
+ archiveUnanswered(state,n);
  for(const e of n.inbox??[])if(e.year===year){
   const m=messageText(n,e);
   echoes.push(person(n,e.actorId).name+' · '+m.title+' · '+m.name+' · '+m.answer.label+(e.cost?' (−'+formatMoney(e.cost)+')':'')+'. '+m.answer.reply);
@@ -410,6 +413,13 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
     const detail=Object.entries(changes).filter(([,v])=>v).map(([k,v])=>labels[k]+' '+v).join(' · ');
     echoes.push('Revers · '+setback.title+' · '+p.name+'. '+setback.story+(detail?' '+detail+'.':''));
    }
+  }
+ }
+ if(!preview){
+  const sibling=siblingProposal(n);
+  if(sibling&&!n.family.some(q=>q.birthYear===sibling.birthYear&&sibling.parents.every(id=>q.parents.includes(id)))){
+   n.family.push(enrich({...sibling,role:'Enfant',demographic:true,stats:newborn(),track:'enfance',war:null}));
+   echoes.push('Naissance familiale · '+sibling.name+'.');
   }
  }
  if(n.circle){
@@ -500,12 +510,12 @@ export function transferObject(s,objectId,toId){
 }
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
- if(s&&(!validateTreasury(s)||!validateBalance(s)||!validateLivingRhythm(s)))return false;
+ if(s&&(!validateTreasury(s)||!validateBalance(s)||!validateLivingRhythm(s)||!validateSocial(s)))return false;
  if(s&&Object.hasOwn(s,'economyFrom')&&(!Number.isInteger(s.economyFrom)||s.economyFrom<1884||s.economyFrom>Math.min(s.year,1945)))return false;
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
  if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;
  if(!Number.isInteger(s.year)||s.year<START||s.year>lastYear(s)+1||s.ended!==(s.year===lastYear(s)+1)||!s.stats||!keys.every(k=>bounded(s.stats[k]))||!tracks.includes(s.track))return false;
- if(!Array.isArray(s.family)||s.family.length<3||s.family.length>20+s.family.filter(p=>p.additional===true).length+(s.love?.filter(e=>e.action==='marry').length??0))return false;
+ if(!Array.isArray(s.family)||s.family.length<3||s.family.length>20+s.family.filter(p=>(p.additional===true||p.demographic===true)).length+(s.love?.filter(e=>e.action==='marry').length??0))return false;
  const ids=new Set(s.family.map(f=>f?.id));if(ids.size!==s.family.length||!['p0','p1','p2'].every(k=>ids.has(k)))return false;
  for(const p of s.family){
   if(!p||!str(p.id,100)||!str(p.name,40)||!p.name.trim()||!['f','m'].includes(p.sex)||!['Mère','Père','Fondateur','Conjoint','Enfant'].includes(p.role)||!Array.isArray(p.parents)||new Set(p.parents).size!==p.parents.length||!p.parents.every(k=>ids.has(k)&&k!==p.id)||![null,'mobilise','retour-attendu','demobilise'].includes(p.war)||!Object.hasOwn(careers,p.career)||!money(p.cash)||!money(p.debt))return false;
@@ -527,6 +537,7 @@ function validateV3(s){
     if(!p.id.startsWith('coeur-')&&p.id!=='spouse'&&p.id!=='spouse-'+q.id+'-'+p.joinedYear)return false;
    }else if(p.role==='Enfant'){
     if(!p.stats||p.birthYear===null||p.parents.length!==2)return false;
+    if(p.demographic===true){if(!validSibling(s,p))return false;}else{
     const par=person(s,p.parents[0]),partner=person(s,p.parents[1]);
     if(!par?.stats||partner?.role!=='Conjoint'||partner.partnerId!==par.id||partner.joinedYear>=p.birthYear||partner.unionEnd<p.birthYear)return false;
     if(p.additional===true){
@@ -535,9 +546,11 @@ function validateV3(s){
     }else if(![1909,1912,1933,1936].includes(p.birthYear))return false;
     const expected=par.id==='p0'&&p.birthYear<=1918?'child-'+p.birthYear:'child-'+par.id+'-'+p.birthYear;
     if(p.id!==expected)return false;
+    }
    }else return false;
   }
   for(const pid of p.parents){const par=person(s,pid);if(!par)return false;if(par.birthYear!==null&&(p.birthYear===null||p.birthYear-par.birthYear<21||(par.deathYear!==null&&p.birthYear>par.deathYear+1)))return false}
+  if(Object.hasOwn(p,'demographic')&&(p.role!=='Enfant'||p.demographic!==true))return false;
   if(Object.hasOwn(p,'additional')&&(p.role!=='Enfant'||p.additional!==true))return false;
  }
  for(const p of s.family){

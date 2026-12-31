@@ -718,3 +718,14 @@ Reprise précise après ce commit — comparer l’arbre envoyé à GitHub, fusi
 - Rendements décroissants pour instruction, savoir-faire et bien-être, rythme quotidien plus fluctuant, gains des activités répétées réduits. Pas de remise à zéro, les sauvegardes historiques restent valides.
 - 421 tests Node réussis (`TESTS-V0162.txt`). 12 parcours complets, 744 années validées, modes doux/historique, Paris/village (`TESTS-PARCOURS-V0162.txt`). Test PWA hors ligne réussi ; recette visuelle Chromium non exécutable sur cet environnement (binaire absent), voir `TESTS-MOBILE-V0162.txt`.
 - Prochain point de reprise : lot 2, V0.17.0, mémoire des interactions de PNJ, affinités plus lentes et choix pouvant les diminuer, puis parents, fratries et réserve de vêtements. Attendre la validation du lot 2.
+
+## Lot 2 — V0.17.1
+V0.17.0 : 23 tests réussis, interactions équilibrées et courriers renouvelés, rencontres 16 ans. V0.17.1 : 13 tests réussis, choix parentaux selon l’âge et rotation des choix.
+Reprise : fratrie démographique et réserve vestimentaire (V0.17.2–3).
+V0.17.2 : fratries démographiques (6 tests ciblés), dont parcours avec caisse, risques et changement de personnage. Reprise : réserve vestimentaire puis audit complet et fusion.
+
+## Lot 2 — V0.17.3, fin du lot
+- Réserve familiale automatique des brassières (3 ans) et blouses (14 ans) confectionnées devenues trop petites. Transmission à un frère ou une sœur cadet(te) dans le foyer, sans doublon. Les objets achetés sans donnée de taille restent hors de cette mécanique.
+- Conservation des sauvegardes antérieures, activation prospective. Si une relation ou un transfert de vêtement est déjà en cours cette année, activation au tour suivant.
+- Tests ciblés V0.17.3 : 18/18. Suite complète : 428/428, zéro échec. Tests DOM/PWA inclus ; recette visuelle Chromium non réalisable dans cet environnement (TESTS-MOBILE-V0173.txt).
+- Prochain point de reprise, après validation du lot suivant : parcours artistiques (danse, théâtre/cinéma, chant), règles de travail des enfants selon époque, aspirations/apprentissages après orientation, contraste du choix de métier facultatif et images métiers. Garder les images historiques/actualités et évolution de la rue comme lot visuel distinct. Ne pas les lancer sans validation.

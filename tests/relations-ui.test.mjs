@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../docs/engine.mjs';
-import {relationTargets} from '../docs/relations.mjs';
+import {enableSocial} from '../docs/social-rules.mjs';
+import {relationTargets,actionsFor} from '../docs/relations.mjs';
 // Minimal DOM harness exercising the actual UI event handlers, not layout rendering.
 class Node {
  constructor(tag){this.tagName=tag;this.children=[];this.handlers={};this.textContent='';this.value='';this.style={};}
@@ -35,7 +36,8 @@ test('relation UI: contacts, action, saved outcome, journal and annual choice',a
  action.click();assert.equal(saved().relations.entries.length,1);
  assert.ok(root.walk().some(n=>n.textContent==='Interactions de cette année (1)'));
  const familyCard=root.walk().filter(n=>n.className==='relation-card').find(c=>c.walk().some(n=>n.textContent==='Mère'));
- assert.ok(familyCard.walk().some(n=>n.textContent==='Échanger des nouvelles'&&!n.disabled));
+ const upgraded=enableSocial(state),parent=relationTargets(upgraded).find(t=>t.id==='p1');
+ const labels=actionsFor(parent,upgraded).map(a=>a.label);assert.ok(familyCard.walk().some(n=>labels.includes(n.textContent)&&!n.disabled));
  assert.ok(root.walk().some(n=>n.textContent==='Famille et conjoint'));
  assert.ok(root.walk().some(n=>n.textContent==='Quartier et entourage'));
  button('Journal').click();assert.ok(root.walk().some(n=>n.textContent==='Relations et rencontres (1)'));assert.ok(root.walk().some(n=>n.textContent.includes(year+' · Louise et '+friend.name)));

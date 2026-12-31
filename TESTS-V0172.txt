@@ -1,0 +1,14 @@
+✔ affinité ralentie, conflits, ancienne action de même année conservée (52.845668ms)
+✔ courriers uniques y compris ignorés, sauvegardes valides (375.117475ms)
+✔ première rencontre à 16 ans, candidats proches en âge, pas de fiançailles précoces (43.005815ms)
+✔ parentalité : choix dès l’enfance, rotation, orientation puis autonomie (14.223332ms)
+✔ fratries variables, naissances espacées, journal et sauvegarde cohérents (435.452311ms)
+✔ fratrie en mode foyer historique, risques, changement de personnage et réimport (748.530187ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2189.261097

@@ -1,3 +1,4 @@
+import {socialRules,romanceAge} from './social-rules.mjs';
 import {affinity} from './personnalites.mjs';
 import {historicalFace} from './portraits-historiques.mjs';
 // Fiction familiale. La cadence, les seuils et les lieux sont des conventions de jeu.
@@ -8,26 +9,26 @@ const get=(s,id)=>s.family.find(p=>p.id===id);
 const pick=(rng,items)=>items[Math.floor(rng()*items.length)];
 export const loveLabels={meet:'Faire une rencontre',date:'Proposer un rendez-vous',letter:'Écrire une lettre',declare:'Avouer mes sentiments',engage:'Proposer des fiançailles',marry:'Se marier',leave:'Mettre fin à la relation',separate:'Se séparer',single:'Rester célibataire'};
 const war=y=>y>=1914&&y<=1918||y>=1940&&y<=1944;
-export function venues(s,year=s.year){
- const city=s.region==='paris';
+export function venues(s,year=s.year,actorId=s.actorId){
+ const city=s.region==='paris',teen=socialRules(s,year)&&year-get(s,actorId).birthYear<18;
  return [
   ...(!war(year)?[['bal',city?'Au bal du quartier':'Au bal du village','La musique s’arrête. Au lieu de repartir, vous restez à bavarder près de la porte.']]:[]),
-  ['travail',war(year)?'À l’atelier d’entraide':'Au travail','Vous rangez les outils ensemble. Une plaisanterie suffit à engager la conversation.'],
+  ...(!teen?[['travail',war(year)?'À l’atelier d’entraide':'Au travail','Vous rangez les outils ensemble. Une plaisanterie suffit à engager la conversation.']]:[]),
   ['marche',city?'Au marché couvert':'Sur la place du marché',war(year)?'La file avance lentement. Vous parlez de ce que chacun prépare avec si peu.':'Un panier se renverse. En ramassant les pommes, vous éclatez de rire.'],
   ['amis',s.wealth==='aise'?'Lors d’un dîner chez des amis':'Chez des amis',s.wealth==='aise'?'Votre hôte vous place côte à côte. Le dessert arrive sans que vous ayez vu passer le temps.':'Une voisine a mis une chaise de plus autour de la table. Vous partagez le pain et des souvenirs.']
  ];
 }
 function candidate(s,p,e){
  const rng=seededRandom([sideSeed(s),'coeur',p.id,e.year,e.place].join('|'));
- const sex=p.sex==='f'?'m':'f',birthYear=Math.max(1884,Math.min(e.year-21,p.birthYear+Math.floor(rng()*11)-5));
+ const sex=p.sex==='f'?'m':'f',offset=Math.floor(rng()*11)-5,young=e.young===true,birthYear=young?Math.max(1884,e.year-20,Math.min(e.year-16,p.birthYear+Math.max(-1,Math.min(1,offset)))):Math.max(1884,Math.min(e.year-21,p.birthYear+offset));
  const identity=generateIdentity(sex,birthYear,s.region,rng);
  const pool=e.place==='marche'?['Maraîcher|Maraîchère','Épicier|Épicière','Fleuriste|Fleuriste']:
   e.place==='travail'?['Relieur|Relieuse','Tailleur|Couturière','Horloger|Horlogère']:
   s.region==='village'?['Instituteur|Institutrice','Cultivateur|Cultivatrice','Boulanger|Boulangère']:
   s.wealth==='aise'?['Libraire|Libraire','Pianiste|Pianiste','Professeur|Professeure']:['Imprimeur|Brodeuse','Employé|Employée','Boulanger|Boulangère'];
- const trade=pick(rng,pool).split('|')[sex==='f'?1:0];
+ const rawTrade=pick(rng,pool).split('|')[sex==='f'?1:0],trade=young?'Études ou apprentissage':rawTrade;
  const character=pick(rng,['Un peu timide, passion de lecture','Esprit vif, goût de la danse','Grande patience, passion du jardin','Tempérament indépendant, goût des voyages']);
- const situation=pick(rng,['Célibataire, vit chez ses parents','Célibataire, vit de son travail',sex==='f'?'Veuve, vit avec sa sœur':'Veuf, vit avec sa sœur']);
+ const rawSituation=pick(rng,['Célibataire, vit chez ses parents','Célibataire, vit de son travail',sex==='f'?'Veuve, vit avec sa sœur':'Veuf, vit avec sa sœur']),situation=young?'Jeune célibataire, vit au foyer familial':rawSituation;
  const oldFace=Math.floor(rng()*3);
  const face=e.portraitVersion===2?historicalFace(s.region,e.year,sideSeed(s)+'|coeur|'+p.id+'|'+e.year+'|'+e.place):oldFace;
  return {...identity,id:'coeur-'+p.id+'-'+e.year,sex,birthYear,trade,character,situation,face,family:false,preference:rng()<.5?'date':'letter',interest:25+Math.floor(rng()*26)};
@@ -39,15 +40,16 @@ export function romanticProfile(s,p){
 }
 const unionAt=(s,id,y)=>s.family.find(q=>q.role==='Conjoint'&&q.partnerId===id&&q.joinedYear<=y&&(q.unionEnd??Infinity)>=y&&(q.deathYear??Infinity)>=y);
 const rows=(s,id)=>(s.love??[]).filter(e=>e.actorId===id);
-function options(p,year,state,partner){
- if(year-p.birthYear<21||year>(p.deathYear??Infinity))return [];
+function options(s,p,year,state,partner){
+ if(year-p.birthYear<romanceAge(s,year)||year>(p.deathYear??Infinity))return [];
  if(partner)return ['separate'];
  if(!state.contact)return ['meet','single'];
  const a=['letter'];
  if(year<1914||year>1918||!p.war)a.push('date');
  if(state.stage==='meeting'&&state.mine>=55)a.push('declare');
- if(state.stage==='couple')a.push('engage');
- if(state.stage==='engaged')a.push('marry');
+ const adult=year-p.birthYear>=21&&year-state.contact.birthYear>=21;
+ if(state.stage==='couple'&&adult)a.push('engage');
+ if(state.stage==='engaged'&&adult)a.push('marry');
  return [...a,'leave'];
 }
 function replay(s,p,history,validate=false){
@@ -56,9 +58,9 @@ function replay(s,p,history,validate=false){
  for(const e of history){
   const q=unionAt(s,p.id,e.year);
   if(validate){
-   if(!options(p,e.year,state,e.action==='marry'?null:q).includes(e.action))throw Error('Étape sentimentale incohérente.');
+   if(!options(s,p,e.year,state,e.action==='marry'?null:q).includes(e.action))throw Error('Étape sentimentale incohérente.');
    if(e.action!=='meet'&&Object.hasOwn(e,'place'))throw Error('Lieu inattendu.');
-   if(e.action==='meet'&&!venues(s,e.year).some(v=>v[0]===e.place))throw Error('Lieu inconnu.');
+   if(e.action==='meet'&&!venues(s,e.year,p.id).some(v=>v[0]===e.place))throw Error('Lieu inconnu.');
    if(e.action==='separate'&&(q.unionEnd!==e.year||q.deathYear!==null))throw Error('Séparation incohérente.');
    if(e.action==='marry'&&(!q||q.id!==state.contact.id||q.joinedYear!==e.year||q.name!==state.contact.name||q.sex!==state.contact.sex||q.givenName!==state.contact.givenName||q.surname!==state.contact.surname||q.birthYear!==state.contact.birthYear||q.loveFace!==state.contact.face))throw Error('Mariage incohérent.');
   }
@@ -66,12 +68,12 @@ function replay(s,p,history,validate=false){
   if(e.action==='meet'){
    const c=candidate(s,p,e);state.contact=c;name=c.name;letters=0;dates=0;
    state.stage='meeting';state.mine=40;state.theirs=c.interest;
-   const [,place,story]=venues(s,e.year).find(v=>v[0]===e.place);
+   const [,place,story]=venues(s,e.year,p.id).find(v=>v[0]===e.place);
    text=place+' · '+story;
   }else if(['date','letter'].includes(e.action)){
    const likes=state.contact.preference===e.action;
    const bond=e.affinityVersion===1?affinity(s,p,state.contact,e.year):null;
-   state.mine=Math.min(100,state.mine+20);state.theirs=Math.min(100,state.theirs+(likes?27:16)+(bond?.bonus??0));
+   const slow=socialRules(s,e.year);state.mine=Math.min(100,state.mine+(slow?8:20));state.theirs=Math.min(100,state.theirs+(slow?(likes?12:7):(likes?27:16))+(bond?.bonus??0));
    if(e.action==='letter'){
     const notes=[
      '« J’ai gardé le souvenir de notre première conversation. »',
@@ -107,7 +109,7 @@ export function loveState(s,id=s.actorId){
  const p=get(s,id),history=rows(s,id),state=replay(s,p,history);
  const spouse=get(s,p.partnerId),partner=spouse?.deathYear===null?spouse:null;
  const last=history.at(-1),used=last?.year===s.year;
- const actions=s.ended||used||!p.stats||p.deathYear!==null?[]:options(p,s.year,state,partner);
+ const actions=s.ended||used||!p.stats||p.deathYear!==null?[]:options(s,p,s.year,state,partner);
  return {...state,partner,used,actions,last};
 }
 export function loveChoice(s,year,id,action,place){
@@ -118,7 +120,7 @@ export function loveChoice(s,year,id,action,place){
  if(s.lineage&&['letter','date'].includes(action))entry.affinityVersion=1;
  if(action==='meet'){
   if(!venues(n).some(v=>v[0]===place))throw Error('Lieu indisponible.');
-  entry.place=place;entry.portraitVersion=2;
+  entry.place=place;entry.portraitVersion=2;if(socialRules(s)&&s.age<21)entry.young=true;
  }
  if(action==='separate'){
   get(n,p.partnerId).unionEnd=year;p.partnerId=null;
@@ -139,6 +141,8 @@ export function validateLove(s){
  for(const e of s.love??[]){
   const p=get(s,e?.actorId);
   if(Object.hasOwn(e,'affinityVersion')&&(e.affinityVersion!==1||!['date','letter'].includes(e.action)||!s.lineage||e.year<s.lineage.from))return false;
+  if(Object.hasOwn(e,'young')&&(e.young!==true||e.action!=='meet'||!socialRules(s,e.year)||e.year-p.birthYear>=21||e.year-p.birthYear<16))return false;
+  if(e.action==='meet'&&p&&e.year-p.birthYear<21&&e.young!==true)return false;
   if(Object.hasOwn(e,'portraitVersion')&&(e.action!=='meet'||e.portraitVersion!==2))return false;
   if(!p?.stats||!Number.isInteger(e.year)||e.year<year||e.year>Math.min(s.year,lastYear(s))||seen.has(p.id+':'+e.year))return false;
   seen.add(p.id+':'+e.year);year=e.year;
@@ -165,7 +169,7 @@ export function validateLove(s){
 export function prospects(s){
  const p=get(s,s.actorId);
  if(!loveState(s).actions.includes('meet'))return [];
- return venues(s).map(([place,label])=>({place,label,contact:candidate(s,p,{year:s.year,place,portraitVersion:2})}));
+ return venues(s).map(([place,label])=>({place,label,contact:candidate(s,p,{year:s.year,place,portraitVersion:2,...(socialRules(s)&&s.age<21?{young:true}:{})})}));
 }
 
 // Retrouver la personne fiancée avant la première décision amoureuse de l’année.

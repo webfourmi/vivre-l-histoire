@@ -1,3 +1,4 @@
+import {socialRules} from './social-rules.mjs';
 import {relationTargets,contactAt,relationSeed} from './relations.mjs';
 import {engagedBefore,loveState,loveChoice} from './sentiments.mjs';
 import {seededRandom} from './names.mjs';
@@ -46,15 +47,37 @@ const variants={
  letter:['« Ici les journées filent. Le dimanche, nos repas de famille me manquent. »'],
  support:['« Les dépenses se sont accumulées. Je ne sais plus par quel bout commencer. »']
 };
+const freshLines={
+ invite:['« J’ai retrouvé un vieux jeu de cartes. Ça te dirait de passer ? »','« On a enfin terminé les travaux. Viens voir notre maison ! »','« Je prépare une tarte ; j’aimerais bien partager une part avec toi. »','« Nous avons quelques heures libres après les courses. On se retrouverait ? »'],
+ news:['« Il y a un nouveau voisin dans la rue, je voulais te raconter. »','« On a repeint la porte de notre ancienne école. Tu l’as vue ? »','« J’ai retrouvé un dessin de nos jeux d’autrefois. »'],
+ letter:['« J’ai changé mes habitudes depuis mon départ. Raconte-moi ta semaine. »','« En rangeant mes papiers, j’ai retrouvé ton adresse. Comment vas-tu ? »','« Je pense souvent aux veillées chez nous. J’espère pouvoir revenir. »'],
+ tension:['« Ce que tu m’as dit m’a fait de la peine. Je voudrais comprendre. »','« J’ai l’impression que tu ne m’écoutes plus. Parlons-en. »','« Notre dernier échange m’a laissé un goût amer. »'],
+ peace:['« J’aimerais que nous laissions derrière nous ce malentendu. »','« Je n’ai pas oublié notre amitié. Peut-on repartir autrement ? »','« Je suis prêt à écouter ton point de vue. »'],
+ advice:['« J’ai du mal à choisir une formation. Peux-tu m’aider à y voir clair ? »','« Je me demande si je suis fait pour ce métier. Quel est ton avis ? »'],
+ parent:['« Le linge devient difficile à porter jusqu’à la cour. Tu pourrais passer ? »','« J’aurais besoin d’une présence pour faire mes démarches. »','« J’ai un petit arrangement à faire à la maison. Puis-je compter sur toi ? »'],
+ support:['« Une réparation imprévue a déséquilibré mon budget. Qu’en penses-tu ? »','« Je dois remettre un achat à plus tard. Pourrais-tu me conseiller ? »'],
+ proposal:['« Nous sommes toujours fiancés. Souhaites-tu fixer une date pour notre mariage ? »','« J’aimerais enfin préparer notre vie commune, si tu es d’accord. »']
+};
+const linesFor=kind=>[scenes[kind][1],...(variants[kind]??[]),...(freshLines[kind]??[])];
+function bodyFor(s,e){
+ const lines=linesFor(e.kind);
+ if(e.variant!==undefined)return lines[e.variant];
+ const legacy=[scenes[e.kind][1],...(variants[e.kind]??[])];
+ const count=previous(s,e.actorId,e.year).filter(x=>x.kind===e.kind).length;
+ return legacy[count%legacy.length];
+}
+function nextVariant(s,e){
+ const used=new Set(previous(s,e.actorId,e.year).filter(x=>x.targetId===e.targetId).map(x=>bodyFor(s,x)));
+ return linesFor(e.kind).findIndex(line=>!used.has(line));
+}
 const skip=choice('Décliner sans pénalité','Tu déclines cette fois, sans autre conséquence.',0);
 const previous=(s,id,y)=>(s.inbox??[]).filter(e=>e.actorId===id&&e.year<y);
 const row=(s,id,y)=>s.inbox?.find(e=>e.actorId===id&&e.year===y);
 const amount=(s,e)=>e.kind==='support'&&e.index===0?priceAt(s,20,e.year):0;
 export function messageText(s,e){
  const person=e.kind==='proposal'?engagedBefore(s,e.actorId,e.year):contactAt(s,e.actorId,e.targetId,e.year);
- const [title,body,a,b]=scenes[e.kind],options=[a,b,skip].map((o,index)=>({...o,cost:amount(s,{...e,index})}));
- const lines=[body,...(variants[e.kind]??[])],count=previous(s,e.actorId,e.year).filter(x=>x.kind===e.kind).length;
- return {...e,title,body:lines[count%lines.length],name:person.name,options,answer:options[e.index]};
+ const [title,,a,b]=scenes[e.kind],options=[a,b,skip].map((o,index)=>({...o,bond:e.variant!==undefined&&o.bond>0?Math.max(1,Math.round(o.bond/3)):o.bond,cost:amount(s,{...e,index})}));
+ return {...e,title,body:bodyFor(s,e),name:person.name,options,answer:options[e.index]};
 }
 function eligible(s,id,q,y){
  const p=who(s,id),age=y-p.birthYear,t=who(s,q.id),types=[];
@@ -77,16 +100,16 @@ export function incoming(s){
  if(answered)return messageText(s,answered);
  const last=previous(s,id,y),recent=(kind,t,n)=>last.some(e=>e.kind===kind&&(!t||e.targetId===t)&&y-e.year<n);
  const love=loveState(s);
- const show=(kind,targetId)=>messageText(s,{year:y,actorId:id,targetId,kind});
- if(love.actions.includes('marry')&&!recent('proposal',love.contact.id,4))return show('proposal',love.contact.id);
+ const show=(kind,targetId)=>{const e={year:y,actorId:id,targetId,kind};if(socialRules(s)){e.variant=nextVariant(s,e);if(e.variant<0)return null;}return messageText(s,e);};
+ if(love.actions.includes('marry')&&!recent('proposal',love.contact.id,4)){const m=show('proposal',love.contact.id);if(m)return m;}
  const rng=seededRandom(relationSeed(s)+'|inbox|'+id+'|'+y);
  const offers=[];
  for(const t of relationTargets(s)){
   if(t.dead||t.visits||t.id.startsWith('npc:work')||t.id.startsWith('npc:acquaintance'))continue;
   const prior=last.findLast(e=>e.targetId===t.id);
-  if(prior?.kind==='tension'&&prior.index===1&&y-prior.year<=3)return show('peace',t.id);
+  if(prior?.kind==='tension'&&prior.index===1&&y-prior.year<=3){const m=show('peace',t.id);if(m)return m;}
   for(const kind of eligible(s,id,t,y)){
-   if(recent(kind,null,kind==='invite'?3:5))continue;
+   if(recent(kind,null,kind==='invite'?3:5)||socialRules(s)&&nextVariant(s,{actorId:id,targetId:t.id,year:y,kind})<0)continue;
    if(kind==='tension'&&(s.age<12||y<1900&&t.id!=='npc:friend'))continue;
    if(['invite','news'].includes(kind)&&t.score<25)continue;
    offers.push({kind,target:t.id,priority:rng()+(['advice','letter','parent','support'].includes(kind)?1:0)});
@@ -97,7 +120,7 @@ export function incoming(s){
 }
 export function answerMessage(s,offer,index){
  const m=incoming(s);
- if(!m||m.answer||!offer||!['actorId','year','kind','targetId'].every(k=>offer[k]===m[k])||![0,1,2].includes(index))throw Error('Cette demande n’est plus disponible.');
+ if(!m||m.answer||!offer||!['actorId','year','kind','targetId','variant'].every(k=>offer[k]===m[k])||![0,1,2].includes(index))throw Error('Cette demande n’est plus disponible.');
  const {year,actorId,targetId,kind}=m,a=m.options[index];
  const n=kind==='proposal'&&index===0?loveChoice(s,year,actorId,'marry'):structuredClone(s);
  const actor=who(n,actorId),target=who(n,targetId);
@@ -105,8 +128,14 @@ export function answerMessage(s,offer,index){
  if(a.cost){actor.cash-=a.cost;target.cash+=a.cost}
  for(const [k,d] of Object.entries(a.delta))n.stats[k]=actor.stats[k]=statAfter(n,k,actor.stats[k],d);
  for(const [k,d] of Object.entries(a.child))target.stats[k]=statAfter(n,k,target.stats[k],d);
- (n.inbox??=[]).push({year,actorId,targetId,kind,index,bond:a.bond,cost:a.cost});
+ (n.inbox??=[]).push({year,actorId,targetId,kind,index,bond:a.bond,cost:a.cost,...(m.variant!==undefined?{variant:m.variant}:{})});
  return n;
+}
+// A message not acted on is archived when the year closes, rather than resurfacing.
+export function archiveUnanswered(before,n){
+ if(!socialRules(before))return;
+ const m=incoming(before);if(!m||m.answer)return;
+ (n.inbox??=[]).push({year:m.year,actorId:m.actorId,targetId:m.targetId,kind:m.kind,variant:m.variant,index:2,bond:0,cost:0,ignored:true});
 }
 export function validInbox(s){
  if(!Object.hasOwn(s,'inbox'))return true;
@@ -128,6 +157,9 @@ export function validInbox(s){
     if(!who(s,e.targetId)||e.year-p.birthYear<16)return false;
    }else if(!eligible(s,e.actorId,q,e.year).includes(e.kind)&&!(e.kind==='invite'&&who(s,e.targetId)))return false;
   }
+  if(socialRules(s,e.year)!==(e.variant!==undefined))return false;
+  if(e.variant!==undefined&&(!Number.isInteger(e.variant)||e.variant<0||e.variant!==nextVariant(s,e)))return false;
+  if(Object.hasOwn(e,'ignored')&&(e.ignored!==true||e.variant===undefined||e.index!==2||e.year>=s.year))return false;
   const a=messageText(s,e).answer;
   if(e.cost!==a.cost||e.bond!==a.bond)return false;
   seen.add(key);y=e.year;

@@ -1,0 +1,31 @@
+✔ courrier stable, facultatif, visible après import, quotas et affinité (125.147286ms)
+✔ les fiançailles peuvent aboutir à une vraie demande, sans mariage imposé (68.271076ms)
+✔ dispute suivie d’une réconciliation et conseils à un enfant (1452.873737ms)
+✔ aide entre frère et sœur, contrôle du paiement personnel et du refus (82.680286ms)
+✔ age gates, stable generated names and older snapshots remain unchanged (340.498152ms)
+✔ one choice per group at low level; no calendar, statistics, annual journal, or episode changes (54.765383ms)
+✔ friendship, distance and rivalry evolve and slow contact drift; family stable (86.121079ms)
+✔ family bond reciprocal, household-wide annual lock, new generation has separate acquaintances (80.542567ms)
+✔ deceased partner retained as memory but cannot interact; past log stays valid (102.054789ms)
+✔ save validation replays each action and rejects invalid data (22.649696ms)
+✔ 16 full trajectories: bounded affinity, preserved 56 annual turns, no action after ending (3638.166741ms)
+✔ quotas 1/2/3 fixed for the year, legacy migration and duplicate pair rejection (54.22534ms)
+✔ couple-specific exchanges and another group in the same year (6.955237ms)
+✔ rencontres adultes, identité stable, lieux, refus et limites par tour (242.230855ms)
+✔ mariage, enfant, ancienne relation, séparation et remariage après import (138.04648ms)
+✔ foyer ancien, veuvage puis nouvelle union sans perte des enfants (271.255169ms)
+✔ séparation après courrier et protection des souvenirs contre les imports incohérents (299.952076ms)
+✔ 24 lignées, lettres, rendez-vous, changement de personnage et réimport (2201.478137ms)
+✔ une déclaration sans réciprocité laisse du temps et ne force pas les fiançailles (20.615432ms)
+✔ les anciennes unions restent jouables et la séparation conserve une interaction antérieure (47.994159ms)
+✔ affinité ralentie, conflits, ancienne action de même année conservée (118.546677ms)
+✔ courriers uniques y compris ignorés, sauvegardes valides (474.477024ms)
+✔ première rencontre à 16 ans, candidats proches en âge, pas de fiançailles précoces (45.975696ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6027.802335

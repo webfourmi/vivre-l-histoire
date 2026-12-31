@@ -1,0 +1,21 @@
+✔ age gates, stable generated names and older snapshots remain unchanged (64.673466ms)
+✔ one choice per group at low level; no calendar, statistics, annual journal, or episode changes (26.560406ms)
+✔ friendship, distance and rivalry evolve and slow contact drift; family stable (42.246351ms)
+✔ family bond reciprocal, household-wide annual lock, new generation has separate acquaintances (34.226294ms)
+✔ deceased partner retained as memory but cannot interact; past log stays valid (36.457345ms)
+✔ save validation replays each action and rejects invalid data (24.802693ms)
+✔ 16 full trajectories: bounded affinity, preserved 56 annual turns, no action after ending (2372.41948ms)
+✔ quotas 1/2/3 fixed for the year, legacy migration and duplicate pair rejection (158.791646ms)
+✔ couple-specific exchanges and another group in the same year (24.885678ms)
+✔ affinité ralentie, conflits, ancienne action de même année conservée (67.084728ms)
+✔ courriers uniques y compris ignorés, sauvegardes valides (305.759526ms)
+✔ première rencontre à 16 ans, candidats proches en âge, pas de fiançailles précoces (29.072379ms)
+✔ parentalité : choix dès l’enfance, rotation, orientation puis autonomie (13.382107ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3390.189642

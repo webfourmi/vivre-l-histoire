@@ -1,0 +1,2 @@
+Recette DOM automatisée : relations, affinités, rencontres, garde-robe, actions annuelles, import et cache PWA passent (TESTS-FUSION-V0173.txt).
+Recette visuelle sur navigateur réel non effectuée : /usr/bin/chromium est un lanceur mais /usr/lib/chromium/chromium est absent. Même limite constatée en V0.16.2. Ne pas considérer les tests DOM comme une vérification des mises en page réelles.

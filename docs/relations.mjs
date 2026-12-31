@@ -1,3 +1,4 @@
+import {socialRules,bondGain} from './social-rules.mjs';
 import {historicalPalette} from './portraits-historiques.mjs';
 import {neighbourActions,reputation,localReason,serviceLabel,serviceStory} from './entraide.mjs';
 import {acquaintances} from './habitants.mjs';
@@ -24,8 +25,28 @@ export const coupleActions=Object.freeze([
  {id:'couple-reconcile',label:'Apaiser une tension',reply:'Vous prenez le temps de vous écouter.',delta:15,min:0,max:59,couple:true}
 ]);
 const isCouple=t=>t?.role==='Conjoint'||t?.role==='Conjointe';
-export const actionsFor=t=>isCouple(t)?[...coupleActions,...relationActions]:relationActions;
-const actions=new Map([...relationActions,...coupleActions,...neighbourActions].map(a=>[a.id,a]));
+const isParent=t=>t?.role==='Mère'||t?.role==='Père';
+const parentActions=[
+ ['hug',0,5,'Faire un câlin','Un moment tendre rassure.',6],['play-parent',0,5,'Jouer avec son parent','Le jeu laisse un souvenir heureux.',7],['tantrum',0,5,'Faire un caprice','Le parent se fatigue et perd patience.',-6],['story-parent',0,5,'Écouter une histoire','Une histoire partagée crée de la complicité.',6],
+ ['school-talk',6,10,'Raconter sa journée d’école','Le parent découvre les petites joies de la journée.',8],['homework-help',6,10,'Demander de l’aide pour comprendre','Le parent prend le temps d’expliquer.',7],['sulk',6,10,'Bouder après une remarque','Le dialogue devient difficile.',-7],['small-gift',6,10,'Fabriquer un petit cadeau','Le geste touche le parent.',9],
+ ['future-talk',11,15,'Parler de son avenir','Le parent écoute ses aspirations.',9],['help-home',11,15,'Aider aux tâches du foyer','L’effort contribue à la confiance.',7],['argue-rule',11,15,'Contester une règle familiale','Le ton monte et laisse une tension.',-9],['share-friend',11,15,'Présenter un camarade','Le parent apprend à connaître son entourage.',6],
+ ['independence',16,20,'Négocier davantage d’autonomie','Chacun expose ses attentes.',8],['career-parent',16,20,'Discuter de son orientation','Le parent entend ses projets.',9],['defy',16,20,'Refuser sèchement un conseil','La conversation tourne au désaccord.',-10],['take-duty',16,20,'Assumer une responsabilité familiale','Le parent apprécie cette maturité.',8],
+ ['adult-visit',21,49,'Prendre le temps de rendre visite','Une visite entretient la proximité.',8],['share-life',21,49,'Partager ses projets de vie','Le parent se sent associé à son avenir.',9],['dismiss',21,49,'Écarter un avis avec froideur','Le parent se sent rejeté.',-10],['help-parents',21,49,'Proposer une aide concrète','Le soutien renforce la solidarité.',8],
+ ['care-parent',50,100,'Veiller au confort de son parent','Le parent apprécie cette présence.',9],['memories-parent',50,100,'Évoquer des souvenirs de famille','Les souvenirs rapprochent les générations.',8],['neglect',50,100,'Repousser une demande de soutien','Le parent ressent une forme d’abandon.',-12],['family-story',50,100,'Transmettre une histoire familiale','Le passé trouve une nouvelle place.',7]
+].map(([id,lo,hi,label,reply,delta])=>({id,lo,hi,label,reply,delta,min:0,parent:true}));
+const parentEligible=(t,s,y,age,a)=>isParent(t)&&socialRules(s,y)&&a.parent&&age>=a.lo&&age<=a.hi;
+export function actionsFor(t,s){
+ if(s&&socialRules(s)&&isParent(t)){
+  const a=parentActions.filter(a=>parentEligible(t,s,s.year,s.age,a));
+  const pos=a.filter(a=>a.delta>0),negative=a.find(a=>a.delta<0);
+  // Two of the three positive choices rotate annually; the negative choice remains available.
+  return [pos[s.year%pos.length],pos[(s.year+1)%pos.length],negative].filter(Boolean);
+ }
+ if(s&&s.age<6&&socialRules(s))return [];
+ return [...(isCouple(t)?coupleActions:[]),...relationActions,...(s&&socialRules(s)?conflicts:[])];
+}
+const conflicts=[{id:'disagree',label:'Exprimer un désaccord sans ménagement',reply:'Les mots blessent et la conversation s’interrompt.',delta:-9,min:0},{id:'break-promise',label:'Ne pas tenir une promesse',reply:'La déception laisse une trace dans votre relation.',delta:-12,min:35}];
+const actions=new Map([...relationActions,...coupleActions,...neighbourActions,...conflicts,...parentActions].map(a=>[a.id,a]));
 const get=(s,id)=>s.family.find(p=>p.id===id);
 const clamp=n=>Math.max(0,Math.min(100,n));
 export const relationSeed=s=>s.relations?.seed??sideSeed(s);
@@ -81,14 +102,14 @@ function targetAt(s,actorId,targetId,year,seed=relationSeed(s)){
 function pairMatches(target,entry){
  return target.family?[entry.actorId,entry.targetId].sort().join('|')===target.key:entry.actorId+'|'+entry.targetId===target.key;
 }
-function scoreAt(target,year,entries,inbox=[]){
- const initial=ordinaryScore(target,year,entries);
+function scoreAt(s,target,year,entries,inbox=[]){
+ const initial=ordinaryScore(s,target,year,entries);
  if(!inbox.length||target.visits)return initial;
  const since=entries.findLast(e=>e.year<=year&&pairMatches(target,e))?.year??1883;
  // Les réponses de cette année prennent effet au prochain tour, après les échanges ordinaires.
  return inbox.reduce((score,e)=>e.year>=since&&e.year<year&&e.bond&&pairMatches(target,e)?clamp(score+e.bond):score,initial);
 }
-function ordinaryScore(target,year,entries){
+function ordinaryScore(s,target,year,entries){
  const last=entries.findLast(e=>e.year<=year&&pairMatches(target,e));
  if(target.visits){
   // Visits settle after the social action of the same year.
@@ -100,12 +121,15 @@ function ordinaryScore(target,year,entries){
   for(const visit of target.visits){
    if(visit.year<since)continue;
    drift(visit.year);
-   score=clamp(score+(visit.action===1?10:5));since=visit.year;
+   score=clamp(score+bondGain(s,visit.year,score,visit.action===1?10:5));since=visit.year;
   }
   drift(year);return score;
  }
  if(!last)return target.base;
- if(target.family)return last.after;
+ if(target.family){
+  const elapsed=socialRules(s,year)?Math.max(0,year-Math.max(last.year,s.socialFrom)):0;
+  return last.after>target.base?Math.max(target.base,last.after-Math.floor(elapsed/4)):last.after;
+ }
  // Contact outside the family slowly returns toward its initial familiarity if left unattended.
  const drift=Math.floor((year-last.year)/4)*3;
  return last.after>target.base?Math.max(target.base,last.after-drift):Math.min(target.base,last.after+drift);
@@ -116,7 +140,7 @@ export function relationTargets(s,actorId=s.actorId){
  return [...s.family.map(q=>q.id),...slots.map(x=>currentSlot(s,actorId,x,year)).filter(Boolean)]
  .filter(id=>!get(s,id)?.unionEnd).map(id=>targetAt(s,actorId,id,year)).filter(Boolean)
  .concat([...acquaintances(s,actorId,year).values()])
- .map(t=>({...t,score:scoreAt(t,year,entries,s.inbox),last:entries.findLast(e=>pairMatches(t,e))??null}));
+ .map(t=>({...t,score:scoreAt(s,t,year,entries,s.inbox),last:entries.findLast(e=>pairMatches(t,e))??null}));
 }
 export function localStanding(s,actor=s.actorId){
  return reputation(s.relations?.entries??[],actor);
@@ -127,7 +151,7 @@ export function localOptions(s,t){
  return neighbourActions.filter(a=>a.id==='peace'?t.score<20:t.score>=20).map(a=>{
   const reason=(get(s,s.actorId).war==='mobilise'?'Indisponible pendant la mobilisation.':'')||localReason(s.relations?.entries??[],s.actorId,s.year,t,a,t.score)||
    (s.stats.energie+a.energy<0?'Énergie insuffisante.':a.energy>0&&s.stats.energie===100?'Ton énergie est déjà au maximum.':'');
-  return {...a,label:serviceLabel(t,a),reason,scoreAfter:clamp(t.score+a.delta),
+  return {...a,label:serviceLabel(t,a),reason,scoreAfter:clamp(t.score+bondGain(s,s.year,t.score,a.delta)),
    energyAfter:clamp(s.stats.energie+a.energy),standingAfter:clamp(standing+a.standing)};
  });
 }
@@ -139,7 +163,7 @@ export function relationQuota(s){
  return {level,limit,family,local,familyLeft:Math.max(0,limit-family),localLeft:Math.max(0,limit-local)};
 }
 export function relationAvailable(s,target,action){
- return !s.ended&&s.age>=6&&!!target&&!target.dead&&!!action&&target.score>=action.min&&
+ return !s.ended&&(s.age>=6||action?.parent&&socialRules(s))&&!!target&&!target.dead&&!!action&&target.score>=action.min&&(action.local||actionsFor(target,s).some(a=>a.id===action.id))&&
   (!action.couple||isCouple(target))&&(action.max===undefined||target.score<=action.max)&&
   (!action.local||localOptions(s,target).some(o=>o.id===action.id&&!o.reason))&&
   (target.family?relationQuota(s).familyLeft:relationQuota(s).localLeft)>0&&
@@ -150,7 +174,7 @@ export function resolveRelation(s,year,actorId,targetId,actionId){
  if(s.year!==year||s.actorId!==actorId||!relationAvailable(s,target,action))throw Error('Interaction relationnelle indisponible ou déjà jouée');
  const n=structuredClone(s);n.relations??={seed:relationSeed(s),entries:[]};
  n.relations.multiFrom??=year;
- const entry={year,actorId,targetId,actionId,quotaLevel:relationQuota(s).level,before:target.score,after:clamp(target.score+action.delta)};
+ const entry={year,actorId,targetId,actionId,quotaLevel:relationQuota(s).level,before:target.score,after:clamp(target.score+bondGain(s,year,target.score,action.delta))};
  if(action.local){
   const beforeEnergy=n.stats.energie;
   n.stats.energie=get(n,actorId).stats.energie=clamp(beforeEnergy+action.energy);
@@ -174,7 +198,7 @@ export function validateRelations(s){
  for(const e of r.entries){
   if(!e||!Number.isInteger(e.year)||e.year<previous||e.year>Math.min(s.year,lastYear(s)))return false;
   const p=get(s,e.actorId),target=targetAt(s,e.actorId,e.targetId,e.year,r.seed),action=actions.get(e.actionId);
-  if(!p?.stats||e.year-p.birthYear<6||!target||target.dead||!action||action.couple&&!isCouple(target))return false;
+  if(!p?.stats||!target||target.dead||!action||(e.year-p.birthYear<6&&!parentEligible(target,s,e.year,e.year-p.birthYear,action))||(action.parent&&!parentEligible(target,s,e.year,e.year-p.birthYear,action))||action.couple&&!isCouple(target)||conflicts.includes(action)&&!socialRules(s,e.year))return false;
   const same=checked.filter(x=>x.year===e.year);
   if(e.quotaLevel===undefined){
    if(same.length||r.multiFrom!==undefined&&e.year>r.multiFrom||action.couple)return false;
@@ -183,8 +207,8 @@ export function validateRelations(s){
    if(same.some(x=>x.quotaLevel!==undefined&&x.quotaLevel!==e.quotaLevel)||same.some(x=>pairMatches(target,x)))return false;
    if(same.filter(x=>!!get(s,x.targetId)===target.family).length>=limitFor(e.quotaLevel))return false;
   }
-  const before=scoreAt(target,e.year,checked,s.inbox);
-  if(e.before!==before||before<action.min||action.max!==undefined&&before>action.max||e.after!==clamp(before+action.delta))return false;
+  const before=scoreAt(s,target,e.year,checked,s.inbox);
+  if(e.before!==before||before<action.min||action.max!==undefined&&before>action.max||e.after!==clamp(before+bondGain(s,e.year,before,action.delta)))return false;
   if(action.local){
    if(e.year>=1914&&e.year<=1918&&p.sex==='m'&&1914-p.birthYear>=20&&1914-p.birthYear<=40)return false;
    if(localReason(checked,e.actorId,e.year,target,action,before))return false;
