@@ -1,6 +1,7 @@
+import {validateSocial} from './social-rules.mjs';
 import {annualSetback} from './revers.mjs';
 import {resolveTraces,validTraces} from './traces.mjs';
-import {validInbox,messageText} from './nouvelles.mjs';
+import {validInbox,messageText,archiveUnanswered} from './nouvelles.mjs';
 import {validTrade,tradeLabels} from './profession.mjs';
 import {validFinances,payDebts} from './finances.mjs';
 import {settleDesires,validateDesires} from './envies.mjs';
@@ -334,6 +335,7 @@ export function choose(state,year,index,childGivenName,successorId,{preview=fals
  }
  for(const t of n.trade??[])if(t.year===year)echoes.push(person(n,t.actorId).name+' · '+tradeLabels[t.action]+'.');
  saveStats(n);
+ archiveUnanswered(state,n);
  for(const e of n.inbox??[])if(e.year===year){
   const m=messageText(n,e);
   echoes.push(person(n,e.actorId).name+' · '+m.title+' · '+m.name+' · '+m.answer.label+(e.cost?' (−'+formatMoney(e.cost)+')':'')+'. '+m.answer.reply);
@@ -500,7 +502,7 @@ export function transferObject(s,objectId,toId){
 }
 export function validate(s){try{return validateV3(s)}catch{return false}}
 function validateV3(s){
- if(s&&(!validateTreasury(s)||!validateBalance(s)||!validateLivingRhythm(s)))return false;
+ if(s&&(!validateTreasury(s)||!validateBalance(s)||!validateLivingRhythm(s)||!validateSocial(s)))return false;
  if(s&&Object.hasOwn(s,'economyFrom')&&(!Number.isInteger(s.economyFrom)||s.economyFrom<1884||s.economyFrom>Math.min(s.year,1945)))return false;
  if(!s||s.schema!==3||!str(s.id,120)||!s.id||!str(s.name,40)||!s.name.trim()||!['f','m'].includes(s.sex)||!['paris','village'].includes(s.region)||!['modeste','aise'].includes(s.wealth))return false;
  if(Object.hasOwn(s,'chapter1940')&&(s.chapter1940!==true||s.year<1940))return false;

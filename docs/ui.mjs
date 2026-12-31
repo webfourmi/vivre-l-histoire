@@ -1,3 +1,4 @@
+import {enableSocial,socialRules,romanceAge,bondGain} from './social-rules.mjs';
 import {traceHistory,dueTraces} from './traces.mjs';
 import {incoming,answerMessage,messageText} from './nouvelles.mjs';
 import {tradeView,takeTradeAction,tradeLabels} from './profession.mjs';
@@ -60,7 +61,7 @@ import {initPWA,pwaStatus,installPWA,activateUpdate} from './pwa.mjs';
 import {familyTreeSVG} from './family-svg.mjs';
 const main=document.querySelector('#app'),KEY='vivre-histoire-v01';
 let runs=[],active=null,view='home',notice='',lastOutcome=false,invalidRaw=null,legacyRaw=null,legacyVersions=[],pendingDecision=null,bilanId=null,focusDecision=false;
-function load(){try{const raw=localStorage.getItem(KEY);const r=JSON.parse(raw||'null');if(r!==null){if(!Array.isArray(r.runs))throw Error();runs=r.runs.map(x=>enableLivingRhythm(migrate(x)));active=runs.some(x=>x.id===r.active)?r.active:null;legacyVersions=[...new Set(r.runs.filter(x=>x.schema<3).map(x=>x.schema))];if(legacyVersions.length)legacyRaw=raw;}}catch{try{invalidRaw=localStorage.getItem(KEY)}catch{};notice="Sauvegarde inaccessible ou illisible. Elle n’a pas été modifiée."}}
+function load(){try{const raw=localStorage.getItem(KEY);const r=JSON.parse(raw||'null');if(r!==null){if(!Array.isArray(r.runs))throw Error();runs=r.runs.map(x=>enableSocial(enableLivingRhythm(migrate(x))));active=runs.some(x=>x.id===r.active)?r.active:null;legacyVersions=[...new Set(r.runs.filter(x=>x.schema<3).map(x=>x.schema))];if(legacyVersions.length)legacyRaw=raw;}}catch{try{invalidRaw=localStorage.getItem(KEY)}catch{};notice="Sauvegarde inaccessible ou illisible. Elle n’a pas été modifiée."}}
 load();
 function save(next,nextActive){try{if(!next.every(validate))throw Error("État invalide");if(invalidRaw!==null){localStorage.setItem(KEY+'-recovery',invalidRaw);invalidRaw=null;}if(legacyRaw!==null){for(const v of legacyVersions)if(localStorage.getItem(KEY+'-backup-v'+v)===null)localStorage.setItem(KEY+'-backup-v'+v,legacyRaw);legacyRaw=null;}localStorage.setItem(KEY,JSON.stringify({runs:next,active:nextActive}));runs=next;active=nextActive;return true}catch{notice="Impossible d’enregistrer sur cet appareil. Tes données précédentes restent intactes.";return false}}
 function el(tag,cl,txt){let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e}
@@ -177,7 +178,7 @@ function rememberFolds(node){if(node.uiFoldKey){foldStates.set(node.uiFoldKey,Bo
 function render(){rememberFolds(main);main.replaceChildren();if(view!=='home')nav();if(notice){let p=el('p','error',notice);p.setAttribute('role','alert');main.append(p)}if(view==='home')home();else if(view==='game')game();else if(view==='resources')resourcesPage();else if(view==='seasons')seasonsPage();else if(view==='visits')districtPage();else if(view==='clothes')wardrobePage();else if(view==='information')informationPage();else if(view==='travel')travelPage();else if(view==='care')carePage();else if(view==='autonomy')autonomyPage();else if(view==='food')foodPage();else if(view==='leisure')leisurePage();else if(view==='shops')shops();else if(view==='dwelling')dwelling();else if(view==='household')household();else if(view==='children')childrenPage();else if(view==='family-events')familyEventsPage();else if(view==='life-stages')lifeStagesPage();else if(view==='jobs'||view==='jobs-available')professions();else if(view==='journal')journal();else if(view==='family')family();else if(view==='bilan')bilan();else if(view==='relations')relations();else if(view==='sources')sources();else if(view==='estate')estate();else if(view==='settings')settings();else if(view==='gallery')gallery()}
 function addImport(container,label='Importer une sauvegarde JSON'){
  let inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',label);field(container,label,inp);
- inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>10000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text()).map(enableLivingRhythm);notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
+ inp.addEventListener('change',async()=>{if(!inp.files?.[0])return;try{if(inp.files[0].size>10000000)throw Error('Fichier trop volumineux');const next=importBackup(runs,await inp.files[0].text()).map(x=>enableSocial(enableLivingRhythm(x)));notice='';if(save(next,next.at(-1).id))go('game');else render()}catch(e){notice=e.message;render()}});
 }
 function home(){
  const h=el('section','hero'),copy=el('div','copy'),img=el('img'),r=current();
@@ -227,7 +228,7 @@ sex.addEventListener('change',reroll);region.addEventListener('change',()=>{rero
 para(form,'Naissance en 1884. Les prix et salaires suivent des indices historiques reconstitués. Les noms proposés sont des évocations, modifiables librement (40 caractères au total, nom de famille de 24 maximum). Dans l’enfance, certains choix passent par ta famille.','muted');
 let start=el('button','','Commencer');start.type='submit';form.append(start);
 let error=el('p','error');error.hidden=true;error.setAttribute('role','alert');form.append(error);
-form.addEventListener('submit',e=>{e.preventDefault();try{const mode=choices.find(o=>o.checked);if(!mode)throw Error('Choisis un mode de jeu pour commencer.');let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=setRiskMode(enableBalance(activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity)))),mode.value);r=enableCircle(enableLineage(setBudgetPolicy(r,budgetType.value)));if(budgetType.value==='historical')r=difficulty(r,economyLevel.value);notice='';r=enableLivingRhythm(r);if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
+form.addEventListener('submit',e=>{e.preventDefault();try{const mode=choices.find(o=>o.checked);if(!mode)throw Error('Choisis un mode de jeu pour commencer.');let identity=makeIdentity(first.value,last.value);if(!identity.surname)throw Error('Indique un nom de famille.');let r=setRiskMode(enableBalance(activateTreasury(activateEconomy(create(identity.name,sex.value,region.value,wealth.value,identity)))),mode.value);r=enableCircle(enableLineage(setBudgetPolicy(r,budgetType.value)));if(budgetType.value==='historical')r=difficulty(r,economyLevel.value);notice='';r=enableSocial(enableLivingRhythm(r));if(save([...runs,r],r.id))go('game');else render()}catch(err){error.textContent=err.message;error.hidden=false}});s.append(form);
 let a=section('Mes vies');if(!runs.length)para(a,'Aucun carnet pour le moment.');for(let r of runs.slice().reverse()){let d=el('div','run'),info=el('div');put(info,el('strong','',r.family.find(f=>f.id==='p0').name+' · famille'),el('p','muted',r.region==='paris'?'Paris':'Village rural'),el('p','muted',r.ended?'Chapitre terminé · '+lastYear(r):r.year+' · '+r.name+' · '+r.age+(r.age===1?' an':' ans')));put(d,info,btn('Ouvrir',()=>{notice='';if(save(runs,r.id))go('game');else render()},'secondary'));a.append(d)}
 addImport(a,'Importer une sauvegarde (ajoute une nouvelle vie)');
 a.append(btn('Repères historiques et sources',()=>go('sources'),'secondary'));para(a,'Quatre chapitres, de 1884 à 1945. Suis ta première vie et plusieurs générations sans recommencer le calendrier. Les parties restent sur cet appareil ; exporte régulièrement une sauvegarde.','muted');
@@ -652,12 +653,12 @@ function yearGuide(r,history){
   if(selected(r,'extra',r.actorId))done.push('Travail d’appoint prévu');
   const earningOffers=extraJobs(r,activePerson(r));
   if(earningOffers.length)add(selected(r,'extra',r.actorId)?'Modifier mon activité':earningOffers.some(o=>o.regular)?'Trouver un revenu courant':'Travail d’appoint',()=>go('household'));
-  const romance=r.age>=21?loveState(r):null;
+  const romance=r.age>=romanceAge(r)?loveState(r):null;
   if(romance?.used)done.push('Choix sentimental enregistré');
   const fe=familyEvents(r);if(fe.plan){done.push('Événement familial prévu');add('Modifier l’événement familial',()=>go('family-events'));}else if(fe.offers.some(o=>o.options.some(x=>!x.blocked)))add('Prévoir un événement familial',()=>go('family-events'));
   const quota=relationQuota(r);
   if(quota.family||quota.local)done.push('Relations · '+quota.family+' famille / '+quota.local+' entourage');
-  if(romance?.actions.length||relationTargets(r).some(t=>[...actionsFor(t),...localOptions(r,t)].some(a=>relationAvailable(r,t,a))))add(romance?.actions.includes('meet')?'Faire une rencontre':'Vie sociale',()=>go('relations'));
+  if(romance?.actions.length||relationTargets(r).some(t=>[...actionsFor(t,r),...localOptions(r,t)].some(a=>relationAvailable(r,t,a))))add(romance?.actions.includes('meet')?'Faire une rencontre':'Vie sociale',()=>go('relations'));
   const learners=r.family.filter(f=>f.id===r.actorId||f.parents.includes(r.actorId));
   if(learners.some(f=>f.id!==r.actorId&&(goalAvailable(r,f.id)||educationOptions(r,f.id).some(o=>o.available))))add('Éducation et aspirations',()=>go('children'));
   if(goalAvailable(r,r.actorId)||educationOptions(r,r.actorId).some(o=>o.available))add('Mes apprentissages',()=>go('jobs'));
@@ -2193,7 +2194,7 @@ if(r.ended){
  para(p,'Les '+r.journal.length+' décisions et les souvenirs de ta famille sont conservés.');
  if(!r.chapter1940){
   para(p,'Le chapitre suivant retrace six années de vie civile, de l’exode à la reconstruction. Tu retrouveras ta famille, tes biens et ton métier.');
-  p.append(btn('Poursuivre en 1940',()=>{try{const live=current();if(live.id!==r.id)throw Error('Partie modifiée.');const next=enableLivingRhythm(continue1940(live));notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))go('game');else render()}catch(e){notice=e.message;render()}}));
+  p.append(btn('Poursuivre en 1940',()=>{try{const live=current();if(live.id!==r.id)throw Error('Partie modifiée.');const next=enableSocial(enableLivingRhythm(continue1940(live)));notice='';if(save(runs.map(x=>x.id===next.id?next:x),next.id))go('game');else render()}catch(e){notice=e.message;render()}}));
  }else p.append(btn('Découvrir le bilan de la lignée',()=>goBilan(r.actorId)));put(p,el('div','row'));p.lastChild.append(btn('Lire mon album',()=>go('journal')),btn('Voir ma famille',()=>go('family'),'secondary'),btn('Exporter ma vie',()=>download(r),'secondary'));return}
 const side=personalEventFor(r),record=r.sideStory?.entries.find(x=>x.year===r.year);
 if(side){
@@ -2635,7 +2636,7 @@ function lovePanel(r,p){
  const box=el('section','romance'),who=story.contact??story.partner;
  if(!story.partner)title(box,'Rencontres et couple','h3');
  p.append(box);
- if(year-activePerson(r).birthYear<21){para(box,'Les rencontres amoureuses commencent à 21 ans.','muted');return}
+ if(year-activePerson(r).birthYear<romanceAge(r,year)){para(box,'Les rencontres amoureuses commencent à '+romanceAge(r,year)+' ans.','muted');return}
  const profile=(c,info)=>{
   const row=el('div','love-profile'),bio=el('div');
   put(bio,el('strong','',c.name),el('p','',yearsText(year-c.birthYear)+(c.trade?' · '+c.trade:'')));
@@ -2664,7 +2665,7 @@ function lovePanel(r,p){
     box.append(put(el('label','love-score'),el('span','',label+' · '+value+'/100'),gauge));
    }
    if(!r.ended&&!story.used&&story.stage==='meeting')para(box,story.mine<55?'Une lettre ou un rendez-vous vous aidera à mieux vous connaître.':'Tu peux déclarer tes sentiments. L’autre personne peut avoir besoin de temps.','muted');
-   if(!r.ended&&!story.used&&story.stage==='couple')para(box,'Vous pouvez vous fiancer lorsque les sentiments sont assez forts des deux côtés.','muted');
+   if(!r.ended&&!story.used&&story.stage==='couple')para(box,'Vous pouvez vous fiancer à partir de 21 ans pour chacun, lorsque les sentiments sont assez forts des deux côtés.','muted');
   }
  }else para(box,partnerOf(r)?.deathYear?'Après le deuil, tu peux choisir de refaire ta vie.':'Tu es célibataire.');
  if(last)para(box,last.year+' · '+last.text,'last');
@@ -2839,9 +2840,9 @@ function relations(){
       details.append(b);
      }
     }
-    for(const action of actionsFor(t)){
+    for(const action of actionsFor(t,r)){
      const label=action.label+(action.min?' (affinité ≥ '+action.min+')':'');
-     const b=btn(label,()=>{try{if(current()!==r)return;updateFamily(resolveRelation(r,r.year,r.actorId,t.id,action.id))}catch(e){notice=e.message;render()}},'secondary');b.disabled=!relationAvailable(r,t,action);details.append(b)
+     const b=btn(label,()=>{try{if(current()!==r)return;updateFamily(resolveRelation(r,r.year,r.actorId,t.id,action.id))}catch(e){notice=e.message;render()}},'secondary');b.disabled=!relationAvailable(r,t,action);if(socialRules(r))b.append(el('small','','Affinité '+t.score+' → '+Math.max(0,Math.min(100,t.score+bondGain(r,r.year,t.score,action.delta)))));details.append(b)
     }
     card.append(details);
    }else if(!r.ended&&r.age>=6)para(card,t.last?.year===r.year?'Échange déjà réalisé cette année.':'Toutes les actions de ce groupe sont utilisées.','muted');
@@ -2852,7 +2853,7 @@ function relations(){
  }
  localFocus=null;
  if(focusCard)jumpTo(focusCard);
- para(p,'Sans échanges, les connaissances extérieures reviennent graduellement vers leur affinité initiale. Les proches conservent leurs liens. Les portraits fictifs de l’entourage utilisent six modèles à quatre âges.','muted');
+ para(p,'Sans échanges, les connaissances extérieures reviennent graduellement vers leur affinité initiale. Les relations familiales évoluent lentement : les désaccords peuvent les fragiliser et les échanges attentifs les renforcer. Les portraits fictifs de l’entourage utilisent six modèles à quatre âges.','muted');
  p.append(btn('Retour à ma vie',()=>go('game'),'secondary'),btn('Lire le journal',()=>go('journal'),'secondary'));
 }
 function familyTraces(r){
