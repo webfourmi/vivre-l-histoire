@@ -50,3 +50,21 @@ test('13 ans en 1936 : un adolescent suivi par le joueur reprend uniquement des 
  assert.throws(()=>planHome(s,1936,s.actorId,'child',s.actorId,'student'));s=go(s);
  assert.ok(childOptions(s,E.activePerson(s),E.activePerson(s)).some(o=>o.id==='student'&&o.pay>0));assert.ok(E.validate(s));
 });
+
+import {educationOptions,careerProject,goalAvailable,educationRecordText} from '../docs/education.mjs';
+test('une inscription recentre les apprentissages, même à l’âge adulte, et préserve le projet ancien',()=>{
+ let s=enableCareerLife(prepare(1905));E.activePerson(s).careerSector='Commerce'; // keep the preceding project explicit
+ s=enroll(s,s.year,s.actorId,'chant');assert.equal(careerProject(s),'Arts et presse');
+ const opts=educationOptions(s,s.actorId);assert.ok(opts.some(o=>o.id==='career-practice'&&o.jobId==='chant'&&o.label.includes('accompagnateur')));
+ assert.ok(!opts.some(o=>o.id==='lecture'));assert.ok(goalAvailable(s,s.actorId));
+ s=E.supportEducation(s,s.year,s.actorId,s.actorId,'career-practice');assert.ok(E.validate(s));assert.ok(educationRecordText(s,s.education.at(-1)).includes('Chanteur'));
+ s=go(s);s=E.supportEducation(s,s.year,s.actorId,s.actorId,'career-theory');s=enroll(s,s.year,s.actorId,'couture');
+ assert.ok(E.validate(s),'apprentissage avant reconversion dans la même année');
+ assert.equal(careerProject(s),'Artisanat');assert.ok(E.validate(E.importRun([],JSON.stringify(s))[0]));
+});
+test('activation prospective après une action scolaire ancienne : reçu inchangé',()=>{
+ let s=at(E.create('Louise','f','village','aise'),1890);
+ s=E.supportEducation(s,s.year,s.actorId,s.actorId,'lecture');const entry=structuredClone(s.education[0]);
+ s=enableCareerLife(s);assert.equal(s.careerFrom,s.year+1);assert.ok(E.validate(s));s=go(s);
+ assert.deepEqual(s.education[0],entry);assert.ok(E.validate(s));
+});

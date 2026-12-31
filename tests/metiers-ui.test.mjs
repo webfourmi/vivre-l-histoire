@@ -64,5 +64,10 @@ test('Études et métier depuis accueil et Ma vie, filtres, annulation et inscri
  button('Mon parcours scolaire et professionnel').click();
  assert.ok(root.walk().some(n=>n.textContent.includes('1 an d’expérience')));
  assert.ok(root.walk().some(n=>n.textContent.includes('Historique des revenus professionnels')));
+ assert.ok(root.walk().some(n=>n.textContent.includes('Perfectionnement dans ce métier')));
+ assert.ok(root.walk().some(n=>n.textContent==='Projet actuel · Commerce'));
+ const previousYear=saved().year;button('S’exercer à la vente et aux stocks').click();
+ assert.equal(saved().education.at(-1).action,'career-practice');assert.equal(saved().education.at(-1).jobId,'vente');
+ assert.equal(saved().year,previousYear);assert.ok(E.validate(saved()));
 
 });

@@ -1,0 +1,28 @@
+✔ quatre carrières artistiques : formation, missions, rémunération, événements spécialisés, réimport (1093.250346ms)
+✔ travail des jeunes : 13 ans avant 1936, 14 ans ensuite, à l’école aucune paie (27.179322ms)
+✔ 13 ans en 1936 : un adolescent suivi par le joueur reprend uniquement des activités scolaires (34.449544ms)
+✔ une inscription recentre les apprentissages, même à l’âge adulte, et préserve le projet ancien (12.962357ms)
+✔ activation prospective après une action scolaire ancienne : reçu inchangé (5.042804ms)
+✔ famille : accompagnement et conseil; descendant : aspiration et filtre métier; journal (342.055969ms)
+✔ éducation personnelle dès six ans, coûts, plafonds et une action par année (104.906947ms)
+✔ les enfants non joués progressent indépendamment et le mentor transmet un métier qualifié (75.561981ms)
+✔ conseil parental et aspiration personnelle restent séparés, même année et après changement de génération (23.610066ms)
+✔ contrôles âge, statut, guerre, fin, identité et sauvegardes antérieures (31.405722ms)
+✔ validation des historiques rejette coût, métier, dates, acteur, doublons et effets invalides (29.591208ms)
+✔ 24 trajectoires de vie complètes : éducation, orientation, sauvegardes et tours annuels intacts (2941.715467ms)
+✔ troisième génération : parent jouable et grand-parent sans contrôle direct (88.873718ms)
+✔ le projet est individuel, durable et indépendant du conseil familial (19.42595ms)
+✔ projet et import refusent les secteurs inconnus, les demandes périmées et les actions hors chapitre (43.219963ms)
+✔ Études et métier depuis accueil et Ma vie, filtres, annulation et inscription (403.418271ms)
+✔ 54 métiers ont une situation propre et un service adapté au secteur (7.14981ms)
+✔ mission et réputation sont exclusives, paie et journal concordent après import (126.299851ms)
+✔ interruption, remplacement ou missions temporaires sans double paie (42.625865ms)
+✔ hausse négociée, installation sans cumul puis remise à zéro après reconversion (49.709736ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4486.904754

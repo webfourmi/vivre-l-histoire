@@ -1,3 +1,4 @@
+import {careerLife} from './career-life.mjs';
 import {workMode} from './etapes-vie.mjs';
 import {funds,amountText} from './ressources.mjs';
 import {lastYear} from './calendrier.mjs';
@@ -117,7 +118,9 @@ export function access(s,j){
 export function enroll(s,year,actorId,jobId){
  const j=index.get(jobId);
  if(!j||s.year!==year||s.actorId!==actorId||access(s,j).errors.length)throw Error('Formation indisponible pour ce personnage cette année.');
- const n=structuredClone(s);n.vocations??=[];n.vocations.push({year,actorId,jobId});return n;
+ const n=structuredClone(s);n.vocations??=[];n.vocations.push({year,actorId,jobId});
+ if(careerLife(s))n.family.find(p=>p.id===actorId).careerSector=j.sector;
+ return n;
 }
 export function validateVocations(s){
  if(!Object.hasOwn(s,'vocations'))return true;
