@@ -24,3 +24,29 @@ test('quatre carrières artistiques : formation, missions, rémunération, évé
  assert.ok(access({...prepare(),year:1895},job('cinema')).errors.some(e=>e.includes('1896')));
  assert.notEqual(artContext('cinema',1910),artContext('cinema',1930));
 });
+
+import {enableCareerLife,youthRules} from '../docs/career-life.mjs';
+import {childOptions,planHome,forecast} from '../docs/foyer.mjs';
+test('travail des jeunes : 13 ans avant 1936, 14 ans ensuite, à l’école aucune paie',()=>{
+ assert.equal(youthRules(1891).minimum,13);assert.equal(youthRules(1935).minimum,13);assert.equal(youthRules(1936).minimum,14);
+ let s=at(enableCareerLife(E.create('Louise','f','village','aise')),1896);
+ assert.ok(childOptions(s,E.activePerson(s),E.activePerson(s)).every(o=>o.pay===0));
+ assert.throws(()=>planHome(s,s.year,s.actorId,'child',s.actorId,'student'));
+ s=go(s);const p=E.activePerson(s),opts=childOptions(s,p,p);
+ assert.ok(opts.some(o=>o.id==='study'));assert.ok(opts.some(o=>o.id==='student'&&o.pay>0&&o.delta.bienetre<0&&o.delta.savoir<0));
+ const chosen=opts.find(o=>o.id==='student');
+ s=planHome(s,s.year,s.actorId,'child',s.actorId,chosen.id);assert.ok(E.validate(s));assert.equal(forecast(s).lines.find(l=>l.kind==='child').amount,chosen.pay);
+ const cash=E.activePerson(s).cash;
+ s=go(s);assert.equal(E.activePerson(s).cash,cash+chosen.pay);assert.ok(E.validate(s));
+ const old=prepare(1905);assert.equal(enableCareerLife(old).careerFrom,1905);assert.ok(E.validate(enableCareerLife(old)));
+});
+test('13 ans en 1936 : un adolescent suivi par le joueur reprend uniquement des activités scolaires',()=>{
+ let s;
+ // Un parent a besoin d'une union ; construir la trajectoire à dates prévues.
+ s=prepare(1905);
+ while(s.year<1936){const cs=E.currentEvent(s).choices;const wanted=cs.findIndex(c=>(s.year===1907&&c.familyAction==='partner'||s.year===1922&&c.familyAction==='expand')&&E.available(s,c));s=E.choose(s,s.year,wanted>=0?wanted:cs.findIndex(c=>E.available(s,c)))}
+ const c=s.family.find(p=>p.birthYear===1923);assert.ok(c);s=enableCareerLife(E.switchPerson(s,c.id));
+ assert.equal(s.age,13);assert.ok(childOptions(s,E.activePerson(s),E.activePerson(s)).every(o=>o.pay===0));
+ assert.throws(()=>planHome(s,1936,s.actorId,'child',s.actorId,'student'));s=go(s);
+ assert.ok(childOptions(s,E.activePerson(s),E.activePerson(s)).some(o=>o.id==='student'&&o.pay>0));assert.ok(E.validate(s));
+});

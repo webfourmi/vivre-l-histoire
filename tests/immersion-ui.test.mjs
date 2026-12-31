@@ -1,3 +1,4 @@
+import {enableCareerLife} from '../docs/career-life.mjs';
 import {enableSocial} from '../docs/social-rules.mjs';
 import {enableLivingRhythm} from '../docs/equilibre.mjs';
 import test from 'node:test';
@@ -69,7 +70,7 @@ test('une année immersive présente le tableau annuel, le décor, les activité
  button('Voir la décision de 1936').click();
  const choice=root.walk().find(n=>n.className==='choice'&&!n.disabled);
  choice.click();
- assert.deepEqual(saved(),enableSocial(enableLivingRhythm(before)));
+ assert.deepEqual(saved(),enableCareerLife(enableSocial(enableLivingRhythm(before))));
  button('Passer en 1937').click();
  assert.equal(saved().year,1937);
  assert.equal(get('opening-story').walk().find(n=>n.tagName==='img').src,postcardFor(1937,'paris').src);

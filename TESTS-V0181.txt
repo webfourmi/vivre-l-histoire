@@ -1,0 +1,29 @@
+✔ quatre carrières artistiques : formation, missions, rémunération, événements spécialisés, réimport (1322.064807ms)
+✔ travail des jeunes : 13 ans avant 1936, 14 ans ensuite, à l’école aucune paie (27.569297ms)
+✔ 13 ans en 1936 : un adolescent suivi par le joueur reprend uniquement des activités scolaires (65.449014ms)
+✔ Foyer, choix du conjoint et soins sans avancer le temps (467.037776ms)
+✔ appoint, annulation et versement unique sans tour supplémentaire (63.773099ms)
+✔ second métier, saison et disponibilités (40.841001ms)
+✔ budget reconduit, sans double salaire et suspendu à la demande (50.010399ms)
+✔ temps et arbitrages personnels (25.199476ms)
+✔ naissances supplémentaires, profil stable et passage de 1918 à 1919 (132.428506ms)
+✔ soins puis aide en nature sans salaire, apprentissage et partage sans double versement (101.548711ms)
+✔ à 13 ans en 1936 les choix scolaires restent disponibles (234.937264ms)
+✔ conjoint, temps partiel, changement de métier et arrêt (312.051474ms)
+✔ départ, aide au parent et hébergement, import et comptes (130.334076ms)
+✔ une séparation interrompt les revenus communs du conjoint (17.083889ms)
+✔ les choix du foyer restent compatibles avec les 62 années et la reprise de partie (160.66349ms)
+✔ une année immersive présente le tableau annuel, le décor, les activités repliables et la décision (1038.161133ms)
+✔ manifest installability metadata, assets exist, PNG dimensions, SVG preserved (95.429033ms)
+✔ service worker precaches all application modules, serves offline and leaves other caches intact (816.046101ms)
+✔ SVG tree is exported as vector markup with escaped family names and generations (33.166137ms)
+✔ private-site manifest requests credentials and remains installable (10.641928ms)
+✔ GitHub Pages app starts and caches within a repository subdirectory, not the shared origin root (10.932335ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1935.07792

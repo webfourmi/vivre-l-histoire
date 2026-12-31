@@ -732,3 +732,4 @@ V0.17.2 : fratries démographiques (6 tests ciblés), dont parcours avec caisse,
 
 ## Lot 3 — V0.18.0
 Quatre parcours artistiques (danse, scène, chant, cinéma), 54 métiers, 18 événements professionnels, dates d'accès, échelons et missions propres. 31 tests ciblés réussis (TESTS-V0180.txt). Sources : SOURCES-ARTS-TRAVAIL-JEUNES.md. Reprise : V0.18.1, travail des jeunes et règles prospectives.
+V0.18.1 : activités de jeunesse en fonction de l'âge et de la législation, jouables par le personnage suivi comme par ses parents ; équilibre études, épargne, fatigue, aide familiale. Activation prospective des nouvelles règles. 21 tests ciblés réussis. Reprise : V0.18.2, apprentissages et aspirations.
