@@ -1,0 +1,39 @@
+✔ quatre carrières artistiques : formation, missions, rémunération, événements spécialisés, réimport (1064.769815ms)
+✔ les cinquante métiers ont une rémunération et les trois niveaux sont bornés (599.25589ms)
+✔ promotions après 3 et 8 années payées, puis revenu unique substitué au revenu générique (32.109598ms)
+✔ guerre, interruption du salaire et reprise en 1919 (14.275688ms)
+✔ reconversion: ancien métier payé pendant formation, nouveau parcours repart à zéro (13.841631ms)
+✔ ancienne sauvegarde non rétroactive, deux générations rémunérées, historique contrôlé et sauvegarde globale (51.98415ms)
+✔ revenus avant décès, puis aucun revenu après décès, et fin 1939 (31.372632ms)
+✔ 18 situations et 36 choix, les dix secteurs ont des scénarios accessibles (205.263959ms)
+✔ choix unique, sans avancer le calendrier, bonus annuel non permanent et aucune double paie (61.018667ms)
+✔ interruption sans revenu ni expérience, et alternative à 60 % (18.511676ms)
+✔ investissement indépendant: conditions, débit immédiat, bonus différé et fin après reconversion (18.687668ms)
+✔ passer une scène, reprise après import, rejet des événements falsifiés (31.578874ms)
+✔ pas de scène en formation initiale, mobilisation ou après le chapitre; anciennes sauvegardes intactes (72.126472ms)
+✔ 24 vies mixtes: choix professionnels, descendants, sauvegarde et 56 tours (2557.876782ms)
+✔ deux personnages peuvent résoudre des scènes distinctes la même année (46.137854ms)
+✔ 54 métiers, dix secteurs, toutes les formations aboutissent et restent exportables (837.773056ms)
+✔ accès selon âge, profil, lieu, mobilisation et fin de chapitre (88.818937ms)
+✔ reconversion, formation abandonnée, conservation du métier et verrou annuel (8.307868ms)
+✔ ancienne partie, parcours indépendants et sauvegarde globale (49.043129ms)
+✔ rejet des choix périmés et des historiques invalides (24.986296ms)
+✔ ancienne fin conservée, ouverture volontaire, aucune perte ni duplication (197.30806ms)
+✔ les six repères sont sourcés et chaque année possède deux décors et des choix accessibles à zéro réserve (95.62575ms)
+✔ les 54 métiers conservent leurs revenus et les dix secteurs donnent une option professionnelle (874.307136ms)
+✔ écho de 1937 en 1940, métier commencé après reprise et retrouvaille après sauvegarde (47.516516ms)
+✔ petits-enfants, scolarité, objectifs et changements de personne pendant le chapitre (89.826131ms)
+✔ 24 trajectoires en 62 tours, export et réimport à chaque année, sauvegardes valides (1699.159037ms)
+✔ chaque année peut proposer une scène personnelle datée et le double de la lettre de 1943 resurgit en 1945 (55.347357ms)
+✔ 54 métiers ont une situation propre et un service adapté au secteur (10.3824ms)
+✔ mission et réputation sont exclusives, paie et journal concordent après import (104.610808ms)
+✔ interruption, remplacement ou missions temporaires sans double paie (70.102175ms)
+✔ hausse négociée, installation sans cumul puis remise à zéro après reconversion (39.811217ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3738.571606

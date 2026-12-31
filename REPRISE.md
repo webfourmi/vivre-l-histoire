@@ -729,3 +729,6 @@ V0.17.2 : fratries démographiques (6 tests ciblés), dont parcours avec caisse,
 - Conservation des sauvegardes antérieures, activation prospective. Si une relation ou un transfert de vêtement est déjà en cours cette année, activation au tour suivant.
 - Tests ciblés V0.17.3 : 18/18. Suite complète : 428/428, zéro échec. Tests DOM/PWA inclus ; recette visuelle Chromium non réalisable dans cet environnement (TESTS-MOBILE-V0173.txt).
 - Prochain point de reprise, après validation du lot suivant : parcours artistiques (danse, théâtre/cinéma, chant), règles de travail des enfants selon époque, aspirations/apprentissages après orientation, contraste du choix de métier facultatif et images métiers. Garder les images historiques/actualités et évolution de la rue comme lot visuel distinct. Ne pas les lancer sans validation.
+
+## Lot 3 — V0.18.0
+Quatre parcours artistiques (danse, scène, chant, cinéma), 54 métiers, 18 événements professionnels, dates d'accès, échelons et missions propres. 31 tests ciblés réussis (TESTS-V0180.txt). Sources : SOURCES-ARTS-TRAVAIL-JEUNES.md. Reprise : V0.18.1, travail des jeunes et règles prospectives.

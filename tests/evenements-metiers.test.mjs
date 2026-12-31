@@ -12,8 +12,8 @@ function find(id,job='vente',sex='f'){
  throw Error('Événement introuvable : '+id);
 }
 function resolve(s,i){const e=careerEventFor(s);assert.ok(e);return E.resolveCareerEvent(s,s.year,s.actorId,e.id,i)}
-test('14 situations et 28 choix, les dix secteurs ont des scénarios accessibles',()=>{
- assert.equal(careerEvents.length,14);assert.ok(careerEvents.every(e=>e.choices.length===2));
+test('18 situations et 36 choix, les dix secteurs ont des scénarios accessibles',()=>{
+ assert.equal(careerEvents.length,18);assert.ok(careerEvents.every(e=>e.choices.length===2));
  for(const sector of new Set(jobs.map(j=>j.sector))){
   const event=careerEvents.find(e=>e.sector===sector),job=jobs.find(j=>j.sector===sector);
   assert.ok(event);const s=find(event.id,job.id,job.sex??'f');assert.equal(occupation(s).work.job.sector,sector);

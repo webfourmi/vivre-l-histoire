@@ -6,8 +6,8 @@ const job=id=>jobs.find(j=>j.id===id);
 const pick=(s,id)=>enroll(s,s.year,s.actorId,id);
 function advance(s,y){while(s.year<y){const choices=E.currentEvent(s).choices;const wanted=choices.findIndex(c=>['partner','child'].includes(c.familyAction)&&E.available(s,c));s=E.choose(s,s.year,wanted<0?choices.findIndex(c=>E.available(s,c)):wanted)}return s}
 function adult(sex='f',region='paris'){const s=advance(E.create('Camille',sex,region,'aise'),1906);for(const k of ['savoir','habilete','liens'])s.stats[k]=E.activePerson(s).stats[k]=80;return s}
-test('50 métiers, dix secteurs, toutes les formations aboutissent et restent exportables',()=>{
- assert.equal(jobs.length,50);assert.equal(new Set(jobs.map(j=>j.id)).size,50);assert.equal(new Set(jobs.map(j=>j.sector)).size,10);
+test('54 métiers, dix secteurs, toutes les formations aboutissent et restent exportables',()=>{
+ assert.equal(jobs.length,54);assert.equal(new Set(jobs.map(j=>j.id)).size,54);assert.equal(new Set(jobs.map(j=>j.sector)).size,10);
  for(const j of jobs){let s=adult(j.sex??'f');const before=JSON.stringify(s);const n=pick(s,j.id);assert.equal(JSON.stringify(s),before);assert.equal(n.year,s.year);assert.deepEqual(n.journal,s.journal);assert.ok(E.validate(n));assert.equal(occupation(n).training.job.id,j.id);
  const end=advance(n,n.year+j.years);assert.equal(occupation(end).work.job.id,j.id);assert.ok(end.journal.at(-1).echoes.some(t=>t.includes('termine sa formation')));assert.ok(E.validate(end));assert.deepEqual(E.importRun([],JSON.stringify(end))[0].vocations,end.vocations)}
 });
